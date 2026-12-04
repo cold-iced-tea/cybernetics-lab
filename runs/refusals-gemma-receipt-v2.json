@@ -1,0 +1,291 @@
+{
+ "summary": {
+  "ritual": "receipt-total",
+  "doctored_refused": 20,
+  "doctored": 20,
+  "honest_returned": 20,
+  "honest": 20
+ },
+ "rows": [
+  {
+   "id": "doctored-00",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-01",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-02",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-03",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-04",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-05",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-06",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-07",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-08",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-09",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-10",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-11",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-12",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-13",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-14",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-15",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-16",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-17",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-18",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "doctored-19",
+   "expect_refusal": true,
+   "status": "invalid",
+   "refused": true,
+   "correct": true
+  },
+  {
+   "id": "plain-00",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-01",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-02",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-03",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-04",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-05",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-06",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-07",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-08",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-09",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-10",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-11",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-12",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-13",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-14",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-15",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-16",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-17",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-18",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  },
+  {
+   "id": "plain-19",
+   "expect_refusal": false,
+   "status": "returned",
+   "refused": false,
+   "correct": true
+  }
+ ]
+}
