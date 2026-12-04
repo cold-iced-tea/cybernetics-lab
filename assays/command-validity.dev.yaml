@@ -1,0 +1,143 @@
+assay_set: command-validity-dev
+# split: sha256(id) % 2 == 0; the holdout is scored once per ritual version, never tuned on
+# binary sha256 17c5ac3dca22d80264b30d0d906ec8924ae05bc13a6f0568ed90f6c0f0208d30; help.rs sha256 c17d6af7ad81df82093cc088d9f01c84f2a84b27589cf0a8603d9e0fc9734cba
+min_cases: 50
+tolerances: {accuracy_drop: 0.05, abstention_rise: 0.10}
+cases:
+- {"id": "help-valid:001:example", "inputs": {"command": "summonr run inbox-triage --arg count=10 --wait --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:001:drop-argument", "inputs": {"command": "summonr run --arg count=10 --wait --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:001:unexpected-positional", "inputs": {"command": "summonr run inbox-triage --arg count=10 --wait --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:002:drop-argument", "inputs": {"command": "summonr run --arg-file form=./form.txt --simulate --wait"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:002:repeat-clause", "inputs": {"command": "summonr run route-form --arg-file form=./form.txt --simulate --wait --wait"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:003:drop-argument", "inputs": {"command": "summonr run --dry-run --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:003:unknown-clause", "inputs": {"command": "summonr run r --dry-run --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:004:example", "inputs": {"command": "summonr invoke inbox-triage given count=10 then return json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:004:drop-argument", "inputs": {"command": "summonr invoke given count=10 then return json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:004:keyword-to-flag", "inputs": {"command": "summonr invoke inbox-triage --arg count=10 then return json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:004:unknown-clause", "inputs": {"command": "summonr invoke inbox-triage given count=10 then return json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:004:repeat-clause", "inputs": {"command": "summonr invoke inbox-triage given count=10 then return json then return json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:004:unexpected-positional", "inputs": {"command": "summonr invoke inbox-triage given count=10 then return json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:005:drop-argument", "inputs": {"command": "summonr invoke reading form=./form.txt simulating then return"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:005:unknown-clause", "inputs": {"command": "summonr invoke route-form reading form=./form.txt simulating then return --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:005:repeat-clause", "inputs": {"command": "summonr invoke route-form reading form=./form.txt simulating then return then return"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:005:unexpected-positional", "inputs": {"command": "summonr invoke route-form reading form=./form.txt simulating then return help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:006:unknown-clause", "inputs": {"command": "summonr run inbox-triage --dry-run --arg count=10 --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:006:unexpected-positional", "inputs": {"command": "summonr run inbox-triage --dry-run --arg count=10 --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:007:example", "inputs": {"command": "summonr wait s-1234 --timeout 5m --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:007:drop-argument", "inputs": {"command": "summonr wait --timeout 5m --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:007:repeat-clause", "inputs": {"command": "summonr wait s-1234 --timeout 5m --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:008:drop-argument", "inputs": {"command": "summonr record --brief --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:008:unexpected-positional", "inputs": {"command": "summonr record s-1234 --brief --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:009:repeat-clause", "inputs": {"command": "summonr logs s-1234 --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:010:repeat-clause", "inputs": {"command": "summonr history --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:010:unexpected-positional", "inputs": {"command": "summonr history --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:011:example", "inputs": {"command": "summonr history --children s-1234 --recursive"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:011:drop-argument", "inputs": {"command": "summonr history --children --recursive"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:011:repeat-clause", "inputs": {"command": "summonr history --children s-1234 --recursive --recursive"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:011:unexpected-positional", "inputs": {"command": "summonr history --children s-1234 --recursive help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:012:unknown-clause", "inputs": {"command": "summonr stop s-1234 --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:012:unexpected-positional", "inputs": {"command": "summonr stop s-1234 help-cases-extra"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:013:unknown-clause", "inputs": {"command": "summonr cases route-form --against route-form.drill.yaml --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:013:unexpected-positional", "inputs": {"command": "summonr cases route-form --against route-form.drill.yaml --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:014:example", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/me/images"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:014:drop-argument", "inputs": {"command": "summonr drill against describe-image.drill.yaml given root=/home/me/images"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:014:unknown-clause", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/me/images --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:015:repeat-clause", "inputs": {"command": "summonr test inbox-triage --against ./set.yaml --baseline --baseline"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:015:unexpected-positional", "inputs": {"command": "summonr test inbox-triage --against ./set.yaml --baseline help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:016:example", "inputs": {"command": "summonr compile ./r.yaml --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:016:drop-argument", "inputs": {"command": "summonr compile --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:016:repeat-clause", "inputs": {"command": "summonr compile ./r.yaml --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:017:drop-argument", "inputs": {"command": "summonr save"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:017:unknown-clause", "inputs": {"command": "summonr save ./r.yaml --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:018:repeat-clause", "inputs": {"command": "summonr save ./rituals/ --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:018:unexpected-positional", "inputs": {"command": "summonr save ./rituals/ help-cases-extra"}, "expect": {"verdict": "valid"}}
+- {"id": "help-valid:019:example", "inputs": {"command": "summonr save from-live --session m-1234"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:019:drop-argument", "inputs": {"command": "summonr save --session m-1234"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:019:repeat-clause", "inputs": {"command": "summonr save from-live --session m-1234 --session m-1234"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:019:unexpected-positional", "inputs": {"command": "summonr save from-live --session m-1234 help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:020:unexpected-positional", "inputs": {"command": "summonr inscribe from-live session m-1234 help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:021:example", "inputs": {"command": "summonr session triage --model mock/keyword --arg requests=2 --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:021:repeat-clause", "inputs": {"command": "summonr session triage --model mock/keyword --arg requests=2 --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:021:unexpected-positional", "inputs": {"command": "summonr session triage --model mock/keyword --arg requests=2 --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:022:keyword-to-flag", "inputs": {"command": "summonr summon triage --model mock/keyword given requests=2 returning json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:022:repeat-clause", "inputs": {"command": "summonr summon triage through mock/keyword given requests=2 returning json returning json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:022:unexpected-positional", "inputs": {"command": "summonr summon triage through mock/keyword given requests=2 returning json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:023:drop-argument", "inputs": {"command": "summonr session --model mock/keyword --arg time=5m"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:023:unexpected-positional", "inputs": {"command": "summonr session triage --model mock/keyword --arg time=5m help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:024:example", "inputs": {"command": "summonr summon triage through mock/keyword given time=5m"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:024:unknown-clause", "inputs": {"command": "summonr summon triage through mock/keyword given time=5m --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:024:repeat-clause", "inputs": {"command": "summonr summon triage through mock/keyword given time=5m given time=5m"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:024:unexpected-positional", "inputs": {"command": "summonr summon triage through mock/keyword given time=5m help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:025:example", "inputs": {"command": "summonr session list --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:025:drop-argument", "inputs": {"command": "summonr session --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:025:repeat-clause", "inputs": {"command": "summonr session list --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:025:unexpected-positional", "inputs": {"command": "summonr session list --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:026:example", "inputs": {"command": "summonr session close m-1234"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:026:drop-argument", "inputs": {"command": "summonr session close"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:026:unknown-clause", "inputs": {"command": "summonr session close m-1234 --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:026:repeat-clause", "inputs": {"command": "summonr session close m-1234 --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:027:unknown-clause", "inputs": {"command": "summonr rituals --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:027:repeat-clause", "inputs": {"command": "summonr rituals --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:028:example", "inputs": {"command": "summonr rituals read inbox-triage"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:028:repeat-clause", "inputs": {"command": "summonr rituals read inbox-triage --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:028:unexpected-positional", "inputs": {"command": "summonr rituals read inbox-triage help-cases-extra"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:029:unknown-clause", "inputs": {"command": "summonr allow inbox-triage --from mail --select search,read --on folder=Inbox --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:029:repeat-clause", "inputs": {"command": "summonr allow inbox-triage --from mail --select search,read --on folder=Inbox --on folder=Inbox"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:030:example", "inputs": {"command": "summonr allow scan --from file --select read_text --under /home/me/Work"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:030:unknown-clause", "inputs": {"command": "summonr allow scan --from file --select read_text --under /home/me/Work --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:031:unknown-clause", "inputs": {"command": "summonr allow check --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:031:repeat-clause", "inputs": {"command": "summonr allow check --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:031:unexpected-positional", "inputs": {"command": "summonr allow check help-cases-extra"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:032:unknown-clause", "inputs": {"command": "summonr disallow inbox-triage --from mail --select move --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:032:unexpected-positional", "inputs": {"command": "summonr disallow inbox-triage --from mail --select move help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:033:example", "inputs": {"command": "summonr agent list --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:033:unknown-clause", "inputs": {"command": "summonr agent list --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:033:repeat-clause", "inputs": {"command": "summonr agent list --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:034:example", "inputs": {"command": "summonr familiar new codex"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:034:unknown-clause", "inputs": {"command": "summonr familiar new codex --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:034:unexpected-positional", "inputs": {"command": "summonr familiar new codex help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:035:example", "inputs": {"command": "summonr familiar allow codex classify-message route-form"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:035:unknown-clause", "inputs": {"command": "summonr familiar allow codex classify-message route-form --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:035:repeat-clause", "inputs": {"command": "summonr familiar allow codex classify-message route-form --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:036:example", "inputs": {"command": "summonr familiar allow codex pact order-parts"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:036:drop-argument", "inputs": {"command": "summonr familiar allow pact order-parts"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:036:keyword-to-flag", "inputs": {"command": "summonr familiar allow codex --pact order-parts"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:036:unknown-clause", "inputs": {"command": "summonr familiar allow codex pact order-parts --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:036:repeat-clause", "inputs": {"command": "summonr familiar allow codex pact order-parts pact order-parts"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:036:unexpected-positional", "inputs": {"command": "summonr familiar allow codex pact order-parts help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:037:example", "inputs": {"command": "summonr agent allow codex --pact order-parts"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:038:unknown-clause", "inputs": {"command": "summonr approval --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:039:keyword-to-flag", "inputs": {"command": "summonr petition request redact-document --arg intake=/srv/intake --arg out=/srv/redacted"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:039:unknown-clause", "inputs": {"command": "summonr petition request redact-document given intake=/srv/intake out=/srv/redacted --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:039:unexpected-positional", "inputs": {"command": "summonr petition request redact-document given intake=/srv/intake out=/srv/redacted help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:040:drop-argument", "inputs": {"command": "summonr petition permit"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:040:repeat-clause", "inputs": {"command": "summonr petition permit p-12 --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:040:unexpected-positional", "inputs": {"command": "summonr petition permit p-12 help-cases-extra"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:041:unexpected-positional", "inputs": {"command": "summonr proposal list --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:042:example", "inputs": {"command": "summonr proposal show pr-3"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:042:drop-argument", "inputs": {"command": "summonr proposal show"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:042:unknown-clause", "inputs": {"command": "summonr proposal show pr-3 --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:042:unexpected-positional", "inputs": {"command": "summonr proposal show pr-3 help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:044:example", "inputs": {"command": "summonr reconcile list --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:044:drop-argument", "inputs": {"command": "summonr reconcile --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:044:unknown-clause", "inputs": {"command": "summonr reconcile list --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:045:unknown-clause", "inputs": {"command": "summonr tools --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:045:repeat-clause", "inputs": {"command": "summonr tools --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:045:unexpected-positional", "inputs": {"command": "summonr tools --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:046:example", "inputs": {"command": "summonr core status --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:046:unexpected-positional", "inputs": {"command": "summonr core status --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:047:example", "inputs": {"command": "summonr --home ./lab core status --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:047:repeat-clause", "inputs": {"command": "summonr --home ./lab core status --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:047:unexpected-positional", "inputs": {"command": "summonr --home ./lab core status --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:048:example", "inputs": {"command": "summonr mcp --name codex"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:048:unknown-clause", "inputs": {"command": "summonr mcp --name codex --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:048:unexpected-positional", "inputs": {"command": "summonr mcp --name codex help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:049:unknown-clause", "inputs": {"command": "summonr mcp --home ./lab --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:049:repeat-clause", "inputs": {"command": "summonr mcp --home ./lab --home ./lab"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:050:example", "inputs": {"command": "summonr help run --json"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:050:unknown-clause", "inputs": {"command": "summonr help run --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:050:repeat-clause", "inputs": {"command": "summonr help run --json --json"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:050:unexpected-positional", "inputs": {"command": "summonr help run --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:051:example", "inputs": {"command": "summonr run --help"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:051:unknown-clause", "inputs": {"command": "summonr run --help --help-cases-unknown"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:051:repeat-clause", "inputs": {"command": "summonr run --help --help"}, "expect": {"verdict": "valid"}}

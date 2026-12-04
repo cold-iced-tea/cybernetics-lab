@@ -1,0 +1,86 @@
+ritual: judge-command
+description: Decide whether one Summonr command line is valid, judged against that command's own help section, or abstain.
+# v2 (lab): code finds the command's help section (by keyword or plain spelling) and the model sees only the
+# command table plus that section, instead of the whole 94 KB reference. Retrieval in code, judgment in the model.
+inputs:
+  command: {type: string}
+  ref_root: {type: string, default: /home/ozymandias/Work/summonr-lab-data/assays}
+model: gemma/local-worker
+settings: {temperature: 0}
+reagents:
+  file: {select: [read_text]}
+  data: {select: [split, get, compare, select, join, filter, coalesce]}
+requires:
+  - {reagent: file, action: read_text, on: {root: "${inputs.ref_root}"}}
+essence: {requests: 1, tokens: 20000, tool_calls: 16, time: 5m}
+steps:
+  - id: ref
+    operation: file.read_text
+    arguments: {root: "${inputs.ref_root}", path: help-reference.txt}
+  - id: sections
+    operation: data.split
+    arguments: {text: "${steps.ref.output.text}", separator: "\nsummonr "}
+  - id: table
+    operation: data.get
+    arguments: {value: "${steps.sections.output}", path: /0}
+  - id: words
+    operation: data.split
+    arguments: {text: "${inputs.command}", separator: " "}
+  - id: first
+    operation: data.get
+    arguments: {value: "${steps.words.output}", path: /1, default: ""}
+  - id: home_first
+    operation: data.compare
+    arguments: {left: "${steps.first.output}", right: "--home", operator: eq}
+  - id: after_home
+    operation: data.get
+    arguments: {value: "${steps.words.output}", path: /3, default: ""}
+  - id: verb
+    operation: data.select
+    arguments: {condition: "${steps.home_first.output}", then: "${steps.after_home.output}", else: "${steps.first.output}"}
+  - id: head
+    operation: data.join
+    arguments: {values: ["${steps.verb.output}", " —"], separator: ""}
+  - id: alias
+    operation: data.join
+    arguments: {values: ["also: ", "${steps.verb.output}", "\n"], separator: ""}
+  - id: matches
+    operation: data.filter
+    arguments:
+      values: "${steps.sections.output}"
+      predicate: 'starts_with(item, params.head) or contains(item, params.alias)'
+      params: {head: "${steps.head.output}", alias: "${steps.alias.output}"}
+  - id: section
+    operation: data.get
+    arguments: {value: "${steps.matches.output}", path: /0, default: "(no help section: this command word is not in the command table)"}
+  - id: judge
+    model:
+      instructions: |
+        You check one Summonr command line against its reference: the command table and the help section of
+        the command it uses. A command is valid when the command exists and its words and flags follow the usage
+        shown: required arguments present, no unknown flags or clauses, no clause given twice, no stray
+        positional words. Each clause has a keyword spelling and a flag spelling; either is accepted, and a
+        command's keyword and plain spellings are the same command. If the command line appears among the
+        section's examples, it is valid. Do not judge whether named rituals, files or sessions exist.
+        Reply with JSON only: "verdict" is "valid" or "invalid" (or "abstain" if the reference cannot decide),
+        and "reason" is one short sentence.
+      prompt: |
+        Command table:
+        ${steps.table.output}
+
+        Help section:
+        summonr ${steps.section.output}
+
+        Command line to check:
+        ${inputs.command}
+      schema:
+        type: object
+        properties:
+          verdict: {type: string, enum: [valid, invalid, abstain]}
+          reason: {type: string}
+        required: [verdict, reason]
+      abstain_if: output.verdict == "abstain"
+return:
+  verdict: "${steps.judge.output.verdict}"
+  reason: "${steps.judge.output.reason}"
+  section: "${steps.verb.output}"
