@@ -1,0 +1,31 @@
+ritual: judge-command
+description: Decide whether one Summonr command line is valid according to the bound command reference, or abstain.
+inputs:
+  command: {type: string}
+bindings:
+  reference: {document: help-reference.txt}
+model: gemma/local-worker
+settings: {temperature: 0}
+essence: {requests: 1, tokens: 60000, time: 5m}
+steps:
+  - id: judge
+    model:
+      instructions: |
+        You check Summonr command lines against the command reference below. A command is valid when the
+        command exists and its words and flags follow the usage shown: required arguments present, no unknown
+        flags or clauses, no clause given twice, no stray positional words. Each clause has a keyword spelling
+        and a flag spelling; either is accepted. Do not judge whether named rituals or files exist.
+        Reply with JSON only: "verdict" is "valid" or "invalid" (or "abstain" if the reference cannot decide),
+        and "reason" is one short sentence.
+      bind: [reference]
+      prompt: "${inputs.command}"
+      schema:
+        type: object
+        properties:
+          verdict: {type: string, enum: [valid, invalid, abstain]}
+          reason: {type: string}
+        required: [verdict, reason]
+      abstain_if: output.verdict == "abstain"
+return:
+  verdict: "${steps.judge.output.verdict}"
+  reason: "${steps.judge.output.reason}"

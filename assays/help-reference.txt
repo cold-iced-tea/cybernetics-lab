@@ -1,0 +1,1926 @@
+# Summonr command reference (binary sha256 17c5ac3dca22d80264b30d0d906ec8924ae05bc13a6f0568ed90f6c0f0208d30)
+
+☉ SUMMONR
+An explicit language and runtime for invoking models as bounded capabilities.
+
+❦ COMMANDS
+  validate     compile      Check a ritual file offline and return its compiled contract
+  invoke       run          Execute a saved ritual or a ritual file
+  rehearse                  Validate and preview an invocation without executing it
+  inscribe     save         Save a ritual file (or live session) as a new versioned ritual
+  summon       session      Open an interactive summon session (or `list` / `close ID`)
+  soul         system       Set or inspect the system prompt of a live summon session
+  bind         attach       Attach a file or text binding to a live summon session
+  imbue        configure    Set model settings or essence limits on a live summon session
+  bid          ask          Send a bounded prompt turn to a live summon session
+  lethe        forget       Trim or clear conversation turns from a live summon session
+  sweep        experiment   Run a parameter sweep over models, settings, or cases
+  judge        score        Score an experiment's trials against expected outputs or a touchstone
+  weigh        rank         Rank variants in an experiment or compare two experiments
+  fence        reconcile    List or reconcile fenced external effects: list [SUMMON], apply KEY, clear KEY
+  grimoire     rituals      List saved rituals; `read NAME` shows one
+  grant        allow        Give a ritual standing permission to use selected tools within a scope until revoked
+  revoke       disallow     Withdraw matching authority
+  circle       list         List active summons
+  console      shell        Open the persistent command workbench with live status
+  job          queue        Shared result work: create FILE, work NAME, status NAME, item NAME ITEM, retry NAME ITEM
+  reliquary    registry     Signed ritual packs: publish, retract, add/remove PEER, list, show, inscribe, export, import
+  rite         workflow     Multi-stage rites with gates and assumptions: rehearse, start, advance, list, show, events, falsify, assert
+  audit                     Inspect or verify the tamper-evident administrative audit log
+  operator                  Manage RBAC operator keys and roles: new, add, list, revoke
+  rbac                      Manage RBAC roles, reagent permissions, and actor bindings
+  daemon       panel        Open the daemon status panel; closing it leaves work running
+  scry         watch        Open the observer; closing it never stops work
+  await        wait         Block until a summon ends
+  banish       stop         Request graceful termination of a summon
+  revive       resume       Resume an exhausted, cancelled, or interrupted summon from its last checkpoint
+  recast                    Branch from an earlier checkpoint of an ended summon: RUN STEP
+  follow       tail         Follow a summon's live events until it ends
+  key                       Manage offline root keys and delegated familiar grants
+  demo                      Run an ephemeral Git-repo playground with a held petition and automatic cleanup
+  graveyard    history      List ended summons
+  epitaph      receipt      A run's signed epitaph: RUN, RUN reveal PART, or export FROM TO FILE
+  chain                     This core's epitaph chain: show the head, or `chain mark` to print a shareable mark
+  witness                   Witnessing: PEER to submit this chain, accept NAME key K, list, drop NAME, tsa URL
+  verify                    Check this chain, a chain mark, or an exported or revealed file
+  listen       serve-signed Accept signed requests from other devices: listen ADDRESS:PORT
+  identity     whoami       Show this core's public key and fingerprint
+  elegy        record       Read one summon's complete record
+  ledger       logs         Read one summon's chronological events
+  assay        test         Run an assay set; record a baseline or check drift
+  drill        cases        Run scripted drill cases with optional input overrides for every case; writes are simulated
+  satchel      tools        List available reagents and their tools
+  familiar     agent        Manage signing identities. Allow a familiar to call named rituals or pacts until access is withdrawn
+  peer         peers        Pinned remote cores: add NAME url URL key K, list, remove NAME
+  pact         contract     Agent-to-agent contracts: offer PEER FILE, fetch PEER, list, show P, agree/decline P, call P given k=v, accept/reject P CALL, status P CALL, history P, export P FILE, admit NAME key K, limit P k=v, end P
+  petition     approval     Review held actions and requests for standing permission. Permit or deny by ID or all
+  offering     proposal     Review proposed rituals: list, show ID (review and exact definition), accept ID, reject ID
+  glean        sample       Sample real runs of a ritual as unlabeled assay cases
+  mcp                       Serve rituals to other agents over MCP: `mcp` (stdio) or `mcp http ADDR`
+  core                      Run the core; `daemon` observes it; `core stop` ends it; `core restart` reloads it
+  help                      Show this help
+  version                   Print the version
+
+❦ CLAUSES · each has two spellings that mean the same thing
+  through M            --model M          Model override
+  at k=v ...           --set k=v ...      Runtime settings
+  given k=v ...        --arg k=v ...      Typed ritual inputs
+  reading k=PATH ...   --arg-file k=PATH ... Ritual inputs whose values are a file's text (at most 1 MiB)
+  as NAME              --name NAME        Assign a name
+  returning json       --json             Respond at acceptance as a JSON envelope
+  then return [json]   --wait [--json]    Wait for completion
+  within 5m            --timeout 5m       Bound the wait, not the work
+  from R               --from R           Open a reagent scope
+  selecting a b        --select a,b       Select tools in the open scope
+  all                  --all              Select every tool in the open scope
+  on k=v               --on k=v           Resource scope of a permission
+  on under=DIR         --under DIR        File or sight roots anywhere beneath DIR
+  into k=v             --into k=v         Destination scope of a permission
+  version N            --version N        Pin the preceding target or reagent
+  replacement          --replace          Explicitly replace the named target
+  against SET          --against SET      Assay set or drill file to run
+  recording PATH       --record PATH      Record model and tool traffic to a cassette
+  simulating           --simulate         Answer writes with what they would do, changing nothing
+  brief                --brief            Show only outcome, result, usage and child runs (always fits one reply)
+  tethered             --cancel-on-drop   With run --wait: cancel the summon if this client is killed or stops waiting
+  key K                --key K            A public key (ed25519:…) for familiar add or peer add
+  url U                --url U            A peer core's URL for peer add
+  pact P               --pact P           With familiar allow: a pact the familiar may call under
+  because TEXT         --reason TEXT      With pact decline, reject or end: the reason
+  tsa-ca F             --tsa-ca F         With verify: check RFC 3161 timestamps against this CA certificate
+  via PEER             --via PEER         With mcp: reach this pinned peer core instead of this device's
+  children RUN         --children RUN     With history: list a run's child summons, ended or not
+  recursive            --recursive        With history children: the whole tree of descendants, with requests and tokens
+  baseline             --baseline         Record the account as the baseline
+  live                 --live             Let an assay perform its writes instead of simulating them
+  replaying PATH       --replay PATH      Replay a cassette offline instead of calling models and tools
+  rehearse R           run R --dry-run    Preview without executing
+  file PATH            --file PATH        Input file for bind, soul, or inscribe
+  schema JSON          --schema JSON      Output JSON schema for bid
+  session ID           --session ID       Live summon session ID for inscribe
+  format FMT           --format FMT       Output format (json or ndjson) for audit export
+  to TASK              --task TASK        Prompt or task text for an interactive bid
+
+❦ EXAMPLE
+  summonr invoke inbox-triage given count=10 then return json within 5m
+  summonr run inbox-triage --arg count=10 --wait --json --timeout=5m
+
+Run `summonr` for the command workbench; `summonr scry` opens the observer. Closing either leaves work running.
+
+
+summonr compile — Check a ritual file offline and return its compiled contract
+  also: validate
+
+usage: summonr compile FILE [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr compile ./r.yaml --json
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  the ritual is invalid
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr run — Execute a saved ritual or a ritual file
+  also: invoke
+
+usage: summonr run RITUAL|FILE [--arg k=v ...] [--arg-file k=PATH ...] [--model M] [--set k=v ...] [--wait] [--timeout 5m] [--json]
+
+flags:
+  given k=v ...          --arg k=v ...        Typed ritual inputs
+  reading k=PATH ...     --arg-file k=PATH ... Ritual inputs whose values are a file's text (at most 1 MiB)
+  through M              --model M            Model override
+  at k=v ...             --set k=v ...        Runtime settings
+  version N              --version N          Pin the preceding target or reagent
+  then return [json]     --wait [--json]      Wait for completion
+  within 5m              --timeout 5m         Bound the wait, not the work
+  returning json         --json               Respond at acceptance as a JSON envelope
+  rehearse R             --dry-run            Preview without executing
+  recording PATH         --record PATH        Record model and tool traffic to a cassette
+  replaying PATH         --replay PATH        Replay a cassette offline instead of calling models and tools
+  simulating             --simulate           Answer writes with what they would do, changing nothing
+  brief                  --brief              Show only outcome, result, usage and child runs (always fits one reply)
+  tethered               --cancel-on-drop     With run --wait: cancel the summon if this client is killed or stops waiting
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr run inbox-triage --arg count=10 --wait --json
+  summonr run route-form --arg-file form=./form.txt --simulate --wait
+  summonr run r --dry-run --json
+  summonr invoke inbox-triage given count=10 then return json
+  summonr invoke route-form reading form=./form.txt simulating then return
+
+exit codes:
+    0  returned or abstained (or accepted, without --wait)
+    1  unexpected error
+   10  exhausted
+   11  failed, invalid, cancelled, interrupted or unverified
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  missing grants; `data.grant_commands` lists the `allow` commands
+    5  conflict
+    7  --timeout passed; the summon is still running
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr rehearse — Validate and preview an invocation without executing it
+
+usage: summonr run RITUAL --dry-run [--arg k=v ...] [--json]
+
+flags:
+  given k=v ...          --arg k=v ...        Typed ritual inputs
+  reading k=PATH ...     --arg-file k=PATH ... Ritual inputs whose values are a file's text (at most 1 MiB)
+  through M              --model M            Model override
+  at k=v ...             --set k=v ...        Runtime settings
+  version N              --version N          Pin the preceding target or reagent
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr run inbox-triage --dry-run --arg count=10 --json
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  missing grants
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr save — Save a ritual file (or live session) as a new versioned ritual
+  also: inscribe
+
+usage: summonr save FILE|DIR [--name NAME] [--replace] [--json] | save RITUAL --session ID [--replace] [--json]
+
+flags:
+  as NAME                --name NAME          Assign a name
+  replacement            --replace            Explicitly replace the named target
+  file PATH              --file PATH          Input file for bind, soul, or inscribe
+  session ID             --session ID         Live summon session ID for inscribe
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr save ./r.yaml
+  summonr save ./rituals/
+  summonr save from-live --session m-1234
+  summonr inscribe from-live session m-1234
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  with --session: the session has no turns yet; ask it something first (ask ID --task TEXT)
+    3  with --session: no such session
+    4  not authorized
+    5  a ritual with this name has different content; add --replace
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr session — Open an interactive summon session (or `list` / `close ID`)
+  also: summon
+
+usage: summonr session [NAME] [--name NAME] [--model M] [--set k=v ...] [--arg requests=N|tokens=N|time=5m|tool_calls=N|items=N ...] [--json] | session list | session show ID | session close ID
+
+flags:
+  as NAME                --name NAME          Assign a name
+  through M              --model M            Model override
+  at k=v ...             --set k=v ...        Runtime settings
+  given k=v ...          --arg k=v ...        Typed ritual inputs
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr session triage --model mock/keyword --arg requests=2 --json
+  summonr summon triage through mock/keyword given requests=2 returning json
+  summonr session triage --model mock/keyword --arg time=5m
+  summonr summon triage through mock/keyword given time=5m
+  summonr session list --json
+  summonr session close m-1234
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  an --arg other than requests, tokens, time, tool_calls or items
+    3  no such session
+    4  not authorized
+    5  the session is already closed (close, and every command that changes it)
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr system — Set or inspect the system prompt of a live summon session
+  also: soul
+
+usage: summonr system TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr attach — Attach a file or text binding to a live summon session
+  also: bind
+
+usage: summonr attach TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr configure — Set model settings or essence limits on a live summon session
+  also: imbue
+
+usage: summonr configure TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr ask — Send a bounded prompt turn to a live summon session
+  also: bid
+
+usage: summonr ask TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr forget — Trim or clear conversation turns from a live summon session
+  also: lethe
+
+usage: summonr forget TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr experiment — Run a parameter sweep over models, settings, or cases
+  also: sweep
+
+usage: summonr experiment TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr score — Score an experiment's trials against expected outputs or a touchstone
+  also: judge
+
+usage: summonr score TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr rank — Rank variants in an experiment or compare two experiments
+  also: weigh
+
+usage: summonr rank TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr reconcile — List or reconcile fenced external effects: list [SUMMON], apply KEY, clear KEY
+  also: fence
+
+usage: summonr reconcile [list | apply ID | clear ID] [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr reconcile list --json
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr rituals — List saved rituals; `read NAME` shows one
+  also: grimoire
+
+usage: summonr rituals [read RITUAL [--version N]] [--json]
+
+flags:
+  version N              --version N          Pin the preceding target or reagent
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr rituals --json
+  summonr rituals read inbox-triage
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr allow — Give a ritual standing permission to use selected tools within a scope until revoked
+  also: grant
+
+usage: summonr allow RITUAL --from REAGENT (--select a,b | --all) [--on k=v] [--under DIR] [--into k=v] [--json]  |  allow check [RITUAL]
+
+flags:
+  from R                 --from R             Open a reagent scope
+  selecting a b          --select a,b         Select tools in the open scope
+  all                    --all                Select every tool in the open scope
+  on k=v                 --on k=v             Resource scope of a permission
+  on under=DIR           --under DIR          File or sight roots anywhere beneath DIR
+  into k=v               --into k=v           Destination scope of a permission
+  version N              --version N          Pin the preceding target or reagent
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr allow inbox-triage --from mail --select search,read --on folder=Inbox
+  summonr allow scan --from file --select read_text --under /home/me/Work
+  summonr allow check
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  no such ritual or reagent
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr disallow — Withdraw matching authority
+  also: revoke
+
+usage: summonr disallow RITUAL --from REAGENT (--select a,b | --all) [--on k=v] [--under DIR] [--into k=v] [--json]
+
+flags:
+  from R                 --from R             Open a reagent scope
+  selecting a b          --select a,b         Select tools in the open scope
+  all                    --all                Select every tool in the open scope
+  on k=v                 --on k=v             Resource scope of a permission
+  on under=DIR           --under DIR          File or sight roots anywhere beneath DIR
+  into k=v               --into k=v           Destination scope of a permission
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr disallow inbox-triage --from mail --select move
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr list — List active summons
+  also: circle
+
+usage: summonr list [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr shell — Open the persistent command workbench with live status
+  also: console
+
+usage: summonr shell [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr queue — Shared result work: create FILE, work NAME, status NAME, item NAME ITEM, retry NAME ITEM
+  also: job
+
+usage: summonr queue [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr registry — Signed ritual packs: publish, retract, add/remove PEER, list, show, inscribe, export, import
+  also: reliquary
+
+usage: summonr registry [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr workflow — Multi-stage rites with gates and assumptions: rehearse, start, advance, list, show, events, falsify, assert
+  also: rite
+
+usage: summonr workflow [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr audit — Inspect or verify the tamper-evident administrative audit log
+
+usage: summonr audit [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr operator — Manage RBAC operator keys and roles: new, add, list, revoke
+
+usage: summonr operator [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr rbac — Manage RBAC roles, reagent permissions, and actor bindings
+
+usage: summonr rbac [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr panel — Open the daemon status panel; closing it leaves work running
+  also: daemon
+
+usage: summonr panel [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr watch — Open the observer; closing it never stops work
+  also: scry
+
+usage: summonr watch [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr wait — Block until a summon ends
+  also: await
+
+usage: summonr wait SUMMON [--timeout 30s] [--brief] [--json]
+
+flags:
+  within 5m              --timeout 5m         Bound the wait, not the work
+  brief                  --brief              Show only outcome, result, usage and child runs (always fits one reply)
+  returning json         --json               Respond at acceptance as a JSON envelope
+  then return [json]     --wait [--json]      Wait for completion
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr wait s-1234 --timeout 5m --json
+
+exit codes:
+    0  returned or abstained (or accepted, without --wait)
+    1  unexpected error
+   10  exhausted
+   11  failed, invalid, cancelled, interrupted or unverified
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  missing grants; `data.grant_commands` lists the `allow` commands
+    5  conflict
+    7  --timeout passed; the summon is still running
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr stop — Request graceful termination of a summon
+  also: banish
+
+usage: summonr stop SUMMON|--all [--json]
+
+flags:
+  all                    --all                Select every tool in the open scope
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr stop s-1234
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  no such summon
+    4  not authorized
+    5  already ended
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr resume — Resume an exhausted, cancelled, or interrupted summon from its last checkpoint
+  also: revive
+
+usage: summonr resume TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr recast — Branch from an earlier checkpoint of an ended summon: RUN STEP
+
+usage: summonr recast TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr tail — Follow a summon's live events until it ends
+  also: follow
+
+usage: summonr tail TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+
+
+summonr demo — Run an ephemeral Git-repo playground with a held petition and automatic cleanup
+
+usage: summonr demo [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr history — List ended summons
+  also: graveyard
+
+usage: summonr history [RITUAL] [--children RUN [--recursive]] [--json]
+
+flags:
+  children RUN           --children RUN       With history: list a run's child summons, ended or not
+  recursive              --recursive          With history children: the whole tree of descendants, with requests and tokens
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr history --json
+  summonr history --children s-1234 --recursive
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr receipt — A run's signed epitaph: RUN, RUN reveal PART, or export FROM TO FILE
+  also: epitaph
+
+usage: summonr receipt TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr chain — This core's epitaph chain: show the head, or `chain mark` to print a shareable mark
+
+usage: summonr chain [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr witness — Witnessing: PEER to submit this chain, accept NAME key K, list, drop NAME, tsa URL
+
+usage: summonr witness TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr verify — Check this chain, a chain mark, or an exported or revealed file
+
+usage: summonr verify TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr serve-signed — Accept signed requests from other devices: listen ADDRESS:PORT
+  also: listen
+
+usage: summonr serve-signed [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr whoami — Show this core's public key and fingerprint
+  also: identity
+
+usage: summonr whoami [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr record — Read one summon's complete record
+  also: elegy
+
+usage: summonr record SUMMON [--brief] [--json]
+
+flags:
+  brief                  --brief              Show only outcome, result, usage and child runs (always fits one reply)
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr record s-1234 --brief --json
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  no such summon
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr logs — Read one summon's chronological events
+  also: ledger
+
+usage: summonr logs SUMMON [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr logs s-1234 --json
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  no such summon
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr test — Run an assay set; record a baseline or check drift
+  also: assay
+
+usage: summonr test RITUAL --against SET [--baseline] [--live] [--json]
+
+flags:
+  against SET            --against SET        Assay set or drill file to run
+  baseline               --baseline           Record the account as the baseline
+  live                   --live               Let an assay perform its writes instead of simulating them
+  through M              --model M            Model override
+  version N              --version N          Pin the preceding target or reagent
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr test inbox-triage --against ./set.yaml --baseline
+
+exit codes:
+    0  success
+    1  unexpected error
+   12  drifted
+   13  inconclusive
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  no baseline
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr cases — Run scripted drill cases with optional input overrides for every case; writes are simulated
+  also: drill
+
+usage: summonr cases RITUAL --against FILE [--arg k=v ...] [--json]
+
+flags:
+  against SET            --against SET        Assay set or drill file to run
+  given k=v ...          --arg k=v ...        Typed ritual inputs
+  version N              --version N          Pin the preceding target or reagent
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr cases route-form --against route-form.drill.yaml --json
+  summonr drill describe-image against describe-image.drill.yaml given root=/home/me/images
+
+exit codes:
+    0  success
+    1  unexpected error
+   14  one or more cases failed
+    2  invalid: bad syntax, ritual or input
+    3  no drill file
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr tools — List available reagents and their tools
+  also: satchel
+
+usage: summonr tools [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr tools --json
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr agent — Manage signing identities. Allow a familiar to call named rituals or pacts until access is withdrawn
+  also: familiar
+
+usage: summonr agent [list | new NAME | add NAME --key KEY | register-grant FILE [--key ROOT_KEY] | allow NAME TARGET... | disallow NAME TARGET... | revoke NAME] [--json]
+
+flags:
+  key K                  --key K              A public key (ed25519:…) for familiar add or peer add
+  pact P                 --pact P             With familiar allow: a pact the familiar may call under
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr agent list --json
+  summonr familiar new codex
+  summonr familiar allow codex classify-message route-form
+  summonr familiar allow codex pact order-parts
+  summonr agent allow codex --pact order-parts
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  no such familiar, ritual or pact
+    4  not authorized
+    5  the name or key already exists; names and keys are never reused
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr peers — Pinned remote cores: add NAME url URL key K, list, remove NAME
+  also: peer
+
+usage: summonr peers [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+
+
+summonr approval — Review held actions and requests for standing permission. Permit or deny by ID or all
+  also: petition
+
+usage: summonr approval [list | request RITUAL [--arg k=v ...] | permit ID... | deny ID... | permit --all | deny --all] [--json]
+
+flags:
+  given k=v ...          --arg k=v ...        Typed ritual inputs
+  all                    --all                Select every tool in the open scope
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr approval --json
+  summonr petition request redact-document given intake=/srv/intake out=/srv/redacted
+  summonr petition permit p-12
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  no such petition
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr proposal — Review proposed rituals: list, show ID (review and exact definition), accept ID, reject ID
+  also: offering
+
+usage: summonr proposal [list | show ID | accept ID | reject ID] [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr proposal list --json
+  summonr proposal show pr-3
+  summonr proposal accept pr-3
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  no such proposal
+    4  not authorized
+    5  the opposite decision was already recorded, or the reviewed ritual cannot be saved
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr sample — Sample real runs of a ritual as unlabeled assay cases
+  also: glean
+
+usage: summonr sample TARGET [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr mcp — Serve rituals to other agents over MCP: `mcp` (stdio) or `mcp http ADDR`
+
+usage: summonr mcp [stdio | http ADDR:PORT] [--name FAMILIAR] [--via PEER]
+
+flags:
+  as NAME                --name NAME          Assign a name
+  via PEER               --via PEER           With mcp: reach this pinned peer core instead of this device's
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr mcp --name codex
+  summonr mcp --home ./lab
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  the familiar cannot sign
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr core — Run the core; `daemon` observes it; `core stop` ends it; `core restart` reloads it
+
+usage: summonr core [status | stop | restart] [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr core status --json
+  summonr --home ./lab core status --json
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+summonr help — Show this help
+
+usage: summonr help [COMMAND] [--json]
+
+flags:
+  returning json         --json               Respond at acceptance as a JSON envelope
+  --help                                      Show this command's help (with --json, as a descriptor)
+  --home PATH                                 Use PATH as the Summonr home, as SUMMONR_HOME=PATH would (and over it); anywhere on the line
+
+examples:
+  summonr help run --json
+  summonr run --help
+
+exit codes:
+    0  success
+    1  unexpected error
+    2  invalid: bad syntax, ritual or input
+    3  not found
+    4  not authorized
+    5  conflict
+    8  the core is unavailable
+
+With --json, `ok` is transport status (a failed run is ok: true); the run's verdict is the envelope's top-level `outcome`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+☉ SUMMONR
+An explicit language and runtime for invoking models as bounded capabilities.
+
+❦ COMMANDS
+  validate     compile      Check a ritual file offline and return its compiled contract
+  invoke       run          Execute a saved ritual or a ritual file
+  rehearse                  Validate and preview an invocation without executing it
+  inscribe     save         Save a ritual file (or live session) as a new versioned ritual
+  summon       session      Open an interactive summon session (or `list` / `close ID`)
+  soul         system       Set or inspect the system prompt of a live summon session
+  bind         attach       Attach a file or text binding to a live summon session
+  imbue        configure    Set model settings or essence limits on a live summon session
+  bid          ask          Send a bounded prompt turn to a live summon session
+  lethe        forget       Trim or clear conversation turns from a live summon session
+  sweep        experiment   Run a parameter sweep over models, settings, or cases
+  judge        score        Score an experiment's trials against expected outputs or a touchstone
+  weigh        rank         Rank variants in an experiment or compare two experiments
+  fence        reconcile    List or reconcile fenced external effects: list [SUMMON], apply KEY, clear KEY
+  grimoire     rituals      List saved rituals; `read NAME` shows one
+  grant        allow        Give a ritual standing permission to use selected tools within a scope until revoked
+  revoke       disallow     Withdraw matching authority
+  circle       list         List active summons
+  console      shell        Open the persistent command workbench with live status
+  job          queue        Shared result work: create FILE, work NAME, status NAME, item NAME ITEM, retry NAME ITEM
+  reliquary    registry     Signed ritual packs: publish, retract, add/remove PEER, list, show, inscribe, export, import
+  rite         workflow     Multi-stage rites with gates and assumptions: rehearse, start, advance, list, show, events, falsify, assert
+  audit                     Inspect or verify the tamper-evident administrative audit log
+  operator                  Manage RBAC operator keys and roles: new, add, list, revoke
+  rbac                      Manage RBAC roles, reagent permissions, and actor bindings
+  daemon       panel        Open the daemon status panel; closing it leaves work running
+  scry         watch        Open the observer; closing it never stops work
+  await        wait         Block until a summon ends
+  banish       stop         Request graceful termination of a summon
+  revive       resume       Resume an exhausted, cancelled, or interrupted summon from its last checkpoint
+  recast                    Branch from an earlier checkpoint of an ended summon: RUN STEP
+  follow       tail         Follow a summon's live events until it ends
+  key                       Manage offline root keys and delegated familiar grants
+  demo                      Run an ephemeral Git-repo playground with a held petition and automatic cleanup
+  graveyard    history      List ended summons
+  epitaph      receipt      A run's signed epitaph: RUN, RUN reveal PART, or export FROM TO FILE
+  chain                     This core's epitaph chain: show the head, or `chain mark` to print a shareable mark
+  witness                   Witnessing: PEER to submit this chain, accept NAME key K, list, drop NAME, tsa URL
+  verify                    Check this chain, a chain mark, or an exported or revealed file
+  listen       serve-signed Accept signed requests from other devices: listen ADDRESS:PORT
+  identity     whoami       Show this core's public key and fingerprint
+  elegy        record       Read one summon's complete record
+  ledger       logs         Read one summon's chronological events
+  assay        test         Run an assay set; record a baseline or check drift
+  drill        cases        Run scripted drill cases with optional input overrides for every case; writes are simulated
+  satchel      tools        List available reagents and their tools
+  familiar     agent        Manage signing identities. Allow a familiar to call named rituals or pacts until access is withdrawn
+  peer         peers        Pinned remote cores: add NAME url URL key K, list, remove NAME
+  pact         contract     Agent-to-agent contracts: offer PEER FILE, fetch PEER, list, show P, agree/decline P, call P given k=v, accept/reject P CALL, status P CALL, history P, export P FILE, admit NAME key K, limit P k=v, end P
+  petition     approval     Review held actions and requests for standing permission. Permit or deny by ID or all
+  offering     proposal     Review proposed rituals: list, show ID (review and exact definition), accept ID, reject ID
+  glean        sample       Sample real runs of a ritual as unlabeled assay cases
+  mcp                       Serve rituals to other agents over MCP: `mcp` (stdio) or `mcp http ADDR`
+  core                      Run the core; `daemon` observes it; `core stop` ends it; `core restart` reloads it
+  help                      Show this help
+  version                   Print the version
+
+❦ CLAUSES · each has two spellings that mean the same thing
+  through M            --model M          Model override
+  at k=v ...           --set k=v ...      Runtime settings
+  given k=v ...        --arg k=v ...      Typed ritual inputs
+  reading k=PATH ...   --arg-file k=PATH ... Ritual inputs whose values are a file's text (at most 1 MiB)
+  as NAME              --name NAME        Assign a name
+  returning json       --json             Respond at acceptance as a JSON envelope
+  then return [json]   --wait [--json]    Wait for completion
+  within 5m            --timeout 5m       Bound the wait, not the work
+  from R               --from R           Open a reagent scope
+  selecting a b        --select a,b       Select tools in the open scope
+  all                  --all              Select every tool in the open scope
+  on k=v               --on k=v           Resource scope of a permission
+  on under=DIR         --under DIR        File or sight roots anywhere beneath DIR
+  into k=v             --into k=v         Destination scope of a permission
+  version N            --version N        Pin the preceding target or reagent
+  replacement          --replace          Explicitly replace the named target
+  against SET          --against SET      Assay set or drill file to run
+  recording PATH       --record PATH      Record model and tool traffic to a cassette
+  simulating           --simulate         Answer writes with what they would do, changing nothing
+  brief                --brief            Show only outcome, result, usage and child runs (always fits one reply)
+  tethered             --cancel-on-drop   With run --wait: cancel the summon if this client is killed or stops waiting
+  key K                --key K            A public key (ed25519:…) for familiar add or peer add
+  url U                --url U            A peer core's URL for peer add
+  pact P               --pact P           With familiar allow: a pact the familiar may call under
+  because TEXT         --reason TEXT      With pact decline, reject or end: the reason
+  tsa-ca F             --tsa-ca F         With verify: check RFC 3161 timestamps against this CA certificate
+  via PEER             --via PEER         With mcp: reach this pinned peer core instead of this device's
+  children RUN         --children RUN     With history: list a run's child summons, ended or not
+  recursive            --recursive        With history children: the whole tree of descendants, with requests and tokens
+  baseline             --baseline         Record the account as the baseline
+  live                 --live             Let an assay perform its writes instead of simulating them
+  replaying PATH       --replay PATH      Replay a cassette offline instead of calling models and tools
+  rehearse R           run R --dry-run    Preview without executing
+  file PATH            --file PATH        Input file for bind, soul, or inscribe
+  schema JSON          --schema JSON      Output JSON schema for bid
+  session ID           --session ID       Live summon session ID for inscribe
+  format FMT           --format FMT       Output format (json or ndjson) for audit export
+  to TASK              --task TASK        Prompt or task text for an interactive bid
+
+❦ EXAMPLE
+  summonr invoke inbox-triage given count=10 then return json within 5m
+  summonr run inbox-triage --arg count=10 --wait --json --timeout=5m
+
+Run `summonr` for the command workbench; `summonr scry` opens the observer. Closing either leaves work running.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+☉ SUMMONR
+An explicit language and runtime for invoking models as bounded capabilities.
+
+❦ COMMANDS
+  validate     compile      Check a ritual file offline and return its compiled contract
+  invoke       run          Execute a saved ritual or a ritual file
+  rehearse                  Validate and preview an invocation without executing it
+  inscribe     save         Save a ritual file (or live session) as a new versioned ritual
+  summon       session      Open an interactive summon session (or `list` / `close ID`)
+  soul         system       Set or inspect the system prompt of a live summon session
+  bind         attach       Attach a file or text binding to a live summon session
+  imbue        configure    Set model settings or essence limits on a live summon session
+  bid          ask          Send a bounded prompt turn to a live summon session
+  lethe        forget       Trim or clear conversation turns from a live summon session
+  sweep        experiment   Run a parameter sweep over models, settings, or cases
+  judge        score        Score an experiment's trials against expected outputs or a touchstone
+  weigh        rank         Rank variants in an experiment or compare two experiments
+  fence        reconcile    List or reconcile fenced external effects: list [SUMMON], apply KEY, clear KEY
+  grimoire     rituals      List saved rituals; `read NAME` shows one
+  grant        allow        Give a ritual standing permission to use selected tools within a scope until revoked
+  revoke       disallow     Withdraw matching authority
+  circle       list         List active summons
+  console      shell        Open the persistent command workbench with live status
+  job          queue        Shared result work: create FILE, work NAME, status NAME, item NAME ITEM, retry NAME ITEM
+  reliquary    registry     Signed ritual packs: publish, retract, add/remove PEER, list, show, inscribe, export, import
+  rite         workflow     Multi-stage rites with gates and assumptions: rehearse, start, advance, list, show, events, falsify, assert
+  audit                     Inspect or verify the tamper-evident administrative audit log
+  operator                  Manage RBAC operator keys and roles: new, add, list, revoke
+  rbac                      Manage RBAC roles, reagent permissions, and actor bindings
+  daemon       panel        Open the daemon status panel; closing it leaves work running
+  scry         watch        Open the observer; closing it never stops work
+  await        wait         Block until a summon ends
+  banish       stop         Request graceful termination of a summon
+  revive       resume       Resume an exhausted, cancelled, or interrupted summon from its last checkpoint
+  recast                    Branch from an earlier checkpoint of an ended summon: RUN STEP
+  follow       tail         Follow a summon's live events until it ends
+  key                       Manage offline root keys and delegated familiar grants
+  demo                      Run an ephemeral Git-repo playground with a held petition and automatic cleanup
+  graveyard    history      List ended summons
+  epitaph      receipt      A run's signed epitaph: RUN, RUN reveal PART, or export FROM TO FILE
+  chain                     This core's epitaph chain: show the head, or `chain mark` to print a shareable mark
+  witness                   Witnessing: PEER to submit this chain, accept NAME key K, list, drop NAME, tsa URL
+  verify                    Check this chain, a chain mark, or an exported or revealed file
+  listen       serve-signed Accept signed requests from other devices: listen ADDRESS:PORT
+  identity     whoami       Show this core's public key and fingerprint
+  elegy        record       Read one summon's complete record
+  ledger       logs         Read one summon's chronological events
+  assay        test         Run an assay set; record a baseline or check drift
+  drill        cases        Run scripted drill cases with optional input overrides for every case; writes are simulated
+  satchel      tools        List available reagents and their tools
+  familiar     agent        Manage signing identities. Allow a familiar to call named rituals or pacts until access is withdrawn
+  peer         peers        Pinned remote cores: add NAME url URL key K, list, remove NAME
+  pact         contract     Agent-to-agent contracts: offer PEER FILE, fetch PEER, list, show P, agree/decline P, call P given k=v, accept/reject P CALL, status P CALL, history P, export P FILE, admit NAME key K, limit P k=v, end P
+  petition     approval     Review held actions and requests for standing permission. Permit or deny by ID or all
+  offering     proposal     Review proposed rituals: list, show ID (review and exact definition), accept ID, reject ID
+  glean        sample       Sample real runs of a ritual as unlabeled assay cases
+  mcp                       Serve rituals to other agents over MCP: `mcp` (stdio) or `mcp http ADDR`
+  core                      Run the core; `daemon` observes it; `core stop` ends it; `core restart` reloads it
+  help                      Show this help
+  version                   Print the version
+
+❦ CLAUSES · each has two spellings that mean the same thing
+  through M            --model M          Model override
+  at k=v ...           --set k=v ...      Runtime settings
+  given k=v ...        --arg k=v ...      Typed ritual inputs
+  reading k=PATH ...   --arg-file k=PATH ... Ritual inputs whose values are a file's text (at most 1 MiB)
+  as NAME              --name NAME        Assign a name
+  returning json       --json             Respond at acceptance as a JSON envelope
+  then return [json]   --wait [--json]    Wait for completion
+  within 5m            --timeout 5m       Bound the wait, not the work
+  from R               --from R           Open a reagent scope
+  selecting a b        --select a,b       Select tools in the open scope
+  all                  --all              Select every tool in the open scope
+  on k=v               --on k=v           Resource scope of a permission
+  on under=DIR         --under DIR        File or sight roots anywhere beneath DIR
+  into k=v             --into k=v         Destination scope of a permission
+  version N            --version N        Pin the preceding target or reagent
+  replacement          --replace          Explicitly replace the named target
+  against SET          --against SET      Assay set or drill file to run
+  recording PATH       --record PATH      Record model and tool traffic to a cassette
+  simulating           --simulate         Answer writes with what they would do, changing nothing
+  brief                --brief            Show only outcome, result, usage and child runs (always fits one reply)
+  tethered             --cancel-on-drop   With run --wait: cancel the summon if this client is killed or stops waiting
+  key K                --key K            A public key (ed25519:…) for familiar add or peer add
+  url U                --url U            A peer core's URL for peer add
+  pact P               --pact P           With familiar allow: a pact the familiar may call under
+  because TEXT         --reason TEXT      With pact decline, reject or end: the reason
+  tsa-ca F             --tsa-ca F         With verify: check RFC 3161 timestamps against this CA certificate
+  via PEER             --via PEER         With mcp: reach this pinned peer core instead of this device's
+  children RUN         --children RUN     With history: list a run's child summons, ended or not
+  recursive            --recursive        With history children: the whole tree of descendants, with requests and tokens
+  baseline             --baseline         Record the account as the baseline
+  live                 --live             Let an assay perform its writes instead of simulating them
+  replaying PATH       --replay PATH      Replay a cassette offline instead of calling models and tools
+  rehearse R           run R --dry-run    Preview without executing
+  file PATH            --file PATH        Input file for bind, soul, or inscribe
+  schema JSON          --schema JSON      Output JSON schema for bid
+  session ID           --session ID       Live summon session ID for inscribe
+  format FMT           --format FMT       Output format (json or ndjson) for audit export
+  to TASK              --task TASK        Prompt or task text for an interactive bid
+
+❦ EXAMPLE
+  summonr invoke inbox-triage given count=10 then return json within 5m
+  summonr run inbox-triage --arg count=10 --wait --json --timeout=5m
+
+Run `summonr` for the command workbench; `summonr scry` opens the observer. Closing either leaves work running.
+
+
+
+
+
+
+
+
+☉ SUMMONR
+An explicit language and runtime for invoking models as bounded capabilities.
+
+❦ COMMANDS
+  validate     compile      Check a ritual file offline and return its compiled contract
+  invoke       run          Execute a saved ritual or a ritual file
+  rehearse                  Validate and preview an invocation without executing it
+  inscribe     save         Save a ritual file (or live session) as a new versioned ritual
+  summon       session      Open an interactive summon session (or `list` / `close ID`)
+  soul         system       Set or inspect the system prompt of a live summon session
+  bind         attach       Attach a file or text binding to a live summon session
+  imbue        configure    Set model settings or essence limits on a live summon session
+  bid          ask          Send a bounded prompt turn to a live summon session
+  lethe        forget       Trim or clear conversation turns from a live summon session
+  sweep        experiment   Run a parameter sweep over models, settings, or cases
+  judge        score        Score an experiment's trials against expected outputs or a touchstone
+  weigh        rank         Rank variants in an experiment or compare two experiments
+  fence        reconcile    List or reconcile fenced external effects: list [SUMMON], apply KEY, clear KEY
+  grimoire     rituals      List saved rituals; `read NAME` shows one
+  grant        allow        Give a ritual standing permission to use selected tools within a scope until revoked
+  revoke       disallow     Withdraw matching authority
+  circle       list         List active summons
+  console      shell        Open the persistent command workbench with live status
+  job          queue        Shared result work: create FILE, work NAME, status NAME, item NAME ITEM, retry NAME ITEM
+  reliquary    registry     Signed ritual packs: publish, retract, add/remove PEER, list, show, inscribe, export, import
+  rite         workflow     Multi-stage rites with gates and assumptions: rehearse, start, advance, list, show, events, falsify, assert
+  audit                     Inspect or verify the tamper-evident administrative audit log
+  operator                  Manage RBAC operator keys and roles: new, add, list, revoke
+  rbac                      Manage RBAC roles, reagent permissions, and actor bindings
+  daemon       panel        Open the daemon status panel; closing it leaves work running
+  scry         watch        Open the observer; closing it never stops work
+  await        wait         Block until a summon ends
+  banish       stop         Request graceful termination of a summon
+  revive       resume       Resume an exhausted, cancelled, or interrupted summon from its last checkpoint
+  recast                    Branch from an earlier checkpoint of an ended summon: RUN STEP
+  follow       tail         Follow a summon's live events until it ends
+  key                       Manage offline root keys and delegated familiar grants
+  demo                      Run an ephemeral Git-repo playground with a held petition and automatic cleanup
+  graveyard    history      List ended summons
+  epitaph      receipt      A run's signed epitaph: RUN, RUN reveal PART, or export FROM TO FILE
+  chain                     This core's epitaph chain: show the head, or `chain mark` to print a shareable mark
+  witness                   Witnessing: PEER to submit this chain, accept NAME key K, list, drop NAME, tsa URL
+  verify                    Check this chain, a chain mark, or an exported or revealed file
+  listen       serve-signed Accept signed requests from other devices: listen ADDRESS:PORT
+  identity     whoami       Show this core's public key and fingerprint
+  elegy        record       Read one summon's complete record
+  ledger       logs         Read one summon's chronological events
+  assay        test         Run an assay set; record a baseline or check drift
+  drill        cases        Run scripted drill cases with optional input overrides for every case; writes are simulated
+  satchel      tools        List available reagents and their tools
+  familiar     agent        Manage signing identities. Allow a familiar to call named rituals or pacts until access is withdrawn
+  peer         peers        Pinned remote cores: add NAME url URL key K, list, remove NAME
+  pact         contract     Agent-to-agent contracts: offer PEER FILE, fetch PEER, list, show P, agree/decline P, call P given k=v, accept/reject P CALL, status P CALL, history P, export P FILE, admit NAME key K, limit P k=v, end P
+  petition     approval     Review held actions and requests for standing permission. Permit or deny by ID or all
+  offering     proposal     Review proposed rituals: list, show ID (review and exact definition), accept ID, reject ID
+  glean        sample       Sample real runs of a ritual as unlabeled assay cases
+  mcp                       Serve rituals to other agents over MCP: `mcp` (stdio) or `mcp http ADDR`
+  core                      Run the core; `daemon` observes it; `core stop` ends it; `core restart` reloads it
+  help                      Show this help
+  version                   Print the version
+
+❦ CLAUSES · each has two spellings that mean the same thing
+  through M            --model M          Model override
+  at k=v ...           --set k=v ...      Runtime settings
+  given k=v ...        --arg k=v ...      Typed ritual inputs
+  reading k=PATH ...   --arg-file k=PATH ... Ritual inputs whose values are a file's text (at most 1 MiB)
+  as NAME              --name NAME        Assign a name
+  returning json       --json             Respond at acceptance as a JSON envelope
+  then return [json]   --wait [--json]    Wait for completion
+  within 5m            --timeout 5m       Bound the wait, not the work
+  from R               --from R           Open a reagent scope
+  selecting a b        --select a,b       Select tools in the open scope
+  all                  --all              Select every tool in the open scope
+  on k=v               --on k=v           Resource scope of a permission
+  on under=DIR         --under DIR        File or sight roots anywhere beneath DIR
+  into k=v             --into k=v         Destination scope of a permission
+  version N            --version N        Pin the preceding target or reagent
+  replacement          --replace          Explicitly replace the named target
+  against SET          --against SET      Assay set or drill file to run
+  recording PATH       --record PATH      Record model and tool traffic to a cassette
+  simulating           --simulate         Answer writes with what they would do, changing nothing
+  brief                --brief            Show only outcome, result, usage and child runs (always fits one reply)
+  tethered             --cancel-on-drop   With run --wait: cancel the summon if this client is killed or stops waiting
+  key K                --key K            A public key (ed25519:…) for familiar add or peer add
+  url U                --url U            A peer core's URL for peer add
+  pact P               --pact P           With familiar allow: a pact the familiar may call under
+  because TEXT         --reason TEXT      With pact decline, reject or end: the reason
+  tsa-ca F             --tsa-ca F         With verify: check RFC 3161 timestamps against this CA certificate
+  via PEER             --via PEER         With mcp: reach this pinned peer core instead of this device's
+  children RUN         --children RUN     With history: list a run's child summons, ended or not
+  recursive            --recursive        With history children: the whole tree of descendants, with requests and tokens
+  baseline             --baseline         Record the account as the baseline
+  live                 --live             Let an assay perform its writes instead of simulating them
+  replaying PATH       --replay PATH      Replay a cassette offline instead of calling models and tools
+  rehearse R           run R --dry-run    Preview without executing
+  file PATH            --file PATH        Input file for bind, soul, or inscribe
+  schema JSON          --schema JSON      Output JSON schema for bid
+  session ID           --session ID       Live summon session ID for inscribe
+  format FMT           --format FMT       Output format (json or ndjson) for audit export
+  to TASK              --task TASK        Prompt or task text for an interactive bid
+
+❦ EXAMPLE
+  summonr invoke inbox-triage given count=10 then return json within 5m
+  summonr run inbox-triage --arg count=10 --wait --json --timeout=5m
+
+Run `summonr` for the command workbench; `summonr scry` opens the observer. Closing either leaves work running.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+☉ SUMMONR
+An explicit language and runtime for invoking models as bounded capabilities.
+
+❦ COMMANDS
+  validate     compile      Check a ritual file offline and return its compiled contract
+  invoke       run          Execute a saved ritual or a ritual file
+  rehearse                  Validate and preview an invocation without executing it
+  inscribe     save         Save a ritual file (or live session) as a new versioned ritual
+  summon       session      Open an interactive summon session (or `list` / `close ID`)
+  soul         system       Set or inspect the system prompt of a live summon session
+  bind         attach       Attach a file or text binding to a live summon session
+  imbue        configure    Set model settings or essence limits on a live summon session
+  bid          ask          Send a bounded prompt turn to a live summon session
+  lethe        forget       Trim or clear conversation turns from a live summon session
+  sweep        experiment   Run a parameter sweep over models, settings, or cases
+  judge        score        Score an experiment's trials against expected outputs or a touchstone
+  weigh        rank         Rank variants in an experiment or compare two experiments
+  fence        reconcile    List or reconcile fenced external effects: list [SUMMON], apply KEY, clear KEY
+  grimoire     rituals      List saved rituals; `read NAME` shows one
+  grant        allow        Give a ritual standing permission to use selected tools within a scope until revoked
+  revoke       disallow     Withdraw matching authority
+  circle       list         List active summons
+  console      shell        Open the persistent command workbench with live status
+  job          queue        Shared result work: create FILE, work NAME, status NAME, item NAME ITEM, retry NAME ITEM
+  reliquary    registry     Signed ritual packs: publish, retract, add/remove PEER, list, show, inscribe, export, import
+  rite         workflow     Multi-stage rites with gates and assumptions: rehearse, start, advance, list, show, events, falsify, assert
+  audit                     Inspect or verify the tamper-evident administrative audit log
+  operator                  Manage RBAC operator keys and roles: new, add, list, revoke
+  rbac                      Manage RBAC roles, reagent permissions, and actor bindings
+  daemon       panel        Open the daemon status panel; closing it leaves work running
+  scry         watch        Open the observer; closing it never stops work
+  await        wait         Block until a summon ends
+  banish       stop         Request graceful termination of a summon
+  revive       resume       Resume an exhausted, cancelled, or interrupted summon from its last checkpoint
+  recast                    Branch from an earlier checkpoint of an ended summon: RUN STEP
+  follow       tail         Follow a summon's live events until it ends
+  key                       Manage offline root keys and delegated familiar grants
+  demo                      Run an ephemeral Git-repo playground with a held petition and automatic cleanup
+  graveyard    history      List ended summons
+  epitaph      receipt      A run's signed epitaph: RUN, RUN reveal PART, or export FROM TO FILE
+  chain                     This core's epitaph chain: show the head, or `chain mark` to print a shareable mark
+  witness                   Witnessing: PEER to submit this chain, accept NAME key K, list, drop NAME, tsa URL
+  verify                    Check this chain, a chain mark, or an exported or revealed file
+  listen       serve-signed Accept signed requests from other devices: listen ADDRESS:PORT
+  identity     whoami       Show this core's public key and fingerprint
+  elegy        record       Read one summon's complete record
+  ledger       logs         Read one summon's chronological events
+  assay        test         Run an assay set; record a baseline or check drift
+  drill        cases        Run scripted drill cases with optional input overrides for every case; writes are simulated
+  satchel      tools        List available reagents and their tools
+  familiar     agent        Manage signing identities. Allow a familiar to call named rituals or pacts until access is withdrawn
+  peer         peers        Pinned remote cores: add NAME url URL key K, list, remove NAME
+  pact         contract     Agent-to-agent contracts: offer PEER FILE, fetch PEER, list, show P, agree/decline P, call P given k=v, accept/reject P CALL, status P CALL, history P, export P FILE, admit NAME key K, limit P k=v, end P
+  petition     approval     Review held actions and requests for standing permission. Permit or deny by ID or all
+  offering     proposal     Review proposed rituals: list, show ID (review and exact definition), accept ID, reject ID
+  glean        sample       Sample real runs of a ritual as unlabeled assay cases
+  mcp                       Serve rituals to other agents over MCP: `mcp` (stdio) or `mcp http ADDR`
+  core                      Run the core; `daemon` observes it; `core stop` ends it; `core restart` reloads it
+  help                      Show this help
+  version                   Print the version
+
+❦ CLAUSES · each has two spellings that mean the same thing
+  through M            --model M          Model override
+  at k=v ...           --set k=v ...      Runtime settings
+  given k=v ...        --arg k=v ...      Typed ritual inputs
+  reading k=PATH ...   --arg-file k=PATH ... Ritual inputs whose values are a file's text (at most 1 MiB)
+  as NAME              --name NAME        Assign a name
+  returning json       --json             Respond at acceptance as a JSON envelope
+  then return [json]   --wait [--json]    Wait for completion
+  within 5m            --timeout 5m       Bound the wait, not the work
+  from R               --from R           Open a reagent scope
+  selecting a b        --select a,b       Select tools in the open scope
+  all                  --all              Select every tool in the open scope
+  on k=v               --on k=v           Resource scope of a permission
+  on under=DIR         --under DIR        File or sight roots anywhere beneath DIR
+  into k=v             --into k=v         Destination scope of a permission
+  version N            --version N        Pin the preceding target or reagent
+  replacement          --replace          Explicitly replace the named target
+  against SET          --against SET      Assay set or drill file to run
+  recording PATH       --record PATH      Record model and tool traffic to a cassette
+  simulating           --simulate         Answer writes with what they would do, changing nothing
+  brief                --brief            Show only outcome, result, usage and child runs (always fits one reply)
+  tethered             --cancel-on-drop   With run --wait: cancel the summon if this client is killed or stops waiting
+  key K                --key K            A public key (ed25519:…) for familiar add or peer add
+  url U                --url U            A peer core's URL for peer add
+  pact P               --pact P           With familiar allow: a pact the familiar may call under
+  because TEXT         --reason TEXT      With pact decline, reject or end: the reason
+  tsa-ca F             --tsa-ca F         With verify: check RFC 3161 timestamps against this CA certificate
+  via PEER             --via PEER         With mcp: reach this pinned peer core instead of this device's
+  children RUN         --children RUN     With history: list a run's child summons, ended or not
+  recursive            --recursive        With history children: the whole tree of descendants, with requests and tokens
+  baseline             --baseline         Record the account as the baseline
+  live                 --live             Let an assay perform its writes instead of simulating them
+  replaying PATH       --replay PATH      Replay a cassette offline instead of calling models and tools
+  rehearse R           run R --dry-run    Preview without executing
+  file PATH            --file PATH        Input file for bind, soul, or inscribe
+  schema JSON          --schema JSON      Output JSON schema for bid
+  session ID           --session ID       Live summon session ID for inscribe
+  format FMT           --format FMT       Output format (json or ndjson) for audit export
+  to TASK              --task TASK        Prompt or task text for an interactive bid
+
+❦ EXAMPLE
+  summonr invoke inbox-triage given count=10 then return json within 5m
+  summonr run inbox-triage --arg count=10 --wait --json --timeout=5m
+
+Run `summonr` for the command workbench; `summonr scry` opens the observer. Closing either leaves work running.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
