@@ -29,7 +29,7 @@ steps:
     arguments: {text: "${steps.answer.output.answer}", separator: " "}
   - id: first
     operation: data.get
-    arguments: {value: "${steps.words.output}", path: "0"}
+    arguments: {value: "${steps.words.output}", path: "/0"}
 return:
   answer: "${steps.first.output}"
   raw: "${steps.answer.output.answer}"
