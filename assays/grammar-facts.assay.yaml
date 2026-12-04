@@ -1,0 +1,215 @@
+assay_set: grammar-facts-v3
+# generated from grammar.rs sha256 6f6ae90c531112374aae09b72f327f0314f9628cc8fd9c79f6269e9622bc4499
+min_cases: 50
+tolerances: {accuracy_drop: 0.05, abstention_rise: 0.10}
+cases:
+- {"id": "verb-plain:validate", "inputs": {"question": "What is the plain spelling of the command keyword `validate`?"}, "expect": {"answer": "compile"}}
+- {"id": "verb-keyword:compile", "inputs": {"question": "Which command keyword has the plain spelling `compile`?"}, "expect": {"answer": "validate"}}
+- {"id": "verb-target:validate", "inputs": {"question": "Does the command `validate` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:invoke", "inputs": {"question": "What is the plain spelling of the command keyword `invoke`?"}, "expect": {"answer": "run"}}
+- {"id": "verb-keyword:run", "inputs": {"question": "Which command keyword has the plain spelling `run`?"}, "expect": {"answer": "invoke"}}
+- {"id": "verb-target:invoke", "inputs": {"question": "Does the command `invoke` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-target:rehearse", "inputs": {"question": "Does the command `rehearse` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:inscribe", "inputs": {"question": "What is the plain spelling of the command keyword `inscribe`?"}, "expect": {"answer": "save"}}
+- {"id": "verb-keyword:save", "inputs": {"question": "Which command keyword has the plain spelling `save`?"}, "expect": {"answer": "inscribe"}}
+- {"id": "verb-target:inscribe", "inputs": {"question": "Does the command `inscribe` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:summon", "inputs": {"question": "What is the plain spelling of the command keyword `summon`?"}, "expect": {"answer": "session"}}
+- {"id": "verb-keyword:session", "inputs": {"question": "Which command keyword has the plain spelling `session`?"}, "expect": {"answer": "summon"}}
+- {"id": "verb-target:summon", "inputs": {"question": "Does the command `summon` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:soul", "inputs": {"question": "What is the plain spelling of the command keyword `soul`?"}, "expect": {"answer": "system"}}
+- {"id": "verb-keyword:system", "inputs": {"question": "Which command keyword has the plain spelling `system`?"}, "expect": {"answer": "soul"}}
+- {"id": "verb-target:soul", "inputs": {"question": "Does the command `soul` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:bind", "inputs": {"question": "What is the plain spelling of the command keyword `bind`?"}, "expect": {"answer": "attach"}}
+- {"id": "verb-keyword:attach", "inputs": {"question": "Which command keyword has the plain spelling `attach`?"}, "expect": {"answer": "bind"}}
+- {"id": "verb-target:bind", "inputs": {"question": "Does the command `bind` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:imbue", "inputs": {"question": "What is the plain spelling of the command keyword `imbue`?"}, "expect": {"answer": "configure"}}
+- {"id": "verb-keyword:configure", "inputs": {"question": "Which command keyword has the plain spelling `configure`?"}, "expect": {"answer": "imbue"}}
+- {"id": "verb-target:imbue", "inputs": {"question": "Does the command `imbue` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:bid", "inputs": {"question": "What is the plain spelling of the command keyword `bid`?"}, "expect": {"answer": "ask"}}
+- {"id": "verb-keyword:ask", "inputs": {"question": "Which command keyword has the plain spelling `ask`?"}, "expect": {"answer": "bid"}}
+- {"id": "verb-target:bid", "inputs": {"question": "Does the command `bid` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:lethe", "inputs": {"question": "What is the plain spelling of the command keyword `lethe`?"}, "expect": {"answer": "forget"}}
+- {"id": "verb-keyword:forget", "inputs": {"question": "Which command keyword has the plain spelling `forget`?"}, "expect": {"answer": "lethe"}}
+- {"id": "verb-target:lethe", "inputs": {"question": "Does the command `lethe` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:sweep", "inputs": {"question": "What is the plain spelling of the command keyword `sweep`?"}, "expect": {"answer": "experiment"}}
+- {"id": "verb-keyword:experiment", "inputs": {"question": "Which command keyword has the plain spelling `experiment`?"}, "expect": {"answer": "sweep"}}
+- {"id": "verb-target:sweep", "inputs": {"question": "Does the command `sweep` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:judge", "inputs": {"question": "What is the plain spelling of the command keyword `judge`?"}, "expect": {"answer": "score"}}
+- {"id": "verb-keyword:score", "inputs": {"question": "Which command keyword has the plain spelling `score`?"}, "expect": {"answer": "judge"}}
+- {"id": "verb-target:judge", "inputs": {"question": "Does the command `judge` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:weigh", "inputs": {"question": "What is the plain spelling of the command keyword `weigh`?"}, "expect": {"answer": "rank"}}
+- {"id": "verb-keyword:rank", "inputs": {"question": "Which command keyword has the plain spelling `rank`?"}, "expect": {"answer": "weigh"}}
+- {"id": "verb-target:weigh", "inputs": {"question": "Does the command `weigh` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:fence", "inputs": {"question": "What is the plain spelling of the command keyword `fence`?"}, "expect": {"answer": "reconcile"}}
+- {"id": "verb-keyword:reconcile", "inputs": {"question": "Which command keyword has the plain spelling `reconcile`?"}, "expect": {"answer": "fence"}}
+- {"id": "verb-target:fence", "inputs": {"question": "Does the command `fence` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:grimoire", "inputs": {"question": "What is the plain spelling of the command keyword `grimoire`?"}, "expect": {"answer": "rituals"}}
+- {"id": "verb-keyword:rituals", "inputs": {"question": "Which command keyword has the plain spelling `rituals`?"}, "expect": {"answer": "grimoire"}}
+- {"id": "verb-target:grimoire", "inputs": {"question": "Does the command `grimoire` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:grant", "inputs": {"question": "What is the plain spelling of the command keyword `grant`?"}, "expect": {"answer": "allow"}}
+- {"id": "verb-keyword:allow", "inputs": {"question": "Which command keyword has the plain spelling `allow`?"}, "expect": {"answer": "grant"}}
+- {"id": "verb-target:grant", "inputs": {"question": "Does the command `grant` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:revoke", "inputs": {"question": "What is the plain spelling of the command keyword `revoke`?"}, "expect": {"answer": "disallow"}}
+- {"id": "verb-keyword:disallow", "inputs": {"question": "Which command keyword has the plain spelling `disallow`?"}, "expect": {"answer": "revoke"}}
+- {"id": "verb-target:revoke", "inputs": {"question": "Does the command `revoke` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:circle", "inputs": {"question": "What is the plain spelling of the command keyword `circle`?"}, "expect": {"answer": "list"}}
+- {"id": "verb-keyword:list", "inputs": {"question": "Which command keyword has the plain spelling `list`?"}, "expect": {"answer": "circle"}}
+- {"id": "verb-target:circle", "inputs": {"question": "Does the command `circle` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:console", "inputs": {"question": "What is the plain spelling of the command keyword `console`?"}, "expect": {"answer": "shell"}}
+- {"id": "verb-keyword:shell", "inputs": {"question": "Which command keyword has the plain spelling `shell`?"}, "expect": {"answer": "console"}}
+- {"id": "verb-target:console", "inputs": {"question": "Does the command `console` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:job", "inputs": {"question": "What is the plain spelling of the command keyword `job`?"}, "expect": {"answer": "queue"}}
+- {"id": "verb-keyword:queue", "inputs": {"question": "Which command keyword has the plain spelling `queue`?"}, "expect": {"answer": "job"}}
+- {"id": "verb-target:job", "inputs": {"question": "Does the command `job` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:reliquary", "inputs": {"question": "What is the plain spelling of the command keyword `reliquary`?"}, "expect": {"answer": "registry"}}
+- {"id": "verb-keyword:registry", "inputs": {"question": "Which command keyword has the plain spelling `registry`?"}, "expect": {"answer": "reliquary"}}
+- {"id": "verb-target:reliquary", "inputs": {"question": "Does the command `reliquary` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:rite", "inputs": {"question": "What is the plain spelling of the command keyword `rite`?"}, "expect": {"answer": "workflow"}}
+- {"id": "verb-keyword:workflow", "inputs": {"question": "Which command keyword has the plain spelling `workflow`?"}, "expect": {"answer": "rite"}}
+- {"id": "verb-target:rite", "inputs": {"question": "Does the command `rite` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-target:audit", "inputs": {"question": "Does the command `audit` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-target:operator", "inputs": {"question": "Does the command `operator` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-target:rbac", "inputs": {"question": "Does the command `rbac` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:daemon", "inputs": {"question": "What is the plain spelling of the command keyword `daemon`?"}, "expect": {"answer": "panel"}}
+- {"id": "verb-keyword:panel", "inputs": {"question": "Which command keyword has the plain spelling `panel`?"}, "expect": {"answer": "daemon"}}
+- {"id": "verb-target:daemon", "inputs": {"question": "Does the command `daemon` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:scry", "inputs": {"question": "What is the plain spelling of the command keyword `scry`?"}, "expect": {"answer": "watch"}}
+- {"id": "verb-keyword:watch", "inputs": {"question": "Which command keyword has the plain spelling `watch`?"}, "expect": {"answer": "scry"}}
+- {"id": "verb-target:scry", "inputs": {"question": "Does the command `scry` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:await", "inputs": {"question": "What is the plain spelling of the command keyword `await`?"}, "expect": {"answer": "wait"}}
+- {"id": "verb-keyword:wait", "inputs": {"question": "Which command keyword has the plain spelling `wait`?"}, "expect": {"answer": "await"}}
+- {"id": "verb-target:await", "inputs": {"question": "Does the command `await` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:banish", "inputs": {"question": "What is the plain spelling of the command keyword `banish`?"}, "expect": {"answer": "stop"}}
+- {"id": "verb-keyword:stop", "inputs": {"question": "Which command keyword has the plain spelling `stop`?"}, "expect": {"answer": "banish"}}
+- {"id": "verb-target:banish", "inputs": {"question": "Does the command `banish` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:revive", "inputs": {"question": "What is the plain spelling of the command keyword `revive`?"}, "expect": {"answer": "resume"}}
+- {"id": "verb-keyword:resume", "inputs": {"question": "Which command keyword has the plain spelling `resume`?"}, "expect": {"answer": "revive"}}
+- {"id": "verb-target:revive", "inputs": {"question": "Does the command `revive` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-target:recast", "inputs": {"question": "Does the command `recast` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:follow", "inputs": {"question": "What is the plain spelling of the command keyword `follow`?"}, "expect": {"answer": "tail"}}
+- {"id": "verb-keyword:tail", "inputs": {"question": "Which command keyword has the plain spelling `tail`?"}, "expect": {"answer": "follow"}}
+- {"id": "verb-target:follow", "inputs": {"question": "Does the command `follow` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-target:key", "inputs": {"question": "Does the command `key` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-target:demo", "inputs": {"question": "Does the command `demo` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:graveyard", "inputs": {"question": "What is the plain spelling of the command keyword `graveyard`?"}, "expect": {"answer": "history"}}
+- {"id": "verb-keyword:history", "inputs": {"question": "Which command keyword has the plain spelling `history`?"}, "expect": {"answer": "graveyard"}}
+- {"id": "verb-target:graveyard", "inputs": {"question": "Does the command `graveyard` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:epitaph", "inputs": {"question": "What is the plain spelling of the command keyword `epitaph`?"}, "expect": {"answer": "receipt"}}
+- {"id": "verb-keyword:receipt", "inputs": {"question": "Which command keyword has the plain spelling `receipt`?"}, "expect": {"answer": "epitaph"}}
+- {"id": "verb-target:epitaph", "inputs": {"question": "Does the command `epitaph` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-target:chain", "inputs": {"question": "Does the command `chain` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-target:witness", "inputs": {"question": "Does the command `witness` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-target:verify", "inputs": {"question": "Does the command `verify` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:listen", "inputs": {"question": "What is the plain spelling of the command keyword `listen`?"}, "expect": {"answer": "serve-signed"}}
+- {"id": "verb-keyword:serve-signed", "inputs": {"question": "Which command keyword has the plain spelling `serve-signed`?"}, "expect": {"answer": "listen"}}
+- {"id": "verb-target:listen", "inputs": {"question": "Does the command `listen` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:identity", "inputs": {"question": "What is the plain spelling of the command keyword `identity`?"}, "expect": {"answer": "whoami"}}
+- {"id": "verb-keyword:whoami", "inputs": {"question": "Which command keyword has the plain spelling `whoami`?"}, "expect": {"answer": "identity"}}
+- {"id": "verb-target:identity", "inputs": {"question": "Does the command `identity` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:elegy", "inputs": {"question": "What is the plain spelling of the command keyword `elegy`?"}, "expect": {"answer": "record"}}
+- {"id": "verb-keyword:record", "inputs": {"question": "Which command keyword has the plain spelling `record`?"}, "expect": {"answer": "elegy"}}
+- {"id": "verb-target:elegy", "inputs": {"question": "Does the command `elegy` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:ledger", "inputs": {"question": "What is the plain spelling of the command keyword `ledger`?"}, "expect": {"answer": "logs"}}
+- {"id": "verb-keyword:logs", "inputs": {"question": "Which command keyword has the plain spelling `logs`?"}, "expect": {"answer": "ledger"}}
+- {"id": "verb-target:ledger", "inputs": {"question": "Does the command `ledger` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:assay", "inputs": {"question": "What is the plain spelling of the command keyword `assay`?"}, "expect": {"answer": "test"}}
+- {"id": "verb-keyword:test", "inputs": {"question": "Which command keyword has the plain spelling `test`?"}, "expect": {"answer": "assay"}}
+- {"id": "verb-target:assay", "inputs": {"question": "Does the command `assay` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:drill", "inputs": {"question": "What is the plain spelling of the command keyword `drill`?"}, "expect": {"answer": "cases"}}
+- {"id": "verb-keyword:cases", "inputs": {"question": "Which command keyword has the plain spelling `cases`?"}, "expect": {"answer": "drill"}}
+- {"id": "verb-target:drill", "inputs": {"question": "Does the command `drill` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-plain:satchel", "inputs": {"question": "What is the plain spelling of the command keyword `satchel`?"}, "expect": {"answer": "tools"}}
+- {"id": "verb-keyword:tools", "inputs": {"question": "Which command keyword has the plain spelling `tools`?"}, "expect": {"answer": "satchel"}}
+- {"id": "verb-target:satchel", "inputs": {"question": "Does the command `satchel` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:familiar", "inputs": {"question": "What is the plain spelling of the command keyword `familiar`?"}, "expect": {"answer": "agent"}}
+- {"id": "verb-keyword:agent", "inputs": {"question": "Which command keyword has the plain spelling `agent`?"}, "expect": {"answer": "familiar"}}
+- {"id": "verb-target:familiar", "inputs": {"question": "Does the command `familiar` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:peer", "inputs": {"question": "What is the plain spelling of the command keyword `peer`?"}, "expect": {"answer": "peers"}}
+- {"id": "verb-keyword:peers", "inputs": {"question": "Which command keyword has the plain spelling `peers`?"}, "expect": {"answer": "peer"}}
+- {"id": "verb-target:peer", "inputs": {"question": "Does the command `peer` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:pact", "inputs": {"question": "What is the plain spelling of the command keyword `pact`?"}, "expect": {"answer": "contract"}}
+- {"id": "verb-keyword:contract", "inputs": {"question": "Which command keyword has the plain spelling `contract`?"}, "expect": {"answer": "pact"}}
+- {"id": "verb-target:pact", "inputs": {"question": "Does the command `pact` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:petition", "inputs": {"question": "What is the plain spelling of the command keyword `petition`?"}, "expect": {"answer": "approval"}}
+- {"id": "verb-keyword:approval", "inputs": {"question": "Which command keyword has the plain spelling `approval`?"}, "expect": {"answer": "petition"}}
+- {"id": "verb-target:petition", "inputs": {"question": "Does the command `petition` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:offering", "inputs": {"question": "What is the plain spelling of the command keyword `offering`?"}, "expect": {"answer": "proposal"}}
+- {"id": "verb-keyword:proposal", "inputs": {"question": "Which command keyword has the plain spelling `proposal`?"}, "expect": {"answer": "offering"}}
+- {"id": "verb-target:offering", "inputs": {"question": "Does the command `offering` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-plain:glean", "inputs": {"question": "What is the plain spelling of the command keyword `glean`?"}, "expect": {"answer": "sample"}}
+- {"id": "verb-keyword:sample", "inputs": {"question": "Which command keyword has the plain spelling `sample`?"}, "expect": {"answer": "glean"}}
+- {"id": "verb-target:glean", "inputs": {"question": "Does the command `glean` take a positional target? Answer yes or no."}, "expect": {"answer": "yes"}}
+- {"id": "verb-target:mcp", "inputs": {"question": "Does the command `mcp` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-target:core", "inputs": {"question": "Does the command `core` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-target:help", "inputs": {"question": "Does the command `help` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "verb-target:version", "inputs": {"question": "Does the command `version` take a positional target? Answer yes or no."}, "expect": {"answer": "no"}}
+- {"id": "clause-flag:against", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `against`? Give the flag only."}, "expect": {"answer": "--against"}}
+- {"id": "clause-keyword:--against", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--against`? Give the keyword only."}, "expect": {"answer": "against"}}
+- {"id": "clause-flag:all", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `all`? Give the flag only."}, "expect": {"answer": "--all"}}
+- {"id": "clause-keyword:--all", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--all`? Give the keyword only."}, "expect": {"answer": "all"}}
+- {"id": "clause-flag:as", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `as`? Give the flag only."}, "expect": {"answer": "--name"}}
+- {"id": "clause-keyword:--name", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--name`? Give the keyword only."}, "expect": {"answer": "as"}}
+- {"id": "clause-flag:at", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `at`? Give the flag only."}, "expect": {"answer": "--set"}}
+- {"id": "clause-keyword:--set", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--set`? Give the keyword only."}, "expect": {"answer": "at"}}
+- {"id": "clause-flag:baseline", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `baseline`? Give the flag only."}, "expect": {"answer": "--baseline"}}
+- {"id": "clause-keyword:--baseline", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--baseline`? Give the keyword only."}, "expect": {"answer": "baseline"}}
+- {"id": "clause-flag:because", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `because`? Give the flag only."}, "expect": {"answer": "--reason"}}
+- {"id": "clause-keyword:--reason", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--reason`? Give the keyword only."}, "expect": {"answer": "because"}}
+- {"id": "clause-flag:brief", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `brief`? Give the flag only."}, "expect": {"answer": "--brief"}}
+- {"id": "clause-keyword:--brief", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--brief`? Give the keyword only."}, "expect": {"answer": "brief"}}
+- {"id": "clause-flag:children", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `children`? Give the flag only."}, "expect": {"answer": "--children"}}
+- {"id": "clause-keyword:--children", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--children`? Give the keyword only."}, "expect": {"answer": "children"}}
+- {"id": "clause-flag:file", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `file`? Give the flag only."}, "expect": {"answer": "--file"}}
+- {"id": "clause-keyword:--file", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--file`? Give the keyword only."}, "expect": {"answer": "file"}}
+- {"id": "clause-flag:format", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `format`? Give the flag only."}, "expect": {"answer": "--format"}}
+- {"id": "clause-keyword:--format", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--format`? Give the keyword only."}, "expect": {"answer": "format"}}
+- {"id": "clause-flag:from", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `from`? Give the flag only."}, "expect": {"answer": "--from"}}
+- {"id": "clause-keyword:--from", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--from`? Give the keyword only."}, "expect": {"answer": "from"}}
+- {"id": "clause-flag:given", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `given`? Give the flag only."}, "expect": {"answer": "--arg"}}
+- {"id": "clause-keyword:--arg", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--arg`? Give the keyword only."}, "expect": {"answer": "given"}}
+- {"id": "clause-flag:into", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `into`? Give the flag only."}, "expect": {"answer": "--into"}}
+- {"id": "clause-keyword:--into", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--into`? Give the keyword only."}, "expect": {"answer": "into"}}
+- {"id": "clause-flag:key", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `key`? Give the flag only."}, "expect": {"answer": "--key"}}
+- {"id": "clause-keyword:--key", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--key`? Give the keyword only."}, "expect": {"answer": "key"}}
+- {"id": "clause-flag:live", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `live`? Give the flag only."}, "expect": {"answer": "--live"}}
+- {"id": "clause-keyword:--live", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--live`? Give the keyword only."}, "expect": {"answer": "live"}}
+- {"id": "clause-flag:pact", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `pact`? Give the flag only."}, "expect": {"answer": "--pact"}}
+- {"id": "clause-keyword:--pact", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--pact`? Give the keyword only."}, "expect": {"answer": "pact"}}
+- {"id": "clause-flag:reading", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `reading`? Give the flag only."}, "expect": {"answer": "--arg-file"}}
+- {"id": "clause-keyword:--arg-file", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--arg-file`? Give the keyword only."}, "expect": {"answer": "reading"}}
+- {"id": "clause-flag:recording", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `recording`? Give the flag only."}, "expect": {"answer": "--record"}}
+- {"id": "clause-keyword:--record", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--record`? Give the keyword only."}, "expect": {"answer": "recording"}}
+- {"id": "clause-flag:recursive", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `recursive`? Give the flag only."}, "expect": {"answer": "--recursive"}}
+- {"id": "clause-keyword:--recursive", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--recursive`? Give the keyword only."}, "expect": {"answer": "recursive"}}
+- {"id": "clause-flag:replacement", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `replacement`? Give the flag only."}, "expect": {"answer": "--replace"}}
+- {"id": "clause-keyword:--replace", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--replace`? Give the keyword only."}, "expect": {"answer": "replacement"}}
+- {"id": "clause-flag:replaying", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `replaying`? Give the flag only."}, "expect": {"answer": "--replay"}}
+- {"id": "clause-keyword:--replay", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--replay`? Give the keyword only."}, "expect": {"answer": "replaying"}}
+- {"id": "clause-flag:returning", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `returning`? Give the flag only."}, "expect": {"answer": "--json"}}
+- {"id": "clause-keyword:--json", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--json`? Give the keyword only."}, "expect": {"answer": "returning"}}
+- {"id": "clause-flag:schema", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `schema`? Give the flag only."}, "expect": {"answer": "--schema"}}
+- {"id": "clause-keyword:--schema", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--schema`? Give the keyword only."}, "expect": {"answer": "schema"}}
+- {"id": "clause-flag:selecting", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `selecting`? Give the flag only."}, "expect": {"answer": "--select"}}
+- {"id": "clause-keyword:--select", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--select`? Give the keyword only."}, "expect": {"answer": "selecting"}}
+- {"id": "clause-flag:session", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `session`? Give the flag only."}, "expect": {"answer": "--session"}}
+- {"id": "clause-keyword:--session", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--session`? Give the keyword only."}, "expect": {"answer": "session"}}
+- {"id": "clause-flag:simulating", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `simulating`? Give the flag only."}, "expect": {"answer": "--simulate"}}
+- {"id": "clause-keyword:--simulate", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--simulate`? Give the keyword only."}, "expect": {"answer": "simulating"}}
+- {"id": "clause-flag:tethered", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `tethered`? Give the flag only."}, "expect": {"answer": "--cancel-on-drop"}}
+- {"id": "clause-keyword:--cancel-on-drop", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--cancel-on-drop`? Give the keyword only."}, "expect": {"answer": "tethered"}}
+- {"id": "clause-flag:then", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `then`? Give the flag only."}, "expect": {"answer": "--wait"}}
+- {"id": "clause-keyword:--wait", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--wait`? Give the keyword only."}, "expect": {"answer": "then"}}
+- {"id": "clause-flag:through", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `through`? Give the flag only."}, "expect": {"answer": "--model"}}
+- {"id": "clause-keyword:--model", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--model`? Give the keyword only."}, "expect": {"answer": "through"}}
+- {"id": "clause-flag:to", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `to`? Give the flag only."}, "expect": {"answer": "--task"}}
+- {"id": "clause-keyword:--task", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--task`? Give the keyword only."}, "expect": {"answer": "to"}}
+- {"id": "clause-flag:tsa-ca", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `tsa-ca`? Give the flag only."}, "expect": {"answer": "--tsa-ca"}}
+- {"id": "clause-keyword:--tsa-ca", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--tsa-ca`? Give the keyword only."}, "expect": {"answer": "tsa-ca"}}
+- {"id": "clause-flag:url", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `url`? Give the flag only."}, "expect": {"answer": "--url"}}
+- {"id": "clause-keyword:--url", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--url`? Give the keyword only."}, "expect": {"answer": "url"}}
+- {"id": "clause-flag:version", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `version`? Give the flag only."}, "expect": {"answer": "--version"}}
+- {"id": "clause-keyword:--version", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--version`? Give the keyword only."}, "expect": {"answer": "version"}}
+- {"id": "clause-flag:via", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `via`? Give the flag only."}, "expect": {"answer": "--via"}}
+- {"id": "clause-keyword:--via", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--via`? Give the keyword only."}, "expect": {"answer": "via"}}
+- {"id": "clause-flag:within", "inputs": {"question": "Which flag (for example --name) is the flag spelling of the clause keyword `within`? Give the flag only."}, "expect": {"answer": "--timeout"}}
+- {"id": "clause-keyword:--timeout", "inputs": {"question": "Which clause keyword is the keyword spelling of the flag `--timeout`? Give the keyword only."}, "expect": {"answer": "within"}}

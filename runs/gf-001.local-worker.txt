@@ -1,0 +1,33 @@
+ Put your answer on the lines between a standalone HERD-ANSWER gf-001 line and a standalone HERD-END gf-001 line, then end with one final standalone line of the form HERD-REPORT gf-001: <one-line
+ claim>.
+
+
+
+ read src/grammar.rs
+
+ //! The terminal grammar. Every clause has a keyword spelling and a flag
+ //! spelling; both parse to the same `Op`. Nothing downstream of this module
+ //! knows which spelling was typed.
+
+ use serde::Serialize;
+ use std::collections::BTreeMap;
+
+ #[derive(Debug, Clone, Default, PartialEq, Serialize)]
+ pub struct ReagentScope {
+     pub reagent: String,
+ ... (1465 more lines, ctrl+o to expand)
+ [Truncated: 1473 lines shown (50.0KB limit)]
+
+
+ HERD-ANSWER gf-001
+ Q1: rank
+ Q2: given
+ Q3: rehearse
+ Q4: children
+ Q5: attach
+ Q6: no
+ Q7: yes
+ Q8: yes
+ Q9: children
+ Q10: tools
+ HERD-END gf-001

@@ -1,0 +1,28 @@
+# Summonr lab data
+
+Labeled cases for Summonr's laboratory, assays and benchmarks. Kept outside the
+Summonr repository so collection never touches the launch branch.
+
+Rule: a label comes from code (a generator or touchstone), a hidden key written by
+someone other than the model under test, or a reviewed real run. A model's answer
+is never its own label.
+
+- `generators/`  deterministic case generators; each pins the source file's sha256
+- `cases/`       labeled cases, JSONL: {id, family, question, answer, source, source_sha256}
+- `batches/`     herd answer tasks built from cases (prompt text + hidden key)
+- `runs/`        results: who answered what, verdict, per-case correctness
+
+## Data cards
+
+| File | Cases | Labels from | Caveats |
+| --- | --- | --- | --- |
+| `cases/grammar-facts.jsonl` (generator v3) | 212 | computed from `src/grammar.rs` (sha256 pinned) | v1 labels kept argument placeholders; v2 had keywords with two flags. Both fixed in v3. |
+| `cases/help-examples.jsonl` | 256 | exit code of the real CLI with a running temp core: 2 = invalid | Exit 2 means syntax **or** input refused (one code, `invalid_invocation`). Two help examples are "invalid" only because `./form.txt` is absent in an empty home. First labeled in a sandbox where no core could start; 29 of 258 labels were wrong and were relabeled outside it by the PM, running the same generator. |
+
+## Results so far
+
+| Run | Model | Set | Accuracy (95% interval) | Notes |
+| --- | --- | --- | --- | --- |
+| `runs/grammar-facts.jsonl` gf-001 | pi + Gemma 26B (agent) | 10 grammar cases, v1 | 5/10 | 3 misses were label format |
+| `runs/assay-gemma-grammar-*` | Gemma 26B via Summonr | grammar v2, 214 | 86.0% (80.7–90.0) | 29 of 30 misses copy placeholders |
+| `runs/assay-gemma-v1-*set3*` | Gemma 26B via Summonr, ritual v1 | grammar v3, 210 | 87.6% (82.5–91.4) | verbs 140/140; clauses 44/70 |

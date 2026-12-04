@@ -1,0 +1,35 @@
+ritual: answer-from-grammar
+description: Answer one question about Summonr's command grammar from the bound grammar tables, or abstain.
+inputs:
+  question: {type: string}
+bindings:
+  grammar: {document: grammar-tables.txt}
+model: gemma/local-worker
+settings: {temperature: 0}
+essence: {requests: 1, tokens: 40000, time: 5m}
+steps:
+  - id: answer
+    model:
+      instructions: |
+        Answer the question using only the grammar tables below.
+        Reply with JSON only. "answer" is the bare answer exactly as written in the tables
+        (a word, a flag such as --model, or yes/no), with no quotes, placeholders or explanation.
+        If the tables do not answer the question, set "answer" to "abstain".
+      bind: [grammar]
+      prompt: "${inputs.question}"
+      schema:
+        type: object
+        properties:
+          answer: {type: string}
+        required: [answer]
+      abstain_if: output.answer == "abstain"
+  # v2: the model judges; code fixes the format. Keep the first word, dropping placeholders such as "M" or "k=v ...".
+  - id: words
+    operation: data.split
+    arguments: {text: "${steps.answer.output.answer}", separator: " "}
+  - id: first
+    operation: data.get
+    arguments: {value: "${steps.words.output}", path: "0"}
+return:
+  answer: "${steps.first.output}"
+  raw: "${steps.answer.output.answer}"
