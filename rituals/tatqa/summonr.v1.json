@@ -1,0 +1,159 @@
+{
+ "version": 1,
+ "hash": "729ecd1e3d7f84f81fcbd22a9fa1622ae97d8855368b3e05e06391a4c6b50270",
+ "definition": {
+  "bindings": {},
+  "description": "Answer an arithmetic question about a financial report: the model writes the calculation as an expression over numbers copied from the report; code checks that every number is in the report and computes the result.",
+  "drift": {},
+  "essence": {
+   "requests": 1,
+   "time": "3m",
+   "tokens": 12000,
+   "tool_calls": 4
+  },
+  "inputs": {
+   "context": {
+    "type": "string"
+   },
+   "question": {
+    "type": "string"
+   }
+  },
+  "model": "gemma/local-worker",
+  "reagents": {
+   "cmd": {
+    "select": [
+     "read"
+    ]
+   },
+   "data": {
+    "select": [
+     "parse_json",
+     "count",
+     "assert"
+    ]
+   }
+  },
+  "requires": [
+   {
+    "action": "read",
+    "into": {},
+    "on": {
+     "command": "tatqa-calc"
+    },
+    "reagent": "cmd"
+   }
+  ],
+  "return": {
+   "answer": "${steps.result.output.rounded}",
+   "expression": "${steps.plan.output.expression}",
+   "scale": "${steps.plan.output.scale}"
+  },
+  "ritual": "tatqa-summonr",
+  "settings": {
+   "temperature": 0
+  },
+  "steps": [
+   {
+    "id": "plan",
+    "model": {
+     "bind": [],
+     "instructions": "You answer questions about a company's financial report, given as a table and paragraphs.\nDo not calculate. Write the calculation as an arithmetic expression using only numbers copied exactly\nfrom the report, + - * / and parentheses (for example \"(3366 - 4203) / 4203 * 100\" for a percentage\nchange). Leave out currency signs and thousands separators; write a negative value shown in parentheses\nwith a minus sign. Also give the scale of the result: the unit the answer is expressed in (none,\nthousand, million, billion, or percent; a ratio or change given in percent has scale percent).\nAnswer with JSON only.\n",
+     "prompt": "${inputs.context}\n\nQUESTION: ${inputs.question}\n",
+     "schema": {
+      "additionalProperties": false,
+      "properties": {
+       "expression": {
+        "maxLength": 300,
+        "type": "string"
+       },
+       "scale": {
+        "enum": [
+         "none",
+         "thousand",
+         "million",
+         "billion",
+         "percent"
+        ],
+        "type": "string"
+       }
+      },
+      "required": [
+       "expression",
+       "scale"
+      ],
+      "type": "object"
+     },
+     "settings": {}
+    }
+   },
+   {
+    "arguments": {
+     "command": "tatqa-calc",
+     "params": {
+      "context": "${inputs.context}",
+      "expression": "${steps.plan.output.expression}"
+     }
+    },
+    "id": "calc",
+    "operation": "cmd.read"
+   },
+   {
+    "arguments": {
+     "schema": {
+      "properties": {
+       "numbers": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "rounded": {
+        "type": "number"
+       },
+       "ungrounded": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "value",
+       "rounded",
+       "numbers",
+       "ungrounded"
+      ],
+      "type": "object"
+     },
+     "text": "${steps.calc.output.stdout}"
+    },
+    "id": "result",
+    "operation": "data.parse_json"
+   },
+   {
+    "arguments": {
+     "value": "${steps.result.output.ungrounded}"
+    },
+    "id": "ungrounded",
+    "operation": "data.count"
+   },
+   {
+    "if": "steps.ungrounded.output > 0",
+    "then": [
+     {
+      "arguments": {
+       "condition": false,
+       "message": "the expression uses a number that is not in the report"
+      },
+      "id": "refuse",
+      "operation": "data.assert"
+     }
+    ]
+   }
+  ]
+ }
+}

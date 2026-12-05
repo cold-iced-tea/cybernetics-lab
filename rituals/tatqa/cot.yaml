@@ -1,0 +1,33 @@
+language_version: 1
+ritual: tatqa-cot
+description: Baseline. Reason step by step in one model step, then answer an arithmetic question about a financial report.
+inputs:
+  question: string
+  context: string
+model: gemma/local-worker
+settings: {temperature: 0}
+essence: {requests: 1, tokens: 16000, time: 5m}
+steps:
+  - id: answer
+    model:
+      instructions: |
+        You answer questions about a company's financial report, given as a table and paragraphs.
+        First, in "reasoning", work step by step: find the numbers you need, write out the calculation, and
+        compute it carefully. Then give the numeric answer rounded to two decimals, and its scale: the unit the
+        answer is expressed in (none, thousand, million, billion, or percent; a ratio or change given in percent
+        has scale percent). Answer with JSON only.
+      prompt: |
+        ${inputs.context}
+
+        QUESTION: ${inputs.question}
+      schema:
+        type: object
+        required: [reasoning, answer, scale]
+        additionalProperties: false
+        properties:
+          reasoning: {type: string, maxLength: 6000}
+          answer: {type: number}
+          scale: {type: string, enum: [none, thousand, million, billion, percent]}
+return:
+  answer: "${steps.answer.output.answer}"
+  scale: "${steps.answer.output.scale}"
