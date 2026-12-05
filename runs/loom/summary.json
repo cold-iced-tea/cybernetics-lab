@@ -1,3 +1,55 @@
 {
-  "stopped": "loom-serve fails on first inference on amdgpu due to RLIMIT_MEMLOCK=8192 KiB (IREE io_uring proactor_registration.c:358 RESOURCE_EXHAUSTED buffer pin preparation failed errno 12 / ENOMEM) for both Qwen3-4B-Instruct-2507 and Qwen3-1.7B, and fails compilation on vulkan due to wave64 subgroup.lane.id range [0,63] vs required [0,31]. Raising RLIMIT_MEMLOCK requires owner/root action."
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "weights": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "ritual": "tatqa-summonr",
+  "cases": "cases/tatqa-dev.jsonl",
+  "seed": 42,
+  "temperature": 0,
+  "max_tokens": 1024,
+  "loom": {
+    "exact_match": 0.0,
+    "ci95": [0.0, 0.0],
+    "n": 150,
+    "answered": 150,
+    "deterministic": true,
+    "repeat_n": 5,
+    "repeat_unique": 1,
+    "max_tokens": 1024,
+    "malformed_outputs": 150,
+    "malformed_breakdown": {
+      "missing_expression": 129,
+      "missing_scale": 14,
+      "unexpected_field_type": 3,
+      "not_json": 2,
+      "scale_outside_enum": 1,
+      "truncated_at_max_tokens": 1
+    },
+    "grounding_refusals": 0,
+    "outcomes": {
+      "invalid": 150
+    },
+    "tokens_mean": 901,
+    "tokens_total": 135109,
+    "ms_mean": 576
+  },
+  "llamacpp": {
+    "exact_match": 60.7,
+    "ci95": [52.7, 68.7],
+    "n": 150,
+    "answered": 150,
+    "deterministic": true,
+    "repeat_n": 5,
+    "repeat_unique": 1,
+    "max_tokens": 1024,
+    "malformed_outputs": 0,
+    "malformed_breakdown": {},
+    "grounding_refusals": 3,
+    "outcomes": {
+      "returned": 147,
+      "invalid": 3
+    },
+    "tokens_mean": 866,
+    "tokens_total": 129825,
+    "ms_mean": 473
+  }
 }

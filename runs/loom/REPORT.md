@@ -1,39 +1,79 @@
-# Loom Engine Experiment — Phase B Report
+# Loom vs llama.cpp Engine Comparison — Phase B Report
 
-STOPPED: `loom-serve` cannot execute inference on this host under the current `RLIMIT_MEMLOCK=8192` KiB limit (`amdgpu` fails with IREE `io_uring` `RESOURCE_EXHAUSTED; buffer pin preparation failed (12)` / `ENOMEM` for both Qwen3-4B-Instruct-2507 and Qwen3-1.7B; `vulkan` fails model compilation on RADV NAVI31 wave64). Raising `RLIMIT_MEMLOCK` requires owner/root action.
+## Setup
 
-## What Happened
+- **Model & weights (identical file for both engines):** `Qwen/Qwen3-4B-Instruct-2507`, `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` (`2.33 GiB`, `unsloth/Qwen3-4B-Instruct-2507-GGUF` rev `a06e946bb6b655725eafa393f4a9745d460374c9`).
+- **Context & decoding parity:** `context = 4096`, `rows / parallel = 1`, `temperature = 0`, `seed = 42`, explicit `max_tokens = 1024` passed to both engines via `generators/engine_tatqa_run.py`.
+- **Ritual & isolated home:** `tatqa-summonr` v1 (`rituals/tatqa/summonr.yaml`, untouched) in `loom-home/`.
+- **Engines (run one at a time alongside Gemma under `~/.local/state/summonr-lab/gpu.lock`):**
+  - **Loom:** `external/loom-venv/bin/loom-serve` (`hrx-loom 0.2.0`), `--device=amdgpu`, `model-4k.json` (`chat-4k`), `127.0.0.1:18491`, with `RLIMIT_MEMLOCK` raised to `unlimited` via owner `sudo prlimit`.
+  - **llama.cpp:** `/mnt/vault/@vault/colony/runtime/llama.cpp/dl/llama-b12336/llama-server`, `--device Vulkan0`, `--ctx-size 4096 --parallel 1 --no-ui`, `127.0.0.1:18492`.
+- **Benchmark:** 5-repeat determinism check on case 0 (`040fbb37`) + all 150 cases in `cases/tatqa-dev.jsonl`, scored once with `generators/tatqa_score.py`.
 
-1. **GPU & VRAM check:** `card1` (RX 7900 XTX, 24.0 GiB total) had ~20.74 GiB used by Gemma (`127.0.0.1:18482`), leaving ~3.24 GiB free. Acquired `~/.local/state/summonr-lab/gpu.lock` before starting GPU work.
-2. **Loom (`--device=amdgpu`) compilation succeeded, inference failed (`RLIMIT_MEMLOCK`):**
-   - `loom-serve` started, compiled, and registered `Qwen/Qwen3-4B-Instruct-2507` (`model-4k.json`, preset `chat-4k`, `context_capacity: 4096`) cleanly (`registration: ready`, `/readyz` -> `{"status":"ready"}`, VRAM ~21.65 GiB / 24.0 GiB).
-   - On the first request that triggered parameter activation, `loom-serve` repeatedly logged:
-     ```text
-     IREE HAL device event: type=driver_failure severity=error sequence=0
-       driver_failure: status=RESOURCE_EXHAUSTED(8) backend_result=0x0000000000000000
-       message="runtime/src/iree/async/platform/io_uring/proactor_registration.c:358: RESOURCE_EXHAUSTED; buffer pin preparation failed (12)"
-       device: driver=amd
-     ```
-   - Errno `12` (`ENOMEM`) in `io_uring` `IORING_REGISTER_BUFFERS` is caused by the shell's `RLIMIT_MEMLOCK` (`ulimit -Sl` = `8192` KiB, `ulimit -Hl` = `8192` KiB — 8 MiB).
-   - Verified this is **not** a VRAM ceiling:
-     - Retested `Qwen3-4B-Instruct-2507` with `--pool_backing=fixed`: identical `proactor_registration.c:358` `ENOMEM` failure.
-     - Retested the smaller fallback `Qwen/Qwen3-1.7B` (`1.19 GiB` GGUF, `model-4k.json`, `chat-4k`) with both default slabs and `--weight_slab_bytes=4mib --state_slab_bytes=4mib`: identical `proactor_registration.c:358` `ENOMEM` failure.
-3. **Loom (`--device=vulkan`) compilation failed (wave64):**
-   - Tested `loom-serve --device=vulkan` on RX 7900 XTX (`RADV NAVI31`). Model registration failed during compilation with:
-     `TARGET/058: target 'spirv-vulkan1.3-bda-profile' export 'g_mv_q4_k_k2560_q8_r1' ... rejected 'index.assume': subgroup.lane.id lane has selected topology range [0, 63] but the range assume requires [0, 31]`.
-4. **Additional finding — Summonr `max_tokens` vs Loom strict context check:**
-   - Before reaching parameter activation, running `tatqa-summonr` (`essence.tokens: 12000`) through `generators/engine_tatqa_run.py` sent `max_tokens=12000` to Loom, which returned HTTP 400 `OUT_OF_RANGE`:
-     `request exceeds the available context size of 4096 tokens: 1084 input tokens and max_tokens=12000 require 13083 stored tokens; compact history or lower max_tokens`.
-   - Unlike `llama-server` (which clamps `max_tokens` to remaining context), Loom validates `input_tokens + max_tokens <= context_capacity`. Passing `--set max_tokens=512` (or `1024`) passes Loom's validation (and then reaches the `io_uring` `ENOMEM` failure above). When Phase B is resumed, `generators/engine_tatqa_run.py` should pass an explicit `--set max_tokens=512` (or `1024`) to both engines for parity.
-5. **llama.cpp skipped:** Per the stop-early rule, stopped before running the `llama.cpp` arm since Loom cannot run inference until `RLIMIT_MEMLOCK` is raised.
+## Results
 
-## What Needs Owner Action to Unblock
+| Engine | Backend | n | Returned | Invalid (Malformed / Schema) | Invalid (Grounding Refusal) | Exact Match (95% CI) | Deterministic (5 repeats) | Mean Tokens | Total Tokens | Mean Wall ms |
+|---|---|---:|---:|---:|---:|---|---|---:|---:|---:|
+| `loom` | `amdgpu` (`libamdf`) | 150 | 0 | 150 | 0 | **0.0%** [0.0, 0.0] | **Yes** (1/5 unique raw responses) | 901 | 135,109 | 576 |
+| `llamacpp` | `Vulkan0` | 150 | 147 | 0 | 3 | **60.7%** [52.7, 68.7] | **Yes** (1/5 unique outputs) | 866 | 129,825 | 473 |
 
-- Raise `RLIMIT_MEMLOCK` (e.g. `memlock unlimited` or a multi-GiB limit in `/etc/security/limits.conf` or the user's systemd/PAM limits, requiring root/owner approval) so IREE's `io_uring` proactor can pin transfer buffers on `--device=amdgpu`.
-- Once unblocked, add `--set max_tokens=512` (or `1024`) to `generators/engine_tatqa_run.py` (for both engines) and re-run Phase B.
+### Malformed / Invalid Output Breakdown
+
+- **Loom (`150/150` invalid, all schema/format failures at step `plan`):**
+  - `129` `missing "expression"`
+  - `14` `missing "scale"`
+  - `3` `unexpected field type`
+  - `2` `output is not JSON` (`expected value at line 1 column 1`, `trailing characters at line 6 column 1`)
+  - `1` `output.scale: value outside enum`
+  - `1` `backend truncated generation after 1024 output tokens`
+- **llama.cpp (`3/150` invalid, `0` schema/format failures):**
+  - `3` `invalid output: the expression uses a number that is not in the report` (Summonr's deterministic grounding check in `tatqa-calc` / `data.assert`, not malformed JSON).
+
+### Determinism (5 Repeats on Case 0, `040fbb37`)
+
+- **Loom (`repeat-loom.jsonl`):** All 5 repeats produced the exact same `tokens=1134`, `outcome="invalid"`, and byte-for-byte identical raw model response in `loom-home/state/summonr.db`:
+  ```json
+  {
+    "calculation": "(3366 - 4203) / 4203 * 100",
+    "unit": "percent",
+    "answer": "-19.93"
+  }
+  ```
+- **llama.cpp (`repeat-llamacpp.jsonl`):** All 5 repeats produced the exact same `outcome="returned"`, `answer=-19.91`, `scale="percent"`, `expression="(3366 - 4203) / 4203 * 100"`, `tokens=1122`.
+
+## What This Comparison Shows — and Does Not Show
+
+### What it shows
+1. **Structured-output (`response_format` / `json_schema`) support is load-bearing for Summonr rituals.** `rituals/tatqa/summonr.yaml` instructs `"Answer with JSON only"` and relies on its step `schema` (`required: [expression, scale]`) being enforced via OpenAI `response_format: {type: "json_schema", ...}`. `llama-server` enforces the grammar and achieved `0/150` schema failures (`147/150` returned, `60.7%` EM). Loom (`hrx-loom 0.2.0`) does not implement `response_format` / `json_schema`, so Qwen3-4B invented its own JSON key names (`calculation`, `unit`, `answer`) and failed Summonr's strict schema validation on `150/150` cases (`0.0%` EM).
+2. **Both engines are deterministic at `temperature=0, seed=42`** across 5 repeats on case 0 (1/5 unique raw responses on both).
+3. **Comparable per-request latency and VRAM footprint once running:** Loom (`amdgpu`) averaged `576 ms` vs `llama.cpp` (`Vulkan0`) at `473 ms` (with Loom generating slightly more output tokens on average, `901` vs `866` mean total tokens, because it emitted extra JSON keys/prose). Both engines fit `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` (`4096` context, single slot) comfortably beside Gemma on a single 24 GiB RX 7900 XTX.
+4. **Why Summonr delegates arithmetic to code:** In the case-0 raw Loom response above, Qwen3-4B wrote the exact right expression `(3366 - 4203) / 4203 * 100` and unit `percent`, yet self-calculated `"-19.93"` instead of the true value `-19.91` (`-19.9143...`).
+
+### What it does NOT show
+1. **It does NOT show that Loom's numerical accuracy or model quality is 0%.** The 0.0% vs 60.7% EM gap is entirely explained by Loom's lack of `response_format` / `json_schema` grammar constraining combined with a ritual prompt that does not name the required JSON keys (`expression`, `scale`) in prose. Measuring raw model-quality parity between Loom and `llama.cpp` would require either grammar-constrained decoding in Loom or a prompt that explicitly specifies the JSON schema in text (which would be a separate experiment, not an edit to the frozen `tatqa-summonr` ritual).
+2. **It does NOT test batching or multi-slot throughput** (`rows = 1` / `--parallel 1` due to VRAM sharing with Gemma).
+
+## First Attempt Findings (Host / Engine Operational Constraints)
+
+Recorded from the initial `loom-phase-b` attempt before the owner raised `RLIMIT_MEMLOCK` on the running `loom-serve` PID:
+
+1. **`RLIMIT_MEMLOCK` required for Loom `amdgpu` (`io_uring`):** Under the default shell limit (`ulimit -Sl` / `-Hl` = `8192` KiB = 8 MiB), `loom-serve --device=amdgpu` compiled and registered both `Qwen3-4B-Instruct-2507` (2.33 GiB) and `Qwen3-1.7B` (1.19 GiB) cleanly, then failed on first parameter activation across `elastic`, `fixed`, and `4mib`-slab modes with:
+   `IREE HAL device event: RESOURCE_EXHAUSTED(8) message="runtime/src/iree/async/platform/io_uring/proactor_registration.c:358: RESOURCE_EXHAUSTED; buffer pin preparation failed (12)"` (`ENOMEM`).
+   Raising `RLIMIT_MEMLOCK` to `unlimited` on the `loom-serve` PID via `sudo prlimit --pid <pid> --memlock=unlimited:unlimited` resolved this completely.
+2. **Loom `--device=vulkan` incompatible with RADV NAVI31 wave64:** `loom-serve --device=vulkan` failed model compilation on RX 7900 XTX (`RADV NAVI31`) with `TARGET/058: target 'spirv-vulkan1.3-bda-profile' ... rejected 'index.assume': subgroup.lane.id lane has selected topology range [0, 63] but the range assume requires [0, 31]`.
+3. **Loom's strict `max_tokens` validation vs Summonr's `essence.tokens`:** Without an explicit `--set max_tokens=...`, Summonr sends `max_tokens = essence.tokens` (`12000` for `tatqa-summonr`). While `llama-server` silently clamps `max_tokens` to remaining context, Loom strictly validates `input_tokens + max_tokens <= context_capacity` and returns HTTP 400 `OUT_OF_RANGE` under `context_capacity = 4096`. Setting `--set max_tokens=1024` in `generators/engine_tatqa_run.py` resolved this for both engines.
 
 ## Post-Run State
 
-- **Gemma (`127.0.0.1:18482`):** Untouched and running (`GET /health` returned `{"status":"ok"}`; PID 24300, `local-worker`).
-- **VRAM (`card1`):** `20,463,726,592 / 25,753,026,560` bytes (~19.06 GiB / 24.0 GiB).
-- **Cleanup:** All `loom-serve` processes terminated, `loom-home` Summonr core stopped, `~/.local/state/summonr-lab/gpu.lock` removed, aborted `runs/loom/repeat-loom.jsonl` removed.
+- **Gemma (`127.0.0.1:18482`):** Untouched and healthy throughout (`GET /health` returned `{"status":"ok"}`; PID `24300`, `local-worker`).
+- **VRAM (`card1`):** `19,503,087,616 / 25,753,026,560` bytes (~18.16 GiB / 24.0 GiB).
+- **Cleanup:** Both `loom-serve` and `llama-server` (port `18492`) stopped, `loom-home` Summonr core stopped, `~/.local/state/summonr-lab/gpu.lock` removed.
+
+## Artifacts
+
+- `runs/loom/repeat-loom.jsonl` (5 rows)
+- `runs/loom/repeat-llamacpp.jsonl` (5 rows)
+- `runs/loom/tatqa-loom-dev.jsonl` (150 rows)
+- `runs/loom/tatqa-llamacpp-dev.jsonl` (150 rows)
+- `runs/loom/summary.json`
+- `runs/loom/REPORT.md`
