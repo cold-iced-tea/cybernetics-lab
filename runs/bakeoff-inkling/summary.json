@@ -1,0 +1,64 @@
+{
+  "llama_cpp": "b13004",
+  "llama_cpp_archive_sha256": "06380f6b6387add8ffdea3603dcfb7316efbc728ee015843ce3b0b5b3282a0b1",
+  "model": "inkling/inkling-2-mini",
+  "model_file": "/mnt/vault/@vault/colony/models/Inkling-2-Mini-UD-Q4_K_M.gguf",
+  "model_sha256": "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae",
+  "benchmarks": {
+    "receipts": {
+      "envelope": "runs/bakeoff-inkling/assay-inkling-receipt-v2.json",
+      "accuracy": 1.0,
+      "correct": 125,
+      "cases": 125,
+      "ci95": [0.9702, 1.0],
+      "tokens": 102071,
+      "mean_ms": 6485,
+      "runaways": 0
+    },
+    "triage": {
+      "envelope": "runs/bakeoff-inkling/assay-inkling-triage-v1.json",
+      "accuracy": 0.9210526315789473,
+      "correct": 70,
+      "cases": 76,
+      "ci95": [0.8382, 0.9633],
+      "tokens": 33359,
+      "mean_ms": 3418,
+      "runaways": 0
+    },
+    "reviews": {
+      "envelope": "runs/bakeoff-inkling/assay-inkling-reviews-v1.json",
+      "accuracy": 0.8775510204081632,
+      "correct": 43,
+      "cases": 49,
+      "ci95": [0.7576, 0.9427],
+      "tokens": 14565,
+      "mean_ms": 2743,
+      "runaways": 0
+    },
+    "commands": {
+      "envelope": "runs/bakeoff-inkling/assay-inkling-judge-v2-holdout.json",
+      "accuracy": 0.9487179487179487,
+      "correct": 111,
+      "cases": 117,
+      "ci95": [0.8926, 0.9763],
+      "tokens": 384976,
+      "mean_ms": 7164,
+      "runaways": 1
+    }
+  },
+  "tatqa": {
+    "run": "runs/bakeoff-inkling/tatqa-inkling-summonr-v2-dev.jsonl",
+    "exact_match": 78.7,
+    "ci95": [72.0, 85.3],
+    "n": 150,
+    "tokens_mean": 1979,
+    "tokens_total": 296776,
+    "ms_mean": 17306,
+    "outcomes": {
+      "returned": 141,
+      "failed": 7,
+      "invalid": 2
+    },
+    "runaways": 2
+  }
+}
