@@ -46,3 +46,19 @@ answer (multi-step command construction, help-example validity, bughunt).
 
 `describe_ritual` on the lab core now shows these baselines (accuracy, interval, abstention, mean_ms, tokens,
 mode, recorded) to any agent, from the C1 change.
+
+## TAT-QA (financial table + text arithmetic), Gemma 4 26B local
+
+Public benchmark: [TAT-QA](https://github.com/NExTplusplus/TAT-QA) (Zhu et al., ACL 2021, CC BY 4.0), arithmetic questions only, official `tatqa_metric` exact match (number and scale must both match). Samples pre-registered before any run (commit 9883aeb): dev 150 (seed 20261204) for tuning, test 300 (seed 20261205) **scored once**. Same model, same server, temperature 0 for all three rituals.
+
+| Ritual (`rituals/tatqa/`) | What the model does | Dev 150 EM | **Test 300 EM (95% CI)** | Tokens/question | Time/question | Unusable answers |
+| --- | --- | --- | --- | --- | --- | --- |
+| `direct` | answers in one call | 70.0 | 53.0 (47.7–58.7) | 657 | 0.5 s | 0 |
+| `cot` | reasons step by step, then answers | 67.3 | 57.3 (52.0–63.0) | 2,912 | 16.3 s | 38 (ran to the 16k limit) |
+| `summonr` v2 | picks cells and writes an expression; code computes it (`external/tatqa-calc.py`) and applies the scale | 81.3 (v1 77.3) | **78.0 (73.0–82.3)** | 874 | 0.7 s | 2 (1 invalid, 1 failed) |
+
+Paired on the same 300 questions (`generators/tatqa_compare.py`, `runs/tatqa/compare-test.json`): summonr vs direct, 85 only-summonr right vs 10 only-direct (McNemar p ≈ 6·10⁻¹⁶); summonr vs cot, 85 vs 23 (p ≈ 1.5·10⁻⁹). Summonr was tuned once on dev (v1 → v2, frozen in 8c03068); direct and cot were not tuned. The dev→test drop for direct and cot (and not for summonr) suggests test is harder and summonr's gain is robust to it.
+
+By gold scale (test): summonr percent 86.4, million 89.1, thousand 79.7, **none 36.4** (cot 63.6). Summonr's main remaining error is putting the table's unit on an answer that has none: 27 of the unitless misses on 207 questions inspected, 9 of them ratios or proportions given "thousand"/"million"; the rest mix real errors (raw totals labeled "million") with TAT-QA's inconsistent scale labels. A v3 rule ("ratios and proportions carry no scale"; scale only when the answer is an amount read in the table's unit) must be tuned on dev and checked on fresh questions, not on this test set.
+
+Cost: summonr used 1.3× direct's tokens and 0.3× cot's, and was 25× faster than cot.

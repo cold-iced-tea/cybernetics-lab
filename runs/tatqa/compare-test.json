@@ -1,0 +1,65 @@
+{
+ "n": 300,
+ "accuracy": {
+  "tatqa-summonr-test": 78.0,
+  "tatqa-direct-test": 53.0,
+  "tatqa-cot-test": 57.3
+ },
+ "by_source": {
+  "tatqa-summonr-test": {
+   "table": "75.9 (199)",
+   "table-text": "81.4 (97)",
+   "text": "100.0 (4)"
+  },
+  "tatqa-direct-test": {
+   "table": "49.2 (199)",
+   "table-text": "58.8 (97)",
+   "text": "100.0 (4)"
+  },
+  "tatqa-cot-test": {
+   "table": "53.8 (199)",
+   "table-text": "62.9 (97)",
+   "text": "100.0 (4)"
+  }
+ },
+ "by_scale": {
+  "tatqa-summonr-test": {
+   "million": "89.1 (64)",
+   "none": "36.4 (44)",
+   "percent": "86.4 (118)",
+   "thousand": "79.7 (74)"
+  },
+  "tatqa-direct-test": {
+   "million": "75.0 (64)",
+   "none": "29.5 (44)",
+   "percent": "44.1 (118)",
+   "thousand": "62.2 (74)"
+  },
+  "tatqa-cot-test": {
+   "million": "76.6 (64)",
+   "none": "63.6 (44)",
+   "percent": "42.4 (118)",
+   "thousand": "60.8 (74)"
+  }
+ },
+ "paired": [
+  {
+   "base": "tatqa-summonr-test",
+   "other": "tatqa-direct-test",
+   "both_right": 149,
+   "base_only": 85,
+   "other_only": 10,
+   "both_wrong": 56,
+   "mcnemar_p": 5.8e-16
+  },
+  {
+   "base": "tatqa-summonr-test",
+   "other": "tatqa-cot-test",
+   "both_right": 149,
+   "base_only": 85,
+   "other_only": 23,
+   "both_wrong": 43,
+   "mcnemar_p": 1.5e-09
+  }
+ ]
+}
