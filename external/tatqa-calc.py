@@ -57,7 +57,8 @@ def evaluate(node, seen):
 def main():
     if len(sys.argv) != 2 or not sys.argv[1].startswith("--expr="):
         fail("usage: tatqa-calc.py --expr=EXPRESSION < context")
-    expr = sys.argv[1][len("--expr="):].replace(",", "")
+    # Formatting the report itself uses: thousands separators, currency and percent signs carry no arithmetic.
+    expr = re.sub(r"[,$%]", "", sys.argv[1][len("--expr="):])
     if len(expr) > 500 or not re.fullmatch(r"[0-9.+\-*/() ]+", expr):
         fail("expression may contain only numbers, + - * / and parentheses")
     try:
