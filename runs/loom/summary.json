@@ -1,0 +1,3 @@
+{
+  "stopped": "loom-serve fails on first inference on amdgpu due to RLIMIT_MEMLOCK=8192 KiB (IREE io_uring proactor_registration.c:358 RESOURCE_EXHAUSTED buffer pin preparation failed errno 12 / ENOMEM) for both Qwen3-4B-Instruct-2507 and Qwen3-1.7B, and fails compilation on vulkan due to wave64 subgroup.lane.id range [0,63] vs required [0,31]. Raising RLIMIT_MEMLOCK requires owner/root action."
+}
