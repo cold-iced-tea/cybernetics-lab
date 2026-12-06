@@ -1,0 +1,1 @@
+Add chunk(items, size) to seq.py raising ValueError when size <= 0 and slicing into chunks of length size.

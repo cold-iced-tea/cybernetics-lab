@@ -1,1 +1,1 @@
-Ensure verify_sig in crypto.py returns False on malformed hex instead of crashing.
+Make verify_sig in crypto.py return False on malformed hex instead of raising ValueError.
