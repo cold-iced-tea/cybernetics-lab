@@ -1,0 +1,1 @@
+Update parse_timeout_ms in config.py to reject values <= 0 with ValueError.

@@ -1,0 +1,1 @@
+Add clamp(value, lo, hi) to math_util.py that raises ValueError if lo > hi and clamps value to [lo, hi].

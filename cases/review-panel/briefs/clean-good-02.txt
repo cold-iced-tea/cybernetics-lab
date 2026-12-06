@@ -1,0 +1,1 @@
+Fix split_csv_row in parser.py so an empty or whitespace-only line returns [] instead of [''], and add a test.
