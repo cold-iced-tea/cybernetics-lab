@@ -1,0 +1,36 @@
+ritual: colab-run
+description: Run one fixed, secret-free job on a Colab GPU from the owner's shell, then prove no VM was left running. Granting it is the owner's approval of the spend.
+inputs:
+  job: {type: string}
+reagents:
+  cmd: {select: [read, write]}
+  data: {select: [assert]}
+requires:
+  - {reagent: cmd, action: read, on: {command: colab-usage}}
+  - {reagent: cmd, action: read, on: {command: colab-sessions}}
+  - {reagent: cmd, action: write, on: {command: colab-tatqa-v3}}
+mana: {requests: 0, tool_calls: 8, time: 4h}
+steps:
+  - if: inputs.job != "tatqa-v3"
+    then:
+      - id: unknown_job
+        operation: data.assert
+        arguments: {condition: false, message: "unknown Colab job ${inputs.job}; the only configured job is tatqa-v3"}
+  - id: before
+    operation: cmd.read
+    arguments: {command: colab-usage, params: {}}
+  - id: job
+    operation: cmd.write
+    arguments: {command: colab-tatqa-v3, params: {}}
+finally:
+  - id: sessions_after
+    operation: cmd.read
+    arguments: {command: colab-sessions, params: {}}
+  - id: usage_after
+    operation: cmd.read
+    arguments: {command: colab-usage, params: {}}
+return:
+  job: "${inputs.job}"
+  usage_before: "${steps.before.output.stdout}"
+  job_tail: "${steps.job.output.stdout}"
+  job_ms: "${steps.job.output.duration_ms}"

@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Self-contained Colab L4 job for TAT-QA v3 (dev re-run + gated single test run).
+
+Expects /content/tatqa-v3-bundle.tar.gz uploaded by run-tatqa-v3.sh (public datasets,
+v3 ritual, tatqa-calc-v3.py, official tatqa scorer, and Summonr Rust source; no secrets).
+Writes results to /content/out/:
+  - tatqa-summonr-v3-dev.jsonl
+  - tatqa-summonr-v3-test.jsonl (only if dev EM > 81.3% v2 baseline)
+  - tatqa-v3-colab-summary.json
+"""
+import hashlib
+import json
+import os
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.request
+from pathlib import Path
+
+WORK = Path("/content/work")
+OUT = Path("/content/out")
+BUNDLE = Path("/content/tatqa-v3-bundle.tar.gz")
+V2_DEV_EM = 81.3
+LLAMA_TAG = "b12336"
+MODEL_FILENAME = "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf"
+MODEL_REPOS = [
+    "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "unsloth/gemma-4-26B-A4B-it-qat-GGUF",
+]
+
+
+def log(msg):
+    ts = time.strftime("%H:%M:%S")
+    print(f"[{ts}] {msg}", flush=True)
+
+
+def run(cmd, cwd=None, env=None, check=True):
+    log("$ " + " ".join(str(c) for c in cmd))
+    p = subprocess.run(cmd, cwd=cwd, env=env)
+    if check and p.returncode != 0:
+        raise RuntimeError(f"command failed ({p.returncode}): {cmd}")
+    return p
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def build_llama_cpp():
+    llama_dir = WORK / "llama.cpp"
+    if llama_dir.exists():
+        shutil.rmtree(llama_dir)
+    built_ref = LLAMA_TAG
+    run(["git", "clone", "--depth", "1", "--branch", LLAMA_TAG, "https://github.com/ggml-org/llama.cpp.git", str(llama_dir)])
+    build_dir = llama_dir / "build"
+    cfg = [
+        "cmake", "-B", str(build_dir), "-S", str(llama_dir),
+        "-DGGML_CUDA=ON", "-DCMAKE_CUDA_ARCHITECTURES=89",
+        "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF",
+        "-DCMAKE_BUILD_TYPE=Release",
+    ]
+    nproc = str(os.cpu_count() or 8)
+    p = run(cfg, check=False)
+    if p.returncode == 0:
+        p = run(["cmake", "--build", str(build_dir), "--target", "llama-server", "-j", nproc], check=False)
+    if p.returncode != 0:
+        log(f"llama.cpp {LLAMA_TAG} failed on CUDA 13; falling back to latest master")
+        shutil.rmtree(llama_dir)
+        run(["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp.git", str(llama_dir)])
+        rev = subprocess.check_output(["git", "-C", str(llama_dir), "rev-parse", "--short", "HEAD"], text=True).strip()
+        built_ref = f"master@{rev}"
+        run(cfg)
+        run(["cmake", "--build", str(build_dir), "--target", "llama-server", "-j", nproc])
+    server = build_dir / "bin" / "llama-server"
+    if not server.exists():
+        raise RuntimeError(f"llama-server not found at {server}")
+    return server, built_ref
+
+
+def build_summonr():
+    cargo_bin = Path.home() / ".cargo" / "bin"
+    env = os.environ.copy()
+    env["PATH"] = f"{cargo_bin}:{env.get('PATH', '')}"
+    if not shutil.which("cargo", path=env["PATH"]):
+        log("Installing minimal Rust toolchain via rustup...")
+        run(["bash", "-c", "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"], env=env)
+    summonr_dir = WORK / "summonr"
+    run(["cargo", "build", "--release", "--locked"], cwd=summonr_dir, env=env)
+    bin_path = summonr_dir / "target" / "release" / "summonr"
+    if not bin_path.exists():
+        raise RuntimeError(f"summonr binary not found at {bin_path}")
+    return bin_path
+
+
+def download_model():
+    from huggingface_hub import hf_hub_download
+
+    model_dir = WORK / "models"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    last_err = None
+    for repo_id in MODEL_REPOS:
+        try:
+            log(f"Downloading {MODEL_FILENAME} from {repo_id}...")
+            path = hf_hub_download(
+                repo_id=repo_id,
+                filename=MODEL_FILENAME,
+                local_dir=str(model_dir),
+            )
+            return Path(path), repo_id
+        except Exception as e:
+            last_err = e
+            log(f"  not in {repo_id}: {e}")
+    raise RuntimeError(f"could not download {MODEL_FILENAME}: {last_err}")
+
+
+def start_llama_server(server_bin, model_path, api_key):
+    key_file = WORK / "throwaway.key"
+    key_file.write_text(api_key, encoding="utf-8")
+    os.chmod(key_file, 0o600)
+    log_file = open(WORK / "llama-server.log", "w", encoding="utf-8")
+    cmd = [
+        str(server_bin),
+        "--model", str(model_path),
+        "--alias", "local-worker",
+        "--n-gpu-layers", "99",
+        "--ctx-size", "32768",
+        "--parallel", "1",
+        "--host", "127.0.0.1",
+        "--port", "18482",
+        "--api-key-file", str(key_file),
+        "--reasoning", "off",
+        "--no-ui",
+    ]
+    log("Starting llama-server on 127.0.0.1:18482...")
+    proc = subprocess.Popen(cmd, stdout=log_file, stderr=subprocess.STDOUT)
+    for _ in range(90):
+        if proc.poll() is not None:
+            tail = (WORK / "llama-server.log").read_text(encoding="utf-8", errors="ignore")[-1500:]
+            raise RuntimeError(f"llama-server exited early ({proc.returncode}):\n{tail}")
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:18482/health", timeout=2) as resp:
+                if resp.status == 200:
+                    log("llama-server healthy.")
+                    return proc
+        except Exception:
+            pass
+        time.sleep(2)
+    proc.terminate()
+    raise RuntimeError("llama-server did not become healthy within 180s")
+
+
+def run_split(summonr_bin, env, ritual, cases_path, out_path):
+    cases = [json.loads(l) for l in open(cases_path, encoding="utf-8")]
+    t_split = time.time()
+    with open(out_path, "w", encoding="utf-8") as out:
+        for i, c in enumerate(cases):
+            t0 = time.time()
+            p = subprocess.run(
+                [
+                    str(summonr_bin), "run", ritual,
+                    "--arg", "question=" + c["question"],
+                    "--arg", "context=" + c["context"],
+                    "--wait", "--json",
+                ],
+                env=env, capture_output=True, text=True,
+            )
+            ms = int((time.time() - t0) * 1000)
+            try:
+                envelope = json.loads(p.stdout)
+            except json.JSONDecodeError:
+                envelope = {"error": {"message": (p.stderr or p.stdout)[-300:]}}
+            d = envelope.get("data") or {}
+            res = d.get("result") or {}
+            err = d.get("error") or (envelope.get("error") or {}).get("message")
+            row = {
+                "id": c["id"], "ritual": ritual, "outcome": d.get("outcome"),
+                "answer": res.get("answer"), "scale": res.get("scale"),
+                "expression": res.get("expression"), "tokens": d.get("tokens"),
+                "requests": d.get("requests"), "ms": ms, "error": err,
+                "summon": d.get("id"),
+            }
+            out.write(json.dumps(row) + "\n")
+            out.flush()
+            if (i + 1) % 10 == 0 or (i + 1) == len(cases):
+                log(f"  {ritual} {cases_path.name}: {i+1}/{len(cases)} (last={row['outcome']} {row['answer']} {row['scale']} {ms}ms)")
+    return round(time.time() - t_split, 1)
+
+
+def score_split(lab_dir, cases_path, run_path):
+    p = subprocess.run(
+        [sys.executable, str(lab_dir / "generators/tatqa_score.py"), str(cases_path), str(run_path)],
+        capture_output=True, text=True, check=True,
+    )
+    return json.loads(p.stdout.strip().splitlines()[-1])
+
+
+def main():
+    t_start = time.time()
+    WORK.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    if not BUNDLE.exists():
+        raise RuntimeError(f"missing bundle at {BUNDLE}")
+
+    log(f"Unpacking {BUNDLE}...")
+    with tarfile.open(BUNDLE, "r:gz") as tf:
+        tf.extractall(WORK)
+    lab_dir = WORK / "lab"
+
+    gpu_info = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
+        text=True,
+    ).strip()
+    log(f"GPU: {gpu_info}")
+
+    server_bin, llama_ref = build_llama_cpp()
+    summonr_bin = build_summonr()
+    model_path, model_repo = download_model()
+
+    api_key = secrets.token_hex(24)
+    server_proc = start_llama_server(server_bin, model_path, api_key)
+
+    summonr_home = WORK / "summonr-home"
+    (summonr_home / "config").mkdir(parents=True, exist_ok=True)
+    calc_path = lab_dir / "external" / "tatqa-calc-v3.py"
+    (summonr_home / "config" / "config.yaml").write_text(
+        f"""providers:
+  gemma: {{kind: openai, url: "http://127.0.0.1:18482", api_key_env: GEMMA_API_KEY}}
+commands:
+  tatqa-calc-v3:
+    program: /usr/bin/python3
+    args: ["-I", "{calc_path}", "--expr=${{expression}}", "--scale=${{scale}}", "--question=${{question}}"]
+    stdin: context
+    cwd: {lab_dir / "external"}
+    effect: read
+    params:
+      expression: {{max_length: 500}}
+      scale: {{max_length: 32}}
+      question: {{max_length: 1000}}
+      context: {{max_length: 20000}}
+""",
+        encoding="utf-8",
+    )
+
+    env = os.environ.copy()
+    env["SUMMONR_HOME"] = str(summonr_home)
+    env["GEMMA_API_KEY"] = api_key
+
+    try:
+        ritual_path = lab_dir / "rituals" / "tatqa" / "summonr-v3.yaml"
+        run([str(summonr_bin), "inscribe", str(ritual_path), "--replace", "--json"], env=env)
+        run([str(summonr_bin), "allow", "tatqa-summonr-v3", "--from", "cmd", "--select", "read", "--on", "command=tatqa-calc-v3", "--json"], env=env)
+
+        dev_cases = lab_dir / "cases" / "tatqa-dev.jsonl"
+        dev_out = OUT / "tatqa-summonr-v3-dev.jsonl"
+        dev_secs = run_split(summonr_bin, env, "tatqa-summonr-v3", dev_cases, dev_out)
+        dev_score = score_split(lab_dir, dev_cases, dev_out)
+        log(f"DEV SCORE: {json.dumps(dev_score)}")
+
+        test_score = None
+        test_secs = None
+        test_skipped_reason = None
+        if dev_score["exact_match"] > V2_DEV_EM:
+            log(f"Dev improved ({dev_score['exact_match']}% > {V2_DEV_EM}%); running held-out TEST once...")
+            test_cases = lab_dir / "cases" / "tatqa-test.jsonl"
+            test_out = OUT / "tatqa-summonr-v3-test.jsonl"
+            test_secs = run_split(summonr_bin, env, "tatqa-summonr-v3", test_cases, test_out)
+            test_score = score_split(lab_dir, test_cases, test_out)
+            log(f"TEST SCORE: {json.dumps(test_score)}")
+        else:
+            test_skipped_reason = f"dev EM {dev_score['exact_match']}% did not improve over v2 {V2_DEV_EM}%"
+            log(f"STOPPING before test: {test_skipped_reason}")
+
+        summary = {
+            "gpu": gpu_info,
+            "llama_cpp_ref": llama_ref,
+            "model_repo": model_repo,
+            "model_file": MODEL_FILENAME,
+            "hashes": {
+                "dev_cases_sha256": sha256_file(dev_cases),
+                "test_cases_sha256": sha256_file(lab_dir / "cases" / "tatqa-test.jsonl"),
+                "ritual_v3_sha256": sha256_file(ritual_path),
+                "calc_v3_sha256": sha256_file(calc_path),
+            },
+            "dev_seconds": dev_secs,
+            "dev_score": dev_score,
+            "test_seconds": test_secs,
+            "test_score": test_score,
+            "test_skipped_reason": test_skipped_reason,
+            "total_wall_seconds": round(time.time() - t_start, 1),
+        }
+        (OUT / "tatqa-v3-colab-summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        print("=== TATQA-V3-COLAB-SUMMARY ===", flush=True)
+        print(json.dumps(summary, indent=2), flush=True)
+    finally:
+        subprocess.run([str(summonr_bin), "core", "stop"], env=env, capture_output=True)
+        server_proc.send_signal(signal.SIGTERM)
+        try:
+            server_proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            server_proc.kill()
+
+
+if __name__ == "__main__":
+    main()
