@@ -5,9 +5,9 @@ Runs one fixed, secret-free GPU job on Colab from the owner's core, so a familia
 Config (owner's `~/.config/summonr/config.yaml`, under `commands:`):
 
 ```yaml
-  colab-usage:    {program: /home/OWNER/.local/bin/colab, args: [usage],    cwd: /home/OWNER/Work/summonr-lab-data, effect: read,  env: [HOME, PATH], timeout_ms: 60000}
-  colab-sessions: {program: /home/OWNER/.local/bin/colab, args: [sessions], cwd: /home/OWNER/Work/summonr-lab-data, effect: read,  env: [HOME, PATH], timeout_ms: 60000}
-  colab-tatqa-v3: {program: /home/OWNER/Work/summonr-lab-data/colab/run-tatqa-v3.sh, args: [], cwd: /home/OWNER/Work/summonr-lab-data, effect: write, env: [HOME, PATH], timeout_ms: 10800000}
+  colab-usage:    {program: /home/OWNER/.local/bin/colab, args: [usage],    cwd: /home/OWNER/Work/summonr-lab-data, effect: read,  env: [HOME, PATH, DBUS_SESSION_BUS_ADDRESS, XDG_RUNTIME_DIR], timeout_ms: 60000}
+  colab-sessions: {program: /home/OWNER/.local/bin/colab, args: [sessions], cwd: /home/OWNER/Work/summonr-lab-data, effect: read,  env: [HOME, PATH, DBUS_SESSION_BUS_ADDRESS, XDG_RUNTIME_DIR], timeout_ms: 60000}
+  colab-tatqa-v3: {program: /home/OWNER/Work/summonr-lab-data/colab/run-tatqa-v3.sh, args: [], cwd: /home/OWNER/Work/summonr-lab-data, effect: write, env: [HOME, PATH, DBUS_SESSION_BUS_ADDRESS, XDG_RUNTIME_DIR], timeout_ms: 10800000}
 ```
 
 Tested offline (2026-12-06) with a fake `colab` in a temp home: an unknown job is refused before anything runs; a successful job returns its tail; a failing job fails the run and `finally` still reads the sessions.
