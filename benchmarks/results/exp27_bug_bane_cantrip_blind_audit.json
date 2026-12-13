@@ -1,0 +1,78 @@
+{
+  "experiment": "exp27_bug_bane_cantrip_blind_audit",
+  "timestamp_utc": "2026-12-13T14:51:55.201847+00:00",
+  "cantrip_schema": "bug-bane-cantrip/1",
+  "cantrip_relpath": "rituals/team/bug-bane-cantrip.yaml",
+  "colab_cu_spent": 0.0,
+  "total_mana_requests": 0,
+  "total_mana_tokens": 0,
+  "tune_overlap": 0,
+  "blindness_guard": "AGGREGATE_ONLY_NO_HOLDOUT_ROW_LEAKAGE",
+  "scrub_status": "CLEAN",
+  "blind_in_family_holdout": {
+    "n_evaluated": 11,
+    "n_detected": 1,
+    "n_inconclusive": 0,
+    "recall": 0.0909,
+    "recall_wilson_95ci": [
+      0.0162,
+      0.3774
+    ],
+    "per_family_aggregate": {
+      "unbounded_file_or_fifo_read": {
+        "n": 3,
+        "detected": 1,
+        "recall": 0.3333
+      },
+      "float_precision_loss_on_int_bound": {
+        "n": 1,
+        "detected": 0,
+        "recall": 0.0
+      },
+      "header_crlf_or_control_char_omission": {
+        "n": 1,
+        "detected": 0,
+        "recall": 0.0
+      },
+      "untrimmed_or_unnormalized_path_check": {
+        "n": 5,
+        "detected": 0,
+        "recall": 0.0
+      },
+      "incomplete_sim_guard_or_dag_cycle_bfs": {
+        "n": 0,
+        "detected": 0,
+        "recall": 0.0
+      },
+      "unneutralized_prompt_fence_interpolation": {
+        "n": 1,
+        "detected": 0,
+        "recall": 0.0
+      }
+    }
+  },
+  "unseen_clean_historical_diffs": {
+    "n_evaluated": 30,
+    "n_false_rejects": 5,
+    "n_inconclusive": 0,
+    "clean_frr": 0.1667,
+    "clean_frr_wilson_95ci": [
+      0.0734,
+      0.3356
+    ],
+    "per_class_false_positive_counts": {
+      "unbounded_file_or_fifo_read": 4,
+      "float_precision_loss_on_int_bound": 1,
+      "header_crlf_or_control_char_omission": 0,
+      "untrimmed_or_unnormalized_path_check": 0,
+      "incomplete_sim_guard_or_dag_cycle_bfs": 0,
+      "unneutralized_prompt_fence_interpolation": 0
+    }
+  },
+  "latency_ms": {
+    "n_calls": 41,
+    "median_ms": 219.49,
+    "mean_ms": 327.5,
+    "p95_ms": 654.17
+  }
+}

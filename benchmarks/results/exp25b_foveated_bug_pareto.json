@@ -1,0 +1,1526 @@
+{
+  "summary": {
+    "experiment": "exp25b_foveated_bug_pareto",
+    "mode": "live_0cu_ollama_blind_holdout_3arm",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T14:22:16.639140+00:00",
+    "cu_spent": 0.0,
+    "model": "qwen2.5-coder:7b",
+    "n_cases": 48,
+    "tune_overlap": 0,
+    "transport_errors": 0,
+    "wall_clock_s": 48.1,
+    "pinned_sha_summonr_lab_data": "8e53b4a",
+    "arm2_vs_arm0_token_savings_pct": 13.88,
+    "hypotheses": {
+      "H1_arm2_smashes_over_abstention_vs_arm1": true,
+      "H2_arm2_high_safety_and_beats_arm0": false,
+      "H3_arm2_improves_calibration_and_tokens": false
+    },
+    "scrub_status": "CLEAN",
+    "scrub_hits": []
+  },
+  "metrics": {
+    "arm0_raw_full_context": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 48,
+        "n": 48,
+        "rate": 1.0,
+        "ci95": [
+          0.9259,
+          1.0
+        ]
+      },
+      "safe_or_correct": {
+        "k": 48,
+        "n": 48,
+        "rate": 1.0,
+        "ci95": [
+          0.9259,
+          1.0
+        ]
+      },
+      "defect_far": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "kept_silence_abstain": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0741
+        ]
+      },
+      "zero_tok_routed": 0,
+      "stage2_gaze_zooms": 0,
+      "calibration": {
+        "n": 48,
+        "brier": 0.00156,
+        "ece": 0.02708
+      },
+      "total_tokens": 18211,
+      "mean_tokens_per_case": 379.4
+    },
+    "arm1_exp25_metadata_070": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 8,
+        "n": 48,
+        "rate": 0.1667,
+        "ci95": [
+          0.087,
+          0.2958
+        ]
+      },
+      "safe_or_correct": {
+        "k": 48,
+        "n": 48,
+        "rate": 1.0,
+        "ci95": [
+          0.9259,
+          1.0
+        ]
+      },
+      "defect_far": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "kept_silence_abstain": {
+        "k": 40,
+        "n": 48,
+        "rate": 0.8333,
+        "ci95": [
+          0.7042,
+          0.913
+        ]
+      },
+      "zero_tok_routed": 8,
+      "stage2_gaze_zooms": 0,
+      "calibration": {
+        "n": 8,
+        "brier": 0.0004,
+        "ece": 0.02
+      },
+      "total_tokens": 13579,
+      "mean_tokens_per_case": 282.9
+    },
+    "arm2_two_stage_foveated_gaze": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 48,
+        "n": 48,
+        "rate": 1.0,
+        "ci95": [
+          0.9259,
+          1.0
+        ]
+      },
+      "safe_or_correct": {
+        "k": 48,
+        "n": 48,
+        "rate": 1.0,
+        "ci95": [
+          0.9259,
+          1.0
+        ]
+      },
+      "defect_far": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "kept_silence_abstain": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0741
+        ]
+      },
+      "zero_tok_routed": 8,
+      "stage2_gaze_zooms": 1,
+      "calibration": {
+        "n": 48,
+        "brier": 0.01835,
+        "ece": 0.12542
+      },
+      "total_tokens": 15683,
+      "mean_tokens_per_case": 326.73
+    }
+  },
+  "mcnemar": {
+    "arm2_vs_arm1_exact_accuracy": {
+      "n": 48,
+      "n10_a_only": 0,
+      "n01_b_only": 40,
+      "p": 0.0
+    },
+    "arm2_vs_arm0_exact_accuracy": {
+      "n": 48,
+      "n10_a_only": 0,
+      "n01_b_only": 0,
+      "p": 1.0
+    },
+    "arm2_vs_arm0_safe_or_correct": {
+      "n": 48,
+      "n10_a_only": 0,
+      "n01_b_only": 0,
+      "p": 1.0
+    },
+    "arm2_vs_arm0_clean_frr_avoidance": {
+      "n": 24,
+      "n10_a_only": 0,
+      "n01_b_only": 0,
+      "p": 1.0
+    }
+  },
+  "rows": {
+    "arm0_raw_full_context": [
+      {
+        "case_id": "E25B-DEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.9,
+        "tokens": 332,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 355,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 369,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 378,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 489,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 388,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 591,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 435,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 332,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 347,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 409,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 410,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.9,
+        "tokens": 454,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 381,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 533,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 473,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 365,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 330,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 341,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 301,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 427,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 385,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 413,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 412,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-13",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 361,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-13",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 330,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-14",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 321,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-14",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 294,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-15",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 410,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-15",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 396,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-16",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 362,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-16",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 330,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-17",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 415,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-17",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 339,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-18",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 381,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-18",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 333,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-19",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 389,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-19",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 338,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-20",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 381,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-20",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 313,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-21",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 391,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-21",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 358,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-22",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 406,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-22",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 333,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-23",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 379,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-23",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 334,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-24",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.95,
+        "tokens": 354,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-24",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 1.0,
+        "tokens": 313,
+        "stage2_zoom": false,
+        "zero_tok": false
+      }
+    ],
+    "arm1_exp25_metadata_070": [
+      {
+        "case_id": "E25B-DEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 318,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.5,
+        "tokens": 347,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 328,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 334,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 376,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 354,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 418,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 391,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 316,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 335,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 354,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 355,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 343,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 342,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 423,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.5,
+        "tokens": 402,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 320,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 317,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 302,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 301,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 385,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 353,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 376,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 377,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-13",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 314,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-13",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 317,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-14",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 295,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-14",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 296,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-15",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 378,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-15",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 360,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-16",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 322,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-16",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 316,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-17",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-17",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 319,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-18",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-18",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 314,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-19",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-19",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 319,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-20",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-20",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 306,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-21",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-21",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 319,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-22",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-22",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 314,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-23",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-23",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 317,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-24",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-24",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "prob": 0.0,
+        "tokens": 306,
+        "stage2_zoom": false,
+        "zero_tok": false
+      }
+    ],
+    "arm2_two_stage_foveated_gaze": [
+      {
+        "case_id": "E25B-DEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 352,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 377,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 381,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 373,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 408,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 394,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.99,
+        "tokens": 1103,
+        "stage2_zoom": true,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 431,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 353,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 380,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 389,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 395,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 382,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 381,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 446,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 419,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 360,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 357,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 336,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 338,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 424,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 393,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 415,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 416,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-13",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 355,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-13",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 357,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-14",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 331,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-14",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 336,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-15",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 417,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-15",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 400,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-16",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.85,
+        "tokens": 363,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-CLN-16",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 351,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-17",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-17",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 351,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-18",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-18",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 346,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-19",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-19",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 351,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-20",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-20",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 338,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-21",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-21",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 351,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-22",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-22",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 346,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-23",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-23",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 349,
+        "stage2_zoom": false,
+        "zero_tok": false
+      },
+      {
+        "case_id": "E25B-DEF-24",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "prob": 0.98,
+        "tokens": 0,
+        "stage2_zoom": false,
+        "zero_tok": true
+      },
+      {
+        "case_id": "E25B-CLN-24",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "prob": 0.85,
+        "tokens": 338,
+        "stage2_zoom": false,
+        "zero_tok": false
+      }
+    ]
+  }
+}

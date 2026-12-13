@@ -1,0 +1,3879 @@
+{
+  "summary": {
+    "experiment": "exp14_transformers_stage1",
+    "model": "none (0.00 CU deterministic zero-token pre-flight)",
+    "timestamp_utc": "2026-12-13T11:23:27.842893+00:00",
+    "overall_verdict": "GO",
+    "scrub_status": "CLEAN",
+    "total_wall_clock_s": 110.598
+  },
+  "pinned_environment": {
+    "summonr_sha": "7758085ee9b1",
+    "scry_sha": "cbebb31b7159",
+    "leyline_sha": "9e1d689abea7",
+    "marain_sha": "97d91c2ab67a",
+    "summonr_lab_data_sha": "8e53b4a2e2f8",
+    "subject_repo": "https://github.com/huggingface/transformers.git",
+    "subject_head_sha": "3924b12e5eb50c905ddbca311c829b31e8b2707b",
+    "prior_commits_available_before_earliest_heldout": 471
+  },
+  "gates": {
+    "gate_1_leyline_scale_and_incremental": {
+      "pass": true,
+      "criterion": "leyline index rc=0 AND incremental refresh p95 < 1.0s",
+      "observed_rc": 0,
+      "observed_inc_p95_s": 0.2484
+    },
+    "gate_2_marain_and_find_health": {
+      "pass": true,
+      "criterion": "Marain median compression >= 45% AND Tier-3 find @not_found < 15%",
+      "observed_median_char_compression": 0.6242,
+      "observed_find_not_found_rate": 0.0
+    },
+    "gate_3_ghost_arches_hidden_peer_catch": {
+      "pass": true,
+      "criterion": "Statistically significant hidden-peer catch (p < 0.05) OR >= +15 pp Recall@10 lift",
+      "observed_peer_mcnemar_p": 9.5367431640625e-07,
+      "observed_commit_mcnemar_p": 0.125,
+      "observed_macro_recall_10_lift_pp": 10.61,
+      "observed_micro_recall_10_lift_pp": 9.09
+    },
+    "gate_4_scrub_clean": {
+      "pass": true,
+      "criterion": "scrub_status=CLEAN (zero /tmp pollution, zero future leakage, clean repo)",
+      "leakage_violations": 0,
+      "new_tmp_entries": [],
+      "tf_git_status": ""
+    }
+  },
+  "procedure_1_leyline_marain": {
+    "full_index": {
+      "rc": 0,
+      "wall_clock_s": 18.163,
+      "db_path": "<HOME>/.cache/exp14_stage1/tf_v3.sqlite",
+      "db_size_bytes": 371167232,
+      "db_size_mb": 353.97,
+      "files": 3356,
+      "nodes": 62062,
+      "edges": 164702,
+      "node_kinds": {
+        "class": 16237,
+        "file": 3356,
+        "function": 7714,
+        "method": 34749,
+        "test": 6
+      },
+      "edge_kinds": {
+        "CALLS": 44048,
+        "CONTAINS": 58706,
+        "IMPORTS": 35163,
+        "INHERITS_OR_IMPLEMENTS": 7211,
+        "TESTS": 1,
+        "USES_TYPE": 19573
+      }
+    },
+    "incremental_reindex": {
+      "probe_file": "models/auto/tokenization_auto.py",
+      "iterations": 5,
+      "latencies_s": [
+        0.2484,
+        0.2507,
+        0.2417,
+        0.2426,
+        0.2444
+      ],
+      "rcs": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "indexed_files_updated": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "stats": {
+        "mean": 0.2456,
+        "median": 0.2444,
+        "p95": 0.2484,
+        "max": 0.2507
+      }
+    },
+    "compression_and_find_health": {
+      "n_queries": 50,
+      "tool_failures": 0,
+      "json_parse_errors": 0,
+      "median_char_compression": 0.6242,
+      "mean_char_compression": 0.4645,
+      "median_token_compression": 0.623,
+      "aggregate_char_compression": 0.2289,
+      "json_chars_total": 371787,
+      "marain_chars_total": 286670,
+      "by_op": {
+        "find": {
+          "n": 20,
+          "median_char_compression": 0.637,
+          "mean_char_compression": 0.6127,
+          "aggregate_char_compression": 0.5995,
+          "aggregate_token_compression": 0.5994,
+          "json_chars_total": 101028,
+          "marain_chars_total": 40457,
+          "json_est_tokens_total": 25266,
+          "marain_est_tokens_total": 10121
+        },
+        "deps": {
+          "n": 15,
+          "median_char_compression": 0.6603,
+          "mean_char_compression": 0.6388,
+          "aggregate_char_compression": 0.6604,
+          "aggregate_token_compression": 0.6596,
+          "json_chars_total": 13785,
+          "marain_chars_total": 4681,
+          "json_est_tokens_total": 3449,
+          "marain_est_tokens_total": 1174
+        },
+        "read": {
+          "n": 15,
+          "median_char_compression": 0.0808,
+          "mean_char_compression": 0.0927,
+          "aggregate_char_compression": 0.0601,
+          "aggregate_token_compression": 0.0601,
+          "json_chars_total": 256974,
+          "marain_chars_total": 241532,
+          "json_est_tokens_total": 64248,
+          "marain_est_tokens_total": 60389
+        }
+      },
+      "find_not_found": {
+        "all": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.0,
+            0.1611
+          ]
+        },
+        "symbol_name": {
+          "k": 0,
+          "n": 10,
+          "rate": 0.0
+        },
+        "prose_symptom": {
+          "k": 0,
+          "n": 10,
+          "rate": 0.0
+        }
+      },
+      "queries": [
+        {
+          "idx": 0,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "DeepseekVLV2Model",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0527,
+          "latency_marain_s": 0.0515,
+          "json_chars": 4793,
+          "marain_chars": 1728,
+          "json_est_tokens": 1199,
+          "marain_est_tokens": 432,
+          "char_compression": 0.6395,
+          "token_compression": 0.6397,
+          "not_found": false,
+          "match_count": 8
+        },
+        {
+          "idx": 1,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "DeepseekVLV2ForConditionalGeneration",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0524,
+          "latency_marain_s": 0.0526,
+          "json_chars": 3218,
+          "marain_chars": 1219,
+          "json_est_tokens": 805,
+          "marain_est_tokens": 305,
+          "char_compression": 0.6212,
+          "token_compression": 0.6211,
+          "not_found": false,
+          "match_count": 5
+        },
+        {
+          "idx": 2,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "forward",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0557,
+          "latency_marain_s": 0.051,
+          "json_chars": 4709,
+          "marain_chars": 1322,
+          "json_est_tokens": 1178,
+          "marain_est_tokens": 331,
+          "char_compression": 0.7193,
+          "token_compression": 0.719,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 3,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "get_image_features",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0459,
+          "latency_marain_s": 0.0515,
+          "json_chars": 5594,
+          "marain_chars": 1948,
+          "json_est_tokens": 1399,
+          "marain_est_tokens": 487,
+          "char_compression": 0.6518,
+          "token_compression": 0.6519,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 4,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "DeepseekVLV2ImageProcessor",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0505,
+          "latency_marain_s": 0.0507,
+          "json_chars": 3034,
+          "marain_chars": 1046,
+          "json_est_tokens": 759,
+          "marain_est_tokens": 262,
+          "char_compression": 0.6552,
+          "token_compression": 0.6548,
+          "not_found": false,
+          "match_count": 5
+        },
+        {
+          "idx": 5,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "DeepseekVLV2Config",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0446,
+          "latency_marain_s": 0.0492,
+          "json_chars": 5882,
+          "marain_chars": 2123,
+          "json_est_tokens": 1471,
+          "marain_est_tokens": 531,
+          "char_compression": 0.6391,
+          "token_compression": 0.639,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 6,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "GraniteMoeHybridMambaLayer",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0447,
+          "latency_marain_s": 0.0455,
+          "json_chars": 6082,
+          "marain_chars": 2253,
+          "json_est_tokens": 1521,
+          "marain_est_tokens": 564,
+          "char_compression": 0.6296,
+          "token_compression": 0.6292,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 7,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "mamba2_scan_forward",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0455,
+          "latency_marain_s": 0.0521,
+          "json_chars": 7033,
+          "marain_chars": 3402,
+          "json_est_tokens": 1759,
+          "marain_est_tokens": 851,
+          "char_compression": 0.5163,
+          "token_compression": 0.5162,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 8,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "mamba2_chunk_scan",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0463,
+          "latency_marain_s": 0.0501,
+          "json_chars": 8678,
+          "marain_chars": 5019,
+          "json_est_tokens": 2170,
+          "marain_est_tokens": 1255,
+          "char_compression": 0.4216,
+          "token_compression": 0.4217,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 9,
+          "op": "find",
+          "subtype": "symbol_name",
+          "arg": "GraniteMoeHybridForCausalLM",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0504,
+          "latency_marain_s": 0.0498,
+          "json_chars": 2891,
+          "marain_chars": 1255,
+          "json_est_tokens": 723,
+          "marain_est_tokens": 314,
+          "char_compression": 0.5659,
+          "token_compression": 0.5657,
+          "not_found": false,
+          "match_count": 4
+        },
+        {
+          "idx": 10,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "Fail test_output_router_logits_from_config MoE output router_logits",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0464,
+          "latency_marain_s": 0.046,
+          "json_chars": 5427,
+          "marain_chars": 1828,
+          "json_est_tokens": 1357,
+          "marain_est_tokens": 457,
+          "char_compression": 0.6632,
+          "token_compression": 0.6632,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 11,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "Name missing library AutoTokenizer load",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0456,
+          "latency_marain_s": 0.0514,
+          "json_chars": 3625,
+          "marain_chars": 1695,
+          "json_est_tokens": 907,
+          "marain_est_tokens": 424,
+          "char_compression": 0.5324,
+          "token_compression": 0.5325,
+          "not_found": false,
+          "match_count": 5
+        },
+        {
+          "idx": 12,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "CohereAsrV2Processor word timestamps byte fallback",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0459,
+          "latency_marain_s": 0.0449,
+          "json_chars": 1399,
+          "marain_chars": 490,
+          "json_est_tokens": 350,
+          "marain_est_tokens": 123,
+          "char_compression": 0.6497,
+          "token_compression": 0.6486,
+          "not_found": false,
+          "match_count": 2
+        },
+        {
+          "idx": 13,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "Exaone4Config layer_types string None sliding_window_pattern",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0524,
+          "latency_marain_s": 0.0521,
+          "json_chars": 5755,
+          "marain_chars": 2012,
+          "json_est_tokens": 1439,
+          "marain_est_tokens": 503,
+          "char_compression": 0.6504,
+          "token_compression": 0.6505,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 14,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "scaled pad embedding multimodal inputs_embeds",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0499,
+          "latency_marain_s": 0.0511,
+          "json_chars": 5913,
+          "marain_chars": 2159,
+          "json_est_tokens": 1479,
+          "marain_est_tokens": 540,
+          "char_compression": 0.6349,
+          "token_compression": 0.6349,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 15,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "MiniCPM forward output_router_logits True MoE",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0559,
+          "latency_marain_s": 0.0519,
+          "json_chars": 5599,
+          "marain_chars": 2077,
+          "json_est_tokens": 1400,
+          "marain_est_tokens": 520,
+          "char_compression": 0.629,
+          "token_compression": 0.6286,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 16,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "Phi vision",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0448,
+          "latency_marain_s": 0.0514,
+          "json_chars": 6928,
+          "marain_chars": 3334,
+          "json_est_tokens": 1732,
+          "marain_est_tokens": 834,
+          "char_compression": 0.5188,
+          "token_compression": 0.5185,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 17,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "flex attention graph break caused",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0455,
+          "latency_marain_s": 0.0457,
+          "json_chars": 6679,
+          "marain_chars": 3035,
+          "json_est_tokens": 1670,
+          "marain_est_tokens": 759,
+          "char_compression": 0.5456,
+          "token_compression": 0.5455,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 18,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "XLM legacy checkpoint loading static",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0469,
+          "latency_marain_s": 0.0466,
+          "json_chars": 5558,
+          "marain_chars": 1853,
+          "json_est_tokens": 1390,
+          "marain_est_tokens": 464,
+          "char_compression": 0.6666,
+          "token_compression": 0.6662,
+          "not_found": false,
+          "match_count": 10
+        },
+        {
+          "idx": 19,
+          "op": "find",
+          "subtype": "prose_symptom",
+          "arg": "non overlapping unfold reshape permute",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.05,
+          "latency_marain_s": 0.0461,
+          "json_chars": 2231,
+          "marain_chars": 659,
+          "json_est_tokens": 558,
+          "marain_est_tokens": 165,
+          "char_compression": 0.7046,
+          "token_compression": 0.7043,
+          "not_found": false,
+          "match_count": 4
+        },
+        {
+          "idx": 20,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/deepseek_vl_v2/modeling_deepseek_vl_v2.py:DeepseekVLV2Model",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0433,
+          "latency_marain_s": 0.0376,
+          "json_chars": 671,
+          "marain_chars": 242,
+          "json_est_tokens": 168,
+          "marain_est_tokens": 61,
+          "char_compression": 0.6393,
+          "token_compression": 0.6369,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 21,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/deepseek_vl_v2/modular_deepseek_vl_v2.py:DeepseekVLV2Model",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0433,
+          "latency_marain_s": 0.0432,
+          "json_chars": 312,
+          "marain_chars": 152,
+          "json_est_tokens": 78,
+          "marain_est_tokens": 38,
+          "char_compression": 0.5128,
+          "token_compression": 0.5128,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 22,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/granitemoehybrid/modeling_granitemoehybrid.py:GraniteMoeHybridMambaLayer",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0384,
+          "latency_marain_s": 0.0424,
+          "json_chars": 1238,
+          "marain_chars": 402,
+          "json_est_tokens": 310,
+          "marain_est_tokens": 101,
+          "char_compression": 0.6753,
+          "token_compression": 0.6742,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 23,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/granitemoehybrid/modular_granitemoehybrid.py:GraniteMoeHybridModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0375,
+          "latency_marain_s": 0.0376,
+          "json_chars": 928,
+          "marain_chars": 312,
+          "json_est_tokens": 232,
+          "marain_est_tokens": 78,
+          "char_compression": 0.6638,
+          "token_compression": 0.6638,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 24,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/nemotron_h_omni/modeling_nemotron_h_omni.py:NemotronH_Omni_Reasoning_V3",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0375,
+          "latency_marain_s": 0.0375,
+          "json_chars": 841,
+          "marain_chars": 268,
+          "json_est_tokens": 211,
+          "marain_est_tokens": 67,
+          "char_compression": 0.6813,
+          "token_compression": 0.6825,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 25,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/nemotron_h_omni/modular_nemotron_h_omni.py:NemotronH_Omni_Reasoning_V3",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0431,
+          "latency_marain_s": 0.0426,
+          "json_chars": 838,
+          "marain_chars": 267,
+          "json_est_tokens": 210,
+          "marain_est_tokens": 67,
+          "char_compression": 0.6814,
+          "token_compression": 0.681,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 26,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/openai_privacy_filter/modeling_openai_privacy_filter.py:OpenAIPrivacyFilterAttention",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0374,
+          "latency_marain_s": 0.0428,
+          "json_chars": 1012,
+          "marain_chars": 345,
+          "json_est_tokens": 253,
+          "marain_est_tokens": 87,
+          "char_compression": 0.6591,
+          "token_compression": 0.6561,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 27,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/openai_privacy_filter/modular_openai_privacy_filter.py:OpenAIPrivacyFilterAttention",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0377,
+          "latency_marain_s": 0.0377,
+          "json_chars": 735,
+          "marain_chars": 274,
+          "json_est_tokens": 184,
+          "marain_est_tokens": 69,
+          "char_compression": 0.6272,
+          "token_compression": 0.625,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 28,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/qwen3_vl_moe/modeling_qwen3_vl_moe.py:Qwen3VLMoeModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0374,
+          "latency_marain_s": 0.0419,
+          "json_chars": 1648,
+          "marain_chars": 520,
+          "json_est_tokens": 412,
+          "marain_est_tokens": 130,
+          "char_compression": 0.6845,
+          "token_compression": 0.6845,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 29,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/qwen3_vl_moe/modular_qwen3_vl_moe.py:Qwen3VLMoeModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0371,
+          "latency_marain_s": 0.0373,
+          "json_chars": 312,
+          "marain_chars": 146,
+          "json_est_tokens": 78,
+          "marain_est_tokens": 37,
+          "char_compression": 0.5321,
+          "token_compression": 0.5256,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 30,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/qwen4_exp/modeling_qwen4_exp.py:Qwen4ExpModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0373,
+          "latency_marain_s": 0.0373,
+          "json_chars": 1584,
+          "marain_chars": 504,
+          "json_est_tokens": 396,
+          "marain_est_tokens": 126,
+          "char_compression": 0.6818,
+          "token_compression": 0.6818,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 31,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/qwen4_exp/modular_qwen4_exp.py:Qwen4ExpTextConfig",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0373,
+          "latency_marain_s": 0.0373,
+          "json_chars": 312,
+          "marain_chars": 143,
+          "json_est_tokens": 78,
+          "marain_est_tokens": 36,
+          "char_compression": 0.5417,
+          "token_compression": 0.5385,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 32,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/qwen4_moe/modeling_qwen4_moe.py:Qwen4MoeModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0429,
+          "latency_marain_s": 0.0378,
+          "json_chars": 1584,
+          "marain_chars": 504,
+          "json_est_tokens": 396,
+          "marain_est_tokens": 126,
+          "char_compression": 0.6818,
+          "token_compression": 0.6818,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 33,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "models/auto/tokenization_auto.py:AutoTokenizer",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0376,
+          "latency_marain_s": 0.0379,
+          "json_chars": 575,
+          "marain_chars": 196,
+          "json_est_tokens": 144,
+          "marain_est_tokens": 49,
+          "char_compression": 0.6591,
+          "token_compression": 0.6597,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 34,
+          "op": "deps",
+          "subtype": "symbol_deps",
+          "arg": "tokenization_utils_tokenizers.py:TokenizersBackend",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0379,
+          "latency_marain_s": 0.0381,
+          "json_chars": 1195,
+          "marain_chars": 406,
+          "json_est_tokens": 299,
+          "marain_est_tokens": 102,
+          "char_compression": 0.6603,
+          "token_compression": 0.6589,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 35,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/deepseek_vl_v2/modeling_deepseek_vl_v2.py:DeepseekVLV2Model",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0382,
+          "latency_marain_s": 0.0421,
+          "json_chars": 8808,
+          "marain_chars": 8040,
+          "json_est_tokens": 2202,
+          "marain_est_tokens": 2010,
+          "char_compression": 0.0872,
+          "token_compression": 0.0872,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 36,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/deepseek_vl_v2/modular_deepseek_vl_v2.py:DeepseekVLV2Model",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0377,
+          "latency_marain_s": 0.0374,
+          "json_chars": 7447,
+          "marain_chars": 6728,
+          "json_est_tokens": 1862,
+          "marain_est_tokens": 1682,
+          "char_compression": 0.0965,
+          "token_compression": 0.0967,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 37,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/granitemoehybrid/modeling_granitemoehybrid.py:GraniteMoeHybridMambaLayer",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0378,
+          "latency_marain_s": 0.0379,
+          "json_chars": 7853,
+          "marain_chars": 6914,
+          "json_est_tokens": 1964,
+          "marain_est_tokens": 1729,
+          "char_compression": 0.1196,
+          "token_compression": 0.1197,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 38,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/granitemoehybrid/modular_granitemoehybrid.py:GraniteMoeHybridModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0427,
+          "latency_marain_s": 0.0375,
+          "json_chars": 3947,
+          "marain_chars": 3281,
+          "json_est_tokens": 987,
+          "marain_est_tokens": 821,
+          "char_compression": 0.1687,
+          "token_compression": 0.1682,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 39,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/nemotron_h_omni/modeling_nemotron_h_omni.py:NemotronH_Omni_Reasoning_V3",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0423,
+          "latency_marain_s": 0.0376,
+          "json_chars": 21109,
+          "marain_chars": 20043,
+          "json_est_tokens": 5278,
+          "marain_est_tokens": 5011,
+          "char_compression": 0.0505,
+          "token_compression": 0.0506,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 40,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/nemotron_h_omni/modular_nemotron_h_omni.py:NemotronH_Omni_Reasoning_V3",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.038,
+          "latency_marain_s": 0.0381,
+          "json_chars": 21107,
+          "marain_chars": 20042,
+          "json_est_tokens": 5277,
+          "marain_est_tokens": 5011,
+          "char_compression": 0.0505,
+          "token_compression": 0.0504,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 41,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/openai_privacy_filter/modeling_openai_privacy_filter.py:OpenAIPrivacyFilterAttention",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0378,
+          "latency_marain_s": 0.0374,
+          "json_chars": 4010,
+          "marain_chars": 3311,
+          "json_est_tokens": 1003,
+          "marain_est_tokens": 828,
+          "char_compression": 0.1743,
+          "token_compression": 0.1745,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 42,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/openai_privacy_filter/modular_openai_privacy_filter.py:OpenAIPrivacyFilterAttention",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0376,
+          "latency_marain_s": 0.0433,
+          "json_chars": 2988,
+          "marain_chars": 2359,
+          "json_est_tokens": 747,
+          "marain_est_tokens": 590,
+          "char_compression": 0.2105,
+          "token_compression": 0.2102,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 43,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/qwen3_vl_moe/modeling_qwen3_vl_moe.py:Qwen3VLMoeModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0381,
+          "latency_marain_s": 0.0378,
+          "json_chars": 21588,
+          "marain_chars": 20541,
+          "json_est_tokens": 5397,
+          "marain_est_tokens": 5136,
+          "char_compression": 0.0485,
+          "token_compression": 0.0484,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 44,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/qwen3_vl_moe/modular_qwen3_vl_moe.py:Qwen3VLMoeModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0376,
+          "latency_marain_s": 0.0377,
+          "json_chars": 6443,
+          "marain_chars": 5702,
+          "json_est_tokens": 1611,
+          "marain_est_tokens": 1426,
+          "char_compression": 0.115,
+          "token_compression": 0.1148,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 45,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/qwen4_exp/modeling_qwen4_exp.py:Qwen4ExpModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0428,
+          "latency_marain_s": 0.038,
+          "json_chars": 20019,
+          "marain_chars": 19002,
+          "json_est_tokens": 5005,
+          "marain_est_tokens": 4751,
+          "char_compression": 0.0508,
+          "token_compression": 0.0507,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 46,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/qwen4_exp/modular_qwen4_exp.py:Qwen4ExpTextConfig",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0378,
+          "latency_marain_s": 0.0376,
+          "json_chars": 11814,
+          "marain_chars": 10860,
+          "json_est_tokens": 2954,
+          "marain_est_tokens": 2715,
+          "char_compression": 0.0808,
+          "token_compression": 0.0809,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 47,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/qwen4_moe/modeling_qwen4_moe.py:Qwen4MoeModel",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.038,
+          "latency_marain_s": 0.0394,
+          "json_chars": 20019,
+          "marain_chars": 19002,
+          "json_est_tokens": 5005,
+          "marain_est_tokens": 4751,
+          "char_compression": 0.0508,
+          "token_compression": 0.0507,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 48,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "models/auto/tokenization_auto.py:AutoTokenizer",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0388,
+          "latency_marain_s": 0.0385,
+          "json_chars": 23743,
+          "marain_chars": 22605,
+          "json_est_tokens": 5936,
+          "marain_est_tokens": 5652,
+          "char_compression": 0.0479,
+          "token_compression": 0.0478,
+          "not_found": false,
+          "match_count": null
+        },
+        {
+          "idx": 49,
+          "op": "read",
+          "subtype": "symbol_read",
+          "arg": "tokenization_utils_tokenizers.py:TokenizersBackend",
+          "rc_json": 0,
+          "rc_marain": 0,
+          "latency_json_s": 0.0433,
+          "latency_marain_s": 0.0422,
+          "json_chars": 76079,
+          "marain_chars": 73102,
+          "json_est_tokens": 19020,
+          "marain_est_tokens": 18276,
+          "char_compression": 0.0391,
+          "token_compression": 0.0391,
+          "not_found": false,
+          "match_count": null
+        }
+      ]
+    }
+  },
+  "procedure_2_assay2_cochange": {
+    "n_commits": 40,
+    "n_gt_peer_pairs": 231,
+    "wall_clock_s": 85.388,
+    "leakage_violations": 0,
+    "arm_a_tool_failures": 0,
+    "arm_a_parse_errors": 0,
+    "arm_b_tool_failures": 0,
+    "arm_b_parse_errors": 0,
+    "arm_a": {
+      "macro_recall_5": 0.0577,
+      "macro_recall_10": 0.0577,
+      "macro_precision_10": 0.0325,
+      "micro_peer_recall_5": {
+        "k": 13,
+        "n": 231,
+        "wilson_95": [
+          0.0563,
+          0.0332,
+          0.0939
+        ]
+      },
+      "micro_peer_recall_10": {
+        "k": 13,
+        "n": 231,
+        "wilson_95": [
+          0.0563,
+          0.0332,
+          0.0939
+        ]
+      },
+      "commit_hit_5": {
+        "k": 10,
+        "n": 40,
+        "wilson_95": [
+          0.25,
+          0.1419,
+          0.4019
+        ]
+      },
+      "commit_hit_10": {
+        "k": 10,
+        "n": 40,
+        "wilson_95": [
+          0.25,
+          0.1419,
+          0.4019
+        ]
+      },
+      "mean_wall_s_per_commit": 0.7552
+    },
+    "arm_b": {
+      "macro_recall_5": 0.1399,
+      "macro_recall_10": 0.1638,
+      "macro_precision_10": 0.085,
+      "micro_peer_recall_5": {
+        "k": 28,
+        "n": 231,
+        "wilson_95": [
+          0.1212,
+          0.0852,
+          0.1696
+        ]
+      },
+      "micro_peer_recall_10": {
+        "k": 34,
+        "n": 231,
+        "wilson_95": [
+          0.1472,
+          0.1073,
+          0.1986
+        ]
+      },
+      "commit_hit_5": {
+        "k": 14,
+        "n": 40,
+        "wilson_95": [
+          0.35,
+          0.2213,
+          0.5049
+        ]
+      },
+      "commit_hit_10": {
+        "k": 14,
+        "n": 40,
+        "wilson_95": [
+          0.35,
+          0.2213,
+          0.5049
+        ]
+      },
+      "mean_scry_s_per_commit": 0.3443
+    },
+    "hidden_peer_catch": {
+      "peer_level_at_10": {
+        "caught": 21,
+        "missed_by_a10": 218,
+        "wilson_95": [
+          0.0963,
+          0.0639,
+          0.1428
+        ]
+      },
+      "commit_level_at_10": {
+        "commits_with_hidden_catch": 9,
+        "n_commits": 40,
+        "wilson_95": [
+          0.225,
+          0.1232,
+          0.375
+        ]
+      },
+      "uncapped_peer_level": {
+        "caught": 26,
+        "missed_by_a_all": 217,
+        "wilson_95": [
+          0.1198,
+          0.0831,
+          0.1698
+        ]
+      }
+    },
+    "lifts": {
+      "macro_recall_5_pp": 8.22,
+      "macro_recall_10_pp": 10.61,
+      "micro_peer_recall_10_pp": 9.09,
+      "commit_hit_10_pp": 10.0,
+      "macro_precision_10_pp": 5.25
+    },
+    "paired_mcnemar": {
+      "peer_level_at_10": {
+        "n01_b_only": 21,
+        "n10_a_only": 0,
+        "p_value": 9.5367431640625e-07,
+        "delta": 0.09090909090909091
+      },
+      "peer_level_at_5": {
+        "n01_b_only": 17,
+        "n10_a_only": 2,
+        "p_value": 0.000728607177734375,
+        "delta": 0.06493506493506493
+      },
+      "commit_hit_at_10": {
+        "n01_b_only": 4,
+        "n10_a_only": 0,
+        "p_value": 0.125,
+        "delta": 0.1
+      },
+      "commit_hit_at_5": {
+        "n01_b_only": 4,
+        "n10_a_only": 0,
+        "p_value": 0.125,
+        "delta": 0.1
+      }
+    },
+    "per_commit": [
+      {
+        "chronological_idx": 0,
+        "sha": "5851118fecbd61de76032e0b50c5e8dd4ba4b16e",
+        "parent_sha": "58ce8a787d82f3713681921ccd7af29cf2c1d038",
+        "subject": "Move WeatherNext 2 channel layout (#51728)",
+        "seed_file": "src/transformers/models/weathernext2/utils_weathernext2.py",
+        "seed_diff_loc": 70,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/weathernext2/configuration_weathernext2.py",
+          "src/transformers/models/weathernext2/feature_extraction_weathernext2.py"
+        ],
+        "arm_a_pred_count": 0,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [],
+        "scry_top10": [],
+        "arm_b_top10": [],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 17.875,
+        "arm_a_s": 0.274,
+        "scry_s": 0.381
+      },
+      {
+        "chronological_idx": 1,
+        "sha": "95413c744cc57b7e1b9d885d4ccc903f57e3810c",
+        "parent_sha": "3d671d06236158be98aca15fd80d34b546b1d9fc",
+        "subject": "\ud83d\udea8 [CB] Measure forward passes to size the cache (#51031)",
+        "seed_file": "src/transformers/generation/continuous_batching/cache.py",
+        "seed_diff_loc": 355,
+        "n_gt_peers": 10,
+        "gt_peers": [
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "src/transformers/generation/continuous_batching/model_runner.py",
+          "src/transformers/generation/continuous_batching/utils.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "arm_a_pred_count": 6,
+        "scry_pred_count": 1,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/generation/continuous_batching/utils.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/cache_pool.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "scry_top10": [
+          [
+            "tests/generation/test_continuous_batching.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "tests/generation/test_continuous_batching.py",
+          "src/transformers/generation/continuous_batching/utils.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/cache_pool.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "arm_a_recall_5": 0.3,
+        "arm_a_recall_10": 0.3,
+        "arm_a_prec_10": 0.3,
+        "arm_b_recall_5": 0.3,
+        "arm_b_recall_10": 0.4,
+        "arm_b_prec_10": 0.4,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/utils.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/utils.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a10_count": 7,
+        "hidden_caught_b10": [
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a_all_count": 7,
+        "hidden_caught_b_all": [
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "index_s": 0.381,
+        "arm_a_s": 0.999,
+        "scry_s": 0.356
+      },
+      {
+        "chronological_idx": 2,
+        "sha": "88595e6d40b57e518bc51ba1cc19949b7ae0b482",
+        "parent_sha": "de0b9ea10c6c6f15c4930a55f7649c9cec1cae87",
+        "subject": "Fix qwen4 MTP (#51805)",
+        "seed_file": "src/transformers/conversion_mapping.py",
+        "seed_diff_loc": 6,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/configuration_utils.py",
+          "tests/models/qwen4_moe/test_modeling_qwen4_moe.py"
+        ],
+        "arm_a_pred_count": 8,
+        "scry_pred_count": 11,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/core_model_loading.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/modeling_layers.py",
+          "src/transformers/fusion_mapping.py",
+          "src/transformers/integrations/peft.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/quantizers/quantizer_finegrained_fp8.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "scry_top10": [
+          [
+            "src/transformers/models/__init__.py",
+            12
+          ],
+          [
+            "src/transformers/models/auto/auto_mappings.py",
+            12
+          ],
+          [
+            "src/transformers/models/auto/modeling_auto.py",
+            12
+          ],
+          [
+            "src/transformers/models/auto/image_processing_auto.py",
+            5
+          ],
+          [
+            "tests/test_modeling_common.py",
+            4
+          ],
+          [
+            "src/transformers/models/auto/processing_auto.py",
+            3
+          ],
+          [
+            "src/transformers/models/auto/tokenization_auto.py",
+            3
+          ],
+          [
+            "src/transformers/exporters/exporter_dynamo.py",
+            2
+          ],
+          [
+            "src/transformers/modeling_utils.py",
+            2
+          ],
+          [
+            "src/transformers/models/auto/video_processing_auto.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/models/__init__.py",
+          "src/transformers/core_model_loading.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/models/auto/auto_mappings.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/models/auto/modeling_auto.py",
+          "src/transformers/modeling_layers.py",
+          "src/transformers/models/auto/image_processing_auto.py",
+          "src/transformers/fusion_mapping.py",
+          "tests/test_modeling_common.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.345,
+        "arm_a_s": 0.243,
+        "scry_s": 0.356
+      },
+      {
+        "chronological_idx": 3,
+        "sha": "28d74aaa4c8f155d356125b3a83d18bfa2eabef8",
+        "parent_sha": "88595e6d40b57e518bc51ba1cc19949b7ae0b482",
+        "subject": "[CB] Add the option for the pause to release memory (#51670)",
+        "seed_file": "src/transformers/generation/continuous_batching/cache.py",
+        "seed_diff_loc": 56,
+        "n_gt_peers": 4,
+        "gt_peers": [
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "src/transformers/generation/continuous_batching/utils.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "arm_a_pred_count": 4,
+        "scry_pred_count": 5,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/cache_pool.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "scry_top10": [
+          [
+            "tests/generation/test_continuous_batching.py",
+            3
+          ],
+          [
+            "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/input_outputs.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "tests/generation/test_continuous_batching.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/cache_pool.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py"
+        ],
+        "arm_a_recall_5": 0.25,
+        "arm_a_recall_10": 0.25,
+        "arm_a_prec_10": 0.1,
+        "arm_b_recall_5": 0.5,
+        "arm_b_recall_10": 0.75,
+        "arm_b_prec_10": 0.3,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/generation/continuous_batching/continuous_api.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a10_count": 3,
+        "hidden_caught_b10": [
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a_all_count": 3,
+        "hidden_caught_b_all": [
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "index_s": 0.37,
+        "arm_a_s": 0.956,
+        "scry_s": 0.347
+      },
+      {
+        "chronological_idx": 4,
+        "sha": "81ebcb6fe79ae221d8f138d08b60112e68d9ef9f",
+        "parent_sha": "28d74aaa4c8f155d356125b3a83d18bfa2eabef8",
+        "subject": "[CB] Do not accept requests too big for the cache (#51483)",
+        "seed_file": "src/transformers/generation/continuous_batching/continuous_api.py",
+        "seed_diff_loc": 31,
+        "n_gt_peers": 4,
+        "gt_peers": [
+          "src/transformers/cli/serving/utils.py",
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/continuous_batching/model_runner.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "arm_a_pred_count": 11,
+        "scry_pred_count": 5,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/generation/continuous_batching/utils.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/cb_logits_processors.py",
+          "src/transformers/generation/continuous_batching/distributed.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/offloading_manager.py"
+        ],
+        "scry_top10": [
+          [
+            "tests/generation/test_continuous_batching.py",
+            3
+          ],
+          [
+            "src/transformers/generation/configuration_utils.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/cache.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/input_outputs.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/utils.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/generation/continuous_batching/utils.py",
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "tests/generation/test_continuous_batching.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/generation/continuous_batching/cb_logits_processors.py",
+          "src/transformers/generation/continuous_batching/distributed.py",
+          "src/transformers/generation/continuous_batching/initialization.py"
+        ],
+        "arm_a_recall_5": 0.25,
+        "arm_a_recall_10": 0.25,
+        "arm_a_prec_10": 0.1,
+        "arm_b_recall_5": 0.5,
+        "arm_b_recall_10": 0.5,
+        "arm_b_prec_10": 0.2,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/generation/continuous_batching/cache.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/generation/continuous_batching/cache.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a10_count": 3,
+        "hidden_caught_b10": [
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a_all_count": 3,
+        "hidden_caught_b_all": [
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "index_s": 0.29,
+        "arm_a_s": 0.982,
+        "scry_s": 0.349
+      },
+      {
+        "chronological_idx": 5,
+        "sha": "4f428dd6e41c4f76c9229084236006475246fbf7",
+        "parent_sha": "78dd9cd2d1637276f9b917b8eae691296e64acc9",
+        "subject": "[CB] Separate varlen and decode batches (#51769)",
+        "seed_file": "src/transformers/generation/continuous_batching/model_runner.py",
+        "seed_diff_loc": 119,
+        "n_gt_peers": 8,
+        "gt_peers": [
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "src/transformers/generation/continuous_batching/scheduler.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "arm_a_pred_count": 1,
+        "scry_pred_count": 3,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/generation/continuous_batching/utils.py"
+        ],
+        "scry_top10": [
+          [
+            "src/transformers/generation/continuous_batching/cache.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/continuous_api.py",
+            2
+          ],
+          [
+            "tests/generation/test_continuous_batching.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/continuous_batching/utils.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.375,
+        "arm_b_recall_10": 0.375,
+        "arm_b_prec_10": 0.3,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a10_count": 8,
+        "hidden_caught_b10": [
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a_all_count": 8,
+        "hidden_caught_b_all": [
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "index_s": 0.316,
+        "arm_a_s": 0.703,
+        "scry_s": 0.349
+      },
+      {
+        "chronological_idx": 6,
+        "sha": "b6600ef5dabf98e6d111f61d195863d0133fc928",
+        "parent_sha": "c31570f6075469416fb3550661dade040e630e1d",
+        "subject": "Apply the asymmetric encoder sliding windows of MoonshineStreaming under Flash Attention (#51559)",
+        "seed_file": "src/transformers/modeling_flash_attention_utils.py",
+        "seed_diff_loc": 26,
+        "n_gt_peers": 5,
+        "gt_peers": [
+          "src/transformers/integrations/flash_attention.py",
+          "src/transformers/models/granite_speech5/modular_granite_speech5.py",
+          "src/transformers/models/moonshine_streaming/modeling_moonshine_streaming.py",
+          "src/transformers/models/moonshine_streaming/modular_moonshine_streaming.py",
+          "tests/models/moonshine_streaming/test_modeling_moonshine_streaming.py"
+        ],
+        "arm_a_pred_count": 8,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/models/bark/modeling_bark.py",
+          "src/transformers/models/gpt_neo/modeling_gpt_neo.py",
+          "src/transformers/integrations/flash_attention.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/integrations/npu_flash_attention.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/models/bark/modeling_bark.py",
+          "src/transformers/models/gpt_neo/modeling_gpt_neo.py",
+          "src/transformers/integrations/flash_attention.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/integrations/npu_flash_attention.py"
+        ],
+        "arm_a_recall_5": 0.2,
+        "arm_a_recall_10": 0.2,
+        "arm_a_prec_10": 0.1,
+        "arm_b_recall_5": 0.2,
+        "arm_b_recall_10": 0.2,
+        "arm_b_prec_10": 0.1,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/integrations/flash_attention.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/integrations/flash_attention.py"
+        ],
+        "missed_by_a10_count": 4,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 4,
+        "hidden_caught_b_all": [],
+        "index_s": 0.532,
+        "arm_a_s": 0.72,
+        "scry_s": 0.343
+      },
+      {
+        "chronological_idx": 7,
+        "sha": "e814abe910680a233bdf6be4892c45b4a2015185",
+        "parent_sha": "b6600ef5dabf98e6d111f61d195863d0133fc928",
+        "subject": "Fix CPU and disk offload of Qwen4-Exp and Qwen4 MoE (#51715)",
+        "seed_file": "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+        "seed_diff_loc": 2,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+          "src/transformers/models/qwen4_moe/modeling_qwen4_moe.py"
+        ],
+        "arm_a_pred_count": 5,
+        "scry_pred_count": 2,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/modeling_outputs.py"
+        ],
+        "scry_top10": [
+          [
+            "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+            3
+          ],
+          [
+            "tests/models/qwen4_exp/test_modeling_qwen4_exp.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+          "src/transformers/utils/deprecation.py",
+          "tests/models/qwen4_exp/test_modeling_qwen4_exp.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/modeling_outputs.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.5,
+        "arm_b_recall_10": 0.5,
+        "arm_b_prec_10": 0.1,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [
+          "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py"
+        ],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [
+          "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py"
+        ],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [
+          "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py"
+        ],
+        "index_s": 0.341,
+        "arm_a_s": 0.996,
+        "scry_s": 0.344
+      },
+      {
+        "chronological_idx": 8,
+        "sha": "73c4584a8303526f352dac1c937c3b8f39d759d5",
+        "parent_sha": "e0211888e47beed534db73fd33c662674a7d4666",
+        "subject": "\ud83d\udea8 Experts: \"auto\" implementation, the default, picks batched_mm or grouped_mm on every forward (#51523)",
+        "seed_file": "src/transformers/generation/utils.py",
+        "seed_diff_loc": 145,
+        "n_gt_peers": 7,
+        "gt_peers": [
+          "src/transformers/integrations/finegrained_fp8.py",
+          "src/transformers/integrations/moe.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/models/higgs_audio_v2/generation_higgs_audio_v2.py",
+          "src/transformers/models/vibevoice/generation_vibevoice.py",
+          "src/transformers/utils/import_utils.py",
+          "tests/integrations/test_moe.py"
+        ],
+        "arm_a_pred_count": 11,
+        "scry_pred_count": 20,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/generation/candidate_generator.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/dynamic_module_utils.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/generation/logits_process.py",
+          "src/transformers/pytorch_utils.py",
+          "src/transformers/tokenization_python.py",
+          "src/transformers/utils/hub.py"
+        ],
+        "scry_top10": [
+          [
+            "tests/generation/test_utils.py",
+            4
+          ],
+          [
+            "src/transformers/cache_utils.py",
+            3
+          ],
+          [
+            "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+            2
+          ],
+          [
+            "src/transformers/models/bamba/modeling_bamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+            2
+          ],
+          [
+            "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/glm5_next/modeling_glm5_next.py",
+            2
+          ],
+          [
+            "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+            2
+          ],
+          [
+            "src/transformers/models/jamba/modeling_jamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/kimi_linear/modeling_kimi_linear.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "tests/generation/test_utils.py",
+          "src/transformers/generation/candidate_generator.py",
+          "src/transformers/cache_utils.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+          "src/transformers/dynamic_module_utils.py",
+          "src/transformers/models/bamba/modeling_bamba.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+          "src/transformers/generation/configuration_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 7,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 6,
+        "hidden_caught_b_all": [],
+        "index_s": 0.474,
+        "arm_a_s": 0.999,
+        "scry_s": 0.338
+      },
+      {
+        "chronological_idx": 9,
+        "sha": "1fe189c0a71497891ec86fcd2a3d16d6756e0cb4",
+        "parent_sha": "9a31dce105385cb8eb615983f624a14ac4933c59",
+        "subject": "Shard the Qwen3-VL, Emu3, LFM2 and LFM3 decoders under tensor parallelism (#51680)",
+        "seed_file": "src/transformers/models/lfm3/configuration_lfm3.py",
+        "seed_diff_loc": 14,
+        "n_gt_peers": 7,
+        "gt_peers": [
+          "src/transformers/models/emu3/configuration_emu3.py",
+          "src/transformers/models/lfm2/configuration_lfm2.py",
+          "src/transformers/models/lfm3/modular_lfm3.py",
+          "src/transformers/models/qwen3_vl/configuration_qwen3_vl.py",
+          "src/transformers/models/qwen3_vl/modular_qwen3_vl.py",
+          "tests/models/emu3/test_modeling_emu3.py",
+          "tests/test_tensor_parallel_mixin.py"
+        ],
+        "arm_a_pred_count": 1,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/auto_docstring.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/auto_docstring.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 7,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 7,
+        "hidden_caught_b_all": [],
+        "index_s": 2.605,
+        "arm_a_s": 0.119,
+        "scry_s": 0.348
+      },
+      {
+        "chronological_idx": 10,
+        "sha": "ca4581c4421db872b9d94e3bcbde7a08def16718",
+        "parent_sha": "32de685d0d2aaaea6b0220b85dcad959bacc5434",
+        "subject": "Restore MegaBlocks MoE kernel for MXFP4 GPT-OSS on CPU and XPU (#51614)",
+        "seed_file": "src/transformers/integrations/mxfp4.py",
+        "seed_diff_loc": 71,
+        "n_gt_peers": 3,
+        "gt_peers": [
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/quantizers/quantizer_mxfp4.py",
+          "tests/quantization/mxfp4/test_mxfp4.py"
+        ],
+        "arm_a_pred_count": 5,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/quantizers/quantizers_utils.py",
+          "src/transformers/quantizers/quantizer_mxfp4.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/core_model_loading.py",
+          "src/transformers/integrations/hub_kernels.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/quantizers/quantizers_utils.py",
+          "src/transformers/quantizers/quantizer_mxfp4.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/core_model_loading.py",
+          "src/transformers/integrations/hub_kernels.py"
+        ],
+        "arm_a_recall_5": 0.6667,
+        "arm_a_recall_10": 0.6667,
+        "arm_a_prec_10": 0.2,
+        "arm_b_recall_5": 0.6667,
+        "arm_b_recall_10": 0.6667,
+        "arm_b_prec_10": 0.2,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/quantizers/quantizer_mxfp4.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/quantizers/quantizer_mxfp4.py"
+        ],
+        "missed_by_a10_count": 1,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 1,
+        "hidden_caught_b_all": [],
+        "index_s": 0.282,
+        "arm_a_s": 0.996,
+        "scry_s": 0.348
+      },
+      {
+        "chronological_idx": 11,
+        "sha": "15d244ae6ae760b6f8c7b426c65a9e06eacd5cfe",
+        "parent_sha": "cc004a643439eb5d1e7d271aae8d92af4c16699f",
+        "subject": "\ud83d\udea8 Raise when Flash Attention would silently drop a mask overlay (#51564)",
+        "seed_file": "src/transformers/models/gemma3/modular_gemma3.py",
+        "seed_diff_loc": 45,
+        "n_gt_peers": 14,
+        "gt_peers": [
+          "src/transformers/masking_utils.py",
+          "src/transformers/models/gemma3/configuration_gemma3.py",
+          "src/transformers/models/gemma3/modeling_gemma3.py",
+          "src/transformers/models/gemma3n/configuration_gemma3n.py",
+          "src/transformers/models/step3p7/configuration_step3p7.py",
+          "src/transformers/models/step3p7/modeling_step3p7.py",
+          "src/transformers/models/step3p7/modular_step3p7.py",
+          "src/transformers/models/t5gemma2/configuration_t5gemma2.py",
+          "src/transformers/models/t5gemma2/modeling_t5gemma2.py",
+          "src/transformers/models/unlimited_ocr/modeling_unlimited_ocr.py",
+          "src/transformers/models/unlimited_ocr/modular_unlimited_ocr.py",
+          "tests/models/gemma3/test_modeling_gemma3.py",
+          "tests/models/unlimited_ocr/test_modeling_unlimited_ocr.py",
+          "tests/utils/test_masking_utils.py"
+        ],
+        "arm_a_pred_count": 7,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/masking_utils.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/configuration_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/masking_utils.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/configuration_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "arm_a_recall_5": 0.0714,
+        "arm_a_recall_10": 0.0714,
+        "arm_a_prec_10": 0.1,
+        "arm_b_recall_5": 0.0714,
+        "arm_b_recall_10": 0.0714,
+        "arm_b_prec_10": 0.1,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/masking_utils.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/masking_utils.py"
+        ],
+        "missed_by_a10_count": 13,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 13,
+        "hidden_caught_b_all": [],
+        "index_s": 0.391,
+        "arm_a_s": 0.998,
+        "scry_s": 0.393
+      },
+      {
+        "chronological_idx": 12,
+        "sha": "6c61289f4406a3a8292da5d7273bd07419a19fd3",
+        "parent_sha": "15d244ae6ae760b6f8c7b426c65a9e06eacd5cfe",
+        "subject": ":rotating_light: Granite docling v2 naming (#51383)",
+        "seed_file": "src/transformers/models/granite_docling/modular_granite_docling.py",
+        "seed_diff_loc": 307,
+        "n_gt_peers": 8,
+        "gt_peers": [
+          "src/transformers/models/granite_docling/configuration_granite_docling.py",
+          "src/transformers/models/granite_docling/image_processing_granite_docling.py",
+          "src/transformers/models/granite_docling/image_processing_pil_granite_docling.py",
+          "src/transformers/models/granite_docling/modeling_granite_docling.py",
+          "src/transformers/models/granite_docling/processing_granite_docling.py",
+          "tests/models/granite_docling/test_image_processing_granite_docling.py",
+          "tests/models/granite_docling/test_modeling_granite_docling.py",
+          "tests/models/granite_docling/test_processing_granite_docling.py"
+        ],
+        "arm_a_pred_count": 11,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/image_transforms.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/configuration_utils.py",
+          "src/transformers/image_utils.py",
+          "src/transformers/models/udop/modeling_udop.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/processing_utils.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/image_transforms.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/configuration_utils.py",
+          "src/transformers/image_utils.py",
+          "src/transformers/models/udop/modeling_udop.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/processing_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 8,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 8,
+        "hidden_caught_b_all": [],
+        "index_s": 0.561,
+        "arm_a_s": 1.034,
+        "scry_s": 0.351
+      },
+      {
+        "chronological_idx": 13,
+        "sha": "dd3dc8b11c69ab1ad58127621f6ab81c2bf02278",
+        "parent_sha": "c34c7bb5d7c91c20c8d1803f2e1b56e21746732d",
+        "subject": "Tests: tell MoE models apart by their experts modules, not their config (#49629)",
+        "seed_file": "src/transformers/testing_utils.py",
+        "seed_diff_loc": 6,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "tests/generation/test_utils.py",
+          "tests/models/qwen2_audio/test_modeling_qwen2_audio.py"
+        ],
+        "arm_a_pred_count": 2,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.945,
+        "arm_a_s": 0.977,
+        "scry_s": 0.357
+      },
+      {
+        "chronological_idx": 14,
+        "sha": "4d3c8dcf9064055d92f5ff36b6b5e25706cb79c0",
+        "parent_sha": "1c5aa9c04e8123fb20d57a86d55d9c2d01d5ff49",
+        "subject": "On-the-fly best compile defaults depending on the model's layers (#51827)",
+        "seed_file": "src/transformers/generation/utils.py",
+        "seed_diff_loc": 79,
+        "n_gt_peers": 5,
+        "gt_peers": [
+          "src/transformers/cache_utils.py",
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/modeling_utils.py",
+          "tests/generation/test_utils.py",
+          "tests/models/llama4/test_modeling_llama4.py"
+        ],
+        "arm_a_pred_count": 11,
+        "scry_pred_count": 20,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/generation/candidate_generator.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/dynamic_module_utils.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/generation/logits_process.py",
+          "src/transformers/pytorch_utils.py",
+          "src/transformers/tokenization_python.py",
+          "src/transformers/utils/hub.py"
+        ],
+        "scry_top10": [
+          [
+            "tests/generation/test_utils.py",
+            4
+          ],
+          [
+            "src/transformers/cache_utils.py",
+            3
+          ],
+          [
+            "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+            2
+          ],
+          [
+            "src/transformers/models/bamba/modeling_bamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+            2
+          ],
+          [
+            "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/glm5_next/modeling_glm5_next.py",
+            2
+          ],
+          [
+            "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+            2
+          ],
+          [
+            "src/transformers/models/jamba/modeling_jamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/kimi_linear/modeling_kimi_linear.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "tests/generation/test_utils.py",
+          "src/transformers/generation/candidate_generator.py",
+          "src/transformers/cache_utils.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+          "src/transformers/dynamic_module_utils.py",
+          "src/transformers/models/bamba/modeling_bamba.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+          "src/transformers/generation/configuration_utils.py"
+        ],
+        "arm_a_recall_5": 0.2,
+        "arm_a_recall_10": 0.2,
+        "arm_a_prec_10": 0.1,
+        "arm_b_recall_5": 0.4,
+        "arm_b_recall_10": 0.6,
+        "arm_b_prec_10": 0.3,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/generation/configuration_utils.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/cache_utils.py",
+          "src/transformers/generation/configuration_utils.py",
+          "tests/generation/test_utils.py"
+        ],
+        "missed_by_a10_count": 4,
+        "hidden_caught_b10": [
+          "src/transformers/cache_utils.py",
+          "tests/generation/test_utils.py"
+        ],
+        "missed_by_a_all_count": 4,
+        "hidden_caught_b_all": [
+          "src/transformers/cache_utils.py",
+          "tests/generation/test_utils.py"
+        ],
+        "index_s": 0.406,
+        "arm_a_s": 1.003,
+        "scry_s": 0.355
+      },
+      {
+        "chronological_idx": 15,
+        "sha": "5c741e5558569b9059500f36d03ac7d8af90c415",
+        "parent_sha": "71365fe15f003d4a0b405d9b2587bc7b6934e279",
+        "subject": "Fix Ergo FSDP2 wrapping for mixed FP32/BF16 parameters (#51602)",
+        "seed_file": "src/transformers/models/ergo/configuration_ergo.py",
+        "seed_diff_loc": 18,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/ergo/modular_ergo.py",
+          "tests/models/ergo/test_modeling_ergo.py"
+        ],
+        "arm_a_pred_count": 1,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/auto_docstring.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/auto_docstring.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.702,
+        "arm_a_s": 0.161,
+        "scry_s": 0.353
+      },
+      {
+        "chronological_idx": 16,
+        "sha": "4001bfd0a7a2bb1412308739784b617d325b798e",
+        "parent_sha": "5c741e5558569b9059500f36d03ac7d8af90c415",
+        "subject": "[CI] Fix tests after default kernels (#47773) - part 6: distributed tests (FSDP2 EP, TP, PP) (#51456)",
+        "seed_file": "src/transformers/testing_utils.py",
+        "seed_diff_loc": 13,
+        "n_gt_peers": 3,
+        "gt_peers": [
+          "tests/pipeline_parallel/test_pipeline_parallel.py",
+          "tests/tensor_parallel/test_tensor_parallel.py",
+          "tests/test_fsdp_mixin.py"
+        ],
+        "arm_a_pred_count": 2,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 3,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 3,
+        "hidden_caught_b_all": [],
+        "index_s": 0.25,
+        "arm_a_s": 1.052,
+        "scry_s": 0.353
+      },
+      {
+        "chronological_idx": 17,
+        "sha": "6c7aef871207a562732bb00aa378781e964956de",
+        "parent_sha": "38519f376522603eb669eec633e5de8ac6b050ba",
+        "subject": "Add config-only support for Ling 2 (BailingMoeV2) (#51868)",
+        "seed_file": "src/transformers/models/bailing_moe/configuration_bailing_moe.py",
+        "seed_diff_loc": 146,
+        "n_gt_peers": 6,
+        "gt_peers": [
+          "src/transformers/conversion_mapping.py",
+          "src/transformers/models/__init__.py",
+          "src/transformers/models/auto/auto_mappings.py",
+          "src/transformers/models/auto/modeling_auto.py",
+          "src/transformers/models/bailing_moe/__init__.py",
+          "src/transformers/models/bailing_moe/modular_bailing_moe.py"
+        ],
+        "arm_a_pred_count": 0,
+        "scry_pred_count": 0,
+        "scry_note": "seed_absent_at_parent_commit",
+        "arm_a_top10": [],
+        "scry_top10": [],
+        "arm_b_top10": [],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 6,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 6,
+        "hidden_caught_b_all": [],
+        "index_s": 0.292,
+        "arm_a_s": 0.0,
+        "scry_s": 0.0
+      },
+      {
+        "chronological_idx": 18,
+        "sha": "9623b2cc25c97dc0f04241553af9a03c231b1a4b",
+        "parent_sha": "ed2cd1f4febbf842ab523a646d592fc749d51143",
+        "subject": "Respect Mamba2 time-step limits during cached decoding (#50939)",
+        "seed_file": "src/transformers/models/mamba2/modeling_mamba2.py",
+        "seed_diff_loc": 29,
+        "n_gt_peers": 14,
+        "gt_peers": [
+          "src/transformers/models/bamba/modeling_bamba.py",
+          "src/transformers/models/bamba/modular_bamba.py",
+          "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+          "src/transformers/models/falcon_h1/modular_falcon_h1.py",
+          "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+          "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+          "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+          "src/transformers/models/mamba/modeling_mamba.py",
+          "src/transformers/models/mamba2/modular_mamba2.py",
+          "src/transformers/models/nemotron_h/modeling_nemotron_h.py",
+          "src/transformers/models/nemotron_h/modular_nemotron_h.py",
+          "src/transformers/models/zamba2/modeling_zamba2.py",
+          "src/transformers/models/zamba2/modular_zamba2.py",
+          "tests/models/mamba2/test_modeling_mamba2.py"
+        ],
+        "arm_a_pred_count": 6,
+        "scry_pred_count": 28,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/integrations/accelerate.py",
+          "src/transformers/masking_utils.py"
+        ],
+        "scry_top10": [
+          [
+            "src/transformers/models/bamba/modeling_bamba.py",
+            4
+          ],
+          [
+            "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+            4
+          ],
+          [
+            "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+            4
+          ],
+          [
+            "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+            4
+          ],
+          [
+            "src/transformers/models/jamba/modeling_jamba.py",
+            4
+          ],
+          [
+            "src/transformers/models/mamba/modeling_mamba.py",
+            4
+          ],
+          [
+            "src/transformers/models/nemotron_h/modeling_nemotron_h.py",
+            4
+          ],
+          [
+            "src/transformers/models/zamba2/modeling_zamba2.py",
+            4
+          ],
+          [
+            "src/transformers/cache_utils.py",
+            3
+          ],
+          [
+            "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+            3
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/models/bamba/modeling_bamba.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/models/jamba/modeling_jamba.py",
+          "src/transformers/integrations/accelerate.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.2143,
+        "arm_b_recall_10": 0.2857,
+        "arm_b_prec_10": 0.4,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [
+          "src/transformers/models/bamba/modeling_bamba.py",
+          "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+          "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+          "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py"
+        ],
+        "missed_by_a10_count": 14,
+        "hidden_caught_b10": [
+          "src/transformers/models/bamba/modeling_bamba.py",
+          "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+          "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+          "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py"
+        ],
+        "missed_by_a_all_count": 14,
+        "hidden_caught_b_all": [
+          "src/transformers/models/bamba/modeling_bamba.py",
+          "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+          "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+          "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+          "src/transformers/models/mamba/modeling_mamba.py",
+          "src/transformers/models/mamba2/modular_mamba2.py",
+          "src/transformers/models/nemotron_h/modeling_nemotron_h.py",
+          "src/transformers/models/zamba2/modeling_zamba2.py"
+        ],
+        "index_s": 0.304,
+        "arm_a_s": 1.011,
+        "scry_s": 0.381
+      },
+      {
+        "chronological_idx": 19,
+        "sha": "c11c14b5dd7e4039130322889e67c1ff69da7473",
+        "parent_sha": "9623b2cc25c97dc0f04241553af9a03c231b1a4b",
+        "subject": "Let Gemma 4 Unified run text-only inputs with Flash Attention on its language model (#51880)",
+        "seed_file": "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+        "seed_diff_loc": 12,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/gemma4_unified/modular_gemma4_unified.py",
+          "tests/models/gemma4_unified/test_modeling_gemma4_unified.py"
+        ],
+        "arm_a_pred_count": 8,
+        "scry_pred_count": 2,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/masking_utils.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/cache_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/generic.py"
+        ],
+        "scry_top10": [
+          [
+            "src/transformers/models/gemma4/modeling_gemma4.py",
+            2
+          ],
+          [
+            "src/transformers/models/gemma4/modular_gemma4.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/models/gemma4/modeling_gemma4.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/models/gemma4/modular_gemma4.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/cache_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/generic.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.472,
+        "arm_a_s": 1.017,
+        "scry_s": 0.384
+      },
+      {
+        "chronological_idx": 20,
+        "sha": "4dd334ed329f1afe55fb9427d2293f72bb9704e6",
+        "parent_sha": "5cae48904109d566abca842923786e7fd63fd16c",
+        "subject": "GPT-Neo: apply the local attention window in every attention implementation (#51767)",
+        "seed_file": "src/transformers/models/gpt_neo/modeling_gpt_neo.py",
+        "seed_diff_loc": 316,
+        "n_gt_peers": 3,
+        "gt_peers": [
+          "src/transformers/models/bark/modeling_bark.py",
+          "src/transformers/models/gpt_neo/configuration_gpt_neo.py",
+          "tests/models/gpt_neo/test_modeling_gpt_neo.py"
+        ],
+        "arm_a_pred_count": 8,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_flash_attention_utils.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/models/gpt_neo/convert_gpt_neo_mesh_tf_to_pytorch.py",
+          "src/transformers/utils/generic.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_flash_attention_utils.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/models/gpt_neo/convert_gpt_neo_mesh_tf_to_pytorch.py",
+          "src/transformers/utils/generic.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 3,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 3,
+        "hidden_caught_b_all": [],
+        "index_s": 0.363,
+        "arm_a_s": 1.0,
+        "scry_s": 0.382
+      },
+      {
+        "chronological_idx": 21,
+        "sha": "61a74f023997861252da227d113bb57c18e03067",
+        "parent_sha": "bbe53e34545eb896f75ba3ce3d5b8e621ca19a2b",
+        "subject": "Keep the Inkling 2 Loop message gates' `down_proj` out of quantization (#51740)",
+        "seed_file": "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+        "seed_diff_loc": 7,
+        "n_gt_peers": 5,
+        "gt_peers": [
+          "src/transformers/models/inkling2/modeling_inkling2.py",
+          "src/transformers/models/inkling2/modular_inkling2.py",
+          "src/transformers/models/inkling2_loop/modular_inkling2_loop.py",
+          "tests/models/inkling2/test_modeling_inkling2.py",
+          "tests/models/inkling2_loop/test_modeling_inkling2_loop.py"
+        ],
+        "arm_a_pred_count": 8,
+        "scry_pred_count": 24,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/integrations/accelerate.py",
+          "src/transformers/modeling_outputs.py"
+        ],
+        "scry_top10": [
+          [
+            "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+            2
+          ],
+          [
+            "src/transformers/models/bamba/modeling_bamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+            2
+          ],
+          [
+            "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/glm5_next/modeling_glm5_next.py",
+            2
+          ],
+          [
+            "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+            2
+          ],
+          [
+            "src/transformers/models/inkling/modeling_inkling.py",
+            2
+          ],
+          [
+            "src/transformers/models/inkling2/modeling_inkling2.py",
+            2
+          ],
+          [
+            "src/transformers/models/jamba/modeling_jamba.py",
+            2
+          ],
+          [
+            "src/transformers/models/kimi_linear/modeling_kimi_linear.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/models/bamba/modeling_bamba.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/models/glm5_next/modeling_glm5_next.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 5,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 5,
+        "hidden_caught_b_all": [
+          "src/transformers/models/inkling2/modeling_inkling2.py"
+        ],
+        "index_s": 0.284,
+        "arm_a_s": 1.0,
+        "scry_s": 0.384
+      },
+      {
+        "chronological_idx": 22,
+        "sha": "10132a20a8e097c4d8850eaee225be15b4c9e6d2",
+        "parent_sha": "06fbbf58cd927bbd996ac0f6e2752de5e222d842",
+        "subject": "Pass position_ids to the attention masks of gpt-oss, AFMoE, GraniteMoeHybrid, OPT, XGLM and BioGPT (#51756)",
+        "seed_file": "src/transformers/models/biogpt/modeling_biogpt.py",
+        "seed_diff_loc": 11,
+        "n_gt_peers": 12,
+        "gt_peers": [
+          "src/transformers/models/afmoe/modeling_afmoe.py",
+          "src/transformers/models/afmoe/modular_afmoe.py",
+          "src/transformers/models/biogpt/modular_biogpt.py",
+          "src/transformers/models/gpt_oss/modeling_gpt_oss.py",
+          "src/transformers/models/gpt_oss/modular_gpt_oss.py",
+          "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+          "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+          "src/transformers/models/opt/modeling_opt.py",
+          "src/transformers/models/xglm/modeling_xglm.py",
+          "tests/generation/test_utils.py",
+          "tests/models/afmoe/test_modeling_afmoe.py",
+          "tests/models/gpt_oss/test_modeling_gpt_oss.py"
+        ],
+        "arm_a_pred_count": 5,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 12,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 12,
+        "hidden_caught_b_all": [],
+        "index_s": 0.439,
+        "arm_a_s": 1.012,
+        "scry_s": 0.385
+      },
+      {
+        "chronological_idx": 23,
+        "sha": "a40e094558e8982f17485c7b409a24a3daa05e59",
+        "parent_sha": "f6f0f123666437a22fc8dee9c9bec7a81d07c809",
+        "subject": "Add DeepSeek-VL2 (#51020)",
+        "seed_file": "src/transformers/models/deepseek_vl_v2/modular_deepseek_vl_v2.py",
+        "seed_diff_loc": 550,
+        "n_gt_peers": 14,
+        "gt_peers": [
+          "src/transformers/generation/utils.py",
+          "src/transformers/models/__init__.py",
+          "src/transformers/models/auto/auto_mappings.py",
+          "src/transformers/models/auto/modeling_auto.py",
+          "src/transformers/models/deepseek_vl_v2/__init__.py",
+          "src/transformers/models/deepseek_vl_v2/configuration_deepseek_vl_v2.py",
+          "src/transformers/models/deepseek_vl_v2/convert_deepseek_vl_v2_weights_to_hf.py",
+          "src/transformers/models/deepseek_vl_v2/image_processing_deepseek_vl_v2.py",
+          "src/transformers/models/deepseek_vl_v2/modeling_deepseek_vl_v2.py",
+          "src/transformers/models/deepseek_vl_v2/processing_deepseek_vl_v2.py",
+          "tests/models/deepseek_vl_v2/__init__.py",
+          "tests/models/deepseek_vl_v2/test_image_processing_deepseek_vl_v2.py",
+          "tests/models/deepseek_vl_v2/test_modeling_deepseek_vl_v2.py",
+          "tests/models/deepseek_vl_v2/test_processing_deepseek_vl_v2.py"
+        ],
+        "arm_a_pred_count": 0,
+        "scry_pred_count": 0,
+        "scry_note": "seed_absent_at_parent_commit",
+        "arm_a_top10": [],
+        "scry_top10": [],
+        "arm_b_top10": [],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 14,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 14,
+        "hidden_caught_b_all": [],
+        "index_s": 0.716,
+        "arm_a_s": 0.0,
+        "scry_s": 0.0
+      },
+      {
+        "chronological_idx": 24,
+        "sha": "59f21e46ebd7e33e109714702d8143707a1d8e85",
+        "parent_sha": "07fa062cc374bf77123f8810abbb028b23213fb8",
+        "subject": "avoid boolean mask indexing graph break in Inkling/Inkling2/Inkling2_loop (#51876)",
+        "seed_file": "src/transformers/models/dots3_note/modeling_dots3_note.py",
+        "seed_diff_loc": 2,
+        "n_gt_peers": 4,
+        "gt_peers": [
+          "src/transformers/models/inkling/modeling_inkling.py",
+          "src/transformers/models/inkling/modular_inkling.py",
+          "src/transformers/models/inkling2/modeling_inkling2.py",
+          "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py"
+        ],
+        "arm_a_pred_count": 7,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/integrations/hub_kernels.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/integrations/hub_kernels.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 4,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 4,
+        "hidden_caught_b_all": [],
+        "index_s": 0.401,
+        "arm_a_s": 0.993,
+        "scry_s": 0.38
+      },
+      {
+        "chronological_idx": 25,
+        "sha": "517f63f36e4859b2351df4030abc6065b4442189",
+        "parent_sha": "1bb36e75cbfc18a2fff187c06371c5f55a6bac79",
+        "subject": "Exporters: fix the CPU fusions on Gemma3 / PaliGemma, NNCF on Mamba2, fused RMS norm on ONNX, runner precision, output order; run the NNCF tests in CI (#51924)",
+        "seed_file": "src/transformers/exporters/runners/runner_openvino.py",
+        "seed_diff_loc": 30,
+        "n_gt_peers": 8,
+        "gt_peers": [
+          "src/transformers/exporters/exporter_onnx.py",
+          "src/transformers/exporters/metadata.py",
+          "src/transformers/exporters/onnxruntime_fusions.py",
+          "src/transformers/exporters/quantizers/quantizer_nncf.py",
+          "src/transformers/exporters/runners/runner_onnx.py",
+          "src/transformers/exporters/utils.py",
+          "tests/exporters/test_quantization.py",
+          "tests/exporters/test_runtime.py"
+        ],
+        "arm_a_pred_count": 3,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/exporters/utils.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/exporters/utils.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "arm_a_recall_5": 0.125,
+        "arm_a_recall_10": 0.125,
+        "arm_a_prec_10": 0.1,
+        "arm_b_recall_5": 0.125,
+        "arm_b_recall_10": 0.125,
+        "arm_b_prec_10": 0.1,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/exporters/utils.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/exporters/utils.py"
+        ],
+        "missed_by_a10_count": 7,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 7,
+        "hidden_caught_b_all": [],
+        "index_s": 0.432,
+        "arm_a_s": 0.368,
+        "scry_s": 0.386
+      },
+      {
+        "chronological_idx": 26,
+        "sha": "4a40afaf05edde8b3f0ca325b8b6efeb695ea3dd",
+        "parent_sha": "a59e7179c983180618eec69610dd545d02f53000",
+        "subject": "Keep frozen parameters frozen when loading a checkpoint (#51287)",
+        "seed_file": "src/transformers/models/ernie4_5_moe/modeling_ernie4_5_moe.py",
+        "seed_diff_loc": 5,
+        "n_gt_peers": 13,
+        "gt_peers": [
+          "src/transformers/core_model_loading.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/models/afmoe/modeling_afmoe.py",
+          "src/transformers/models/afmoe/modular_afmoe.py",
+          "src/transformers/models/d_fine/modeling_d_fine.py",
+          "src/transformers/models/d_fine/modular_d_fine.py",
+          "src/transformers/models/deimv2/modeling_deimv2.py",
+          "src/transformers/models/ernie4_5_moe/modular_ernie4_5_moe.py",
+          "src/transformers/models/ernie4_5_vl_moe/modeling_ernie4_5_vl_moe.py",
+          "src/transformers/models/laguna/modeling_laguna.py",
+          "src/transformers/models/laguna/modular_laguna.py",
+          "src/transformers/models/patchtst/modeling_patchtst.py",
+          "tests/utils/test_modeling_utils.py"
+        ],
+        "arm_a_pred_count": 6,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "arm_a_recall_5": 0.0769,
+        "arm_a_recall_10": 0.0769,
+        "arm_a_prec_10": 0.1,
+        "arm_b_recall_5": 0.0769,
+        "arm_b_recall_10": 0.0769,
+        "arm_b_prec_10": 0.1,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/modeling_utils.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/modeling_utils.py"
+        ],
+        "missed_by_a10_count": 12,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 12,
+        "hidden_caught_b_all": [],
+        "index_s": 0.328,
+        "arm_a_s": 0.972,
+        "scry_s": 0.388
+      },
+      {
+        "chronological_idx": 27,
+        "sha": "3117ef2dfacf2f2056474db8661944767f1f113a",
+        "parent_sha": "a6a6a0d6dffeb6d589aeaffcb0ac5bf2d3a4108c",
+        "subject": ":rotating_light: Fix (height, width) unpacking for target_sizes in VitPoseImageProcessor.post_process_pose_estimation. (#51896)",
+        "seed_file": "src/transformers/models/vitpose/image_processing_pil_vitpose.py",
+        "seed_diff_loc": 2,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/vitpose/image_processing_vitpose.py",
+          "tests/models/vitpose/test_image_processing_vitpose.py"
+        ],
+        "arm_a_pred_count": 1,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/import_utils.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/import_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 1.482,
+        "arm_a_s": 0.659,
+        "scry_s": 0.395
+      },
+      {
+        "chronological_idx": 28,
+        "sha": "c354f11433419623ffe961c10ff62c0293430883",
+        "parent_sha": "3117ef2dfacf2f2056474db8661944767f1f113a",
+        "subject": "Move Inkling 2's relative bias and dynamic conv into named functions (#51374)",
+        "seed_file": "src/transformers/models/inkling2/modular_inkling2.py",
+        "seed_diff_loc": 107,
+        "n_gt_peers": 5,
+        "gt_peers": [
+          "src/transformers/integrations/hub_kernels.py",
+          "src/transformers/models/inkling2/modeling_inkling2.py",
+          "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+          "src/transformers/models/inkling2_loop/modular_inkling2_loop.py",
+          "tests/models/inkling2/test_modeling_inkling2.py"
+        ],
+        "arm_a_pred_count": 7,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/integrations/accelerate.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/integrations/accelerate.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 5,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 5,
+        "hidden_caught_b_all": [],
+        "index_s": 0.246,
+        "arm_a_s": 0.969,
+        "scry_s": 0.392
+      },
+      {
+        "chronological_idx": 29,
+        "sha": "9b339312c742d8f9c48b4afbc8a5d9b28a51e273",
+        "parent_sha": "c354f11433419623ffe961c10ff62c0293430883",
+        "subject": "[CB] Move to power of 2 padding (#51813)",
+        "seed_file": "src/transformers/generation/continuous_batching/model_runner.py",
+        "seed_diff_loc": 86,
+        "n_gt_peers": 6,
+        "gt_peers": [
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "src/transformers/generation/continuous_batching/utils.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "arm_a_pred_count": 1,
+        "scry_pred_count": 7,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/generation/continuous_batching/utils.py"
+        ],
+        "scry_top10": [
+          [
+            "src/transformers/generation/continuous_batching/cache.py",
+            3
+          ],
+          [
+            "src/transformers/generation/continuous_batching/continuous_api.py",
+            3
+          ],
+          [
+            "tests/generation/test_continuous_batching.py",
+            3
+          ],
+          [
+            "src/transformers/generation/configuration_utils.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/initialization.py",
+            2
+          ],
+          [
+            "src/transformers/generation/continuous_batching/input_outputs.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/generation/continuous_batching/cache.py",
+          "src/transformers/generation/continuous_batching/utils.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "tests/generation/test_continuous_batching.py",
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py"
+        ],
+        "arm_a_recall_5": 0.1667,
+        "arm_a_recall_10": 0.1667,
+        "arm_a_prec_10": 0.1,
+        "arm_b_recall_5": 0.6667,
+        "arm_b_recall_10": 1.0,
+        "arm_b_prec_10": 0.6,
+        "arm_a_hit_5": true,
+        "arm_a_hit_10": true,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [
+          "src/transformers/generation/continuous_batching/utils.py"
+        ],
+        "arm_b_hits_10": [
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "src/transformers/generation/continuous_batching/utils.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a10_count": 5,
+        "hidden_caught_b10": [
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "missed_by_a_all_count": 5,
+        "hidden_caught_b_all": [
+          "src/transformers/generation/configuration_utils.py",
+          "src/transformers/generation/continuous_batching/continuous_api.py",
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/generation/continuous_batching/input_outputs.py",
+          "tests/generation/test_continuous_batching.py"
+        ],
+        "index_s": 0.473,
+        "arm_a_s": 0.694,
+        "scry_s": 0.393
+      },
+      {
+        "chronological_idx": 30,
+        "sha": "9da8d83760c22c72ae75d52021871e330b901773",
+        "parent_sha": "2a7d9574bcf9b7fe0872c670090d34caf0dba212",
+        "subject": "Replace non-overlapping F.unfold with reshape/permute in image and video processors (#51849)",
+        "seed_file": "src/transformers/models/kosmos2_5/image_processing_kosmos2_5.py",
+        "seed_diff_loc": 12,
+        "n_gt_peers": 7,
+        "gt_peers": [
+          "src/transformers/models/kosmos2_5/image_processing_pil_kosmos2_5.py",
+          "src/transformers/models/minicpm_ocr/image_processing_minicpm_ocr.py",
+          "src/transformers/models/minicpm_ocr/video_processing_minicpm_ocr.py",
+          "src/transformers/models/minicpmv4_6/image_processing_minicpmv4_6.py",
+          "src/transformers/models/minicpmv4_6/video_processing_minicpmv4_6.py",
+          "src/transformers/models/pix2struct/image_processing_pil_pix2struct.py",
+          "src/transformers/models/pix2struct/image_processing_pix2struct.py"
+        ],
+        "arm_a_pred_count": 3,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/image_transforms.py",
+          "src/transformers/image_processing_utils.py",
+          "src/transformers/image_utils.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/image_transforms.py",
+          "src/transformers/image_processing_utils.py",
+          "src/transformers/image_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 7,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 7,
+        "hidden_caught_b_all": [],
+        "index_s": 0.851,
+        "arm_a_s": 0.43,
+        "scry_s": 0.394
+      },
+      {
+        "chronological_idx": 31,
+        "sha": "77033c98d2634dbf7dc48e982c780e12e42f8fd7",
+        "parent_sha": "f2b110b1aeeb49830cddfb8df378a528d70574eb",
+        "subject": "Fix XLM legacy checkpoint loading and static-cache generation (#51859)",
+        "seed_file": "src/transformers/models/xlm/modeling_xlm.py",
+        "seed_diff_loc": 23,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/flaubert/modeling_flaubert.py",
+          "tests/models/xlm/test_modeling_xlm.py"
+        ],
+        "arm_a_pred_count": 4,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/deprecation.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/deprecation.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.575,
+        "arm_a_s": 0.976,
+        "scry_s": 0.402
+      },
+      {
+        "chronological_idx": 32,
+        "sha": "7278b7e1d0c0736a29b031aac2cfd7c72b92b025",
+        "parent_sha": "61d9746af671bc6d9fc91fe5b86215b6bd2f2c78",
+        "subject": "fix flex attention graph break caused by deprecation warning (#51956)",
+        "seed_file": "src/transformers/masking_utils.py",
+        "seed_diff_loc": 5,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/integrations/flex_attention.py",
+          "tests/utils/test_modeling_utils.py"
+        ],
+        "arm_a_pred_count": 507,
+        "scry_pred_count": 1,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/models/gemma3/modeling_gemma3.py",
+          "src/transformers/models/gemma3/modular_gemma3.py",
+          "src/transformers/models/gemma4/modeling_gemma4.py",
+          "src/transformers/models/gemma4/modular_gemma4.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+          "src/transformers/models/inkling/modeling_inkling.py",
+          "src/transformers/models/inkling/modular_inkling.py",
+          "src/transformers/models/liquid_codec/modeling_liquid_codec.py"
+        ],
+        "scry_top10": [
+          [
+            "tests/utils/test_masking_utils.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "tests/utils/test_masking_utils.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/models/gemma3/modeling_gemma3.py",
+          "src/transformers/models/gemma3/modular_gemma3.py",
+          "src/transformers/models/gemma4/modeling_gemma4.py",
+          "src/transformers/models/gemma4/modular_gemma4.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+          "src/transformers/models/inkling/modeling_inkling.py",
+          "src/transformers/models/inkling/modular_inkling.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.361,
+        "arm_a_s": 1.021,
+        "scry_s": 0.402
+      },
+      {
+        "chronological_idx": 33,
+        "sha": "9e98cbb7b5506f04696a0b9a09455f9f7c336964",
+        "parent_sha": "cf429ab61c1d1261887d404ee881609f7954f39b",
+        "subject": "Add Phi-3-vision (#51214)",
+        "seed_file": "src/transformers/models/phi3_v/modular_phi3_v.py",
+        "seed_diff_loc": 463,
+        "n_gt_peers": 13,
+        "gt_peers": [
+          "src/transformers/conversion_mapping.py",
+          "src/transformers/models/__init__.py",
+          "src/transformers/models/auto/auto_mappings.py",
+          "src/transformers/models/auto/modeling_auto.py",
+          "src/transformers/models/phi3_v/__init__.py",
+          "src/transformers/models/phi3_v/configuration_phi3_v.py",
+          "src/transformers/models/phi3_v/image_processing_phi3_v.py",
+          "src/transformers/models/phi3_v/modeling_phi3_v.py",
+          "src/transformers/models/phi3_v/processing_phi3_v.py",
+          "tests/models/phi3_v/__init__.py",
+          "tests/models/phi3_v/test_image_processing_phi3_v.py",
+          "tests/models/phi3_v/test_modeling_phi3_v.py",
+          "tests/models/phi3_v/test_processing_phi3_v.py"
+        ],
+        "arm_a_pred_count": 0,
+        "scry_pred_count": 0,
+        "scry_note": "seed_absent_at_parent_commit",
+        "arm_a_top10": [],
+        "scry_top10": [],
+        "arm_b_top10": [],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 13,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 13,
+        "hidden_caught_b_all": [],
+        "index_s": 0.453,
+        "arm_a_s": 0.0,
+        "scry_s": 0.0
+      },
+      {
+        "chronological_idx": 34,
+        "sha": "4d70fa3c77a95414f62995c0a463c9da6444b54a",
+        "parent_sha": "8a5c7dddfd4583a40d016d2e3a76d1e35d86b375",
+        "subject": "Fix MiniCPM-V 4.7 forward with output_router_logits=True (MoE backbone) (#51943)",
+        "seed_file": "src/transformers/models/minicpmv4_7/modeling_minicpmv4_7.py",
+        "seed_diff_loc": 99,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/minicpmv4_7/modular_minicpmv4_7.py",
+          "tests/models/minicpmv4_7/test_modeling_minicpmv4_7.py"
+        ],
+        "arm_a_pred_count": 6,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/modeling_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.459,
+        "arm_a_s": 0.968,
+        "scry_s": 0.394
+      },
+      {
+        "chronological_idx": 35,
+        "sha": "bea3daa864a623b020dc6a1d74f6e83cf0a780f6",
+        "parent_sha": "62de98cebec5c711df6a4286c052b12419661d11",
+        "subject": "[Gemma4] Use scaled pad embedding for multimodal inputs_embeds PLE lookup (#51857)",
+        "seed_file": "src/transformers/models/gemma4/modeling_gemma4.py",
+        "seed_diff_loc": 1,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/gemma4/modular_gemma4.py",
+          "tests/models/gemma4/test_modeling_gemma4.py"
+        ],
+        "arm_a_pred_count": 8,
+        "scry_pred_count": 3,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/cache_utils.py",
+          "src/transformers/utils/generic.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "scry_top10": [
+          [
+            "src/transformers/models/gemma4/modular_gemma4.py",
+            4
+          ],
+          [
+            "tests/models/gemma4/test_modeling_gemma4.py",
+            3
+          ],
+          [
+            "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+            2
+          ]
+        ],
+        "arm_b_top10": [
+          "src/transformers/models/gemma4/modular_gemma4.py",
+          "src/transformers/utils/auto_docstring.py",
+          "tests/models/gemma4/test_modeling_gemma4.py",
+          "src/transformers/utils/deprecation.py",
+          "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/cache_utils.py",
+          "src/transformers/utils/generic.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 1.0,
+        "arm_b_recall_10": 1.0,
+        "arm_b_prec_10": 0.2,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": true,
+        "arm_b_hit_10": true,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [
+          "src/transformers/models/gemma4/modular_gemma4.py",
+          "tests/models/gemma4/test_modeling_gemma4.py"
+        ],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [
+          "src/transformers/models/gemma4/modular_gemma4.py",
+          "tests/models/gemma4/test_modeling_gemma4.py"
+        ],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [
+          "src/transformers/models/gemma4/modular_gemma4.py",
+          "tests/models/gemma4/test_modeling_gemma4.py"
+        ],
+        "index_s": 0.882,
+        "arm_a_s": 1.038,
+        "scry_s": 0.389
+      },
+      {
+        "chronological_idx": 36,
+        "sha": "946c0f3d0e0c13ec33b3a60523a8778630c2da3c",
+        "parent_sha": "bea3daa864a623b020dc6a1d74f6e83cf0a780f6",
+        "subject": "Fix Exaone4Config layer_types for string and None sliding_window_pattern (#51967)",
+        "seed_file": "src/transformers/models/exaone4/configuration_exaone4.py",
+        "seed_diff_loc": 38,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/exaone4/modular_exaone4.py",
+          "src/transformers/models/exaone_moe/configuration_exaone_moe.py"
+        ],
+        "arm_a_pred_count": 1,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/auto_docstring.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/auto_docstring.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.362,
+        "arm_a_s": 0.133,
+        "scry_s": 0.39
+      },
+      {
+        "chronological_idx": 37,
+        "sha": "7e9e270f4cc745639346a7a334924d672c1866fd",
+        "parent_sha": "946c0f3d0e0c13ec33b3a60523a8778630c2da3c",
+        "subject": "Fix CohereAsrV2Processor word timestamps for byte fallback characters (#51946)",
+        "seed_file": "src/transformers/models/cohere_asr_v2/modular_cohere_asr_v2.py",
+        "seed_diff_loc": 24,
+        "n_gt_peers": 2,
+        "gt_peers": [
+          "src/transformers/models/cohere_asr_v2/processing_cohere_asr_v2.py",
+          "tests/models/cohere_asr_v2/test_processing_cohere_asr_v2.py"
+        ],
+        "arm_a_pred_count": 7,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/audio_utils.py",
+          "src/transformers/processing_utils.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/utils/auto_docstring.py",
+          "src/transformers/utils/import_utils.py",
+          "src/transformers/audio_utils.py",
+          "src/transformers/processing_utils.py",
+          "src/transformers/masking_utils.py",
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/utils/output_capturing.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 2,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 2,
+        "hidden_caught_b_all": [],
+        "index_s": 0.242,
+        "arm_a_s": 1.04,
+        "scry_s": 0.393
+      },
+      {
+        "chronological_idx": 38,
+        "sha": "3ceb352d0e52a1d9298c5f5263892574603aaff9",
+        "parent_sha": "4ea9883b48bc61b41a5b07989bdc6c453c613ed6",
+        "subject": "Name the missing library when AutoTokenizer can't load a tokenizer (#51129)",
+        "seed_file": "src/transformers/tokenization_utils_tokenizers.py",
+        "seed_diff_loc": 10,
+        "n_gt_peers": 3,
+        "gt_peers": [
+          "src/transformers/models/auto/tokenization_auto.py",
+          "tests/models/auto/test_tokenization_auto.py",
+          "tests/tokenization/test_tokenization_utils.py"
+        ],
+        "arm_a_pred_count": 11,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/tokenization_utils_base.py",
+          "src/transformers/utils/hub.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/integrations/mistral/tokenizer.py",
+          "src/transformers/integrations/gguf/gguf_tokenizer_mapping.py",
+          "src/transformers/convert_slow_tokenizer.py",
+          "src/transformers/integrations/mistral/constants.py",
+          "src/transformers/models/canary/convert_canary_nemo_to_hf.py",
+          "src/transformers/models/muse_glimmer/convert_muse_glimmer_weights_to_hf.py",
+          "src/transformers/utils/chat_template_utils.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/tokenization_utils_base.py",
+          "src/transformers/utils/hub.py",
+          "src/transformers/utils/output_capturing.py",
+          "src/transformers/integrations/mistral/tokenizer.py",
+          "src/transformers/integrations/gguf/gguf_tokenizer_mapping.py",
+          "src/transformers/convert_slow_tokenizer.py",
+          "src/transformers/integrations/mistral/constants.py",
+          "src/transformers/models/canary/convert_canary_nemo_to_hf.py",
+          "src/transformers/models/muse_glimmer/convert_muse_glimmer_weights_to_hf.py",
+          "src/transformers/utils/chat_template_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 3,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 3,
+        "hidden_caught_b_all": [],
+        "index_s": 2.145,
+        "arm_a_s": 1.054,
+        "scry_s": 0.366
+      },
+      {
+        "chronological_idx": 39,
+        "sha": "2b15259ebc1d85032c9b0e8b80a18e71e7199dcc",
+        "parent_sha": "06eda78a735224932cfbc062ac3ad8a58e1aa125",
+        "subject": "Fail test_output_router_logits_from_config when a MoE output has no router_logits (#51989)",
+        "seed_file": "src/transformers/models/deepseek_vl_v2/modeling_deepseek_vl_v2.py",
+        "seed_diff_loc": 7,
+        "n_gt_peers": 14,
+        "gt_peers": [
+          "src/transformers/models/deepseek_vl_v2/modular_deepseek_vl_v2.py",
+          "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+          "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+          "src/transformers/models/nemotron_h_omni/modeling_nemotron_h_omni.py",
+          "src/transformers/models/nemotron_h_omni/modular_nemotron_h_omni.py",
+          "src/transformers/models/openai_privacy_filter/modeling_openai_privacy_filter.py",
+          "src/transformers/models/openai_privacy_filter/modular_openai_privacy_filter.py",
+          "src/transformers/models/qwen3_vl_moe/modeling_qwen3_vl_moe.py",
+          "src/transformers/models/qwen3_vl_moe/modular_qwen3_vl_moe.py",
+          "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+          "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+          "src/transformers/models/qwen4_moe/modeling_qwen4_moe.py",
+          "tests/models/nllb_moe/test_modeling_nllb_moe.py",
+          "tests/test_modeling_common.py"
+        ],
+        "arm_a_pred_count": 3,
+        "scry_pred_count": 0,
+        "scry_note": null,
+        "arm_a_top10": [
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/import_utils.py"
+        ],
+        "scry_top10": [],
+        "arm_b_top10": [
+          "src/transformers/modeling_outputs.py",
+          "src/transformers/modeling_utils.py",
+          "src/transformers/utils/import_utils.py"
+        ],
+        "arm_a_recall_5": 0.0,
+        "arm_a_recall_10": 0.0,
+        "arm_a_prec_10": 0.0,
+        "arm_b_recall_5": 0.0,
+        "arm_b_recall_10": 0.0,
+        "arm_b_prec_10": 0.0,
+        "arm_a_hit_5": false,
+        "arm_a_hit_10": false,
+        "arm_b_hit_5": false,
+        "arm_b_hit_10": false,
+        "arm_a_hits_10": [],
+        "arm_b_hits_10": [],
+        "missed_by_a10_count": 14,
+        "hidden_caught_b10": [],
+        "missed_by_a_all_count": 14,
+        "hidden_caught_b_all": [],
+        "index_s": 0.362,
+        "arm_a_s": 0.641,
+        "scry_s": 0.369
+      }
+    ]
+  }
+}

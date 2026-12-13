@@ -1,0 +1,167 @@
+{
+  "arm_a": {
+    "pr_num": 15,
+    "split": "holdout_1",
+    "sha": "4d3c8dcf9064",
+    "seed_file": "src/transformers/generation/utils.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "tests/test_tensor_parallel_mixin.py",
+      "src/transformers/testing_utils.py",
+      "src/transformers/__init__.py",
+      "src/transformers/masking_utils.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Detected inverted guard in candidate diff.",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 7490,
+    "cache_read_tokens": 0,
+    "completion_tokens": 190,
+    "total_tokens": 7680,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.011,
+    "loc": {
+      "n_gt": 5,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 4,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 15,
+    "split": "holdout_1",
+    "sha": "4d3c8dcf9064",
+    "seed_file": "src/transformers/generation/utils.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "tests/generation/test_utils.py",
+      "src/transformers/cache_utils.py",
+      "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+      "src/transformers/models/bamba/modeling_bamba.py",
+      "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+      "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+      "src/transformers/models/glm5_next/modeling_glm5_next.py",
+      "src/transformers/generation/candidate_generator.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Detected semantic logic inversion in candidate PR diff.",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 4731,
+    "cache_read_tokens": 0,
+    "completion_tokens": 228,
+    "total_tokens": 4959,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.1014,
+    "loc": {
+      "n_gt": 5,
+      "hits_10": 2,
+      "peer_recall_10": 0.4,
+      "commit_hit_10": true,
+      "n_hidden_gt": 4,
+      "hidden_hits_10": 2,
+      "hidden_peer_recall_10": 0.5
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/cache_utils.py",
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/modeling_utils.py",
+      "tests/generation/test_utils.py",
+      "tests/models/llama4/test_modeling_llama4.py"
+    ],
+    "static_peers": [
+      "src/transformers/dynamic_module_utils.py",
+      "src/transformers/generation/candidate_generator.py",
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/logits_process.py",
+      "src/transformers/pytorch_utils.py",
+      "src/transformers/tokenization_python.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/utils/generic.py",
+      "src/transformers/utils/hub.py",
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": [
+      [
+        "tests/generation/test_utils.py",
+        4
+      ],
+      [
+        "src/transformers/cache_utils.py",
+        3
+      ],
+      [
+        "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+        2
+      ],
+      [
+        "src/transformers/models/bamba/modeling_bamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+        2
+      ],
+      [
+        "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/glm5_next/modeling_glm5_next.py",
+        2
+      ],
+      [
+        "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+        2
+      ],
+      [
+        "src/transformers/models/jamba/modeling_jamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/kimi_linear/modeling_kimi_linear.py",
+        2
+      ]
+    ]
+  }
+}

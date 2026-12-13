@@ -1,0 +1,352 @@
+{
+  "experiment": "whet_harvest_r33",
+  "recorded_at": "2026-12-13T19:01:29.708131+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 218.7,
+  "total_new_mutants": 95,
+  "total_surviving_lapses": 57,
+  "verified_foil_mutants_bad_schema": 0,
+  "verified_foil_mutants_dup_ids": 0,
+  "repo_stats": [
+    {
+      "repo": "scry",
+      "package": "scry-core",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 23,
+      "killed": 3,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-scry-98ca0382",
+          "component": "scry-core/src/taint.rs",
+          "trigger_input": "L164: `if p_key > ex_key || (p_key == ex_key && p.rule < existing.rule) {` -> `if p_key >= ex_key || (p_key == ex_key && p.rule < existing.rule) {`"
+        },
+        {
+          "bug_id": "foil-scry-7f73e84e",
+          "component": "scry-core/src/siege.rs",
+          "trigger_input": "L114: `weight: if kind == NodeKind::Leap || open_hole { 6 } else { 2 },` -> `weight: if kind != NodeKind::Leap || open_hole { 6 } else { 2 },`"
+        },
+        {
+          "bug_id": "foil-scry-aea7dad7",
+          "component": "scry-core/src/raft.rs",
+          "trigger_input": "L65: `weight: if kind == NodeKind::Leap || open_hole { 6 } else { 2 },` -> `weight: if kind != NodeKind::Leap || open_hole { 6 } else { 2 },`"
+        },
+        {
+          "bug_id": "foil-scry-911b50d8",
+          "component": "scry-core/src/flight_recorder.rs",
+          "trigger_input": "L113: `if accs.len() >= MAX_TRACKED_SYMBOLS {` -> `if accs.len() > MAX_TRACKED_SYMBOLS {`"
+        },
+        {
+          "bug_id": "foil-scry-d9e11e1f",
+          "component": "scry-core/src/poison_pill.rs",
+          "trigger_input": "L82: `if from < n && to < n {` -> `if from < n || to < n {`"
+        },
+        {
+          "bug_id": "foil-scry-45a349b5",
+          "component": "scry-core/src/persistence.rs",
+          "trigger_input": "L62: `if self.rank[ra] < self.rank[rb] {` -> `if self.rank[ra] <= self.rank[rb] {`"
+        },
+        {
+          "bug_id": "foil-scry-46d2633a",
+          "component": "scry-core/src/boundary.rs",
+          "trigger_input": "L39: `let vw = if viewport_w.is_finite() && viewport_w > 0.0 {` -> `let vw = if viewport_w.is_finite() || viewport_w > 0.0 {`"
+        },
+        {
+          "bug_id": "foil-scry-6933c6f9",
+          "component": "scry-core/src/cloister.rs",
+          "trigger_input": "L304: `if seg.is_empty() || seg == \".\" {` -> `if seg.is_empty() && seg == \".\" {`"
+        },
+        {
+          "bug_id": "foil-scry-6dad5f0f",
+          "component": "scry-core/src/lapse.rs",
+          "trigger_input": "L29: `fmt == SUMMONR_LAPSE_FORMAT || fmt == SUMMONR_LAPSES_FORMAT` -> `fmt == SUMMONR_LAPSE_FORMAT && fmt == SUMMONR_LAPSES_FORMAT`"
+        },
+        {
+          "bug_id": "foil-scry-061c5b07",
+          "component": "scry-core/src/petition.rs",
+          "trigger_input": "L241: `&& self.epistemic == EpistemicStatus::TallyVerified` -> `&& self.epistemic != EpistemicStatus::TallyVerified`"
+        },
+        {
+          "bug_id": "foil-scry-cabe18d6",
+          "component": "scry-core/src/telemetry.rs",
+          "trigger_input": "L63: `if v.is_finite() && v >= 0.0 {` -> `if v.is_finite() || v >= 0.0 {`"
+        },
+        {
+          "bug_id": "foil-scry-2591b510",
+          "component": "scry-core/src/voronoi.rs",
+          "trigger_input": "L45: `while s < n {` -> `while s <= n {`"
+        },
+        {
+          "bug_id": "foil-scry-dc9346bd",
+          "component": "scry-core/src/taint.rs",
+          "trigger_input": "L185: `let capped = ranked.len() > cap_limit;` -> `let capped = ranked.len() >= cap_limit;`"
+        },
+        {
+          "bug_id": "foil-scry-44faa3fe",
+          "component": "scry-core/src/siege.rs",
+          "trigger_input": "L164: `if i < 3 {` -> `if i <= 3 {`"
+        },
+        {
+          "bug_id": "foil-scry-01dc6363",
+          "component": "scry-core/src/raft.rs",
+          "trigger_input": "L226: `\"stale-leader-1 \u00b7 OUT (Term 3 < Term 7)\",` -> `\"stale-leader-1 \u00b7 OUT (Term 3 <= Term 7)\",`"
+        },
+        {
+          "bug_id": "foil-scry-e080b141",
+          "component": "scry-core/src/flight_recorder.rs",
+          "trigger_input": "L124: `if Some(candidate.as_str()) == prev_sym {` -> `if Some(candidate.as_str()) != prev_sym {`"
+        },
+        {
+          "bug_id": "foil-scry-d2d5650f",
+          "component": "scry-core/src/poison_pill.rs",
+          "trigger_input": "L99: `if a < n && b < n && a != b && !static_edge_set.contains(&(a.min(b), a.max(b))) {` -> `if a < n && b < n && a == b && !static_edge_set.contains(&(a.min(b), a.max(b))) {`"
+        },
+        {
+          "bug_id": "foil-scry-9999783e",
+          "component": "scry-core/src/persistence.rs",
+          "trigger_input": "L64: `} else if self.rank[ra] > self.rank[rb] {` -> `} else if self.rank[ra] >= self.rank[rb] {`"
+        },
+        {
+          "bug_id": "foil-scry-cb8209f9",
+          "component": "scry-core/src/boundary.rs",
+          "trigger_input": "L49: `} else if x > mid + dead {` -> `} else if x >= mid + dead {`"
+        },
+        {
+          "bug_id": "foil-scry-d9355d9a",
+          "component": "scry-core/src/actuarial.rs",
+          "trigger_input": "L180: `if earned > owner_hard_ceiling {` -> `if earned >= owner_hard_ceiling {`"
+        },
+        {
+          "bug_id": "foil-scry-b23ab2d7",
+          "component": "scry-core/src/cloister.rs",
+          "trigger_input": "L386: `&& (candidate.starts_with(repo_root) || candidate.starts_with(&canon_root))` -> `&& (candidate.starts_with(repo_root) && candidate.starts_with(&canon_root))`"
+        },
+        {
+          "bug_id": "foil-scry-6a060c78",
+          "component": "scry-core/src/lapse.rs",
+          "trigger_input": "L189: `if obj.get(\"sim\").and_then(Value::as_bool) != Some(true) {` -> `if obj.get(\"sim\").and_then(Value::as_bool) == Some(true) {`"
+        },
+        {
+          "bug_id": "foil-scry-3ed89c1f",
+          "component": "scry-core/src/petition.rs",
+          "trigger_input": "L246: `self.epistemic == EpistemicStatus::Hearsay || self.hearsay_downgraded` -> `self.epistemic != EpistemicStatus::Hearsay || self.hearsay_downgraded`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-proto",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 10,
+      "killed": 16,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-fc42b9aa",
+          "component": "crates/summonr-proto/src/tool.rs",
+          "trigger_input": "L285: `ToolTargets::Named(names) if names.is_empty() && !matches!(spec.effect, \"pure\" | \"read\") => {` -> `ToolTargets::Named(names) if names.is_empty() || !matches!(spec.effect, \"pure\" | \"read\") => {`"
+        },
+        {
+          "bug_id": "foil-summonr-29fb0f34",
+          "component": "crates/summonr-proto/src/config.rs",
+          "trigger_input": "L409: `if !x.is_finite() || x < 0.0 {` -> `if !x.is_finite() || x <= 0.0 {`"
+        },
+        {
+          "bug_id": "foil-summonr-8cfb1fc0",
+          "component": "crates/summonr-proto/src/window_design.rs",
+          "trigger_input": "L57: `if s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit()) {` -> `if s.len() == 7 || s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit()) {`"
+        },
+        {
+          "bug_id": "foil-summonr-7e086bbf",
+          "component": "crates/summonr-proto/src/config.rs",
+          "trigger_input": "L419: `Some(x) if x.is_finite() && x > 0.0 => (x * 1_000_000.0).ceil() as u64,` -> `Some(x) if x.is_finite() && x >= 0.0 => (x * 1_000_000.0).ceil() as u64,`"
+        },
+        {
+          "bug_id": "foil-summonr-3f6d3efe",
+          "component": "crates/summonr-proto/src/config.rs",
+          "trigger_input": "L463: `|| self.input_per_mtok_usd < 0.0` -> `|| self.input_per_mtok_usd <= 0.0`"
+        },
+        {
+          "bug_id": "foil-summonr-9714db64",
+          "component": "crates/summonr-proto/src/config.rs",
+          "trigger_input": "L465: `|| self.output_per_mtok_usd < 0.0` -> `|| self.output_per_mtok_usd <= 0.0`"
+        },
+        {
+          "bug_id": "foil-summonr-b7c8f976",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L222: `if depth > MAX_REF_DEPTH {` -> `if depth >= MAX_REF_DEPTH {`"
+        },
+        {
+          "bug_id": "foil-summonr-4e09e3c1",
+          "component": "crates/summonr-proto/src/config.rs",
+          "trigger_input": "L467: `|| cached_rate_usd < 0.0` -> `|| cached_rate_usd <= 0.0`"
+        },
+        {
+          "bug_id": "foil-summonr-1d3ecede",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L226: `if *nodes > MAX_SCHEMA_NODES {` -> `if *nodes >= MAX_SCHEMA_NODES {`"
+        },
+        {
+          "bug_id": "foil-summonr-4c67d839",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L253: `validate_with_defs(target, root_defs, false, depth + 1, visiting, nodes)?;` -> `validate_with_defs(target, root_defs, false, depth + 0, visiting, nodes)?;`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-backend",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 16,
+      "killed": 10,
+      "compile_err_skipped": 2,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-72170c4a",
+          "component": "crates/summonr-backend/src/cassette.rs",
+          "trigger_input": "L230: `&& (status.is_some() || error.is_some())` -> `&& (status.is_some() && error.is_some())`"
+        },
+        {
+          "bug_id": "foil-summonr-d9b9298d",
+          "component": "crates/summonr-backend/src/command_backend.rs",
+          "trigger_input": "L101: `rest = &after[end + 1..];` -> `rest = &after[end + 0..];`"
+        },
+        {
+          "bug_id": "foil-summonr-6f4eadca",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L11: `if name.is_empty() || name.len() > 64 {` -> `if name.is_empty() || name.len() >= 64 {`"
+        },
+        {
+          "bug_id": "foil-summonr-bbda20a6",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L476: `if cur >= MAX_HTTPS_HELPER_THREADS {` -> `if cur > MAX_HTTPS_HELPER_THREADS {`"
+        },
+        {
+          "bug_id": "foil-summonr-b8bcb2bc",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L484: `cur + 1,` -> `cur + 0,`"
+        },
+        {
+          "bug_id": "foil-summonr-3ae6e21f",
+          "component": "crates/summonr-backend/src/command_backend.rs",
+          "trigger_input": "L113: `if p.timeout_ms.is_some_and(|ms| ms > MAX_TIMEOUT_MS) {` -> `if p.timeout_ms.is_some_and(|ms| ms >= MAX_TIMEOUT_MS) {`"
+        },
+        {
+          "bug_id": "foil-summonr-308f99b7",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L25: `&& chars.all(|c| c.is_ascii_alphanumeric() || c == '_')` -> `&& chars.all(|c| c.is_ascii_alphanumeric() || c != '_')`"
+        },
+        {
+          "bug_id": "foil-summonr-9f9837b1",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L511: `if !is_sensitive_header(k) || v.is_empty() {` -> `if !is_sensitive_header(k) && v.is_empty() {`"
+        },
+        {
+          "bug_id": "foil-summonr-9903d7bd",
+          "component": "crates/summonr-backend/src/command_backend.rs",
+          "trigger_input": "L119: `if n.is_empty() || n.contains(['=', '\\0']) {` -> `if n.is_empty() && n.contains(['=', '\\0']) {`"
+        },
+        {
+          "bug_id": "foil-summonr-2b5f035a",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L30: `&& seg.len() <= 128` -> `&& seg.len() < 128`"
+        },
+        {
+          "bug_id": "foil-summonr-e9783fe8",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L528: `.find(|c: char| c.is_whitespace() || matches!(c, '\"' | '\\'' | ',' | '}' | ']'))` -> `.find(|c: char| c.is_whitespace() && matches!(c, '\"' | '\\'' | ',' | '}' | ']'))`"
+        },
+        {
+          "bug_id": "foil-summonr-b8d59a46",
+          "component": "crates/summonr-backend/src/cassette.rs",
+          "trigger_input": "L298: `if out[\"bytes\"].as_u64().is_some_and(|n| n > limit) {` -> `if out[\"bytes\"].as_u64().is_some_and(|n| n >= limit) {`"
+        },
+        {
+          "bug_id": "foil-summonr-8069231b",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L33: `.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')` -> `.all(|c| c.is_ascii_alphanumeric() || c != '_' || c == '-')`"
+        },
+        {
+          "bug_id": "foil-summonr-7fe16b2d",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L530: `if end > start && &out[start..end] != \"[REDACTED]\" {` -> `if end >= start && &out[start..end] != \"[REDACTED]\" {`"
+        },
+        {
+          "bug_id": "foil-summonr-d84c7e2d",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L258: `if depth > MAX_PLAN_DEPTH {` -> `if depth >= MAX_PLAN_DEPTH {`"
+        },
+        {
+          "bug_id": "foil-summonr-a833d99f",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L552: `let exceeded = buf.len() as u64 > limit;` -> `let exceeded = buf.len() as u64 >= limit;`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-reagents",
+      "baseline_ok": true,
+      "attempts": 17,
+      "lapses": 8,
+      "killed": 9,
+      "compile_err_skipped": 1,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-cce30976",
+          "component": "crates/summonr-reagents/src/reagents/lot_reagent.rs",
+          "trigger_input": "L156: `if v < zone {` -> `if v <= zone {`"
+        },
+        {
+          "bug_id": "foil-summonr-9695a9ac",
+          "component": "crates/summonr-reagents/src/reagents/proc.rs",
+          "trigger_input": "L71: `|| cfg.providers.values().any(|p| p.api_key_env.as_deref() == Some(name))` -> `|| cfg.providers.values().any(|p| p.api_key_env.as_deref() != Some(name))`"
+        },
+        {
+          "bug_id": "foil-summonr-54fc9b5a",
+          "component": "crates/summonr-reagents/src/reagents/sight_reagent.rs",
+          "trigger_input": "L47: `if b.get(8..12) != Some(&[0, 0, 0, 13]) || b.get(12..16) != Some(b\"IHDR\") {` -> `if b.get(8..12) != Some(&[0, 0, 0, 13]) && b.get(12..16) != Some(b\"IHDR\") {`"
+        },
+        {
+          "bug_id": "foil-summonr-4cd704bf",
+          "component": "crates/summonr-reagents/src/reagents/trial_reagent.rs",
+          "trigger_input": "L87: `(name == \"run\").then(|| {` -> `(name != \"run\").then(|| {`"
+        },
+        {
+          "bug_id": "foil-summonr-c66bd577",
+          "component": "crates/summonr-reagents/src/cancellable_http.rs",
+          "trigger_input": "L57: `if h.contains('[') || h.contains(']') || h.contains('@') {` -> `if h.contains('[') && h.contains(']') || h.contains('@') {`"
+        },
+        {
+          "bug_id": "foil-summonr-e69a7e1f",
+          "component": "crates/summonr-reagents/src/reagents/cmd_reagent.rs",
+          "trigger_input": "L63: `rest = &after[end + 1..];` -> `rest = &after[end + 0..];`"
+        },
+        {
+          "bug_id": "foil-summonr-2945482b",
+          "component": "crates/summonr-reagents/src/reagents/git_reagent.rs",
+          "trigger_input": "L128: `if text.len() + sep.len() + p.len() + 16 > SUMMARY_BYTES {` -> `if text.len() + sep.len() + p.len() + 16 >= SUMMARY_BYTES {`"
+        },
+        {
+          "bug_id": "foil-summonr-8813bb93",
+          "component": "crates/summonr-reagents/src/reagents/http_reagent.rs",
+          "trigger_input": "L68: `|| (o[0] == 100 && (o[1] & 0b1100_0000) == 64)` -> `|| (o[0] != 100 && (o[1] & 0b1100_0000) == 64)`"
+        }
+      ]
+    }
+  ],
+  "merge_rc_pass1": 0,
+  "merge_rc_pass2": 0,
+  "merge_deterministic": true,
+  "corpus_v31_total": 2240,
+  "corpus_v31_fixed_reverified": 1650,
+  "corpus_v31_skipped_invalid": 0,
+  "corpus_v31_quarantined": 0,
+  "corpus_sha256": "62b7775c6a23371e0a149348e0deff7c02cb55cb8afe6e55d6db279c95c27f61",
+  "tune_sha256": "1c65bbbc3a53137d746034caed287b18f1ec6c0a9a64e936c2ed89c2e89aedff",
+  "holdout_sha256": "0e1b8d392d6cdfce10901f3b1a8ac269e9f9779c248192a34a6f23330b8791f1",
+  "scrub_status": "CLEAN"
+}

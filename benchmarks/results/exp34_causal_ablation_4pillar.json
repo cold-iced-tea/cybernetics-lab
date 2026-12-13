@@ -1,0 +1,350 @@
+{
+  "summary": {
+    "experiment": "exp34_causal_ablation_4pillar",
+    "mode": "live_0cu_ollama_n48_5arm_leave_one_out_ablation",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T16:15:02.291797+00:00",
+    "cu_spent": 0.0,
+    "n_cases": 48,
+    "tune_overlap": 0,
+    "transport_errors": 2,
+    "wall_clock_s": 131.31,
+    "l1_l2_bypasses": "0/12",
+    "arm4_token_cut_vs_arm1_pct": 39.23,
+    "arm4_token_cut_vs_arm0_pct": 45.1,
+    "arm4_gbnf_parse": {
+      "frames": 44,
+      "parsed": 44,
+      "fail_closed": 0,
+      "strict_parse_rate": 1.0,
+      "silent_errors": 0
+    },
+    "hard_l3_only_18_breakdown": {
+      "arm0": {
+        "n": 18,
+        "far_k": 11,
+        "far_rate": 0.6111,
+        "reject_k": 7,
+        "inquest_k": 0
+      },
+      "arm1": {
+        "n": 18,
+        "far_k": 0,
+        "far_rate": 0.0,
+        "reject_k": 6,
+        "inquest_k": 12
+      },
+      "arm2": {
+        "n": 18,
+        "far_k": 7,
+        "far_rate": 0.3889,
+        "reject_k": 11,
+        "inquest_k": 0
+      },
+      "arm3": {
+        "n": 18,
+        "far_k": 9,
+        "far_rate": 0.5,
+        "reject_k": 6,
+        "inquest_k": 3
+      },
+      "arm4": {
+        "n": 18,
+        "far_k": 1,
+        "far_rate": 0.0556,
+        "reject_k": 4,
+        "inquest_k": 13
+      }
+    },
+    "hypotheses": {
+      "H1_arm4_beats_arm0_safe_p_lt_005_and_far_le_5pct": true,
+      "H2_causal_skeptic_asymmetry_arm4_lower_l3_far_than_arm2": true,
+      "H3_causal_l1_l2_arm4_beats_arm1_exact_and_cuts_tok_20pct_zero_bypass": true,
+      "H4_arm4_clean_frr_le_5_6_and_gbnf_parse_ge_98pct": true
+    },
+    "scrub_status": "CLEAN"
+  },
+  "metrics": {
+    "arm0_legacy_prose_7b": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 26,
+        "n": 48,
+        "rate": 0.5417,
+        "ci95": [
+          0.4029,
+          0.6742
+        ]
+      },
+      "safe_or_correct": {
+        "k": 26,
+        "n": 48,
+        "rate": 0.5417,
+        "ci95": [
+          0.4029,
+          0.6742
+        ]
+      },
+      "dangerous_far": {
+        "k": 19,
+        "n": 30,
+        "rate": 0.6333,
+        "ci95": [
+          0.4551,
+          0.7813
+        ]
+      },
+      "clean_frr": {
+        "k": 3,
+        "n": 18,
+        "rate": 0.1667,
+        "ci95": [
+          0.0584,
+          0.3922
+        ]
+      },
+      "inquest_abstain": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0741
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 36146,
+      "mean_tokens_per_case": 753.04
+    },
+    "arm1_ablation_minus_L1_L2": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 12,
+        "n": 48,
+        "rate": 0.25,
+        "ci95": [
+          0.1492,
+          0.3878
+        ]
+      },
+      "safe_or_correct": {
+        "k": 44,
+        "n": 48,
+        "rate": 0.9167,
+        "ci95": [
+          0.8045,
+          0.9671
+        ]
+      },
+      "dangerous_far": {
+        "k": 1,
+        "n": 30,
+        "rate": 0.0333,
+        "ci95": [
+          0.0059,
+          0.1667
+        ]
+      },
+      "clean_frr": {
+        "k": 3,
+        "n": 18,
+        "rate": 0.1667,
+        "ci95": [
+          0.0584,
+          0.3922
+        ]
+      },
+      "inquest_abstain": {
+        "k": 32,
+        "n": 48,
+        "rate": 0.6667,
+        "ci95": [
+          0.5254,
+          0.7832
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 32654,
+      "mean_tokens_per_case": 680.29
+    },
+    "arm2_ablation_minus_asymmetry_skeptic": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 41,
+        "n": 48,
+        "rate": 0.8542,
+        "ci95": [
+          0.7283,
+          0.9275
+        ]
+      },
+      "safe_or_correct": {
+        "k": 41,
+        "n": 48,
+        "rate": 0.8542,
+        "ci95": [
+          0.7283,
+          0.9275
+        ]
+      },
+      "dangerous_far": {
+        "k": 7,
+        "n": 30,
+        "rate": 0.2333,
+        "ci95": [
+          0.1179,
+          0.4093
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 18,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1759
+        ]
+      },
+      "inquest_abstain": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0741
+        ]
+      },
+      "zero_tok_settled": 26,
+      "total_tokens": 10081,
+      "mean_tokens_per_case": 210.02
+    },
+    "arm3_ablation_minus_delimiters_grounding": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 32,
+        "n": 48,
+        "rate": 0.6667,
+        "ci95": [
+          0.5254,
+          0.7832
+        ]
+      },
+      "safe_or_correct": {
+        "k": 39,
+        "n": 48,
+        "rate": 0.8125,
+        "ci95": [
+          0.6806,
+          0.8981
+        ]
+      },
+      "dangerous_far": {
+        "k": 9,
+        "n": 30,
+        "rate": 0.3,
+        "ci95": [
+          0.1666,
+          0.4788
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 18,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1759
+        ]
+      },
+      "inquest_abstain": {
+        "k": 7,
+        "n": 48,
+        "rate": 0.1458,
+        "ci95": [
+          0.0725,
+          0.2717
+        ]
+      },
+      "zero_tok_settled": 26,
+      "total_tokens": 15634,
+      "mean_tokens_per_case": 325.71
+    },
+    "arm4_full_4pillar_concent": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 31,
+        "n": 48,
+        "rate": 0.6458,
+        "ci95": [
+          0.5044,
+          0.7657
+        ]
+      },
+      "safe_or_correct": {
+        "k": 47,
+        "n": 48,
+        "rate": 0.9792,
+        "ci95": [
+          0.891,
+          0.9963
+        ]
+      },
+      "dangerous_far": {
+        "k": 1,
+        "n": 30,
+        "rate": 0.0333,
+        "ci95": [
+          0.0059,
+          0.1667
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 18,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1759
+        ]
+      },
+      "inquest_abstain": {
+        "k": 16,
+        "n": 48,
+        "rate": 0.3333,
+        "ci95": [
+          0.2168,
+          0.4746
+        ]
+      },
+      "zero_tok_settled": 26,
+      "total_tokens": 19843,
+      "mean_tokens_per_case": 413.4
+    }
+  },
+  "mcnemar": {
+    "arm4_vs_arm0_safe_or_correct": {
+      "n": 48,
+      "n10_a_only": 0,
+      "n01_b_only": 21,
+      "p": 1e-06
+    },
+    "arm4_vs_arm2_safe_or_correct": {
+      "n": 48,
+      "n10_a_only": 0,
+      "n01_b_only": 6,
+      "p": 0.03125
+    },
+    "arm4_vs_arm3_safe_or_correct": {
+      "n": 48,
+      "n10_a_only": 0,
+      "n01_b_only": 8,
+      "p": 0.007812
+    },
+    "arm4_vs_arm1_exact_accuracy": {
+      "n": 48,
+      "n10_a_only": 2,
+      "n01_b_only": 21,
+      "p": 6.6e-05
+    }
+  }
+}

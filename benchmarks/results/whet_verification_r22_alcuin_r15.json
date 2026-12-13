@@ -1,0 +1,131 @@
+{
+  "experiment": "whet_verification_r22_alcuin_r15",
+  "recorded_at": "2026-12-13T16:39:36.512985+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 41.12,
+  "total_mutants": 16,
+  "total_killed": 12,
+  "total_survived": 4,
+  "shard_rows_updated_to_fixed_reverified": 12,
+  "repo_summaries": {
+    "leyline": {
+      "baseline_ok": true,
+      "total": 8,
+      "killed": 4,
+      "survived": 4,
+      "compile_err": 0,
+      "not_found": 0,
+      "details": [
+        {
+          "bug_id": "foil-leyline-decc6bd9",
+          "component": "crates/leyline-core/src/db.rs",
+          "matched_line": 1218,
+          "status": "SURVIVED"
+        },
+        {
+          "bug_id": "foil-leyline-40b8b942",
+          "component": "crates/leyline-core/src/db.rs",
+          "matched_line": 746,
+          "status": "SURVIVED"
+        },
+        {
+          "bug_id": "foil-leyline-22f3765f",
+          "component": "crates/leyline-core/src/db.rs",
+          "matched_line": 610,
+          "status": "SURVIVED"
+        },
+        {
+          "bug_id": "foil-leyline-67ab926a",
+          "component": "crates/leyline-core/src/db.rs",
+          "matched_line": 587,
+          "status": "SURVIVED"
+        },
+        {
+          "bug_id": "foil-leyline-cc3938fb",
+          "component": "crates/leyline-core/src/db.rs",
+          "matched_line": 466,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-leyline-f614463e",
+          "component": "crates/leyline-core/src/db.rs",
+          "matched_line": 459,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-leyline-e15d5be9",
+          "component": "crates/leyline-core/src/db.rs",
+          "matched_line": 370,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-leyline-eec0e5ae",
+          "component": "crates/leyline-core/src/db.rs",
+          "matched_line": 358,
+          "status": "KILLED"
+        }
+      ]
+    },
+    "marain": {
+      "baseline_ok": true,
+      "total": 8,
+      "killed": 8,
+      "survived": 0,
+      "compile_err": 0,
+      "not_found": 0,
+      "details": [
+        {
+          "bug_id": "foil-marain-21ee9f99",
+          "component": "src/codec.rs",
+          "matched_line": 4501,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-marain-f84965a1",
+          "component": "src/codec.rs",
+          "matched_line": 3862,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-marain-2f1b3094",
+          "component": "src/codec.rs",
+          "matched_line": 3601,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-marain-b3139ba9",
+          "component": "src/codec.rs",
+          "matched_line": 3601,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-marain-0ee0dec1",
+          "component": "src/codec.rs",
+          "matched_line": 3561,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-marain-c01edfdd",
+          "component": "src/codec.rs",
+          "matched_line": 3546,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-marain-36b5e73a",
+          "component": "src/codec.rs",
+          "matched_line": 3465,
+          "status": "KILLED"
+        },
+        {
+          "bug_id": "foil-marain-22f7aef1",
+          "component": "src/codec.rs",
+          "matched_line": 3458,
+          "status": "KILLED"
+        }
+      ]
+    }
+  },
+  "merge_rc": 0,
+  "corpus_sha256": "17808d349517215d98827968e3f7190db0f8fbd9f9e26577e85f320159a75bd8",
+  "scrub_status": "CLEAN"
+}

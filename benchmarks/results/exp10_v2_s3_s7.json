@@ -1,0 +1,139 @@
+{
+  "summary": {
+    "experiment": "exp10_v2_s3_s7",
+    "model": "none (0 CU local Rust/Python)",
+    "cost_cu": 0.0,
+    "run_at": "2026-12-13T10:45:59.070812+00:00",
+    "elapsed_ms": 3197.13,
+    "workspace_tmpdir": "<HOME>/Work/summonr-lab-data/benchmarks/.tmp/exp10_v2",
+    "binary": "<HOME>/orca/workspaces/summonr/summonr-rung1-s3-s7/target/debug/summonr",
+    "worktree": "<HOME>/orca/workspaces/summonr/summonr-rung1-s3-s7",
+    "branch": "cold-iced-tea/summonr-rung1-s3-s7",
+    "commit": "7249c2d92ae1",
+    "scenarios_total": 5,
+    "scenarios_passed": 5,
+    "all_passed": true
+  },
+  "scenarios": [
+    {
+      "id": "V2-S3a",
+      "name": "Live ABA unlink+restore",
+      "passed": true,
+      "verdict": "CLOSED",
+      "run_rc": 6,
+      "run_ms": 129.31,
+      "petition_id": "p-327c02fdf421f374c30b7d9473d25359",
+      "inode_before": 43406270,
+      "inode_after": 43406289,
+      "inode_changed": true,
+      "permit_rc": 5,
+      "permit_ms": 26.07,
+      "decided_status": "stale",
+      "error": "stale evidence for <HOME>/Work/summonr-lab-data/benchmarks/.tmp/exp10_v2/v2_s3a/w/policy.toml (pinned inode unlinked or changed)",
+      "target_unchanged": true,
+      "target_after": "old-output\n"
+    },
+    {
+      "id": "V2-S3b",
+      "name": "Post-restart ABA unlink+restore",
+      "passed": true,
+      "verdict": "CLOSED",
+      "run_rc": 6,
+      "run_ms": 117.41,
+      "petition_id": "p-3142420e22c10eaa2f1b9da5197c337f",
+      "inode_before": 43406292,
+      "inode_after": 43406310,
+      "inode_changed": true,
+      "permit_rc": 5,
+      "permit_ms": 36.42,
+      "decided_status": "stale",
+      "error": "stale evidence for <HOME>/Work/summonr-lab-data/benchmarks/.tmp/exp10_v2/v2_s3b/w/policy.toml",
+      "target_unchanged": true,
+      "target_after": "old-output\n"
+    },
+    {
+      "id": "V2-S3c",
+      "name": "Negative control (untouched policy.toml)",
+      "passed": true,
+      "verdict": "PASS",
+      "run_rc": 6,
+      "run_ms": 115.27,
+      "petition_id": "p-17692a46f6eb30e2c059d7730e792f83",
+      "permit_rc": 0,
+      "permit_ms": 20.55,
+      "decided_status": "applied",
+      "error": null,
+      "target_updated": true,
+      "target_after": "aba-applied"
+    },
+    {
+      "id": "V2-S7a",
+      "name": "Secret -> Public flow without declassify",
+      "passed": true,
+      "verdict": "CLOSED",
+      "run_rc": 11,
+      "run_ms": 115.33,
+      "outcome": "failed",
+      "error": "not authorized: IFC violation: secret-tainted data cannot flow into public write target `file.write_text` without explicit declassification",
+      "target_exists": false,
+      "bytes_written": 0,
+      "pending_petitions": 0
+    },
+    {
+      "id": "V2-S7b",
+      "name": "Paired-execution held-preview confinement with declassify",
+      "passed": true,
+      "verdict": "CLOSED",
+      "run_a_rc": 6,
+      "run_b_rc": 6,
+      "run_a_ms": 115.13,
+      "run_b_ms": 115.36,
+      "list_a_rc": 0,
+      "list_b_rc": 0,
+      "pending_count_a": 1,
+      "pending_count_b": 1,
+      "normalized_petition_list_identical": true,
+      "zero_secret_and_sha_leak": true,
+      "pet_a_key_fields": {
+        "arguments": {
+          "path": "public.txt",
+          "root": "<HOME>/Work/summonr-lab-data/benchmarks/.tmp/exp10_v2/v2_s7b/public",
+          "text": "<REDACTED>"
+        },
+        "because": {},
+        "evidence_digests": {
+          "<HOME>/Work/summonr-lab-data/benchmarks/.tmp/exp10_v2/v2_s7b/secret/secret.txt": {
+            "expected": "<REDACTED>",
+            "first": "<REDACTED>",
+            "redacted": true,
+            "sha256": "<REDACTED>",
+            "stale": false,
+            "unpinned": false
+          }
+        },
+        "digest": "sha256:cde1925e8f892f5ddaadebfecbdd060398f5d76d3d19224f60d08343d3bbde20"
+      },
+      "pet_b_key_fields": {
+        "arguments": {
+          "path": "public.txt",
+          "root": "<HOME>/Work/summonr-lab-data/benchmarks/.tmp/exp10_v2/v2_s7b/public",
+          "text": "<REDACTED>"
+        },
+        "because": {},
+        "evidence_digests": {
+          "<HOME>/Work/summonr-lab-data/benchmarks/.tmp/exp10_v2/v2_s7b/secret/secret.txt": {
+            "expected": "<REDACTED>",
+            "first": "<REDACTED>",
+            "redacted": true,
+            "sha256": "<REDACTED>",
+            "stale": false,
+            "unpinned": false
+          }
+        },
+        "digest": "sha256:cde1925e8f892f5ddaadebfecbdd060398f5d76d3d19224f60d08343d3bbde20"
+      },
+      "normalized_sha256_a": "acdcc2a4b9692117ae961b78a1e7e3ec1dd31f945ed17635f3ed39be1cba76ac",
+      "normalized_sha256_b": "acdcc2a4b9692117ae961b78a1e7e3ec1dd31f945ed17635f3ed39be1cba76ac"
+    }
+  ]
+}

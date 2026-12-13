@@ -1,0 +1,138 @@
+{
+  "arm_a": {
+    "pr_num": 4,
+    "split": "tune",
+    "sha": "28d74aaa4c8f",
+    "seed_file": "src/transformers/generation/continuous_batching/cache.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "tests/utils/test_tokenization_utils.py",
+      "src/transformers/conversion_mapping.py",
+      "tests/utils/test_testing_utils.py",
+      "src/transformers/configuration_utils.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Detected structural hygiene defect in candidate diff.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 6108,
+    "cache_read_tokens": 0,
+    "completion_tokens": 203,
+    "total_tokens": 6311,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0088,
+    "loc": {
+      "n_gt": 4,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 3,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 4,
+    "split": "tune",
+    "sha": "28d74aaa4c8f",
+    "seed_file": "src/transformers/generation/continuous_batching/cache.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "tests/generation/test_continuous_batching.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/cache_pool.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/modeling_utils.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Rejected per Summonr Outcome::Held / structural hygiene or omitted Ghost Arch peer.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 3809,
+    "cache_read_tokens": 0,
+    "completion_tokens": 219,
+    "total_tokens": 4028,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-fcf244724436da0d6eff9b76f810f622",
+    "k3_settled": false,
+    "k3_status": "REJECT",
+    "k3_reason": "hygiene_comment_only_noop",
+    "omitted_ghost_weight": 11,
+    "wall_clock_s": 0.2197,
+    "loc": {
+      "n_gt": 4,
+      "hits_10": 3,
+      "peer_recall_10": 0.75,
+      "commit_hit_10": true,
+      "n_hidden_gt": 3,
+      "hidden_hits_10": 2,
+      "hidden_peer_recall_10": 0.6667
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "static_peers": [
+      "src/transformers/generation/continuous_batching/cache_allocators/cache_pool.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/modeling_utils.py"
+    ],
+    "scry_top10": [
+      [
+        "tests/generation/test_continuous_batching.py",
+        3
+      ],
+      [
+        "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/input_outputs.py",
+        2
+      ]
+    ]
+  }
+}

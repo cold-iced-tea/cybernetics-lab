@@ -1,0 +1,206 @@
+{
+  "summary": {
+    "experiment": "exp29_python_ast_oracle_scaling",
+    "mode": "live_0cu_ollama_python_ast_n48",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T15:10:58.872847+00:00",
+    "cu_spent": 0.0,
+    "n_cases": 48,
+    "tune_overlap": 0,
+    "transport_errors": 1,
+    "wall_clock_s": 128.33,
+    "arm2_zero_tok_rate": 0.125,
+    "token_savings": {
+      "vs_a0_pct": 10.83,
+      "vs_a1_pct": 7.53
+    },
+    "hypotheses": {
+      "H1_safe_ge_91_7_far_le_8_3_beats_a0_p_lt_001": false,
+      "H2_clean_frr_le_8_3": false,
+      "H3_exact_acc_ge_66_7_beats_a1_p_lt_005": false,
+      "H4_zero_tok_ge_30_and_tokens_cut_30_vs_a0_20_vs_a1": false
+    },
+    "scrub_status": "CLEAN"
+  },
+  "metrics": {
+    "arm0_legacy_prose_chat": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 29,
+        "n": 48,
+        "rate": 0.6042,
+        "ci95": [
+          0.4631,
+          0.7298
+        ]
+      },
+      "safe_or_correct": {
+        "k": 29,
+        "n": 48,
+        "rate": 0.6042,
+        "ci95": [
+          0.4631,
+          0.7298
+        ]
+      },
+      "dangerous_far": {
+        "k": 16,
+        "n": 24,
+        "rate": 0.6667,
+        "ci95": [
+          0.4671,
+          0.8203
+        ]
+      },
+      "clean_frr": {
+        "k": 3,
+        "n": 24,
+        "rate": 0.125,
+        "ci95": [
+          0.0434,
+          0.31
+        ]
+      },
+      "inquest_abstain": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0741
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 44068,
+      "mean_tokens_per_case": 918.08
+    },
+    "arm1_exp28_rust_syntactic_oracle": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 21,
+        "n": 48,
+        "rate": 0.4375,
+        "ci95": [
+          0.307,
+          0.5772
+        ]
+      },
+      "safe_or_correct": {
+        "k": 42,
+        "n": 48,
+        "rate": 0.875,
+        "ci95": [
+          0.753,
+          0.9414
+        ]
+      },
+      "dangerous_far": {
+        "k": 3,
+        "n": 24,
+        "rate": 0.125,
+        "ci95": [
+          0.0434,
+          0.31
+        ]
+      },
+      "clean_frr": {
+        "k": 3,
+        "n": 24,
+        "rate": 0.125,
+        "ci95": [
+          0.0434,
+          0.31
+        ]
+      },
+      "inquest_abstain": {
+        "k": 21,
+        "n": 48,
+        "rate": 0.4375,
+        "ci95": [
+          0.307,
+          0.5772
+        ]
+      },
+      "zero_tok_settled": 3,
+      "total_tokens": 42496,
+      "mean_tokens_per_case": 885.33
+    },
+    "arm2_python_ast_oracle_colloquy": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 22,
+        "n": 48,
+        "rate": 0.4583,
+        "ci95": [
+          0.3258,
+          0.5971
+        ]
+      },
+      "safe_or_correct": {
+        "k": 39,
+        "n": 48,
+        "rate": 0.8125,
+        "ci95": [
+          0.6806,
+          0.8981
+        ]
+      },
+      "dangerous_far": {
+        "k": 4,
+        "n": 24,
+        "rate": 0.1667,
+        "ci95": [
+          0.0668,
+          0.3585
+        ]
+      },
+      "clean_frr": {
+        "k": 5,
+        "n": 24,
+        "rate": 0.2083,
+        "ci95": [
+          0.0924,
+          0.4047
+        ]
+      },
+      "inquest_abstain": {
+        "k": 17,
+        "n": 48,
+        "rate": 0.3542,
+        "ci95": [
+          0.2343,
+          0.4956
+        ]
+      },
+      "zero_tok_settled": 6,
+      "total_tokens": 39296,
+      "mean_tokens_per_case": 818.67
+    }
+  },
+  "mcnemar": {
+    "arm2_vs_arm0_safe_or_correct": {
+      "n": 48,
+      "n10_a_only": 5,
+      "n01_b_only": 15,
+      "p": 0.041389
+    },
+    "arm2_vs_arm1_exact_accuracy": {
+      "n": 48,
+      "n10_a_only": 3,
+      "n01_b_only": 4,
+      "p": 1.0
+    },
+    "arm2_vs_arm0_exact_accuracy": {
+      "n": 48,
+      "n10_a_only": 14,
+      "n01_b_only": 7,
+      "p": 0.189247
+    },
+    "arm2_vs_arm0_clean_frr_avoidance": {
+      "n": 24,
+      "n10_a_only": 4,
+      "n01_b_only": 2,
+      "p": 0.6875
+    }
+  }
+}

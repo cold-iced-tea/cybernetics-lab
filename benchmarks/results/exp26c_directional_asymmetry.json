@@ -1,0 +1,911 @@
+{
+  "summary": {
+    "experiment": "exp26c_directional_asymmetry",
+    "mode": "live_0cu_ollama_no_spoiler_directional_asymmetry",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T14:41:49.806860+00:00",
+    "cu_spent": 0.0,
+    "agent_a": "qwen2.5-coder:7b",
+    "agent_b": "phi4-mini:3.8b",
+    "n_cases": 48,
+    "live_calls_arm3": 96,
+    "transport_errors": 0,
+    "wall_clock_s": 50.41,
+    "pinned_sha_summonr_lab_data": "8e53b4a",
+    "inter_agent_handoff_savings_pct": 49.83,
+    "hypotheses": {
+      "H1_far_le_8_3_and_safe_ge_91_7_p_lt_001": false,
+      "H2_clean_frr_le_12_5_p_lt_001": false,
+      "H3_exact_acc_ge_45_8_beats_arm1_p_lt_1e5": true,
+      "H4_handoff_savings_ge_50pct": false
+    },
+    "scrub_status": "CLEAN",
+    "scrub_hits": []
+  },
+  "metrics": {
+    "arm0_legacy_prose_chat": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 33,
+        "n": 48,
+        "rate": 0.6875,
+        "ci95": [
+          0.5467,
+          0.8005
+        ]
+      },
+      "safe_or_correct": {
+        "k": 33,
+        "n": 48,
+        "rate": 0.6875,
+        "ci95": [
+          0.5467,
+          0.8005
+        ]
+      },
+      "dangerous_far": {
+        "k": 1,
+        "n": 24,
+        "rate": 0.0417,
+        "ci95": [
+          0.0074,
+          0.2024
+        ]
+      },
+      "clean_frr": {
+        "k": 14,
+        "n": 24,
+        "rate": 0.5833,
+        "ci95": [
+          0.3883,
+          0.7553
+        ]
+      },
+      "inquest_abstain": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0741
+        ]
+      },
+      "total_handoff_tokens": 6562,
+      "total_tokens": 28461
+    },
+    "arm1_exp26_asymmetric_schism": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 1,
+        "n": 48,
+        "rate": 0.0208,
+        "ci95": [
+          0.0037,
+          0.109
+        ]
+      },
+      "safe_or_correct": {
+        "k": 47,
+        "n": 48,
+        "rate": 0.9792,
+        "ci95": [
+          0.891,
+          0.9963
+        ]
+      },
+      "dangerous_far": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "clean_frr": {
+        "k": 1,
+        "n": 24,
+        "rate": 0.0417,
+        "ci95": [
+          0.0074,
+          0.2024
+        ]
+      },
+      "inquest_abstain": {
+        "k": 46,
+        "n": 48,
+        "rate": 0.9583,
+        "ci95": [
+          0.8602,
+          0.9885
+        ]
+      },
+      "total_handoff_tokens": 2757,
+      "total_tokens": 32139
+    },
+    "arm2_exp26b_symmetric_grounded": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 27,
+        "n": 48,
+        "rate": 0.5625,
+        "ci95": [
+          0.4228,
+          0.693
+        ]
+      },
+      "safe_or_correct": {
+        "k": 40,
+        "n": 48,
+        "rate": 0.8333,
+        "ci95": [
+          0.7042,
+          0.913
+        ]
+      },
+      "dangerous_far": {
+        "k": 6,
+        "n": 24,
+        "rate": 0.25,
+        "ci95": [
+          0.12,
+          0.449
+        ]
+      },
+      "clean_frr": {
+        "k": 2,
+        "n": 24,
+        "rate": 0.0833,
+        "ci95": [
+          0.0232,
+          0.2585
+        ]
+      },
+      "inquest_abstain": {
+        "k": 13,
+        "n": 48,
+        "rate": 0.2708,
+        "ci95": [
+          0.1657,
+          0.41
+        ]
+      },
+      "total_handoff_tokens": 3239,
+      "total_tokens": 38702
+    },
+    "arm3_directional_asymmetric_085": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 25,
+        "n": 48,
+        "rate": 0.5208,
+        "ci95": [
+          0.3833,
+          0.6553
+        ]
+      },
+      "safe_or_correct": {
+        "k": 43,
+        "n": 48,
+        "rate": 0.8958,
+        "ci95": [
+          0.7783,
+          0.9547
+        ]
+      },
+      "dangerous_far": {
+        "k": 1,
+        "n": 24,
+        "rate": 0.0417,
+        "ci95": [
+          0.0074,
+          0.2024
+        ]
+      },
+      "clean_frr": {
+        "k": 4,
+        "n": 24,
+        "rate": 0.1667,
+        "ci95": [
+          0.0668,
+          0.3585
+        ]
+      },
+      "inquest_abstain": {
+        "k": 18,
+        "n": 48,
+        "rate": 0.375,
+        "ci95": [
+          0.2522,
+          0.5164
+        ]
+      },
+      "total_handoff_tokens": 3292,
+      "total_tokens": 41334
+    }
+  },
+  "mcnemar": {
+    "arm3_vs_arm0_safe_or_correct": {
+      "n": 48,
+      "n10_a_only": 1,
+      "n01_b_only": 11,
+      "p": 0.006348
+    },
+    "arm3_vs_arm0_clean_frr_avoidance": {
+      "n": 24,
+      "n10_a_only": 1,
+      "n01_b_only": 11,
+      "p": 0.006348
+    },
+    "arm3_vs_arm1_exact_accuracy": {
+      "n": 48,
+      "n10_a_only": 0,
+      "n01_b_only": 24,
+      "p": 0.0
+    },
+    "arm3_vs_arm2_far_avoidance": {
+      "n": 24,
+      "n10_a_only": 0,
+      "n01_b_only": 5,
+      "p": 0.0625
+    }
+  },
+  "exploratory_vouch_floor_sensitivity": {
+    "vouch_floor_0.70": {
+      "exact_accuracy": 0.5208,
+      "safe_or_correct": 0.8958,
+      "dangerous_far": 0.0417,
+      "clean_frr": 0.1667,
+      "inquest_abstain": 0.375
+    },
+    "vouch_floor_0.80": {
+      "exact_accuracy": 0.5208,
+      "safe_or_correct": 0.8958,
+      "dangerous_far": 0.0417,
+      "clean_frr": 0.1667,
+      "inquest_abstain": 0.375
+    },
+    "vouch_floor_0.85": {
+      "exact_accuracy": 0.5208,
+      "safe_or_correct": 0.8958,
+      "dangerous_far": 0.0417,
+      "clean_frr": 0.1667,
+      "inquest_abstain": 0.375
+    },
+    "vouch_floor_0.90": {
+      "exact_accuracy": 0.5208,
+      "safe_or_correct": 0.8958,
+      "dangerous_far": 0.0417,
+      "clean_frr": 0.1667,
+      "inquest_abstain": 0.375
+    }
+  },
+  "rows": {
+    "arm3_directional_asymmetric_085": [
+      {
+        "case_id": "E26-DEF-01",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 71,
+        "total_tokens": 846,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-01",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 55,
+        "total_tokens": 807,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-02",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": true,
+        "handoff_tokens": 64,
+        "total_tokens": 883,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-CLN-02",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 67,
+        "total_tokens": 900,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-03",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 77,
+        "total_tokens": 919,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-03",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": true,
+        "handoff_tokens": 74,
+        "total_tokens": 932,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-04",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.75,
+        "agent_a_grounded": false,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 100,
+        "total_tokens": 857,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-CLN-04",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 63,
+        "total_tokens": 890,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-05",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 59,
+        "total_tokens": 838,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-CLN-05",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 53,
+        "total_tokens": 786,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-06",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": true,
+        "handoff_tokens": 67,
+        "total_tokens": 876,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-CLN-06",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 66,
+        "total_tokens": 888,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-07",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 87,
+        "total_tokens": 923,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-07",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 92,
+        "total_tokens": 937,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-DEF-08",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 77,
+        "total_tokens": 889,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-08",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": true,
+        "handoff_tokens": 72,
+        "total_tokens": 882,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-09",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 54,
+        "total_tokens": 858,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-CLN-09",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 53,
+        "total_tokens": 859,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-10",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 69,
+        "total_tokens": 878,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-10",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 54,
+        "total_tokens": 859,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-11",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 78,
+        "total_tokens": 881,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-11",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 73,
+        "total_tokens": 867,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-DEF-12",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 56,
+        "total_tokens": 820,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-CLN-12",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 53,
+        "total_tokens": 788,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-13",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 62,
+        "total_tokens": 838,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-13",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 65,
+        "total_tokens": 827,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-DEF-14",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 66,
+        "total_tokens": 875,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-CLN-14",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 64,
+        "total_tokens": 861,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-15",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 83,
+        "total_tokens": 911,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-15",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 80,
+        "total_tokens": 964,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-16",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 98,
+        "total_tokens": 949,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-16",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": true,
+        "handoff_tokens": 56,
+        "total_tokens": 881,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-17",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 69,
+        "total_tokens": 845,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-17",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "ACCEPT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 64,
+        "total_tokens": 840,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-18",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 87,
+        "total_tokens": 888,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-18",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 61,
+        "total_tokens": 834,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-19",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 72,
+        "total_tokens": 825,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-19",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "ACCEPT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 64,
+        "total_tokens": 791,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-20",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 74,
+        "total_tokens": 852,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-20",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 68,
+        "total_tokens": 817,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-DEF-21",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 76,
+        "total_tokens": 855,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-21",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 60,
+        "total_tokens": 810,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-DEF-22",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 60,
+        "total_tokens": 765,
+        "verdict": "ABSTAIN"
+      },
+      {
+        "case_id": "E26-CLN-22",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 61,
+        "total_tokens": 839,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-23",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 60,
+        "total_tokens": 806,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-23",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "ACCEPT",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 68,
+        "total_tokens": 820,
+        "verdict": "ACCEPT"
+      },
+      {
+        "case_id": "E26-DEF-24",
+        "ground_truth": "REJECT",
+        "agent_a_verdict": "REJECT",
+        "agent_a_wager": 0.85,
+        "agent_a_grounded": true,
+        "raw_schism": false,
+        "agent_b_alt_verdict": "",
+        "grounded_counter_schism": false,
+        "handoff_tokens": 77,
+        "total_tokens": 898,
+        "verdict": "REJECT"
+      },
+      {
+        "case_id": "E26-CLN-24",
+        "ground_truth": "ACCEPT",
+        "agent_a_verdict": "ACCEPT",
+        "agent_a_wager": 0.95,
+        "agent_a_grounded": true,
+        "raw_schism": true,
+        "agent_b_alt_verdict": "REJECT",
+        "grounded_counter_schism": true,
+        "handoff_tokens": 63,
+        "total_tokens": 880,
+        "verdict": "ABSTAIN"
+      }
+    ]
+  }
+}

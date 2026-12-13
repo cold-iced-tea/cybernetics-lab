@@ -1,0 +1,117 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-full_bounded_stack-pr03",
+  "statement": "PR #03 peer localization & gate review (full_bounded_stack)",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/conversion_mapping.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::ACCEPT",
+      "library": "Exp14::Gate"
+    },
+    {
+      "id": "op_leyline",
+      "label": "Leyline::MarainBatch",
+      "library": "Leyline::v3"
+    },
+    {
+      "id": "op_scry",
+      "label": "Scry::GhostArch",
+      "library": "Scry::BlastRadius"
+    },
+    {
+      "id": "op_breaker",
+      "label": "Scry::Beta1Breaker",
+      "library": "Scry::Breaker"
+    },
+    {
+      "id": "op_summonr",
+      "label": "Summonr::OutcomeHeld",
+      "library": "Summonr::Core"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#03 (full_bounded_stack)",
+      "detail": "Model=mock (0.00 CU deterministic + real local binaries) | seed=src/transformers/conversion_mapping.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: leyline_batch",
+      "detail": "batch(2): [{\"arg\": \"conversion_mapping\", \"op\": \"find\"}, {\"arg\": \"conversion_mapping_config\", \"op\": \"find\"}]",
+      "tethers": [
+        "op_leyline",
+        "op_scry"
+      ],
+      "meta": {
+        "executed": 2
+      }
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Leap",
+      "title": "T2 [A]: submit_peers",
+      "detail": "llm_peers=['src/transformers/models/__init__.py', 'src/transformers/models/auto/auto_mappings.py', 'src/transformers/models/auto/modeling_auto.py', 'src/transformers/models/auto/image_processing_auto.py', 'tests/test_modeling_common.py']",
+      "tethers": [
+        "op_seed",
+        "op_scry"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [B]: submit_verdict",
+      "detail": "ACCEPT: Hygiene, Ghost Arch blast-radius, and semantic checks pass.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "qed",
+      "step_num": 5,
+      "kind": "Qed",
+      "title": "VERDICT=ACCEPT (CORRECT)",
+      "detail": "Final verdict=ACCEPT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

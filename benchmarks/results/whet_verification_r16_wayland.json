@@ -1,0 +1,52 @@
+{
+  "experiment": "whet_verification_r16_wayland",
+  "timestamp_utc": "2026-12-13T15:58:55.103265+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 74.95,
+  "baseline_ok": {
+    "summonr-authority": true,
+    "summonr-proto": true,
+    "summonr-ritual": true
+  },
+  "wayland_r6_26_reverify": {
+    "n_targeted": 26,
+    "killed_count": 25,
+    "survived_count": 1,
+    "unmatched_count": 0,
+    "compile_err_count": 0,
+    "killed_ids": [
+      "foil-summonr-166d413c",
+      "foil-summonr-61e27348",
+      "foil-summonr-013af951",
+      "foil-summonr-7cb6c19f",
+      "foil-summonr-67a880c3",
+      "foil-summonr-5c86f848",
+      "foil-summonr-6e0e2635",
+      "foil-summonr-31987dc4",
+      "foil-summonr-de1b0498",
+      "foil-summonr-b30284c1",
+      "foil-summonr-886bd337",
+      "foil-summonr-8bbe6667",
+      "foil-summonr-4e5bb60e",
+      "foil-summonr-b5a5afec",
+      "foil-summonr-3678c0df",
+      "foil-summonr-6260d126",
+      "foil-summonr-6e7c5747",
+      "foil-summonr-6ed6d92b",
+      "foil-summonr-52d616e8",
+      "foil-summonr-f2dcbf96",
+      "foil-summonr-4801454e",
+      "foil-summonr-f6cdc071",
+      "foil-summonr-4cfe09f8",
+      "foil-summonr-c4145315",
+      "foil-summonr-aa3f6f86"
+    ],
+    "survived_ids": [
+      "foil-summonr-43fb911e"
+    ]
+  },
+  "updated_summonr_lapses": 25,
+  "merge_rc": 0,
+  "corpus_v15_sha256": "ffb6775fa040700d641d2b7750b99bcfd70a95a53a39dbb0f059528f3fd244da",
+  "scrub_status": "CLEAN"
+}

@@ -1,0 +1,31 @@
+{
+  "experiment": "whet_verification_r17_scry",
+  "timestamp_utc": "2026-12-13T16:07:06.416885+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 29.22,
+  "baseline_ok": true,
+  "roger_bacon_r11_9_reverify": {
+    "n_targeted": 9,
+    "killed_count": 8,
+    "survived_count": 1,
+    "unmatched_count": 0,
+    "compile_err_count": 0,
+    "killed_ids": [
+      "foil-scry-c1b86853",
+      "foil-scry-cff6fdbe",
+      "foil-scry-c8a19e6a",
+      "foil-scry-5aff2bd1",
+      "foil-scry-0fcc82f4",
+      "foil-scry-e470fadb",
+      "foil-scry-4e84e442",
+      "foil-scry-7a681c07"
+    ],
+    "survived_ids": [
+      "foil-scry-fd4f40e6"
+    ]
+  },
+  "updated_scry_lapses": 8,
+  "merge_rc": 0,
+  "corpus_v16_sha256": "4daf71e6a747a69e2bbc5147aeca901e7f7815d6c61a858c263f68f8e7f0821d",
+  "scrub_status": "CLEAN"
+}

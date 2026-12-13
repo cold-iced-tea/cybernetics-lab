@@ -1,0 +1,118 @@
+{
+  "experiment": "whet_harvest_r27",
+  "recorded_at": "2026-12-13T17:31:42.996584+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 70.47,
+  "total_new_mutants": 32,
+  "total_surviving_lapses": 16,
+  "verified_foil_mutants_bad_schema": 0,
+  "repo_stats": [
+    {
+      "repo": "leyline",
+      "package": "leyline-core",
+      "baseline_ok": true,
+      "attempts": 21,
+      "lapses": 8,
+      "killed": 13,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-leyline-821ead34",
+          "component": "crates/leyline-core/src/aspect.rs",
+          "trigger_input": "L99: `diff.len() <= MAX_DIFF_BYTES,` -> `diff.len() < MAX_DIFF_BYTES,`"
+        },
+        {
+          "bug_id": "foil-leyline-3339b9db",
+          "component": "crates/leyline-core/src/writ.rs",
+          "trigger_input": "L200: `header.quarantined = if has_quarantined && self.aspect.quarantined_count == Some(0) {` -> `header.quarantined = if has_quarantined && self.aspect.quarantined_count != Some(0) {`"
+        },
+        {
+          "bug_id": "foil-leyline-290f233c",
+          "component": "crates/leyline-core/src/query.rs",
+          "trigger_input": "L42: `buf.len() <= MAX_READ_FILE_BYTES,` -> `buf.len() < MAX_READ_FILE_BYTES,`"
+        },
+        {
+          "bug_id": "foil-leyline-5aba2a60",
+          "component": "crates/leyline-core/src/aspect.rs",
+          "trigger_input": "L113: `let in_hunk = hunk_old_rem > 0 || hunk_new_rem > 0;` -> `let in_hunk = hunk_old_rem >= 0 || hunk_new_rem > 0;`"
+        },
+        {
+          "bug_id": "foil-leyline-324ec1b9",
+          "component": "crates/leyline-core/src/foil.rs",
+          "trigger_input": "L130: `Err(e) if e.kind() == io::ErrorKind::NotFound => {` -> `Err(e) if e.kind() != io::ErrorKind::NotFound => {`"
+        },
+        {
+          "bug_id": "foil-leyline-aa212741",
+          "component": "crates/leyline-core/src/parse.rs",
+          "trigger_input": "L223: `while ni + 8 <= nodes.len() {` -> `while ni + 8 < nodes.len() {`"
+        },
+        {
+          "bug_id": "foil-leyline-82563ef2",
+          "component": "crates/leyline-core/src/aspect.rs",
+          "trigger_input": "L116: `if line.starts_with('+') && hunk_new_rem > 0 {` -> `if line.starts_with('+') && hunk_new_rem >= 0 {`"
+        },
+        {
+          "bug_id": "foil-leyline-2c4173d7",
+          "component": "crates/leyline-core/src/strain.rs",
+          "trigger_input": "L70: `mu0.is_finite() && mu0 >= 0.0,` -> `mu0.is_finite() && mu0 > 0.0,`"
+        }
+      ]
+    },
+    {
+      "repo": "marain",
+      "package": "marain",
+      "baseline_ok": true,
+      "attempts": 11,
+      "lapses": 8,
+      "killed": 3,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-marain-36638817",
+          "component": "src/binary.rs",
+          "trigger_input": "L52: `cap += nav.root.len() + 16;` -> `cap += nav.root.len() + 06;`"
+        },
+        {
+          "bug_id": "foil-marain-cd67449c",
+          "component": "src/scry.rs",
+          "trigger_input": "L196: `&& (!w.is_finite() || !(0.0..=1.0).contains(&w) || w > 0.0)` -> `&& (!w.is_finite() || !(0.0..=1.0).contains(&w) || w >= 0.0)`"
+        },
+        {
+          "bug_id": "foil-marain-93588946",
+          "component": "src/model.rs",
+          "trigger_input": "L57: `Some(w) if w.is_finite() && (0.0..=1.0).contains(&w) => {` -> `Some(w) if w.is_finite() || (0.0..=1.0).contains(&w) => {`"
+        },
+        {
+          "bug_id": "foil-marain-c9aef211",
+          "component": "src/atom.rs",
+          "trigger_input": "L8: `while i < 0x7f {` -> `while i <= 0x7f {`"
+        },
+        {
+          "bug_id": "foil-marain-597c61f4",
+          "component": "src/binary.rs",
+          "trigger_input": "L93: `if w.buf.len() > MAX_FRAME_BYTES {` -> `if w.buf.len() >= MAX_FRAME_BYTES {`"
+        },
+        {
+          "bug_id": "foil-marain-638028d3",
+          "component": "src/atom.rs",
+          "trigger_input": "L19: `if code < 128 {` -> `if code <= 128 {`"
+        },
+        {
+          "bug_id": "foil-marain-480f0ae9",
+          "component": "src/binary.rs",
+          "trigger_input": "L100: `if w.buf.len() > MAX_FRAME_BYTES / 16 {` -> `if w.buf.len() >= MAX_FRAME_BYTES / 16 {`"
+        },
+        {
+          "bug_id": "foil-marain-53d9794d",
+          "component": "src/model.rs",
+          "trigger_input": "L233: `&& s.len() <= MAX_ERROR_CODE_LEN` -> `&& s.len() < MAX_ERROR_CODE_LEN`"
+        }
+      ]
+    }
+  ],
+  "merge_rc": 0,
+  "corpus_v25_total": 1754,
+  "corpus_v25_fixed_reverified": 1355,
+  "corpus_sha256": "c7259a5603b777c84ad03fd929c55108dd3362fd9c717e8e4db15d1c62ac083c",
+  "scrub_status": "CLEAN"
+}

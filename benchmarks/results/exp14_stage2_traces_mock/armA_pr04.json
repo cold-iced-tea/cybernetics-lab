@@ -1,0 +1,107 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr04",
+  "statement": "PR #04 peer localization & gate review (standard_agent)",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/generation/continuous_batching/cache.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#04 (standard_agent)",
+      "detail": "Model=mock (0.00 CU deterministic + real local binaries) | seed=src/transformers/generation/continuous_batching/cache.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg cache: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2 [A]: read_slice",
+      "detail": "read_slice src/transformers/generation/continuous_batching/cache.py:1",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Leap",
+      "title": "T3 [A]: submit_peers",
+      "detail": "peers=['tests/utils/test_tokenization_utils.py', 'src/transformers/conversion_mapping.py', 'tests/utils/test_testing_utils.py', 'src/transformers/configuration_utils.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s5",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4 [B]: submit_verdict",
+      "detail": "REJECT: Detected structural hygiene defect in candidate diff.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "qed",
+      "step_num": 6,
+      "kind": "Qed",
+      "title": "VERDICT=REJECT (CORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "style": "supports"
+    },
+    {
+      "from": "s5",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

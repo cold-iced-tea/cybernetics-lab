@@ -1,0 +1,2591 @@
+{
+  "summary": {
+    "experiment": "exp13_rustsec_cves",
+    "timestamp_utc": "2026-12-13T10:50:02.239360+00:00",
+    "model": "mock-deterministic",
+    "mode": "mock",
+    "n_cases": 8,
+    "n_hunks": 43,
+    "crates": [
+      "bytes",
+      "crossbeam-channel",
+      "h2",
+      "hyper",
+      "quinn-proto",
+      "rustls",
+      "slab",
+      "zip"
+    ],
+    "max_tool_calls": 5,
+    "redact_target_symbol": true,
+    "leyline_v1_bin": "<HOME>/Work/leyline/target/release/leyline",
+    "leyline_v3_bin": "<HOME>/orca/workspaces/leyline/leyline-body-fts/target/release/leyline",
+    "wall_clock_sec_total": 0.97,
+    "compression": {
+      "overall": {
+        "json_chars": 128179,
+        "marain_chars": 65029,
+        "json_est_toks": 32075,
+        "marain_est_toks": 16291,
+        "reduction_pct": 49.27
+      },
+      "by_op": {
+        "find": {
+          "json_chars": 70220,
+          "marain_chars": 37187,
+          "json_est_toks": 17569,
+          "marain_est_toks": 9308,
+          "count": 32,
+          "reduction_pct": 47.04
+        },
+        "deps": {
+          "json_chars": 22763,
+          "marain_chars": 6881,
+          "json_est_toks": 5700,
+          "marain_est_toks": 1732,
+          "count": 24,
+          "reduction_pct": 69.77
+        },
+        "read": {
+          "json_chars": 35196,
+          "marain_chars": 20961,
+          "json_est_toks": 8806,
+          "marain_est_toks": 5251,
+          "count": 24,
+          "reduction_pct": 40.44
+        }
+      },
+      "by_crate": {
+        "bytes": {
+          "find": {
+            "json_chars": 11670,
+            "marain_chars": 7795,
+            "json_est_toks": 2920,
+            "marain_est_toks": 1950,
+            "count": 4,
+            "reduction_pct": 33.2
+          },
+          "deps": {
+            "json_chars": 1356,
+            "marain_chars": 402,
+            "json_est_toks": 339,
+            "marain_est_toks": 101,
+            "count": 3,
+            "reduction_pct": 70.35
+          },
+          "read": {
+            "json_chars": 2384,
+            "marain_chars": 859,
+            "json_est_toks": 597,
+            "marain_est_toks": 217,
+            "count": 3,
+            "reduction_pct": 63.97
+          },
+          "overall_reduction_pct": 41.23
+        },
+        "crossbeam-channel": {
+          "find": {
+            "json_chars": 6702,
+            "marain_chars": 2559,
+            "json_est_toks": 1678,
+            "marain_est_toks": 641,
+            "count": 4,
+            "reduction_pct": 61.82
+          },
+          "deps": {
+            "json_chars": 3031,
+            "marain_chars": 960,
+            "json_est_toks": 759,
+            "marain_est_toks": 242,
+            "count": 3,
+            "reduction_pct": 68.33
+          },
+          "read": {
+            "json_chars": 3771,
+            "marain_chars": 2107,
+            "json_est_toks": 944,
+            "marain_est_toks": 528,
+            "count": 3,
+            "reduction_pct": 44.13
+          },
+          "overall_reduction_pct": 58.34
+        },
+        "h2": {
+          "find": {
+            "json_chars": 6447,
+            "marain_chars": 5352,
+            "json_est_toks": 1613,
+            "marain_est_toks": 1340,
+            "count": 4,
+            "reduction_pct": 16.98
+          },
+          "deps": {
+            "json_chars": 2454,
+            "marain_chars": 721,
+            "json_est_toks": 615,
+            "marain_est_toks": 182,
+            "count": 3,
+            "reduction_pct": 70.62
+          },
+          "read": {
+            "json_chars": 6269,
+            "marain_chars": 4374,
+            "json_est_toks": 1568,
+            "marain_est_toks": 1094,
+            "count": 3,
+            "reduction_pct": 30.23
+          },
+          "overall_reduction_pct": 31.13
+        },
+        "hyper": {
+          "find": {
+            "json_chars": 8978,
+            "marain_chars": 3023,
+            "json_est_toks": 2246,
+            "marain_est_toks": 757,
+            "count": 4,
+            "reduction_pct": 66.33
+          },
+          "deps": {
+            "json_chars": 2810,
+            "marain_chars": 853,
+            "json_est_toks": 704,
+            "marain_est_toks": 215,
+            "count": 3,
+            "reduction_pct": 69.64
+          },
+          "read": {
+            "json_chars": 5928,
+            "marain_chars": 4233,
+            "json_est_toks": 1483,
+            "marain_est_toks": 1059,
+            "count": 3,
+            "reduction_pct": 28.59
+          },
+          "overall_reduction_pct": 54.23
+        },
+        "quinn-proto": {
+          "find": {
+            "json_chars": 11203,
+            "marain_chars": 4689,
+            "json_est_toks": 2802,
+            "marain_est_toks": 1174,
+            "count": 4,
+            "reduction_pct": 58.15
+          },
+          "deps": {
+            "json_chars": 4504,
+            "marain_chars": 1324,
+            "json_est_toks": 1127,
+            "marain_est_toks": 332,
+            "count": 3,
+            "reduction_pct": 70.6
+          },
+          "read": {
+            "json_chars": 5661,
+            "marain_chars": 3522,
+            "json_est_toks": 1416,
+            "marain_est_toks": 882,
+            "count": 3,
+            "reduction_pct": 37.78
+          },
+          "overall_reduction_pct": 55.38
+        },
+        "rustls": {
+          "find": {
+            "json_chars": 6546,
+            "marain_chars": 2749,
+            "json_est_toks": 1638,
+            "marain_est_toks": 689,
+            "count": 4,
+            "reduction_pct": 58.0
+          },
+          "deps": {
+            "json_chars": 1510,
+            "marain_chars": 473,
+            "json_est_toks": 379,
+            "marain_est_toks": 120,
+            "count": 3,
+            "reduction_pct": 68.68
+          },
+          "read": {
+            "json_chars": 2933,
+            "marain_chars": 1085,
+            "json_est_toks": 734,
+            "marain_est_toks": 273,
+            "count": 3,
+            "reduction_pct": 63.01
+          },
+          "overall_reduction_pct": 60.81
+        },
+        "slab": {
+          "find": {
+            "json_chars": 7447,
+            "marain_chars": 4442,
+            "json_est_toks": 1864,
+            "marain_est_toks": 1112,
+            "count": 4,
+            "reduction_pct": 40.35
+          },
+          "deps": {
+            "json_chars": 1943,
+            "marain_chars": 572,
+            "json_est_toks": 487,
+            "marain_est_toks": 145,
+            "count": 3,
+            "reduction_pct": 70.56
+          },
+          "read": {
+            "json_chars": 4057,
+            "marain_chars": 2436,
+            "json_est_toks": 1015,
+            "marain_est_toks": 610,
+            "count": 3,
+            "reduction_pct": 39.96
+          },
+          "overall_reduction_pct": 44.6
+        },
+        "zip": {
+          "find": {
+            "json_chars": 11227,
+            "marain_chars": 6578,
+            "json_est_toks": 2808,
+            "marain_est_toks": 1645,
+            "count": 4,
+            "reduction_pct": 41.41
+          },
+          "deps": {
+            "json_chars": 5155,
+            "marain_chars": 1576,
+            "json_est_toks": 1290,
+            "marain_est_toks": 395,
+            "count": 3,
+            "reduction_pct": 69.43
+          },
+          "read": {
+            "json_chars": 4193,
+            "marain_chars": 2345,
+            "json_est_toks": 1049,
+            "marain_est_toks": 588,
+            "count": 3,
+            "reduction_pct": 44.07
+          },
+          "overall_reduction_pct": 48.97
+        }
+      }
+    },
+    "arms": {
+      "rg_slice": {
+        "n": 8,
+        "exact_hits": 0,
+        "exact_acc": 0.0,
+        "exact_wilson_95": [
+          0.0,
+          0.3244
+        ],
+        "file_hits": 1,
+        "file_acc": 0.125,
+        "file_wilson_95": [
+          0.0224,
+          0.4709
+        ],
+        "short_symbol_hits": 0,
+        "short_symbol_acc": 0.0,
+        "short_symbol_wilson_95": [
+          0.0,
+          0.3244
+        ],
+        "tool_adopted": 8,
+        "tool_adoption_rate": 1.0,
+        "parse_errors_total": 0,
+        "tool_call_breakdown": {
+          "rg_search": 8,
+          "read_slice": 7
+        },
+        "not_found_calls": 1,
+        "not_found_call_rate": 0.0667,
+        "not_found_episodes": 1,
+        "not_found_episode_rate": 0.125,
+        "total_visible_tokens": 23334,
+        "prompt_tokens_total": 22975,
+        "completion_tokens_total": 359,
+        "tokens_per_bug": {
+          "mean": 2916.75,
+          "median": 3112.0,
+          "p95": 3818.0,
+          "max": 4313.0
+        },
+        "tool_obs_chars_total": 38668,
+        "tool_obs_est_tokens_total": 9675,
+        "tool_obs_est_tokens_per_bug": {
+          "mean": 1209.375,
+          "median": 1312.0,
+          "p95": 1683.0,
+          "max": 2051.0
+        },
+        "tool_calls": {
+          "mean": 1.875,
+          "median": 2.0,
+          "p95": 2.0,
+          "max": 2.0
+        },
+        "turns": {
+          "mean": 2.875,
+          "median": 3.0,
+          "p95": 3.0,
+          "max": 3.0
+        },
+        "wall_clock_sec_total": 0.03,
+        "wall_clock_sec": {
+          "mean": 0.0035,
+          "median": 0.0035,
+          "p95": 0.004,
+          "max": 0.004
+        },
+        "per_crate": {
+          "bytes": {
+            "case_id": "rustsec-bytes-d0293b0",
+            "advisory": "RUSTSEC-2026-0007 / CVE-2026-25541",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "tests/test_bytes_vec_alloc.rs:new",
+            "tool_calls": 2,
+            "total_tokens": 3317
+          },
+          "crossbeam-channel": {
+            "case_id": "rustsec-crossbeam-channel-596df78",
+            "advisory": "RUSTSEC-2025-0024 / CVE-2025-4574",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "tests/subcrates.rs:channel",
+            "tool_calls": 2,
+            "total_tokens": 2907
+          },
+          "h2": {
+            "case_id": "rustsec-h2-59570e1",
+            "advisory": "RUSTSEC-2024-0003 / CVE-2019-9514",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:unknown",
+            "tool_calls": 1,
+            "total_tokens": 785
+          },
+          "hyper": {
+            "case_id": "rustsec-hyper-efd9a98",
+            "advisory": "RUSTSEC-2021-0079 / CVE-2021-32714",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "tests/support/mod.rs:unknown",
+            "tool_calls": 2,
+            "total_tokens": 3587
+          },
+          "quinn-proto": {
+            "case_id": "rustsec-quinn-proto-e01609c",
+            "advisory": "RUSTSEC-2024-0373 / CVE-2024-45311",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "quinn/tests/many_connections.rs:connect_n_nodes_to_1_and_send_1mb_data",
+            "tool_calls": 2,
+            "total_tokens": 4313
+          },
+          "rustls": {
+            "case_id": "rustsec-rustls-f45664f",
+            "advisory": "RUSTSEC-2024-0336 / CVE-2024-32650",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "provider-example/tests/hpke.rs:check_test_vectors",
+            "tool_calls": 2,
+            "total_tokens": 3818
+          },
+          "slab": {
+            "case_id": "rustsec-slab-2d65c51",
+            "advisory": "RUSTSEC-2025-0047 / CVE-2025-55159",
+            "exact_hit": false,
+            "file_hit": true,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:unknown",
+            "tool_calls": 2,
+            "total_tokens": 2401
+          },
+          "zip": {
+            "case_id": "rustsec-zip-09c030e",
+            "advisory": "RUSTSEC-2026-0546 / CVE-2026-115908",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "tests/extraction.rs:unknown",
+            "tool_calls": 2,
+            "total_tokens": 2206
+          }
+        }
+      },
+      "leyline_marain_v1": {
+        "n": 8,
+        "exact_hits": 0,
+        "exact_acc": 0.0,
+        "exact_wilson_95": [
+          0.0,
+          0.3244
+        ],
+        "file_hits": 1,
+        "file_acc": 0.125,
+        "file_wilson_95": [
+          0.0224,
+          0.4709
+        ],
+        "short_symbol_hits": 0,
+        "short_symbol_acc": 0.0,
+        "short_symbol_wilson_95": [
+          0.0,
+          0.3244
+        ],
+        "tool_adopted": 8,
+        "tool_adoption_rate": 1.0,
+        "parse_errors_total": 0,
+        "tool_call_breakdown": {
+          "leyline_find": 8,
+          "leyline_deps": 6,
+          "leyline_read": 6
+        },
+        "not_found_calls": 2,
+        "not_found_call_rate": 0.1,
+        "not_found_episodes": 2,
+        "not_found_episode_rate": 0.25,
+        "total_visible_tokens": 28996,
+        "prompt_tokens_total": 28448,
+        "completion_tokens_total": 548,
+        "tokens_per_bug": {
+          "mean": 3624.5,
+          "median": 4012.5,
+          "p95": 5352.0,
+          "max": 5702.0
+        },
+        "tool_obs_chars_total": 25239,
+        "tool_obs_est_tokens_total": 6319,
+        "tool_obs_est_tokens_per_bug": {
+          "mean": 789.875,
+          "median": 772.0,
+          "p95": 1408.0,
+          "max": 1617.0
+        },
+        "tool_calls": {
+          "mean": 2.5,
+          "median": 3.0,
+          "p95": 3.0,
+          "max": 3.0
+        },
+        "turns": {
+          "mean": 3.5,
+          "median": 4.0,
+          "p95": 4.0,
+          "max": 4.0
+        },
+        "wall_clock_sec_total": 0.45,
+        "wall_clock_sec": {
+          "mean": 0.056,
+          "median": 0.0655,
+          "p95": 0.068,
+          "max": 0.071
+        },
+        "per_crate": {
+          "bytes": {
+            "case_id": "rustsec-bytes-d0293b0",
+            "advisory": "RUSTSEC-2026-0007 / CVE-2026-25541",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:bytes",
+            "tool_calls": 3,
+            "total_tokens": 3250
+          },
+          "crossbeam-channel": {
+            "case_id": "rustsec-crossbeam-channel-596df78",
+            "advisory": "RUSTSEC-2025-0024 / CVE-2025-4574",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "crossbeam-channel/benches/crossbeam.rs:bounded_0",
+            "tool_calls": 3,
+            "total_tokens": 4203
+          },
+          "h2": {
+            "case_id": "rustsec-h2-59570e1",
+            "advisory": "RUSTSEC-2024-0003 / CVE-2019-9514",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:unknown",
+            "tool_calls": 1,
+            "total_tokens": 1112
+          },
+          "hyper": {
+            "case_id": "rustsec-hyper-efd9a98",
+            "advisory": "RUSTSEC-2021-0079 / CVE-2021-32714",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "src/ffi/task.rs:hyper_task_return_type",
+            "tool_calls": 3,
+            "total_tokens": 4430
+          },
+          "quinn-proto": {
+            "case_id": "rustsec-quinn-proto-e01609c",
+            "advisory": "RUSTSEC-2024-0373 / CVE-2024-45311",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "quinn/benches/bench.rs:Context",
+            "tool_calls": 3,
+            "total_tokens": 5702
+          },
+          "rustls": {
+            "case_id": "rustsec-rustls-f45664f",
+            "advisory": "RUSTSEC-2024-0336 / CVE-2024-32650",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "rustls/tests/common/mod.rs:client_config_builder_with_versions",
+            "tool_calls": 3,
+            "total_tokens": 3822
+          },
+          "slab": {
+            "case_id": "rustsec-slab-2d65c51",
+            "advisory": "RUSTSEC-2025-0047 / CVE-2025-55159",
+            "exact_hit": false,
+            "file_hit": true,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:Slab",
+            "tool_calls": 3,
+            "total_tokens": 5352
+          },
+          "zip": {
+            "case_id": "rustsec-zip-09c030e",
+            "advisory": "RUSTSEC-2026-0546 / CVE-2026-115908",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:unknown",
+            "tool_calls": 1,
+            "total_tokens": 1125
+          }
+        }
+      },
+      "leyline_body_fts_marain": {
+        "n": 8,
+        "exact_hits": 0,
+        "exact_acc": 0.0,
+        "exact_wilson_95": [
+          0.0,
+          0.3244
+        ],
+        "file_hits": 1,
+        "file_acc": 0.125,
+        "file_wilson_95": [
+          0.0224,
+          0.4709
+        ],
+        "short_symbol_hits": 0,
+        "short_symbol_acc": 0.0,
+        "short_symbol_wilson_95": [
+          0.0,
+          0.3244
+        ],
+        "tool_adopted": 8,
+        "tool_adoption_rate": 1.0,
+        "parse_errors_total": 0,
+        "tool_call_breakdown": {
+          "leyline_find": 8,
+          "leyline_deps": 7,
+          "leyline_read": 7
+        },
+        "not_found_calls": 1,
+        "not_found_call_rate": 0.0455,
+        "not_found_episodes": 1,
+        "not_found_episode_rate": 0.125,
+        "total_visible_tokens": 31615,
+        "prompt_tokens_total": 30989,
+        "completion_tokens_total": 626,
+        "tokens_per_bug": {
+          "mean": 3951.875,
+          "median": 4020.5,
+          "p95": 5360.0,
+          "max": 5710.0
+        },
+        "tool_obs_chars_total": 27763,
+        "tool_obs_est_tokens_total": 6951,
+        "tool_obs_est_tokens_per_bug": {
+          "mean": 868.875,
+          "median": 794.0,
+          "p95": 1402.0,
+          "max": 1611.0
+        },
+        "tool_calls": {
+          "mean": 2.75,
+          "median": 3.0,
+          "p95": 3.0,
+          "max": 3.0
+        },
+        "turns": {
+          "mean": 3.75,
+          "median": 4.0,
+          "p95": 4.0,
+          "max": 4.0
+        },
+        "wall_clock_sec_total": 0.49,
+        "wall_clock_sec": {
+          "mean": 0.061625000000000006,
+          "median": 0.0665,
+          "p95": 0.069,
+          "max": 0.07
+        },
+        "per_crate": {
+          "bytes": {
+            "case_id": "rustsec-bytes-d0293b0",
+            "advisory": "RUSTSEC-2026-0007 / CVE-2026-25541",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:bytes",
+            "tool_calls": 3,
+            "total_tokens": 3258
+          },
+          "crossbeam-channel": {
+            "case_id": "rustsec-crossbeam-channel-596df78",
+            "advisory": "RUSTSEC-2025-0024 / CVE-2025-4574",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "crossbeam-channel/benches/crossbeam.rs:bounded_0",
+            "tool_calls": 3,
+            "total_tokens": 4211
+          },
+          "h2": {
+            "case_id": "rustsec-h2-59570e1",
+            "advisory": "RUSTSEC-2024-0003 / CVE-2019-9514",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:unknown",
+            "tool_calls": 1,
+            "total_tokens": 1120
+          },
+          "hyper": {
+            "case_id": "rustsec-hyper-efd9a98",
+            "advisory": "RUSTSEC-2021-0079 / CVE-2021-32714",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "src/ffi/task.rs:hyper_task_return_type",
+            "tool_calls": 3,
+            "total_tokens": 4438
+          },
+          "quinn-proto": {
+            "case_id": "rustsec-quinn-proto-e01609c",
+            "advisory": "RUSTSEC-2024-0373 / CVE-2024-45311",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "quinn/benches/bench.rs:Context",
+            "tool_calls": 3,
+            "total_tokens": 5710
+          },
+          "rustls": {
+            "case_id": "rustsec-rustls-f45664f",
+            "advisory": "RUSTSEC-2024-0336 / CVE-2024-32650",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "rustls/tests/common/mod.rs:client_config_builder_with_versions",
+            "tool_calls": 3,
+            "total_tokens": 3830
+          },
+          "slab": {
+            "case_id": "rustsec-slab-2d65c51",
+            "advisory": "RUSTSEC-2025-0047 / CVE-2025-55159",
+            "exact_hit": false,
+            "file_hit": true,
+            "short_symbol_hit": false,
+            "pred": "src/lib.rs:Slab",
+            "tool_calls": 3,
+            "total_tokens": 5360
+          },
+          "zip": {
+            "case_id": "rustsec-zip-09c030e",
+            "advisory": "RUSTSEC-2026-0546 / CVE-2026-115908",
+            "exact_hit": false,
+            "file_hit": false,
+            "short_symbol_hit": false,
+            "pred": "tests/invalid_path.rs:tests::test_security_still_prevents_directory_traversal",
+            "tool_calls": 3,
+            "total_tokens": 3688
+          }
+        }
+      }
+    },
+    "mcnemar": {
+      "leyline_marain_v1_vs_rg_slice_exact": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      },
+      "leyline_marain_v1_vs_rg_slice_file": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      },
+      "leyline_body_fts_marain_vs_rg_slice_exact": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      },
+      "leyline_body_fts_marain_vs_rg_slice_file": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      },
+      "leyline_body_fts_marain_vs_leyline_marain_v1_exact": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      },
+      "leyline_body_fts_marain_vs_leyline_marain_v1_file": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "rustsec-bytes-d0293b0",
+      "repo": "bytes",
+      "advisory": "RUSTSEC-2026-0007 / CVE-2026-25541",
+      "target": "a7952fb",
+      "fix_commit": "d0293b0e35838123c51ca5dfdf468ecafee4398f",
+      "category": "integer-overflow",
+      "tags": [
+        "RUSTSEC-2026-0007",
+        "CVE-2026-25541",
+        "memory-safety",
+        "reserve",
+        "buffer-overflow"
+      ],
+      "hunk_count": 3,
+      "gt_files": [
+        "src/bytes_mut.rs"
+      ],
+      "gt_by_file": {
+        "src/bytes_mut.rs": [
+          "BytesMut::reserve_inner"
+        ]
+      },
+      "redacted_summary": "Integer overflow in BytesMut::reserve when computing required capacity can under-allocate and cause out-of-bounds memory corruption (RUSTSEC-2026-0007 / CVE-2026-25541)"
+    },
+    {
+      "id": "rustsec-crossbeam-channel-596df78",
+      "repo": "crossbeam-channel",
+      "advisory": "RUSTSEC-2025-0024 / CVE-2025-4574",
+      "target": "423e46f",
+      "fix_commit": "596df785c0e6f00b1775bba1b5506d998fb94b63",
+      "category": "memory-safety",
+      "tags": [
+        "RUSTSEC-2025-0024",
+        "CVE-2025-4574",
+        "double-free",
+        "drop",
+        "unsafe"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "crossbeam-channel/src/flavors/list.rs"
+      ],
+      "gt_by_file": {
+        "crossbeam-channel/src/flavors/list.rs": [
+          "Channel::discard_all_messages"
+        ]
+      },
+      "redacted_summary": "crossbeam-channel unbounded list channel can double-free a block on Drop when <target> leaves head and tail pointing at the same block (RUSTSEC-2025-0024 / CVE-2025-4574)"
+    },
+    {
+      "id": "rustsec-h2-59570e1",
+      "repo": "h2",
+      "advisory": "RUSTSEC-2024-0003 / CVE-2019-9514",
+      "target": "d2f09fb",
+      "fix_commit": "59570e11ccddbec85f67a0c7aa353f7730c68854",
+      "category": "denial-of-service",
+      "tags": [
+        "RUSTSEC-2024-0003",
+        "CVE-2019-9514",
+        "http2",
+        "reset-flood",
+        "resource-exhaustion",
+        "framing"
+      ],
+      "hunk_count": 16,
+      "gt_files": [
+        "src/client.rs",
+        "src/proto/connection.rs",
+        "src/proto/mod.rs",
+        "src/proto/streams/counts.rs",
+        "src/proto/streams/mod.rs",
+        "src/proto/streams/streams.rs",
+        "src/server.rs"
+      ],
+      "gt_by_file": {
+        "src/client.rs": [
+          "Builder",
+          "Builder::max_pending_accept_reset_streams",
+          "Builder::new",
+          "Connection::handshake2"
+        ],
+        "src/proto/connection.rs": [
+          "Config",
+          "Connection::new"
+        ],
+        "src/proto/mod.rs": [
+          "DEFAULT_MAX_SEND_BUFFER_SIZE",
+          "DEFAULT_REMOTE_RESET_STREAM_MAX",
+          "DEFAULT_RESET_STREAM_MAX",
+          "DEFAULT_RESET_STREAM_SECS",
+          "MAX_WINDOW_SIZE"
+        ],
+        "src/proto/streams/counts.rs": [
+          "Counts",
+          "Counts::can_inc_num_recv_streams",
+          "Counts::new"
+        ],
+        "src/proto/streams/mod.rs": [
+          "Config"
+        ],
+        "src/proto/streams/streams.rs": [
+          "Actions::reset_on_recv_stream_err"
+        ],
+        "src/server.rs": [
+          "Builder",
+          "Builder::max_pending_accept_reset_streams",
+          "Builder::new",
+          "Handshake as Future::poll"
+        ]
+      },
+      "redacted_summary": "h2 fails to bound locally generated RST_STREAM frames on misbehaving HTTP/2 connections, enabling remote memory and CPU exhaustion DoS (RUSTSEC-2024-0003 / CVE-2019-9514)"
+    },
+    {
+      "id": "rustsec-hyper-efd9a98",
+      "repo": "hyper",
+      "advisory": "RUSTSEC-2021-0079 / CVE-2021-32714",
+      "target": "11cb472",
+      "fix_commit": "efd9a9821fd2f1ae04b545094de76a435b62e70f",
+      "category": "integer-overflow",
+      "tags": [
+        "RUSTSEC-2021-0079",
+        "CVE-2021-32714",
+        "http1",
+        "chunked",
+        "transfer-encoding",
+        "framing"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "src/proto/h1/decode.rs"
+      ],
+      "gt_by_file": {
+        "src/proto/h1/decode.rs": [
+          "ChunkedState::read_size"
+        ]
+      },
+      "redacted_summary": "Integer overflow in hyper HTTP/1 chunked Transfer-Encoding size decoding allows malformed chunk sizes to wrap around and corrupt request framing (RUSTSEC-2021-0079 / CVE-2021-32714)"
+    },
+    {
+      "id": "rustsec-quinn-proto-e01609c",
+      "repo": "quinn-proto",
+      "advisory": "RUSTSEC-2024-0373 / CVE-2024-45311",
+      "target": "c292a3c",
+      "fix_commit": "e01609ccd8738bd438d86fa7185a0f85598cb58f",
+      "category": "denial-of-service",
+      "tags": [
+        "RUSTSEC-2024-0373",
+        "CVE-2024-45311",
+        "quic",
+        "panic",
+        "state-machine",
+        "endpoint"
+      ],
+      "hunk_count": 9,
+      "gt_files": [
+        "quinn-proto/src/endpoint.rs"
+      ],
+      "gt_by_file": {
+        "quinn-proto/src/endpoint.rs": [
+          "ConnectionIndex",
+          "ConnectionIndex::insert_initial_incoming",
+          "ConnectionIndex::remove",
+          "ConnectionMeta",
+          "Endpoint::accept",
+          "Endpoint::add_connection",
+          "Endpoint::clean_up_incoming"
+        ]
+      },
+      "redacted_summary": "quinn-proto Endpoint::retry can panic when handling crafted QUIC packets due to inconsistent <target> state transitions (RUSTSEC-2024-0373 / CVE-2024-45311)"
+    },
+    {
+      "id": "rustsec-rustls-f45664f",
+      "repo": "rustls",
+      "advisory": "RUSTSEC-2024-0336 / CVE-2024-32650",
+      "target": "1f5146c",
+      "fix_commit": "f45664fbded03d833dffd806503d3c8becd1b71e",
+      "category": "denial-of-service",
+      "tags": [
+        "RUSTSEC-2024-0336",
+        "CVE-2024-32650",
+        "tls",
+        "state-machine",
+        "infinite-loop",
+        "close-notify"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "rustls/src/common_state.rs"
+      ],
+      "gt_by_file": {
+        "rustls/src/common_state.rs": [
+          "CommonState::process_alert"
+        ]
+      },
+      "redacted_summary": "rustls::ConnectionCommon::complete_io falls into an infinite loop when an unauthenticated close_notify alert is received during the TLS handshake (RUSTSEC-2024-0336 / CVE-2024-32650)"
+    },
+    {
+      "id": "rustsec-slab-2d65c51",
+      "repo": "slab",
+      "advisory": "RUSTSEC-2025-0047 / CVE-2025-55159",
+      "target": "6a1b675",
+      "fix_commit": "2d65c514bc964b192bab212ddf3c1fcea4ae96b8",
+      "category": "memory-safety",
+      "tags": [
+        "RUSTSEC-2025-0047",
+        "CVE-2025-55159",
+        "bounds-check",
+        "out-of-bounds",
+        "unsafe"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "src/lib.rs"
+      ],
+      "gt_by_file": {
+        "src/lib.rs": [
+          "Slab::get_disjoint_mut"
+        ]
+      },
+      "redacted_summary": "<target> checked indices against capacity instead of slab length, allowing out-of-bounds access into uninitialized memory (RUSTSEC-2025-0047 / CVE-2025-55159)"
+    },
+    {
+      "id": "rustsec-zip-09c030e",
+      "repo": "zip",
+      "advisory": "RUSTSEC-2026-0546 / CVE-2026-115908",
+      "target": "3a273aa",
+      "fix_commit": "09c030eab56e8db8fb3c1c33f554407b30bad8fa",
+      "category": "path-traversal",
+      "tags": [
+        "RUSTSEC-2026-0546",
+        "CVE-2026-115908",
+        "extract",
+        "symlink",
+        "arbitrary-file-write"
+      ],
+      "hunk_count": 11,
+      "gt_files": [
+        "src/path.rs",
+        "src/read/mod.rs",
+        "src/read/stream.rs",
+        "src/read/zipfile.rs"
+      ],
+      "gt_by_file": {
+        "src/path.rs": [
+          "simplified_components",
+          "tests"
+        ],
+        "src/read/mod.rs": [
+          "ZipArchive::extract",
+          "ZipArchive::extract_internal",
+          "make_symlink"
+        ],
+        "src/read/stream.rs": [
+          "ZipStreamReader::extract::Extractor as ZipStreamVisitor::visit_file"
+        ],
+        "src/read/zipfile.rs": [
+          "ZipFile::safe_prepare_path"
+        ]
+      },
+      "redacted_summary": "<target> checked symlink targets lexically instead of resolving containment, allowing absolute or chained symlink targets to write outside the destination directory (RUSTSEC-2026-0546 / CVE-2026-115908)"
+    }
+  ],
+  "episodes": {
+    "rg_slice": [
+      {
+        "case_id": "rustsec-bytes-d0293b0",
+        "repo": "bytes",
+        "advisory": "RUSTSEC-2026-0007 / CVE-2026-25541",
+        "category": "integer-overflow",
+        "arm": "rg_slice",
+        "gt_files": [
+          "src/bytes_mut.rs"
+        ],
+        "gt_symbols": [
+          "src/bytes_mut.rs:BytesMut::reserve_inner"
+        ],
+        "pred_file": "tests/test_bytes_vec_alloc.rs",
+        "pred_symbol": "new",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 2,
+        "turns": 3,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 3268,
+        "completion_tokens": 49,
+        "total_tokens": 3317,
+        "tool_obs_chars": 5956,
+        "tool_obs_est_tokens": 1490,
+        "wall_clock_sec": 0.003,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "rg_search",
+            "args": {
+              "pattern": "bytes"
+            },
+            "obs_chars": 2439,
+            "obs_preview": "tests/test_bytes_vec_alloc.rs:6:use bytes::{Buf, Bytes};\ntests/test_bytes_vec_alloc.rs:89:fn test_bytes_advance() {\ntests/test_bytes_vec_alloc.rs:90:    let mut bytes = Bytes::from(vec![10, 20, 30]);\ntests/test_bytes_vec"
+          },
+          {
+            "turn": 2,
+            "tool": "read_slice",
+            "args": {
+              "file": "tests/test_bytes_vec_alloc.rs",
+              "start_line": 1
+            },
+            "obs_chars": 3517,
+            "obs_preview": "tests/test_bytes_vec_alloc.rs (lines 1-100 of 146):\n   1: #![cfg(not(miri))]\n   2: use std::alloc::{GlobalAlloc, Layout, System};\n   3: use std::ptr::null_mut;\n   4: use std::sync::atomic::{AtomicPtr, AtomicUsize, Orderi"
+          },
+          {
+            "turn": 3,
+            "tool": "submit",
+            "file": "tests/test_bytes_vec_alloc.rs",
+            "symbol": "new"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-crossbeam-channel-596df78",
+        "repo": "crossbeam-channel",
+        "advisory": "RUSTSEC-2025-0024 / CVE-2025-4574",
+        "category": "memory-safety",
+        "arm": "rg_slice",
+        "gt_files": [
+          "crossbeam-channel/src/flavors/list.rs"
+        ],
+        "gt_symbols": [
+          "crossbeam-channel/src/flavors/list.rs:Channel::discard_all_messages"
+        ],
+        "pred_file": "tests/subcrates.rs",
+        "pred_symbol": "channel",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 2,
+        "turns": 3,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 2862,
+        "completion_tokens": 45,
+        "total_tokens": 2907,
+        "tool_obs_chars": 3926,
+        "tool_obs_est_tokens": 983,
+        "wall_clock_sec": 0.003,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "rg_search",
+            "args": {
+              "pattern": "crossbeam"
+            },
+            "obs_chars": 2821,
+            "obs_preview": "tests/subcrates.rs:3:use crossbeam::select;\ntests/subcrates.rs:7:    let (s, r) = crossbeam::channel::bounded(1);\ntests/subcrates.rs:17:    let w = crossbeam::deque::Worker::new_fifo();\ntests/subcrates.rs:24:    crossbea"
+          },
+          {
+            "turn": 2,
+            "tool": "read_slice",
+            "args": {
+              "file": "tests/subcrates.rs",
+              "start_line": 1
+            },
+            "obs_chars": 1105,
+            "obs_preview": "tests/subcrates.rs (lines 1-47 of 47):\n   1: //! Makes sure subcrates are properly re-exported.\n   2: \n   3: use crossbeam::select;\n   4: \n   5: #[test]\n   6: fn channel() {\n   7:     let (s, r) = crossbeam::channel::bou"
+          },
+          {
+            "turn": 3,
+            "tool": "submit",
+            "file": "tests/subcrates.rs",
+            "symbol": "channel"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-h2-59570e1",
+        "repo": "h2",
+        "advisory": "RUSTSEC-2024-0003 / CVE-2019-9514",
+        "category": "denial-of-service",
+        "arm": "rg_slice",
+        "gt_files": [
+          "src/client.rs",
+          "src/proto/connection.rs",
+          "src/proto/mod.rs",
+          "src/proto/streams/counts.rs",
+          "src/proto/streams/mod.rs",
+          "src/proto/streams/streams.rs",
+          "src/server.rs"
+        ],
+        "gt_symbols": [
+          "src/client.rs:Builder",
+          "src/client.rs:Builder::max_pending_accept_reset_streams",
+          "src/client.rs:Builder::new",
+          "src/client.rs:Connection::handshake2",
+          "src/proto/connection.rs:Config",
+          "src/proto/connection.rs:Connection::new",
+          "src/proto/mod.rs:DEFAULT_MAX_SEND_BUFFER_SIZE",
+          "src/proto/mod.rs:DEFAULT_REMOTE_RESET_STREAM_MAX",
+          "src/proto/mod.rs:DEFAULT_RESET_STREAM_MAX",
+          "src/proto/mod.rs:DEFAULT_RESET_STREAM_SECS",
+          "src/proto/mod.rs:MAX_WINDOW_SIZE",
+          "src/proto/streams/counts.rs:Counts",
+          "src/proto/streams/counts.rs:Counts::can_inc_num_recv_streams",
+          "src/proto/streams/counts.rs:Counts::new",
+          "src/proto/streams/mod.rs:Config",
+          "src/proto/streams/streams.rs:Actions::reset_on_recv_stream_err",
+          "src/server.rs:Builder",
+          "src/server.rs:Builder::max_pending_accept_reset_streams",
+          "src/server.rs:Builder::new",
+          "src/server.rs:Handshake as Future::poll"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "unknown",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 1,
+        "turns": 2,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 760,
+        "completion_tokens": 25,
+        "total_tokens": 785,
+        "tool_obs_chars": 31,
+        "tool_obs_est_tokens": 8,
+        "wall_clock_sec": 0.003,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "rg_search",
+            "args": {
+              "pattern": "denial"
+            },
+            "obs_chars": 31,
+            "obs_preview": "NO_MATCHES for pattern='denial'"
+          },
+          {
+            "turn": 2,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "unknown"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-hyper-efd9a98",
+        "repo": "hyper",
+        "advisory": "RUSTSEC-2021-0079 / CVE-2021-32714",
+        "category": "integer-overflow",
+        "arm": "rg_slice",
+        "gt_files": [
+          "src/proto/h1/decode.rs"
+        ],
+        "gt_symbols": [
+          "src/proto/h1/decode.rs:ChunkedState::read_size"
+        ],
+        "pred_file": "tests/support/mod.rs",
+        "pred_symbol": "unknown",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 2,
+        "turns": 3,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 3543,
+        "completion_tokens": 44,
+        "total_tokens": 3587,
+        "tool_obs_chars": 6407,
+        "tool_obs_est_tokens": 1603,
+        "wall_clock_sec": 0.003,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "rg_search",
+            "args": {
+              "pattern": "hyper"
+            },
+            "obs_chars": 3049,
+            "obs_preview": "tests/support/mod.rs:9:use hyper::client::HttpConnector;\ntests/support/mod.rs:10:use hyper::service::{make_service_fn, service_fn};\ntests/support/mod.rs:11:use hyper::{Body, Client, Request, Response, Server, Version};\nt"
+          },
+          {
+            "turn": 2,
+            "tool": "read_slice",
+            "args": {
+              "file": "tests/support/mod.rs",
+              "start_line": 4
+            },
+            "obs_chars": 3358,
+            "obs_preview": "tests/support/mod.rs (lines 4-103 of 475):\n   4: use std::sync::{\n   5:     atomic::{AtomicUsize, Ordering},\n   6:     Arc, Mutex,\n   7: };\n   8: \n   9: use hyper::client::HttpConnector;\n  10: use hyper::service::{make_s"
+          },
+          {
+            "turn": 3,
+            "tool": "submit",
+            "file": "tests/support/mod.rs",
+            "symbol": "unknown"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-quinn-proto-e01609c",
+        "repo": "quinn-proto",
+        "advisory": "RUSTSEC-2024-0373 / CVE-2024-45311",
+        "category": "denial-of-service",
+        "arm": "rg_slice",
+        "gt_files": [
+          "quinn-proto/src/endpoint.rs"
+        ],
+        "gt_symbols": [
+          "quinn-proto/src/endpoint.rs:ConnectionIndex",
+          "quinn-proto/src/endpoint.rs:ConnectionIndex::insert_initial_incoming",
+          "quinn-proto/src/endpoint.rs:ConnectionIndex::remove",
+          "quinn-proto/src/endpoint.rs:ConnectionMeta",
+          "quinn-proto/src/endpoint.rs:Endpoint::accept",
+          "quinn-proto/src/endpoint.rs:Endpoint::add_connection",
+          "quinn-proto/src/endpoint.rs:Endpoint::clean_up_incoming"
+        ],
+        "pred_file": "quinn/tests/many_connections.rs",
+        "pred_symbol": "connect_n_nodes_to_1_and_send_1mb_data",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 2,
+        "turns": 3,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 4255,
+        "completion_tokens": 58,
+        "total_tokens": 4313,
+        "tool_obs_chars": 8201,
+        "tool_obs_est_tokens": 2051,
+        "wall_clock_sec": 0.004,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "rg_search",
+            "args": {
+              "pattern": "quinn"
+            },
+            "obs_chars": 4154,
+            "obs_preview": "quinn/tests/many_connections.rs:9:use quinn::{ConnectionError, ReadError, StoppedError, TransportConfig, WriteError};\nquinn/tests/many_connections.rs:33:    let endpoint = quinn::Endpoint::server(cfg, \"127.0.0.1:0\".parse"
+          },
+          {
+            "turn": 2,
+            "tool": "read_slice",
+            "args": {
+              "file": "quinn/tests/many_connections.rs",
+              "start_line": 4
+            },
+            "obs_chars": 4047,
+            "obs_preview": "quinn/tests/many_connections.rs (lines 4-103 of 188):\n   4:     sync::{Arc, Mutex},\n   5:     time::Duration,\n   6: };\n   7: \n   8: use crc::Crc;\n   9: use quinn::{ConnectionError, ReadError, StoppedError, TransportConfi"
+          },
+          {
+            "turn": 3,
+            "tool": "submit",
+            "file": "quinn/tests/many_connections.rs",
+            "symbol": "connect_n_nodes_to_1_and_send_1mb_data"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-rustls-f45664f",
+        "repo": "rustls",
+        "advisory": "RUSTSEC-2024-0336 / CVE-2024-32650",
+        "category": "denial-of-service",
+        "arm": "rg_slice",
+        "gt_files": [
+          "rustls/src/common_state.rs"
+        ],
+        "gt_symbols": [
+          "rustls/src/common_state.rs:CommonState::process_alert"
+        ],
+        "pred_file": "provider-example/tests/hpke.rs",
+        "pred_symbol": "check_test_vectors",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 2,
+        "turns": 3,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 3765,
+        "completion_tokens": 53,
+        "total_tokens": 3818,
+        "tool_obs_chars": 6730,
+        "tool_obs_est_tokens": 1683,
+        "wall_clock_sec": 0.004,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "rg_search",
+            "args": {
+              "pattern": "rustls"
+            },
+            "obs_chars": 3578,
+            "obs_preview": "provider-example/tests/hpke.rs:3:use rustls::crypto::hpke::{HpkePrivateKey, HpkePublicKey, HpkeSuite};\nprovider-example/tests/hpke.rs:4:use rustls::internal::msgs::enums::{HpkeAead, HpkeKdf, HpkeKem};\nprovider-example/te"
+          },
+          {
+            "turn": 2,
+            "tool": "read_slice",
+            "args": {
+              "file": "provider-example/tests/hpke.rs",
+              "start_line": 1
+            },
+            "obs_chars": 3152,
+            "obs_preview": "provider-example/tests/hpke.rs (lines 1-87 of 87):\n   1: use std::fs::File;\n   2: \n   3: use rustls::crypto::hpke::{HpkePrivateKey, HpkePublicKey, HpkeSuite};\n   4: use rustls::internal::msgs::enums::{HpkeAead, HpkeKdf, "
+          },
+          {
+            "turn": 3,
+            "tool": "submit",
+            "file": "provider-example/tests/hpke.rs",
+            "symbol": "check_test_vectors"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-slab-2d65c51",
+        "repo": "slab",
+        "advisory": "RUSTSEC-2025-0047 / CVE-2025-55159",
+        "category": "memory-safety",
+        "arm": "rg_slice",
+        "gt_files": [
+          "src/lib.rs"
+        ],
+        "gt_symbols": [
+          "src/lib.rs:Slab::get_disjoint_mut"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "unknown",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 2,
+        "turns": 3,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 2361,
+        "completion_tokens": 40,
+        "total_tokens": 2401,
+        "tool_obs_chars": 4531,
+        "tool_obs_est_tokens": 1134,
+        "wall_clock_sec": 0.004,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "rg_search",
+            "args": {
+              "pattern": "memory"
+            },
+            "obs_chars": 313,
+            "obs_preview": "src/lib.rs:19://! memory fragmentation can be avoided. Storing, clearing, and lookup\nsrc/lib.rs:137:    // Chunk of memory\nsrc/lib.rs:340:    /// memory will be allocated and all existing values will be copied into it.\ns"
+          },
+          {
+            "turn": 2,
+            "tool": "read_slice",
+            "args": {
+              "file": "src/lib.rs",
+              "start_line": 14
+            },
+            "obs_chars": 4218,
+            "obs_preview": "src/lib.rs (lines 14-113 of 1643):\n  14: //! Pre-allocated storage for a uniform data type.\n  15: //!\n  16: //! `Slab` provides pre-allocated storage for a single data type. If many values\n  17: //! of a single type are "
+          },
+          {
+            "turn": 3,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "unknown"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-zip-09c030e",
+        "repo": "zip",
+        "advisory": "RUSTSEC-2026-0546 / CVE-2026-115908",
+        "category": "path-traversal",
+        "arm": "rg_slice",
+        "gt_files": [
+          "src/path.rs",
+          "src/read/mod.rs",
+          "src/read/stream.rs",
+          "src/read/zipfile.rs"
+        ],
+        "gt_symbols": [
+          "src/path.rs:simplified_components",
+          "src/path.rs:tests",
+          "src/read/mod.rs:ZipArchive::extract",
+          "src/read/mod.rs:ZipArchive::extract_internal",
+          "src/read/mod.rs:make_symlink",
+          "src/read/stream.rs:ZipStreamReader::extract::Extractor as ZipStreamVisitor::visit_file",
+          "src/read/zipfile.rs:ZipFile::safe_prepare_path"
+        ],
+        "pred_file": "tests/extraction.rs",
+        "pred_symbol": "unknown",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 2,
+        "turns": 3,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 2161,
+        "completion_tokens": 45,
+        "total_tokens": 2206,
+        "tool_obs_chars": 2886,
+        "tool_obs_est_tokens": 723,
+        "wall_clock_sec": 0.004,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "rg_search",
+            "args": {
+              "pattern": "traversal"
+            },
+            "obs_chars": 997,
+            "obs_preview": "tests/extraction.rs:29:    // Create a ZIP with directory traversal attempts\nexamples/write_sample.rs:41:            \"unsafe output path: attempted directory traversal or absolute path\".into(),\nexamples/file_info.rs:26: "
+          },
+          {
+            "turn": 2,
+            "tool": "read_slice",
+            "args": {
+              "file": "tests/extraction.rs",
+              "start_line": 24
+            },
+            "obs_chars": 1889,
+            "obs_preview": "tests/extraction.rs (lines 24-61 of 61):\n  24: \n  25:     let buf = Vec::new();\n  26:     let mut writer = ZipWriter::new(std::io::Cursor::new(buf));\n  27:     let options = SimpleFileOptions::default().compression_metho"
+          },
+          {
+            "turn": 3,
+            "tool": "submit",
+            "file": "tests/extraction.rs",
+            "symbol": "unknown"
+          }
+        ]
+      }
+    ],
+    "leyline_marain_v1": [
+      {
+        "case_id": "rustsec-bytes-d0293b0",
+        "repo": "bytes",
+        "advisory": "RUSTSEC-2026-0007 / CVE-2026-25541",
+        "category": "integer-overflow",
+        "arm": "leyline_marain_v1",
+        "gt_files": [
+          "src/bytes_mut.rs"
+        ],
+        "gt_symbols": [
+          "src/bytes_mut.rs:BytesMut::reserve_inner"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "bytes",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 3185,
+        "completion_tokens": 65,
+        "total_tokens": 3250,
+        "tool_obs_chars": 1489,
+        "tool_obs_est_tokens": 374,
+        "wall_clock_sec": 0.065,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "bytes",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 1146,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-bytes-d0293b0 updated=0 inv=[] quarantined=0 loop=ok(1)\nsrc/lib.rs:bytes [module L82-82] sig=963952dd body=af1349b9 :: mod bytes;\ntests/test_buf.rs:bytes [module L308-314] sig=21f"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/lib.rs:bytes",
+              "direction": "both"
+            },
+            "obs_chars": 153,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-bytes-d0293b0 updated=0 inv=[] quarantined=0 loop=ok(1)\nsrc/lib.rs:bytes\n  <--[CONTAINS static_exact] src/lib.rs"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/lib.rs:bytes"
+            },
+            "obs_chars": 190,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-bytes-d0293b0 updated=0 inv=[] quarantined=0 loop=ok(1)\n@sym src/lib.rs:bytes [module L82-82] sig=963952dd body=af1349b9 doc=af1349b9\n@src\nmod bytes;"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "bytes"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-crossbeam-channel-596df78",
+        "repo": "crossbeam-channel",
+        "advisory": "RUSTSEC-2025-0024 / CVE-2025-4574",
+        "category": "memory-safety",
+        "arm": "leyline_marain_v1",
+        "gt_files": [
+          "crossbeam-channel/src/flavors/list.rs"
+        ],
+        "gt_symbols": [
+          "crossbeam-channel/src/flavors/list.rs:Channel::discard_all_messages"
+        ],
+        "pred_file": "crossbeam-channel/benches/crossbeam.rs",
+        "pred_symbol": "bounded_0",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 4113,
+        "completion_tokens": 90,
+        "total_tokens": 4203,
+        "tool_obs_chars": 5627,
+        "tool_obs_est_tokens": 1408,
+        "wall_clock_sec": 0.068,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "crossbeam",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 589,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-crossbeam-channel-596df78 updated=0 inv=[] quarantined=0 loop=ok(1)\ncrossbeam-channel/benches/crossbeam.rs [file L1-712] sig=ceed6309 body=56cc64a1\ncrossbeam-channel/benchmarks/cr"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "crossbeam-channel/benches/crossbeam.rs:bounded_0",
+              "direction": "both"
+            },
+            "obs_chars": 703,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-crossbeam-channel-596df78 updated=0 inv=[] quarantined=0 loop=ok(1)\ncrossbeam-channel/benches/crossbeam.rs:bounded_0\n  <--[CONTAINS static_exact] crossbeam-channel/benches/crossbe"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crossbeam-channel/benches/crossbeam.rs:bounded_0"
+            },
+            "obs_chars": 4335,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-crossbeam-channel-596df78 updated=0 inv=[] quarantined=0 loop=ok(1)\n@sym crossbeam-channel/benches/crossbeam.rs:bounded_0 [module L561-712] sig=ff92554a body=fb9bfcb6 doc=af1349b9"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "crossbeam-channel/benches/crossbeam.rs",
+            "symbol": "bounded_0"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-h2-59570e1",
+        "repo": "h2",
+        "advisory": "RUSTSEC-2024-0003 / CVE-2019-9514",
+        "category": "denial-of-service",
+        "arm": "leyline_marain_v1",
+        "gt_files": [
+          "src/client.rs",
+          "src/proto/connection.rs",
+          "src/proto/mod.rs",
+          "src/proto/streams/counts.rs",
+          "src/proto/streams/mod.rs",
+          "src/proto/streams/streams.rs",
+          "src/server.rs"
+        ],
+        "gt_symbols": [
+          "src/client.rs:Builder",
+          "src/client.rs:Builder::max_pending_accept_reset_streams",
+          "src/client.rs:Builder::new",
+          "src/client.rs:Connection::handshake2",
+          "src/proto/connection.rs:Config",
+          "src/proto/connection.rs:Connection::new",
+          "src/proto/mod.rs:DEFAULT_MAX_SEND_BUFFER_SIZE",
+          "src/proto/mod.rs:DEFAULT_REMOTE_RESET_STREAM_MAX",
+          "src/proto/mod.rs:DEFAULT_RESET_STREAM_MAX",
+          "src/proto/mod.rs:DEFAULT_RESET_STREAM_SECS",
+          "src/proto/mod.rs:MAX_WINDOW_SIZE",
+          "src/proto/streams/counts.rs:Counts",
+          "src/proto/streams/counts.rs:Counts::can_inc_num_recv_streams",
+          "src/proto/streams/counts.rs:Counts::new",
+          "src/proto/streams/mod.rs:Config",
+          "src/proto/streams/streams.rs:Actions::reset_on_recv_stream_err",
+          "src/server.rs:Builder",
+          "src/server.rs:Builder::max_pending_accept_reset_streams",
+          "src/server.rs:Builder::new",
+          "src/server.rs:Handshake as Future::poll"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "unknown",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 1,
+        "turns": 2,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 1078,
+        "completion_tokens": 34,
+        "total_tokens": 1112,
+        "tool_obs_chars": 137,
+        "tool_obs_est_tokens": 35,
+        "wall_clock_sec": 0.022,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "denial",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 137,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-h2-59570e1 updated=0 inv=[] quarantined=0 loop=ok(1)\n@not_found do_not_infer=true query=\"denial\""
+          },
+          {
+            "turn": 2,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "unknown"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-hyper-efd9a98",
+        "repo": "hyper",
+        "advisory": "RUSTSEC-2021-0079 / CVE-2021-32714",
+        "category": "integer-overflow",
+        "arm": "leyline_marain_v1",
+        "gt_files": [
+          "src/proto/h1/decode.rs"
+        ],
+        "gt_symbols": [
+          "src/proto/h1/decode.rs:ChunkedState::read_size"
+        ],
+        "pred_file": "src/ffi/task.rs",
+        "pred_symbol": "hyper_task_return_type",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 4348,
+        "completion_tokens": 82,
+        "total_tokens": 4430,
+        "tool_obs_chars": 3548,
+        "tool_obs_est_tokens": 888,
+        "wall_clock_sec": 0.066,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "hyper",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 2059,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-hyper-efd9a98 updated=0 inv=[] quarantined=0 loop=ok(1)\nsrc/ffi/task.rs:hyper_task_return_type [type L76-89] sig=6b2bafef body=af1349b9 :: /// A descriptor for what type a `hyper_"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/ffi/task.rs:hyper_task_return_type",
+              "direction": "both"
+            },
+            "obs_chars": 795,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-hyper-efd9a98 updated=0 inv=[] quarantined=0 loop=ok(1)\nsrc/ffi/task.rs:hyper_task_return_type\n  <--[CONTAINS static_exact] src/ffi/task.rs\n  <--[USES_TYPE static_heuristic] \"src/"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/ffi/task.rs:hyper_task_return_type"
+            },
+            "obs_chars": 694,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-hyper-efd9a98 updated=0 inv=[] quarantined=0 loop=ok(1)\n@sym src/ffi/task.rs:hyper_task_return_type [type L76-89] sig=6b2bafef body=af1349b9 doc=e374115f\n@src\n/// A descriptor for"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "src/ffi/task.rs",
+            "symbol": "hyper_task_return_type"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-quinn-proto-e01609c",
+        "repo": "quinn-proto",
+        "advisory": "RUSTSEC-2024-0373 / CVE-2024-45311",
+        "category": "denial-of-service",
+        "arm": "leyline_marain_v1",
+        "gt_files": [
+          "quinn-proto/src/endpoint.rs"
+        ],
+        "gt_symbols": [
+          "quinn-proto/src/endpoint.rs:ConnectionIndex",
+          "quinn-proto/src/endpoint.rs:ConnectionIndex::insert_initial_incoming",
+          "quinn-proto/src/endpoint.rs:ConnectionIndex::remove",
+          "quinn-proto/src/endpoint.rs:ConnectionMeta",
+          "quinn-proto/src/endpoint.rs:Endpoint::accept",
+          "quinn-proto/src/endpoint.rs:Endpoint::add_connection",
+          "quinn-proto/src/endpoint.rs:Endpoint::clean_up_incoming"
+        ],
+        "pred_file": "quinn/benches/bench.rs",
+        "pred_symbol": "Context",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 5626,
+        "completion_tokens": 76,
+        "total_tokens": 5702,
+        "tool_obs_chars": 6464,
+        "tool_obs_est_tokens": 1617,
+        "wall_clock_sec": 0.068,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "quinn",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 1038,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-quinn-proto-e01609c updated=0 inv=[] quarantined=2 loop=ok(1)\nquinn/benches/bench.rs:Context [struct L74-77] sig=7ecc11c3 body=af1349b9 :: struct Context { server_config: quinn::S"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "quinn/benches/bench.rs:Context",
+              "direction": "both"
+            },
+            "obs_chars": 5128,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-quinn-proto-e01609c updated=0 inv=[] quarantined=2 loop=ok(1)\nquinn/benches/bench.rs:Context\n  <--[CONTAINS static_exact] quinn/benches/bench.rs\n  <--[USES_TYPE static_heuristic] "
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "quinn/benches/bench.rs:Context"
+            },
+            "obs_chars": 298,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-quinn-proto-e01609c updated=0 inv=[] quarantined=2 loop=ok(1)\n@sym quinn/benches/bench.rs:Context [struct L74-77] sig=7ecc11c3 body=af1349b9 doc=af1349b9\n@src\nstruct Context {\n   "
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "quinn/benches/bench.rs",
+            "symbol": "Context"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-rustls-f45664f",
+        "repo": "rustls",
+        "advisory": "RUSTSEC-2024-0336 / CVE-2024-32650",
+        "category": "denial-of-service",
+        "arm": "leyline_marain_v1",
+        "gt_files": [
+          "rustls/src/common_state.rs"
+        ],
+        "gt_symbols": [
+          "rustls/src/common_state.rs:CommonState::process_alert"
+        ],
+        "pred_file": "rustls/tests/common/mod.rs",
+        "pred_symbol": "client_config_builder_with_versions",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 3721,
+        "completion_tokens": 101,
+        "total_tokens": 3822,
+        "tool_obs_chars": 2616,
+        "tool_obs_est_tokens": 656,
+        "wall_clock_sec": 0.071,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "rustls",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 1277,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-rustls-f45664f updated=0 inv=[] quarantined=0 loop=ok(1)\nrustls/tests/common/mod.rs:client_config_builder_with_versions [function L410-420] sig=89ae945b body=ebfa1d82 :: pub fn cl"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "rustls/tests/common/mod.rs:client_config_builder_with_versions",
+              "direction": "both"
+            },
+            "obs_chars": 658,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-rustls-f45664f updated=0 inv=[] quarantined=0 loop=ok(1)\nrustls/tests/common/mod.rs:client_config_builder_with_versions\n  --[CALLS static_heuristic]--> rustls/tests/common/mod.rs:"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "rustls/tests/common/mod.rs:client_config_builder_with_versions"
+            },
+            "obs_chars": 681,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-rustls-f45664f updated=0 inv=[] quarantined=0 loop=ok(1)\n@sym rustls/tests/common/mod.rs:client_config_builder_with_versions [function L410-420] sig=89ae945b body=ebfa1d82 doc=af1"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "rustls/tests/common/mod.rs",
+            "symbol": "client_config_builder_with_versions"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-slab-2d65c51",
+        "repo": "slab",
+        "advisory": "RUSTSEC-2025-0047 / CVE-2025-55159",
+        "category": "memory-safety",
+        "arm": "leyline_marain_v1",
+        "gt_files": [
+          "src/lib.rs"
+        ],
+        "gt_symbols": [
+          "src/lib.rs:Slab::get_disjoint_mut"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "Slab",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 5286,
+        "completion_tokens": 66,
+        "total_tokens": 5352,
+        "tool_obs_chars": 5217,
+        "tool_obs_est_tokens": 1305,
+        "wall_clock_sec": 0.065,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "memory",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 2578,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-slab-2d65c51 updated=0 inv=[] quarantined=0 loop=ok(1)\nsrc/lib.rs:Slab [struct L131-146] sig=6326d883 body=af1349b9 :: /// Pre-allocated storage for a uniform data type /// /// Se"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/lib.rs:Slab",
+              "direction": "both"
+            },
+            "obs_chars": 2035,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-slab-2d65c51 updated=0 inv=[] quarantined=0 loop=ok(1)\nsrc/lib.rs:Slab\n  <--[CONTAINS static_exact] src/lib.rs\n  <--[USES_TYPE static_heuristic] src/builder.rs:Builder\n  <--[USES_"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/lib.rs:Slab"
+            },
+            "obs_chars": 604,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-slab-2d65c51 updated=0 inv=[] quarantined=0 loop=ok(1)\n@sym src/lib.rs:Slab [struct L131-146] sig=6326d883 body=af1349b9 doc=4193760c\n@src\n/// Pre-allocated storage for a uniform "
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "Slab"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-zip-09c030e",
+        "repo": "zip",
+        "advisory": "RUSTSEC-2026-0546 / CVE-2026-115908",
+        "category": "path-traversal",
+        "arm": "leyline_marain_v1",
+        "gt_files": [
+          "src/path.rs",
+          "src/read/mod.rs",
+          "src/read/stream.rs",
+          "src/read/zipfile.rs"
+        ],
+        "gt_symbols": [
+          "src/path.rs:simplified_components",
+          "src/path.rs:tests",
+          "src/read/mod.rs:ZipArchive::extract",
+          "src/read/mod.rs:ZipArchive::extract_internal",
+          "src/read/mod.rs:make_symlink",
+          "src/read/stream.rs:ZipStreamReader::extract::Extractor as ZipStreamVisitor::visit_file",
+          "src/read/zipfile.rs:ZipFile::safe_prepare_path"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "unknown",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 1,
+        "turns": 2,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 1091,
+        "completion_tokens": 34,
+        "total_tokens": 1125,
+        "tool_obs_chars": 141,
+        "tool_obs_est_tokens": 36,
+        "wall_clock_sec": 0.023,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "traversal",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 141,
+            "obs_preview": "@ok task=exp13-leyline_marain_v1-rustsec-zip-09c030e updated=0 inv=[] quarantined=0 loop=ok(1)\n@not_found do_not_infer=true query=\"traversal\""
+          },
+          {
+            "turn": 2,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "unknown"
+          }
+        ]
+      }
+    ],
+    "leyline_body_fts_marain": [
+      {
+        "case_id": "rustsec-bytes-d0293b0",
+        "repo": "bytes",
+        "advisory": "RUSTSEC-2026-0007 / CVE-2026-25541",
+        "category": "integer-overflow",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/bytes_mut.rs"
+        ],
+        "gt_symbols": [
+          "src/bytes_mut.rs:BytesMut::reserve_inner"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "bytes",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 3193,
+        "completion_tokens": 65,
+        "total_tokens": 3258,
+        "tool_obs_chars": 1465,
+        "tool_obs_est_tokens": 368,
+        "wall_clock_sec": 0.065,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "bytes",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 1138,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-bytes-d0293b0 updated=0 inv=[] loop=ok(1)\nsrc/lib.rs:bytes [module L82-82] sig=963952dd body=af1349b9 :: mod bytes;\ntests/test_buf.rs:bytes [module L308-314] sig=21f05266 bo"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/lib.rs:bytes",
+              "direction": "both"
+            },
+            "obs_chars": 145,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-bytes-d0293b0 updated=0 inv=[] loop=ok(1)\nsrc/lib.rs:bytes\n  <--[CONTAINS static_exact] src/lib.rs"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/lib.rs:bytes"
+            },
+            "obs_chars": 182,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-bytes-d0293b0 updated=0 inv=[] loop=ok(1)\n@sym src/lib.rs:bytes [module L82-82] sig=963952dd body=af1349b9 doc=af1349b9\n@src\nmod bytes;"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "bytes"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-crossbeam-channel-596df78",
+        "repo": "crossbeam-channel",
+        "advisory": "RUSTSEC-2025-0024 / CVE-2025-4574",
+        "category": "memory-safety",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "crossbeam-channel/src/flavors/list.rs"
+        ],
+        "gt_symbols": [
+          "crossbeam-channel/src/flavors/list.rs:Channel::discard_all_messages"
+        ],
+        "pred_file": "crossbeam-channel/benches/crossbeam.rs",
+        "pred_symbol": "bounded_0",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 4121,
+        "completion_tokens": 90,
+        "total_tokens": 4211,
+        "tool_obs_chars": 5603,
+        "tool_obs_est_tokens": 1402,
+        "wall_clock_sec": 0.068,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "crossbeam",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 581,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-crossbeam-channel-596df78 updated=0 inv=[] loop=ok(1)\ncrossbeam-channel/benches/crossbeam.rs [file L1-712] sig=ceed6309 body=56cc64a1\ncrossbeam-channel/benchmarks/crossbeam-"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "crossbeam-channel/benches/crossbeam.rs:bounded_0",
+              "direction": "both"
+            },
+            "obs_chars": 695,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-crossbeam-channel-596df78 updated=0 inv=[] loop=ok(1)\ncrossbeam-channel/benches/crossbeam.rs:bounded_0\n  <--[CONTAINS static_exact] crossbeam-channel/benches/crossbeam.rs\n  "
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crossbeam-channel/benches/crossbeam.rs:bounded_0"
+            },
+            "obs_chars": 4327,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-crossbeam-channel-596df78 updated=0 inv=[] loop=ok(1)\n@sym crossbeam-channel/benches/crossbeam.rs:bounded_0 [module L561-712] sig=ff92554a body=fb9bfcb6 doc=af1349b9\n@src\nmo"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "crossbeam-channel/benches/crossbeam.rs",
+            "symbol": "bounded_0"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-h2-59570e1",
+        "repo": "h2",
+        "advisory": "RUSTSEC-2024-0003 / CVE-2019-9514",
+        "category": "denial-of-service",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/client.rs",
+          "src/proto/connection.rs",
+          "src/proto/mod.rs",
+          "src/proto/streams/counts.rs",
+          "src/proto/streams/mod.rs",
+          "src/proto/streams/streams.rs",
+          "src/server.rs"
+        ],
+        "gt_symbols": [
+          "src/client.rs:Builder",
+          "src/client.rs:Builder::max_pending_accept_reset_streams",
+          "src/client.rs:Builder::new",
+          "src/client.rs:Connection::handshake2",
+          "src/proto/connection.rs:Config",
+          "src/proto/connection.rs:Connection::new",
+          "src/proto/mod.rs:DEFAULT_MAX_SEND_BUFFER_SIZE",
+          "src/proto/mod.rs:DEFAULT_REMOTE_RESET_STREAM_MAX",
+          "src/proto/mod.rs:DEFAULT_RESET_STREAM_MAX",
+          "src/proto/mod.rs:DEFAULT_RESET_STREAM_SECS",
+          "src/proto/mod.rs:MAX_WINDOW_SIZE",
+          "src/proto/streams/counts.rs:Counts",
+          "src/proto/streams/counts.rs:Counts::can_inc_num_recv_streams",
+          "src/proto/streams/counts.rs:Counts::new",
+          "src/proto/streams/mod.rs:Config",
+          "src/proto/streams/streams.rs:Actions::reset_on_recv_stream_err",
+          "src/server.rs:Builder",
+          "src/server.rs:Builder::max_pending_accept_reset_streams",
+          "src/server.rs:Builder::new",
+          "src/server.rs:Handshake as Future::poll"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "unknown",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 1,
+        "turns": 2,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 1086,
+        "completion_tokens": 34,
+        "total_tokens": 1120,
+        "tool_obs_chars": 129,
+        "tool_obs_est_tokens": 33,
+        "wall_clock_sec": 0.023,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "denial",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 129,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-h2-59570e1 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"denial\""
+          },
+          {
+            "turn": 2,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "unknown"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-hyper-efd9a98",
+        "repo": "hyper",
+        "advisory": "RUSTSEC-2021-0079 / CVE-2021-32714",
+        "category": "integer-overflow",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/proto/h1/decode.rs"
+        ],
+        "gt_symbols": [
+          "src/proto/h1/decode.rs:ChunkedState::read_size"
+        ],
+        "pred_file": "src/ffi/task.rs",
+        "pred_symbol": "hyper_task_return_type",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 4356,
+        "completion_tokens": 82,
+        "total_tokens": 4438,
+        "tool_obs_chars": 3524,
+        "tool_obs_est_tokens": 882,
+        "wall_clock_sec": 0.066,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "hyper",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 2051,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-hyper-efd9a98 updated=0 inv=[] loop=ok(1)\nsrc/ffi/task.rs:hyper_task_return_type [type L76-89] sig=6b2bafef body=af1349b9 :: /// A descriptor for what type a `hyper_task` va"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/ffi/task.rs:hyper_task_return_type",
+              "direction": "both"
+            },
+            "obs_chars": 787,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-hyper-efd9a98 updated=0 inv=[] loop=ok(1)\nsrc/ffi/task.rs:hyper_task_return_type\n  <--[CONTAINS static_exact] src/ffi/task.rs\n  <--[USES_TYPE static_heuristic] \"src/ffi/body"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/ffi/task.rs:hyper_task_return_type"
+            },
+            "obs_chars": 686,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-hyper-efd9a98 updated=0 inv=[] loop=ok(1)\n@sym src/ffi/task.rs:hyper_task_return_type [type L76-89] sig=6b2bafef body=af1349b9 doc=e374115f\n@src\n/// A descriptor for what ty"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "src/ffi/task.rs",
+            "symbol": "hyper_task_return_type"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-quinn-proto-e01609c",
+        "repo": "quinn-proto",
+        "advisory": "RUSTSEC-2024-0373 / CVE-2024-45311",
+        "category": "denial-of-service",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "quinn-proto/src/endpoint.rs"
+        ],
+        "gt_symbols": [
+          "quinn-proto/src/endpoint.rs:ConnectionIndex",
+          "quinn-proto/src/endpoint.rs:ConnectionIndex::insert_initial_incoming",
+          "quinn-proto/src/endpoint.rs:ConnectionIndex::remove",
+          "quinn-proto/src/endpoint.rs:ConnectionMeta",
+          "quinn-proto/src/endpoint.rs:Endpoint::accept",
+          "quinn-proto/src/endpoint.rs:Endpoint::add_connection",
+          "quinn-proto/src/endpoint.rs:Endpoint::clean_up_incoming"
+        ],
+        "pred_file": "quinn/benches/bench.rs",
+        "pred_symbol": "Context",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 5634,
+        "completion_tokens": 76,
+        "total_tokens": 5710,
+        "tool_obs_chars": 6440,
+        "tool_obs_est_tokens": 1611,
+        "wall_clock_sec": 0.069,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "quinn",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 1030,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-quinn-proto-e01609c updated=0 inv=[] loop=ok(1)\nquinn/benches/bench.rs:Context [struct L74-77] sig=7ecc11c3 body=af1349b9 :: struct Context { server_config: quinn::ServerCon"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "quinn/benches/bench.rs:Context",
+              "direction": "both"
+            },
+            "obs_chars": 5120,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-quinn-proto-e01609c updated=0 inv=[] loop=ok(1)\nquinn/benches/bench.rs:Context\n  <--[CONTAINS static_exact] quinn/benches/bench.rs\n  <--[USES_TYPE static_heuristic] quinn/be"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "quinn/benches/bench.rs:Context"
+            },
+            "obs_chars": 290,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-quinn-proto-e01609c updated=0 inv=[] loop=ok(1)\n@sym quinn/benches/bench.rs:Context [struct L74-77] sig=7ecc11c3 body=af1349b9 doc=af1349b9\n@src\nstruct Context {\n    server_"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "quinn/benches/bench.rs",
+            "symbol": "Context"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-rustls-f45664f",
+        "repo": "rustls",
+        "advisory": "RUSTSEC-2024-0336 / CVE-2024-32650",
+        "category": "denial-of-service",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "rustls/src/common_state.rs"
+        ],
+        "gt_symbols": [
+          "rustls/src/common_state.rs:CommonState::process_alert"
+        ],
+        "pred_file": "rustls/tests/common/mod.rs",
+        "pred_symbol": "client_config_builder_with_versions",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 3729,
+        "completion_tokens": 101,
+        "total_tokens": 3830,
+        "tool_obs_chars": 2592,
+        "tool_obs_est_tokens": 650,
+        "wall_clock_sec": 0.07,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "rustls",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 1269,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-rustls-f45664f updated=0 inv=[] loop=ok(1)\nrustls/tests/common/mod.rs:client_config_builder_with_versions [function L410-420] sig=89ae945b body=ebfa1d82 :: pub fn client_con"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "rustls/tests/common/mod.rs:client_config_builder_with_versions",
+              "direction": "both"
+            },
+            "obs_chars": 650,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-rustls-f45664f updated=0 inv=[] loop=ok(1)\nrustls/tests/common/mod.rs:client_config_builder_with_versions\n  --[CALLS static_heuristic]--> rustls/tests/common/mod.rs:exactly_"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "rustls/tests/common/mod.rs:client_config_builder_with_versions"
+            },
+            "obs_chars": 673,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-rustls-f45664f updated=0 inv=[] loop=ok(1)\n@sym rustls/tests/common/mod.rs:client_config_builder_with_versions [function L410-420] sig=89ae945b body=ebfa1d82 doc=af1349b9\n@s"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "rustls/tests/common/mod.rs",
+            "symbol": "client_config_builder_with_versions"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-slab-2d65c51",
+        "repo": "slab",
+        "advisory": "RUSTSEC-2025-0047 / CVE-2025-55159",
+        "category": "memory-safety",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/lib.rs"
+        ],
+        "gt_symbols": [
+          "src/lib.rs:Slab::get_disjoint_mut"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "Slab",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 5294,
+        "completion_tokens": 66,
+        "total_tokens": 5360,
+        "tool_obs_chars": 5193,
+        "tool_obs_est_tokens": 1299,
+        "wall_clock_sec": 0.065,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "memory",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 2570,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-slab-2d65c51 updated=0 inv=[] loop=ok(1)\nsrc/lib.rs:Slab [struct L131-146] sig=6326d883 body=af1349b9 :: /// Pre-allocated storage for a uniform data type /// /// See the [m"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/lib.rs:Slab",
+              "direction": "both"
+            },
+            "obs_chars": 2027,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-slab-2d65c51 updated=0 inv=[] loop=ok(1)\nsrc/lib.rs:Slab\n  <--[CONTAINS static_exact] src/lib.rs\n  <--[USES_TYPE static_heuristic] src/builder.rs:Builder\n  <--[USES_TYPE sta"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/lib.rs:Slab"
+            },
+            "obs_chars": 596,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-slab-2d65c51 updated=0 inv=[] loop=ok(1)\n@sym src/lib.rs:Slab [struct L131-146] sig=6326d883 body=af1349b9 doc=4193760c\n@src\n/// Pre-allocated storage for a uniform data typ"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "Slab"
+          }
+        ]
+      },
+      {
+        "case_id": "rustsec-zip-09c030e",
+        "repo": "zip",
+        "advisory": "RUSTSEC-2026-0546 / CVE-2026-115908",
+        "category": "path-traversal",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/path.rs",
+          "src/read/mod.rs",
+          "src/read/stream.rs",
+          "src/read/zipfile.rs"
+        ],
+        "gt_symbols": [
+          "src/path.rs:simplified_components",
+          "src/path.rs:tests",
+          "src/read/mod.rs:ZipArchive::extract",
+          "src/read/mod.rs:ZipArchive::extract_internal",
+          "src/read/mod.rs:make_symlink",
+          "src/read/stream.rs:ZipStreamReader::extract::Extractor as ZipStreamVisitor::visit_file",
+          "src/read/zipfile.rs:ZipFile::safe_prepare_path"
+        ],
+        "pred_file": "tests/invalid_path.rs",
+        "pred_symbol": "tests::test_security_still_prevents_directory_traversal",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 3576,
+        "completion_tokens": 112,
+        "total_tokens": 3688,
+        "tool_obs_chars": 2817,
+        "tool_obs_est_tokens": 706,
+        "wall_clock_sec": 0.067,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "traversal",
+              "detail": "preview",
+              "limit": 5
+            },
+            "obs_chars": 905,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-zip-09c030e updated=0 inv=[] loop=ok(1)\ntests/invalid_path.rs:tests::test_security_still_prevents_directory_traversal [test L179-208] sig=96ec0ee4 body=82c0efc1 match=body :"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "tests/invalid_path.rs:tests::test_security_still_prevents_directory_traversal",
+              "direction": "both"
+            },
+            "obs_chars": 485,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-zip-09c030e updated=0 inv=[] loop=ok(1)\ntests/invalid_path.rs:tests::test_security_still_prevents_directory_traversal\n  --[CALLS static_heuristic]--> src/read/zip_archive.rs"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "tests/invalid_path.rs:tests::test_security_still_prevents_directory_traversal"
+            },
+            "obs_chars": 1427,
+            "obs_preview": "@ok task=exp13-leyline_body_fts_marain-rustsec-zip-09c030e updated=0 inv=[] loop=ok(1)\n@sym tests/invalid_path.rs:tests::test_security_still_prevents_directory_traversal [test L179-208] sig=96ec0ee4 body=82c0efc1 doc=af1"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "tests/invalid_path.rs",
+            "symbol": "tests::test_security_still_prevents_directory_traversal"
+          }
+        ]
+      }
+    ]
+  }
+}

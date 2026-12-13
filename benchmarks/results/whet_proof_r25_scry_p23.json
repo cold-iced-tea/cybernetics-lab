@@ -1,0 +1,64 @@
+{
+  "experiment": "whet_proof_r25_scry_p23",
+  "recorded_at": "2026-12-13T17:17:32.103810+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 37.18,
+  "baseline_ok": true,
+  "mutants_tested": 8,
+  "mutants_killed": 8,
+  "scry_cumulative_closure": "125/125 killable + 4 equiv = 129/129",
+  "details": [
+    {
+      "bug_id": "foil-scry-4895124b",
+      "component": "scry-core/src/watch.rs",
+      "matched_line": 127,
+      "status": "KILLED"
+    },
+    {
+      "bug_id": "foil-scry-fbec738c",
+      "component": "scry-core/src/divination.rs",
+      "matched_line": 222,
+      "status": "KILLED"
+    },
+    {
+      "bug_id": "foil-scry-e5501f78",
+      "component": "scry-core/src/watch.rs",
+      "matched_line": 141,
+      "status": "KILLED"
+    },
+    {
+      "bug_id": "foil-scry-12a6df2c",
+      "component": "scry-core/src/lean_search.rs",
+      "matched_line": 30,
+      "status": "KILLED"
+    },
+    {
+      "bug_id": "foil-scry-318aa554",
+      "component": "scry-core/src/watch.rs",
+      "matched_line": 143,
+      "status": "KILLED"
+    },
+    {
+      "bug_id": "foil-scry-aa0250cc",
+      "component": "scry-core/src/lean_search.rs",
+      "matched_line": 45,
+      "status": "KILLED"
+    },
+    {
+      "bug_id": "foil-scry-43cea012",
+      "component": "scry-core/src/divination.rs",
+      "matched_line": 345,
+      "status": "KILLED"
+    },
+    {
+      "bug_id": "foil-scry-c935d867",
+      "component": "scry-core/src/watch.rs",
+      "matched_line": 276,
+      "status": "KILLED"
+    }
+  ],
+  "shard_rows_updated": 8,
+  "merge_rc": 0,
+  "corpus_sha256": "520ebf3f677fffb5da150f0efb1ac227c72fe786eb9eb60b425c299c1095b6c2",
+  "scrub_status": "CLEAN"
+}

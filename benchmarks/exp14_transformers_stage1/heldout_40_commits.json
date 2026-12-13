@@ -1,0 +1,1104 @@
+[
+  {
+    "git_idx_from_head": 3,
+    "sha": "2b15259ebc1d85032c9b0e8b80a18e71e7199dcc",
+    "timestamp": 1796999493,
+    "subject": "Fail test_output_router_logits_from_config when a MoE output has no router_logits (#51989)",
+    "py_file_count": 15,
+    "src_py_count": 13,
+    "test_py_count": 2,
+    "seed_file": "src/transformers/models/deepseek_vl_v2/modeling_deepseek_vl_v2.py",
+    "seed_diff_loc": 7,
+    "gt_peers": [
+      "src/transformers/models/deepseek_vl_v2/modular_deepseek_vl_v2.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+      "src/transformers/models/nemotron_h_omni/modeling_nemotron_h_omni.py",
+      "src/transformers/models/nemotron_h_omni/modular_nemotron_h_omni.py",
+      "src/transformers/models/openai_privacy_filter/modeling_openai_privacy_filter.py",
+      "src/transformers/models/openai_privacy_filter/modular_openai_privacy_filter.py",
+      "src/transformers/models/qwen3_vl_moe/modeling_qwen3_vl_moe.py",
+      "src/transformers/models/qwen3_vl_moe/modular_qwen3_vl_moe.py",
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+      "src/transformers/models/qwen4_moe/modeling_qwen4_moe.py",
+      "tests/models/nllb_moe/test_modeling_nllb_moe.py",
+      "tests/test_modeling_common.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/deepseek_vl_v2/modeling_deepseek_vl_v2.py",
+      "src/transformers/models/deepseek_vl_v2/modular_deepseek_vl_v2.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+      "src/transformers/models/nemotron_h_omni/modeling_nemotron_h_omni.py",
+      "src/transformers/models/nemotron_h_omni/modular_nemotron_h_omni.py",
+      "src/transformers/models/openai_privacy_filter/modeling_openai_privacy_filter.py",
+      "src/transformers/models/openai_privacy_filter/modular_openai_privacy_filter.py",
+      "src/transformers/models/qwen3_vl_moe/modeling_qwen3_vl_moe.py",
+      "src/transformers/models/qwen3_vl_moe/modular_qwen3_vl_moe.py",
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+      "src/transformers/models/qwen4_moe/modeling_qwen4_moe.py",
+      "tests/models/nllb_moe/test_modeling_nllb_moe.py",
+      "tests/test_modeling_common.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 7,
+    "sha": "3ceb352d0e52a1d9298c5f5263892574603aaff9",
+    "timestamp": 1796997563,
+    "subject": "Name the missing library when AutoTokenizer can't load a tokenizer (#51129)",
+    "py_file_count": 4,
+    "src_py_count": 2,
+    "test_py_count": 2,
+    "seed_file": "src/transformers/tokenization_utils_tokenizers.py",
+    "seed_diff_loc": 10,
+    "gt_peers": [
+      "src/transformers/models/auto/tokenization_auto.py",
+      "tests/models/auto/test_tokenization_auto.py",
+      "tests/tokenization/test_tokenization_utils.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/auto/tokenization_auto.py",
+      "src/transformers/tokenization_utils_tokenizers.py",
+      "tests/models/auto/test_tokenization_auto.py",
+      "tests/tokenization/test_tokenization_utils.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 17,
+    "sha": "7e9e270f4cc745639346a7a334924d672c1866fd",
+    "timestamp": 1796982938,
+    "subject": "Fix CohereAsrV2Processor word timestamps for byte fallback characters (#51946)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/cohere_asr_v2/modular_cohere_asr_v2.py",
+    "seed_diff_loc": 24,
+    "gt_peers": [
+      "src/transformers/models/cohere_asr_v2/processing_cohere_asr_v2.py",
+      "tests/models/cohere_asr_v2/test_processing_cohere_asr_v2.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/cohere_asr_v2/modular_cohere_asr_v2.py",
+      "src/transformers/models/cohere_asr_v2/processing_cohere_asr_v2.py",
+      "tests/models/cohere_asr_v2/test_processing_cohere_asr_v2.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 18,
+    "sha": "946c0f3d0e0c13ec33b3a60523a8778630c2da3c",
+    "timestamp": 1796981294,
+    "subject": "Fix Exaone4Config layer_types for string and None sliding_window_pattern (#51967)",
+    "py_file_count": 3,
+    "src_py_count": 3,
+    "test_py_count": 0,
+    "seed_file": "src/transformers/models/exaone4/configuration_exaone4.py",
+    "seed_diff_loc": 38,
+    "gt_peers": [
+      "src/transformers/models/exaone4/modular_exaone4.py",
+      "src/transformers/models/exaone_moe/configuration_exaone_moe.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/exaone4/configuration_exaone4.py",
+      "src/transformers/models/exaone4/modular_exaone4.py",
+      "src/transformers/models/exaone_moe/configuration_exaone_moe.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 19,
+    "sha": "bea3daa864a623b020dc6a1d74f6e83cf0a780f6",
+    "timestamp": 1796980659,
+    "subject": "[Gemma4] Use scaled pad embedding for multimodal inputs_embeds PLE lookup (#51857)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/gemma4/modeling_gemma4.py",
+    "seed_diff_loc": 1,
+    "gt_peers": [
+      "src/transformers/models/gemma4/modular_gemma4.py",
+      "tests/models/gemma4/test_modeling_gemma4.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/gemma4/modeling_gemma4.py",
+      "src/transformers/models/gemma4/modular_gemma4.py",
+      "tests/models/gemma4/test_modeling_gemma4.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 21,
+    "sha": "4d70fa3c77a95414f62995c0a463c9da6444b54a",
+    "timestamp": 1796929857,
+    "subject": "Fix MiniCPM-V 4.7 forward with output_router_logits=True (MoE backbone) (#51943)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/minicpmv4_7/modeling_minicpmv4_7.py",
+    "seed_diff_loc": 99,
+    "gt_peers": [
+      "src/transformers/models/minicpmv4_7/modular_minicpmv4_7.py",
+      "tests/models/minicpmv4_7/test_modeling_minicpmv4_7.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/minicpmv4_7/modeling_minicpmv4_7.py",
+      "src/transformers/models/minicpmv4_7/modular_minicpmv4_7.py",
+      "tests/models/minicpmv4_7/test_modeling_minicpmv4_7.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 26,
+    "sha": "9e98cbb7b5506f04696a0b9a09455f9f7c336964",
+    "timestamp": 1796915542,
+    "subject": "Add Phi-3-vision (#51214)",
+    "py_file_count": 14,
+    "src_py_count": 10,
+    "test_py_count": 4,
+    "seed_file": "src/transformers/models/phi3_v/modular_phi3_v.py",
+    "seed_diff_loc": 463,
+    "gt_peers": [
+      "src/transformers/conversion_mapping.py",
+      "src/transformers/models/__init__.py",
+      "src/transformers/models/auto/auto_mappings.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/models/phi3_v/__init__.py",
+      "src/transformers/models/phi3_v/configuration_phi3_v.py",
+      "src/transformers/models/phi3_v/image_processing_phi3_v.py",
+      "src/transformers/models/phi3_v/modeling_phi3_v.py",
+      "src/transformers/models/phi3_v/processing_phi3_v.py",
+      "tests/models/phi3_v/__init__.py",
+      "tests/models/phi3_v/test_image_processing_phi3_v.py",
+      "tests/models/phi3_v/test_modeling_phi3_v.py",
+      "tests/models/phi3_v/test_processing_phi3_v.py"
+    ],
+    "all_py_files": [
+      "src/transformers/conversion_mapping.py",
+      "src/transformers/models/__init__.py",
+      "src/transformers/models/auto/auto_mappings.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/models/phi3_v/__init__.py",
+      "src/transformers/models/phi3_v/configuration_phi3_v.py",
+      "src/transformers/models/phi3_v/image_processing_phi3_v.py",
+      "src/transformers/models/phi3_v/modeling_phi3_v.py",
+      "src/transformers/models/phi3_v/modular_phi3_v.py",
+      "src/transformers/models/phi3_v/processing_phi3_v.py",
+      "tests/models/phi3_v/__init__.py",
+      "tests/models/phi3_v/test_image_processing_phi3_v.py",
+      "tests/models/phi3_v/test_modeling_phi3_v.py",
+      "tests/models/phi3_v/test_processing_phi3_v.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 30,
+    "sha": "7278b7e1d0c0736a29b031aac2cfd7c72b92b025",
+    "timestamp": 1796908236,
+    "subject": "fix flex attention graph break caused by deprecation warning (#51956)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/masking_utils.py",
+    "seed_diff_loc": 5,
+    "gt_peers": [
+      "src/transformers/integrations/flex_attention.py",
+      "tests/utils/test_modeling_utils.py"
+    ],
+    "all_py_files": [
+      "src/transformers/integrations/flex_attention.py",
+      "src/transformers/masking_utils.py",
+      "tests/utils/test_modeling_utils.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 33,
+    "sha": "77033c98d2634dbf7dc48e982c780e12e42f8fd7",
+    "timestamp": 1796906679,
+    "subject": "Fix XLM legacy checkpoint loading and static-cache generation (#51859)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/xlm/modeling_xlm.py",
+    "seed_diff_loc": 23,
+    "gt_peers": [
+      "src/transformers/models/flaubert/modeling_flaubert.py",
+      "tests/models/xlm/test_modeling_xlm.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/flaubert/modeling_flaubert.py",
+      "src/transformers/models/xlm/modeling_xlm.py",
+      "tests/models/xlm/test_modeling_xlm.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 40,
+    "sha": "9da8d83760c22c72ae75d52021871e330b901773",
+    "timestamp": 1796883247,
+    "subject": "Replace non-overlapping F.unfold with reshape/permute in image and video processors (#51849)",
+    "py_file_count": 8,
+    "src_py_count": 8,
+    "test_py_count": 0,
+    "seed_file": "src/transformers/models/kosmos2_5/image_processing_kosmos2_5.py",
+    "seed_diff_loc": 12,
+    "gt_peers": [
+      "src/transformers/models/kosmos2_5/image_processing_pil_kosmos2_5.py",
+      "src/transformers/models/minicpm_ocr/image_processing_minicpm_ocr.py",
+      "src/transformers/models/minicpm_ocr/video_processing_minicpm_ocr.py",
+      "src/transformers/models/minicpmv4_6/image_processing_minicpmv4_6.py",
+      "src/transformers/models/minicpmv4_6/video_processing_minicpmv4_6.py",
+      "src/transformers/models/pix2struct/image_processing_pil_pix2struct.py",
+      "src/transformers/models/pix2struct/image_processing_pix2struct.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/kosmos2_5/image_processing_kosmos2_5.py",
+      "src/transformers/models/kosmos2_5/image_processing_pil_kosmos2_5.py",
+      "src/transformers/models/minicpm_ocr/image_processing_minicpm_ocr.py",
+      "src/transformers/models/minicpm_ocr/video_processing_minicpm_ocr.py",
+      "src/transformers/models/minicpmv4_6/image_processing_minicpmv4_6.py",
+      "src/transformers/models/minicpmv4_6/video_processing_minicpmv4_6.py",
+      "src/transformers/models/pix2struct/image_processing_pil_pix2struct.py",
+      "src/transformers/models/pix2struct/image_processing_pix2struct.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 42,
+    "sha": "9b339312c742d8f9c48b4afbc8a5d9b28a51e273",
+    "timestamp": 1796870563,
+    "subject": "[CB] Move to power of 2 padding (#51813)",
+    "py_file_count": 7,
+    "src_py_count": 6,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/generation/continuous_batching/model_runner.py",
+    "seed_diff_loc": 86,
+    "gt_peers": [
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "all_py_files": [
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/model_runner.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 43,
+    "sha": "c354f11433419623ffe961c10ff62c0293430883",
+    "timestamp": 1796857755,
+    "subject": "Move Inkling 2's relative bias and dynamic conv into named functions (#51374)",
+    "py_file_count": 6,
+    "src_py_count": 5,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/inkling2/modular_inkling2.py",
+    "seed_diff_loc": 107,
+    "gt_peers": [
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+      "src/transformers/models/inkling2_loop/modular_inkling2_loop.py",
+      "tests/models/inkling2/test_modeling_inkling2.py"
+    ],
+    "all_py_files": [
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/models/inkling2/modular_inkling2.py",
+      "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+      "src/transformers/models/inkling2_loop/modular_inkling2_loop.py",
+      "tests/models/inkling2/test_modeling_inkling2.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 44,
+    "sha": "3117ef2dfacf2f2056474db8661944767f1f113a",
+    "timestamp": 1796837296,
+    "subject": ":rotating_light: Fix (height, width) unpacking for target_sizes in VitPoseImageProcessor.post_process_pose_estimation. (#51896)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/vitpose/image_processing_pil_vitpose.py",
+    "seed_diff_loc": 2,
+    "gt_peers": [
+      "src/transformers/models/vitpose/image_processing_vitpose.py",
+      "tests/models/vitpose/test_image_processing_vitpose.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/vitpose/image_processing_pil_vitpose.py",
+      "src/transformers/models/vitpose/image_processing_vitpose.py",
+      "tests/models/vitpose/test_image_processing_vitpose.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 48,
+    "sha": "4a40afaf05edde8b3f0ca325b8b6efeb695ea3dd",
+    "timestamp": 1796832022,
+    "subject": "Keep frozen parameters frozen when loading a checkpoint (#51287)",
+    "py_file_count": 14,
+    "src_py_count": 13,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/ernie4_5_moe/modeling_ernie4_5_moe.py",
+    "seed_diff_loc": 5,
+    "gt_peers": [
+      "src/transformers/core_model_loading.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/models/afmoe/modeling_afmoe.py",
+      "src/transformers/models/afmoe/modular_afmoe.py",
+      "src/transformers/models/d_fine/modeling_d_fine.py",
+      "src/transformers/models/d_fine/modular_d_fine.py",
+      "src/transformers/models/deimv2/modeling_deimv2.py",
+      "src/transformers/models/ernie4_5_moe/modular_ernie4_5_moe.py",
+      "src/transformers/models/ernie4_5_vl_moe/modeling_ernie4_5_vl_moe.py",
+      "src/transformers/models/laguna/modeling_laguna.py",
+      "src/transformers/models/laguna/modular_laguna.py",
+      "src/transformers/models/patchtst/modeling_patchtst.py",
+      "tests/utils/test_modeling_utils.py"
+    ],
+    "all_py_files": [
+      "src/transformers/core_model_loading.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/models/afmoe/modeling_afmoe.py",
+      "src/transformers/models/afmoe/modular_afmoe.py",
+      "src/transformers/models/d_fine/modeling_d_fine.py",
+      "src/transformers/models/d_fine/modular_d_fine.py",
+      "src/transformers/models/deimv2/modeling_deimv2.py",
+      "src/transformers/models/ernie4_5_moe/modeling_ernie4_5_moe.py",
+      "src/transformers/models/ernie4_5_moe/modular_ernie4_5_moe.py",
+      "src/transformers/models/ernie4_5_vl_moe/modeling_ernie4_5_vl_moe.py",
+      "src/transformers/models/laguna/modeling_laguna.py",
+      "src/transformers/models/laguna/modular_laguna.py",
+      "src/transformers/models/patchtst/modeling_patchtst.py",
+      "tests/utils/test_modeling_utils.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 50,
+    "sha": "517f63f36e4859b2351df4030abc6065b4442189",
+    "timestamp": 1796827933,
+    "subject": "Exporters: fix the CPU fusions on Gemma3 / PaliGemma, NNCF on Mamba2, fused RMS norm on ONNX, runner precision, output order; run the NNCF tests in CI (#51924)",
+    "py_file_count": 9,
+    "src_py_count": 7,
+    "test_py_count": 2,
+    "seed_file": "src/transformers/exporters/runners/runner_openvino.py",
+    "seed_diff_loc": 30,
+    "gt_peers": [
+      "src/transformers/exporters/exporter_onnx.py",
+      "src/transformers/exporters/metadata.py",
+      "src/transformers/exporters/onnxruntime_fusions.py",
+      "src/transformers/exporters/quantizers/quantizer_nncf.py",
+      "src/transformers/exporters/runners/runner_onnx.py",
+      "src/transformers/exporters/utils.py",
+      "tests/exporters/test_quantization.py",
+      "tests/exporters/test_runtime.py"
+    ],
+    "all_py_files": [
+      "src/transformers/exporters/exporter_onnx.py",
+      "src/transformers/exporters/metadata.py",
+      "src/transformers/exporters/onnxruntime_fusions.py",
+      "src/transformers/exporters/quantizers/quantizer_nncf.py",
+      "src/transformers/exporters/runners/runner_onnx.py",
+      "src/transformers/exporters/runners/runner_openvino.py",
+      "src/transformers/exporters/utils.py",
+      "tests/exporters/test_quantization.py",
+      "tests/exporters/test_runtime.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 52,
+    "sha": "59f21e46ebd7e33e109714702d8143707a1d8e85",
+    "timestamp": 1796823847,
+    "subject": "avoid boolean mask indexing graph break in Inkling/Inkling2/Inkling2_loop (#51876)",
+    "py_file_count": 5,
+    "src_py_count": 5,
+    "test_py_count": 0,
+    "seed_file": "src/transformers/models/dots3_note/modeling_dots3_note.py",
+    "seed_diff_loc": 2,
+    "gt_peers": [
+      "src/transformers/models/inkling/modeling_inkling.py",
+      "src/transformers/models/inkling/modular_inkling.py",
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/dots3_note/modeling_dots3_note.py",
+      "src/transformers/models/inkling/modeling_inkling.py",
+      "src/transformers/models/inkling/modular_inkling.py",
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 55,
+    "sha": "a40e094558e8982f17485c7b409a24a3daa05e59",
+    "timestamp": 1796820915,
+    "subject": "Add DeepSeek-VL2 (#51020)",
+    "py_file_count": 15,
+    "src_py_count": 11,
+    "test_py_count": 4,
+    "seed_file": "src/transformers/models/deepseek_vl_v2/modular_deepseek_vl_v2.py",
+    "seed_diff_loc": 550,
+    "gt_peers": [
+      "src/transformers/generation/utils.py",
+      "src/transformers/models/__init__.py",
+      "src/transformers/models/auto/auto_mappings.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/models/deepseek_vl_v2/__init__.py",
+      "src/transformers/models/deepseek_vl_v2/configuration_deepseek_vl_v2.py",
+      "src/transformers/models/deepseek_vl_v2/convert_deepseek_vl_v2_weights_to_hf.py",
+      "src/transformers/models/deepseek_vl_v2/image_processing_deepseek_vl_v2.py",
+      "src/transformers/models/deepseek_vl_v2/modeling_deepseek_vl_v2.py",
+      "src/transformers/models/deepseek_vl_v2/processing_deepseek_vl_v2.py",
+      "tests/models/deepseek_vl_v2/__init__.py",
+      "tests/models/deepseek_vl_v2/test_image_processing_deepseek_vl_v2.py",
+      "tests/models/deepseek_vl_v2/test_modeling_deepseek_vl_v2.py",
+      "tests/models/deepseek_vl_v2/test_processing_deepseek_vl_v2.py"
+    ],
+    "all_py_files": [
+      "src/transformers/generation/utils.py",
+      "src/transformers/models/__init__.py",
+      "src/transformers/models/auto/auto_mappings.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/models/deepseek_vl_v2/__init__.py",
+      "src/transformers/models/deepseek_vl_v2/configuration_deepseek_vl_v2.py",
+      "src/transformers/models/deepseek_vl_v2/convert_deepseek_vl_v2_weights_to_hf.py",
+      "src/transformers/models/deepseek_vl_v2/image_processing_deepseek_vl_v2.py",
+      "src/transformers/models/deepseek_vl_v2/modeling_deepseek_vl_v2.py",
+      "src/transformers/models/deepseek_vl_v2/modular_deepseek_vl_v2.py",
+      "src/transformers/models/deepseek_vl_v2/processing_deepseek_vl_v2.py",
+      "tests/models/deepseek_vl_v2/__init__.py",
+      "tests/models/deepseek_vl_v2/test_image_processing_deepseek_vl_v2.py",
+      "tests/models/deepseek_vl_v2/test_modeling_deepseek_vl_v2.py",
+      "tests/models/deepseek_vl_v2/test_processing_deepseek_vl_v2.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 61,
+    "sha": "10132a20a8e097c4d8850eaee225be15b4c9e6d2",
+    "timestamp": 1796813497,
+    "subject": "Pass position_ids to the attention masks of gpt-oss, AFMoE, GraniteMoeHybrid, OPT, XGLM and BioGPT (#51756)",
+    "py_file_count": 13,
+    "src_py_count": 10,
+    "test_py_count": 3,
+    "seed_file": "src/transformers/models/biogpt/modeling_biogpt.py",
+    "seed_diff_loc": 11,
+    "gt_peers": [
+      "src/transformers/models/afmoe/modeling_afmoe.py",
+      "src/transformers/models/afmoe/modular_afmoe.py",
+      "src/transformers/models/biogpt/modular_biogpt.py",
+      "src/transformers/models/gpt_oss/modeling_gpt_oss.py",
+      "src/transformers/models/gpt_oss/modular_gpt_oss.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+      "src/transformers/models/opt/modeling_opt.py",
+      "src/transformers/models/xglm/modeling_xglm.py",
+      "tests/generation/test_utils.py",
+      "tests/models/afmoe/test_modeling_afmoe.py",
+      "tests/models/gpt_oss/test_modeling_gpt_oss.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/afmoe/modeling_afmoe.py",
+      "src/transformers/models/afmoe/modular_afmoe.py",
+      "src/transformers/models/biogpt/modeling_biogpt.py",
+      "src/transformers/models/biogpt/modular_biogpt.py",
+      "src/transformers/models/gpt_oss/modeling_gpt_oss.py",
+      "src/transformers/models/gpt_oss/modular_gpt_oss.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+      "src/transformers/models/opt/modeling_opt.py",
+      "src/transformers/models/xglm/modeling_xglm.py",
+      "tests/generation/test_utils.py",
+      "tests/models/afmoe/test_modeling_afmoe.py",
+      "tests/models/gpt_oss/test_modeling_gpt_oss.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 69,
+    "sha": "61a74f023997861252da227d113bb57c18e03067",
+    "timestamp": 1796771212,
+    "subject": "Keep the Inkling 2 Loop message gates' `down_proj` out of quantization (#51740)",
+    "py_file_count": 6,
+    "src_py_count": 4,
+    "test_py_count": 2,
+    "seed_file": "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+    "seed_diff_loc": 7,
+    "gt_peers": [
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/models/inkling2/modular_inkling2.py",
+      "src/transformers/models/inkling2_loop/modular_inkling2_loop.py",
+      "tests/models/inkling2/test_modeling_inkling2.py",
+      "tests/models/inkling2_loop/test_modeling_inkling2_loop.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/models/inkling2/modular_inkling2.py",
+      "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+      "src/transformers/models/inkling2_loop/modular_inkling2_loop.py",
+      "tests/models/inkling2/test_modeling_inkling2.py",
+      "tests/models/inkling2_loop/test_modeling_inkling2_loop.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 71,
+    "sha": "4dd334ed329f1afe55fb9427d2293f72bb9704e6",
+    "timestamp": 1796761773,
+    "subject": "GPT-Neo: apply the local attention window in every attention implementation (#51767)",
+    "py_file_count": 4,
+    "src_py_count": 3,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/gpt_neo/modeling_gpt_neo.py",
+    "seed_diff_loc": 316,
+    "gt_peers": [
+      "src/transformers/models/bark/modeling_bark.py",
+      "src/transformers/models/gpt_neo/configuration_gpt_neo.py",
+      "tests/models/gpt_neo/test_modeling_gpt_neo.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/bark/modeling_bark.py",
+      "src/transformers/models/gpt_neo/configuration_gpt_neo.py",
+      "src/transformers/models/gpt_neo/modeling_gpt_neo.py",
+      "tests/models/gpt_neo/test_modeling_gpt_neo.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 75,
+    "sha": "c11c14b5dd7e4039130322889e67c1ff69da7473",
+    "timestamp": 1796740788,
+    "subject": "Let Gemma 4 Unified run text-only inputs with Flash Attention on its language model (#51880)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+    "seed_diff_loc": 12,
+    "gt_peers": [
+      "src/transformers/models/gemma4_unified/modular_gemma4_unified.py",
+      "tests/models/gemma4_unified/test_modeling_gemma4_unified.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+      "src/transformers/models/gemma4_unified/modular_gemma4_unified.py",
+      "tests/models/gemma4_unified/test_modeling_gemma4_unified.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 76,
+    "sha": "9623b2cc25c97dc0f04241553af9a03c231b1a4b",
+    "timestamp": 1796739915,
+    "subject": "Respect Mamba2 time-step limits during cached decoding (#50939)",
+    "py_file_count": 15,
+    "src_py_count": 14,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/mamba2/modeling_mamba2.py",
+    "seed_diff_loc": 29,
+    "gt_peers": [
+      "src/transformers/models/bamba/modeling_bamba.py",
+      "src/transformers/models/bamba/modular_bamba.py",
+      "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+      "src/transformers/models/falcon_h1/modular_falcon_h1.py",
+      "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+      "src/transformers/models/mamba/modeling_mamba.py",
+      "src/transformers/models/mamba2/modular_mamba2.py",
+      "src/transformers/models/nemotron_h/modeling_nemotron_h.py",
+      "src/transformers/models/nemotron_h/modular_nemotron_h.py",
+      "src/transformers/models/zamba2/modeling_zamba2.py",
+      "src/transformers/models/zamba2/modular_zamba2.py",
+      "tests/models/mamba2/test_modeling_mamba2.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/bamba/modeling_bamba.py",
+      "src/transformers/models/bamba/modular_bamba.py",
+      "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+      "src/transformers/models/falcon_h1/modular_falcon_h1.py",
+      "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+      "src/transformers/models/mamba/modeling_mamba.py",
+      "src/transformers/models/mamba2/modeling_mamba2.py",
+      "src/transformers/models/mamba2/modular_mamba2.py",
+      "src/transformers/models/nemotron_h/modeling_nemotron_h.py",
+      "src/transformers/models/nemotron_h/modular_nemotron_h.py",
+      "src/transformers/models/zamba2/modeling_zamba2.py",
+      "src/transformers/models/zamba2/modular_zamba2.py",
+      "tests/models/mamba2/test_modeling_mamba2.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 79,
+    "sha": "6c7aef871207a562732bb00aa378781e964956de",
+    "timestamp": 1796730736,
+    "subject": "Add config-only support for Ling 2 (BailingMoeV2) (#51868)",
+    "py_file_count": 7,
+    "src_py_count": 7,
+    "test_py_count": 0,
+    "seed_file": "src/transformers/models/bailing_moe/configuration_bailing_moe.py",
+    "seed_diff_loc": 146,
+    "gt_peers": [
+      "src/transformers/conversion_mapping.py",
+      "src/transformers/models/__init__.py",
+      "src/transformers/models/auto/auto_mappings.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/models/bailing_moe/__init__.py",
+      "src/transformers/models/bailing_moe/modular_bailing_moe.py"
+    ],
+    "all_py_files": [
+      "src/transformers/conversion_mapping.py",
+      "src/transformers/models/__init__.py",
+      "src/transformers/models/auto/auto_mappings.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/models/bailing_moe/__init__.py",
+      "src/transformers/models/bailing_moe/configuration_bailing_moe.py",
+      "src/transformers/models/bailing_moe/modular_bailing_moe.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 81,
+    "sha": "4001bfd0a7a2bb1412308739784b617d325b798e",
+    "timestamp": 1796722324,
+    "subject": "[CI] Fix tests after default kernels (#47773) - part 6: distributed tests (FSDP2 EP, TP, PP) (#51456)",
+    "py_file_count": 4,
+    "src_py_count": 1,
+    "test_py_count": 3,
+    "seed_file": "src/transformers/testing_utils.py",
+    "seed_diff_loc": 13,
+    "gt_peers": [
+      "tests/pipeline_parallel/test_pipeline_parallel.py",
+      "tests/tensor_parallel/test_tensor_parallel.py",
+      "tests/test_fsdp_mixin.py"
+    ],
+    "all_py_files": [
+      "src/transformers/testing_utils.py",
+      "tests/pipeline_parallel/test_pipeline_parallel.py",
+      "tests/tensor_parallel/test_tensor_parallel.py",
+      "tests/test_fsdp_mixin.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 82,
+    "sha": "5c741e5558569b9059500f36d03ac7d8af90c415",
+    "timestamp": 1796714187,
+    "subject": "Fix Ergo FSDP2 wrapping for mixed FP32/BF16 parameters (#51602)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/models/ergo/configuration_ergo.py",
+    "seed_diff_loc": 18,
+    "gt_peers": [
+      "src/transformers/models/ergo/modular_ergo.py",
+      "tests/models/ergo/test_modeling_ergo.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/ergo/configuration_ergo.py",
+      "src/transformers/models/ergo/modular_ergo.py",
+      "tests/models/ergo/test_modeling_ergo.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 85,
+    "sha": "4d3c8dcf9064055d92f5ff36b6b5e25706cb79c0",
+    "timestamp": 1796671903,
+    "subject": "On-the-fly best compile defaults depending on the model's layers (#51827)",
+    "py_file_count": 6,
+    "src_py_count": 4,
+    "test_py_count": 2,
+    "seed_file": "src/transformers/generation/utils.py",
+    "seed_diff_loc": 79,
+    "gt_peers": [
+      "src/transformers/cache_utils.py",
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/modeling_utils.py",
+      "tests/generation/test_utils.py",
+      "tests/models/llama4/test_modeling_llama4.py"
+    ],
+    "all_py_files": [
+      "src/transformers/cache_utils.py",
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/utils.py",
+      "src/transformers/modeling_utils.py",
+      "tests/generation/test_utils.py",
+      "tests/models/llama4/test_modeling_llama4.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 88,
+    "sha": "dd3dc8b11c69ab1ad58127621f6ab81c2bf02278",
+    "timestamp": 1796662445,
+    "subject": "Tests: tell MoE models apart by their experts modules, not their config (#49629)",
+    "py_file_count": 3,
+    "src_py_count": 1,
+    "test_py_count": 2,
+    "seed_file": "src/transformers/testing_utils.py",
+    "seed_diff_loc": 6,
+    "gt_peers": [
+      "tests/generation/test_utils.py",
+      "tests/models/qwen2_audio/test_modeling_qwen2_audio.py"
+    ],
+    "all_py_files": [
+      "src/transformers/testing_utils.py",
+      "tests/generation/test_utils.py",
+      "tests/models/qwen2_audio/test_modeling_qwen2_audio.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 93,
+    "sha": "6c61289f4406a3a8292da5d7273bd07419a19fd3",
+    "timestamp": 1796658340,
+    "subject": ":rotating_light: Granite docling v2 naming (#51383)",
+    "py_file_count": 9,
+    "src_py_count": 6,
+    "test_py_count": 3,
+    "seed_file": "src/transformers/models/granite_docling/modular_granite_docling.py",
+    "seed_diff_loc": 307,
+    "gt_peers": [
+      "src/transformers/models/granite_docling/configuration_granite_docling.py",
+      "src/transformers/models/granite_docling/image_processing_granite_docling.py",
+      "src/transformers/models/granite_docling/image_processing_pil_granite_docling.py",
+      "src/transformers/models/granite_docling/modeling_granite_docling.py",
+      "src/transformers/models/granite_docling/processing_granite_docling.py",
+      "tests/models/granite_docling/test_image_processing_granite_docling.py",
+      "tests/models/granite_docling/test_modeling_granite_docling.py",
+      "tests/models/granite_docling/test_processing_granite_docling.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/granite_docling/configuration_granite_docling.py",
+      "src/transformers/models/granite_docling/image_processing_granite_docling.py",
+      "src/transformers/models/granite_docling/image_processing_pil_granite_docling.py",
+      "src/transformers/models/granite_docling/modeling_granite_docling.py",
+      "src/transformers/models/granite_docling/modular_granite_docling.py",
+      "src/transformers/models/granite_docling/processing_granite_docling.py",
+      "tests/models/granite_docling/test_image_processing_granite_docling.py",
+      "tests/models/granite_docling/test_modeling_granite_docling.py",
+      "tests/models/granite_docling/test_processing_granite_docling.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 94,
+    "sha": "15d244ae6ae760b6f8c7b426c65a9e06eacd5cfe",
+    "timestamp": 1796658214,
+    "subject": "\ud83d\udea8 Raise when Flash Attention would silently drop a mask overlay (#51564)",
+    "py_file_count": 15,
+    "src_py_count": 12,
+    "test_py_count": 3,
+    "seed_file": "src/transformers/models/gemma3/modular_gemma3.py",
+    "seed_diff_loc": 45,
+    "gt_peers": [
+      "src/transformers/masking_utils.py",
+      "src/transformers/models/gemma3/configuration_gemma3.py",
+      "src/transformers/models/gemma3/modeling_gemma3.py",
+      "src/transformers/models/gemma3n/configuration_gemma3n.py",
+      "src/transformers/models/step3p7/configuration_step3p7.py",
+      "src/transformers/models/step3p7/modeling_step3p7.py",
+      "src/transformers/models/step3p7/modular_step3p7.py",
+      "src/transformers/models/t5gemma2/configuration_t5gemma2.py",
+      "src/transformers/models/t5gemma2/modeling_t5gemma2.py",
+      "src/transformers/models/unlimited_ocr/modeling_unlimited_ocr.py",
+      "src/transformers/models/unlimited_ocr/modular_unlimited_ocr.py",
+      "tests/models/gemma3/test_modeling_gemma3.py",
+      "tests/models/unlimited_ocr/test_modeling_unlimited_ocr.py",
+      "tests/utils/test_masking_utils.py"
+    ],
+    "all_py_files": [
+      "src/transformers/masking_utils.py",
+      "src/transformers/models/gemma3/configuration_gemma3.py",
+      "src/transformers/models/gemma3/modeling_gemma3.py",
+      "src/transformers/models/gemma3/modular_gemma3.py",
+      "src/transformers/models/gemma3n/configuration_gemma3n.py",
+      "src/transformers/models/step3p7/configuration_step3p7.py",
+      "src/transformers/models/step3p7/modeling_step3p7.py",
+      "src/transformers/models/step3p7/modular_step3p7.py",
+      "src/transformers/models/t5gemma2/configuration_t5gemma2.py",
+      "src/transformers/models/t5gemma2/modeling_t5gemma2.py",
+      "src/transformers/models/unlimited_ocr/modeling_unlimited_ocr.py",
+      "src/transformers/models/unlimited_ocr/modular_unlimited_ocr.py",
+      "tests/models/gemma3/test_modeling_gemma3.py",
+      "tests/models/unlimited_ocr/test_modeling_unlimited_ocr.py",
+      "tests/utils/test_masking_utils.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 96,
+    "sha": "ca4581c4421db872b9d94e3bcbde7a08def16718",
+    "timestamp": 1796656998,
+    "subject": "Restore MegaBlocks MoE kernel for MXFP4 GPT-OSS on CPU and XPU (#51614)",
+    "py_file_count": 4,
+    "src_py_count": 3,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/integrations/mxfp4.py",
+    "seed_diff_loc": 71,
+    "gt_peers": [
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/quantizers/quantizer_mxfp4.py",
+      "tests/quantization/mxfp4/test_mxfp4.py"
+    ],
+    "all_py_files": [
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/integrations/mxfp4.py",
+      "src/transformers/quantizers/quantizer_mxfp4.py",
+      "tests/quantization/mxfp4/test_mxfp4.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 98,
+    "sha": "1fe189c0a71497891ec86fcd2a3d16d6756e0cb4",
+    "timestamp": 1796656916,
+    "subject": "Shard the Qwen3-VL, Emu3, LFM2 and LFM3 decoders under tensor parallelism (#51680)",
+    "py_file_count": 8,
+    "src_py_count": 6,
+    "test_py_count": 2,
+    "seed_file": "src/transformers/models/lfm3/configuration_lfm3.py",
+    "seed_diff_loc": 14,
+    "gt_peers": [
+      "src/transformers/models/emu3/configuration_emu3.py",
+      "src/transformers/models/lfm2/configuration_lfm2.py",
+      "src/transformers/models/lfm3/modular_lfm3.py",
+      "src/transformers/models/qwen3_vl/configuration_qwen3_vl.py",
+      "src/transformers/models/qwen3_vl/modular_qwen3_vl.py",
+      "tests/models/emu3/test_modeling_emu3.py",
+      "tests/test_tensor_parallel_mixin.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/emu3/configuration_emu3.py",
+      "src/transformers/models/lfm2/configuration_lfm2.py",
+      "src/transformers/models/lfm3/configuration_lfm3.py",
+      "src/transformers/models/lfm3/modular_lfm3.py",
+      "src/transformers/models/qwen3_vl/configuration_qwen3_vl.py",
+      "src/transformers/models/qwen3_vl/modular_qwen3_vl.py",
+      "tests/models/emu3/test_modeling_emu3.py",
+      "tests/test_tensor_parallel_mixin.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 106,
+    "sha": "73c4584a8303526f352dac1c937c3b8f39d759d5",
+    "timestamp": 1796649654,
+    "subject": "\ud83d\udea8 Experts: \"auto\" implementation, the default, picks batched_mm or grouped_mm on every forward (#51523)",
+    "py_file_count": 8,
+    "src_py_count": 7,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/generation/utils.py",
+    "seed_diff_loc": 145,
+    "gt_peers": [
+      "src/transformers/integrations/finegrained_fp8.py",
+      "src/transformers/integrations/moe.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/models/higgs_audio_v2/generation_higgs_audio_v2.py",
+      "src/transformers/models/vibevoice/generation_vibevoice.py",
+      "src/transformers/utils/import_utils.py",
+      "tests/integrations/test_moe.py"
+    ],
+    "all_py_files": [
+      "src/transformers/generation/utils.py",
+      "src/transformers/integrations/finegrained_fp8.py",
+      "src/transformers/integrations/moe.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/models/higgs_audio_v2/generation_higgs_audio_v2.py",
+      "src/transformers/models/vibevoice/generation_vibevoice.py",
+      "src/transformers/utils/import_utils.py",
+      "tests/integrations/test_moe.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 108,
+    "sha": "e814abe910680a233bdf6be4892c45b4a2015185",
+    "timestamp": 1796641248,
+    "subject": "Fix CPU and disk offload of Qwen4-Exp and Qwen4 MoE (#51715)",
+    "py_file_count": 3,
+    "src_py_count": 3,
+    "test_py_count": 0,
+    "seed_file": "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+    "seed_diff_loc": 2,
+    "gt_peers": [
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "src/transformers/models/qwen4_moe/modeling_qwen4_moe.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+      "src/transformers/models/qwen4_moe/modeling_qwen4_moe.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 109,
+    "sha": "b6600ef5dabf98e6d111f61d195863d0133fc928",
+    "timestamp": 1796639856,
+    "subject": "Apply the asymmetric encoder sliding windows of MoonshineStreaming under Flash Attention (#51559)",
+    "py_file_count": 6,
+    "src_py_count": 5,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/modeling_flash_attention_utils.py",
+    "seed_diff_loc": 26,
+    "gt_peers": [
+      "src/transformers/integrations/flash_attention.py",
+      "src/transformers/models/granite_speech5/modular_granite_speech5.py",
+      "src/transformers/models/moonshine_streaming/modeling_moonshine_streaming.py",
+      "src/transformers/models/moonshine_streaming/modular_moonshine_streaming.py",
+      "tests/models/moonshine_streaming/test_modeling_moonshine_streaming.py"
+    ],
+    "all_py_files": [
+      "src/transformers/integrations/flash_attention.py",
+      "src/transformers/modeling_flash_attention_utils.py",
+      "src/transformers/models/granite_speech5/modular_granite_speech5.py",
+      "src/transformers/models/moonshine_streaming/modeling_moonshine_streaming.py",
+      "src/transformers/models/moonshine_streaming/modular_moonshine_streaming.py",
+      "tests/models/moonshine_streaming/test_modeling_moonshine_streaming.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 112,
+    "sha": "4f428dd6e41c4f76c9229084236006475246fbf7",
+    "timestamp": 1796618068,
+    "subject": "[CB] Separate varlen and decode batches (#51769)",
+    "py_file_count": 9,
+    "src_py_count": 8,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/generation/continuous_batching/model_runner.py",
+    "seed_diff_loc": 119,
+    "gt_peers": [
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/scheduler.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "all_py_files": [
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/model_runner.py",
+      "src/transformers/generation/continuous_batching/scheduler.py",
+      "tests/generation/test_continuous_batching.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 114,
+    "sha": "81ebcb6fe79ae221d8f138d08b60112e68d9ef9f",
+    "timestamp": 1796613498,
+    "subject": "[CB] Do not accept requests too big for the cache (#51483)",
+    "py_file_count": 5,
+    "src_py_count": 4,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/generation/continuous_batching/continuous_api.py",
+    "seed_diff_loc": 31,
+    "gt_peers": [
+      "src/transformers/cli/serving/utils.py",
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/model_runner.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "all_py_files": [
+      "src/transformers/cli/serving/utils.py",
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/model_runner.py",
+      "tests/generation/test_continuous_batching.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 115,
+    "sha": "28d74aaa4c8f155d356125b3a83d18bfa2eabef8",
+    "timestamp": 1796612553,
+    "subject": "[CB] Add the option for the pause to release memory (#51670)",
+    "py_file_count": 5,
+    "src_py_count": 4,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/generation/continuous_batching/cache.py",
+    "seed_diff_loc": 56,
+    "gt_peers": [
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "all_py_files": [
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 116,
+    "sha": "88595e6d40b57e518bc51ba1cc19949b7ae0b482",
+    "timestamp": 1796611970,
+    "subject": "Fix qwen4 MTP (#51805)",
+    "py_file_count": 3,
+    "src_py_count": 2,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/conversion_mapping.py",
+    "seed_diff_loc": 6,
+    "gt_peers": [
+      "src/transformers/configuration_utils.py",
+      "tests/models/qwen4_moe/test_modeling_qwen4_moe.py"
+    ],
+    "all_py_files": [
+      "src/transformers/configuration_utils.py",
+      "src/transformers/conversion_mapping.py",
+      "tests/models/qwen4_moe/test_modeling_qwen4_moe.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 118,
+    "sha": "95413c744cc57b7e1b9d885d4ccc903f57e3810c",
+    "timestamp": 1796606256,
+    "subject": "\ud83d\udea8 [CB] Measure forward passes to size the cache (#51031)",
+    "py_file_count": 11,
+    "src_py_count": 10,
+    "test_py_count": 1,
+    "seed_file": "src/transformers/generation/continuous_batching/cache.py",
+    "seed_diff_loc": 355,
+    "gt_peers": [
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/model_runner.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "all_py_files": [
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/model_runner.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ]
+  },
+  {
+    "git_idx_from_head": 128,
+    "sha": "5851118fecbd61de76032e0b50c5e8dd4ba4b16e",
+    "timestamp": 1796386552,
+    "subject": "Move WeatherNext 2 channel layout (#51728)",
+    "py_file_count": 3,
+    "src_py_count": 3,
+    "test_py_count": 0,
+    "seed_file": "src/transformers/models/weathernext2/utils_weathernext2.py",
+    "seed_diff_loc": 70,
+    "gt_peers": [
+      "src/transformers/models/weathernext2/configuration_weathernext2.py",
+      "src/transformers/models/weathernext2/feature_extraction_weathernext2.py"
+    ],
+    "all_py_files": [
+      "src/transformers/models/weathernext2/configuration_weathernext2.py",
+      "src/transformers/models/weathernext2/feature_extraction_weathernext2.py",
+      "src/transformers/models/weathernext2/utils_weathernext2.py"
+    ]
+  }
+]

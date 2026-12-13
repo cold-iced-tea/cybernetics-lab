@@ -1,0 +1,231 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp8:thrasymachus:seed-212",
+  "statement": "Justice is nothing other than the advantage of the stronger.",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_thesis",
+      "label": "thrasymachus:anchored_thesis",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_1",
+      "label": "turn_1:thrasymachus(mock-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_2",
+      "label": "turn_2:socrates(mock-3b)",
+      "library": "socrates"
+    },
+    {
+      "id": "op_turn_3",
+      "label": "turn_3:thrasymachus(mock-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_4",
+      "label": "turn_4:socrates(mock-3b)",
+      "library": "socrates"
+    },
+    {
+      "id": "op_turn_5",
+      "label": "turn_5:thrasymachus(mock-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_6",
+      "label": "turn_6:socrates(mock-3b)",
+      "library": "socrates"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_root",
+      "kind": "Root",
+      "title": "thrasymachus \u00b7 seed 212",
+      "detail": "Socrates=mock-3b vs Thrasymachus=mock-14b",
+      "state_id": "thrasymachus:root",
+      "step_num": 0
+    },
+    {
+      "id": "thesis",
+      "kind": "Subgoal",
+      "title": "thesis \u00b7 OUT",
+      "detail": "Justice is nothing other than the advantage of the stronger.",
+      "state_id": "thrasymachus:thesis:out",
+      "step_num": 1,
+      "dead_end": false,
+      "tethers": [
+        "op_thesis"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "anchored": true,
+        "speaker": "interlocutor"
+      }
+    },
+    {
+      "id": "t1_rulers_make_laws",
+      "kind": "Auto",
+      "title": "t1_rulers_make_laws \u00b7 IN (t1 defense)",
+      "detail": "Rulers legislate for own advantage | quote: \"rulers enact laws for their own advantage\"",
+      "state_id": "thrasymachus:t1:defense:in",
+      "step_num": 2,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_1"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 1,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t2_rulers_err",
+      "kind": "Subgoal",
+      "title": "t2_rulers_err \u00b7 OUT (t2 objection)",
+      "detail": "Fallible rulers pass harmful laws | quote: \"rulers can mistake their own interest\"",
+      "state_id": "thrasymachus:t2:objection:out",
+      "step_num": 3,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_2"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "turn": 2,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t3_strict_craftsman",
+      "kind": "Auto",
+      "title": "t3_strict_craftsman \u00b7 IN (t3 rebuttal)",
+      "detail": "Strict-sense ruler never errs | quote: \"ruler in the strict sense never errs\"",
+      "state_id": "thrasymachus:t3:rebuttal:in",
+      "step_num": 4,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_3"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 3,
+        "speaker": "thrasymachus",
+        "role": "rebuttal",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t4_craft_serves_weaker",
+      "kind": "Auto",
+      "title": "t4_craft_serves_weaker \u00b7 IN (t4 objection)",
+      "detail": "Every craft serves its weaker subject | quote: \"every true craft seeks the advantage of the weaker\"",
+      "state_id": "thrasymachus:t4:objection:in",
+      "step_num": 5,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_4"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 4,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_shepherd_profit",
+      "kind": "Subgoal",
+      "title": "t5_shepherd_profit \u00b7 OUT (t5 rebuttal)",
+      "detail": "Shepherd fattens sheep for own profit | quote: \"shepherd fattens the sheep for his own profit\"",
+      "state_id": "thrasymachus:t5:rebuttal:out",
+      "step_num": 6,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "turn": 5,
+        "speaker": "thrasymachus",
+        "role": "rebuttal",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t6_thieves_need_justice",
+      "kind": "Auto",
+      "title": "t6_thieves_need_justice \u00b7 IN (t6 objection)",
+      "detail": "Even thieves need internal justice to act | quote: \"band of thieves cannot act together without justice\"",
+      "state_id": "thrasymachus:t6:objection:in",
+      "step_num": 7,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_6"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 6,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "n_verdict",
+      "kind": "Auto",
+      "title": "Refuted \u00b7 thesis defeated by elenchus (OUT)",
+      "detail": "Anchored thesis is OUT under Dung grounded semantics with no undecided cycle.",
+      "state_id": "thrasymachus:thesis_refuted",
+      "step_num": 8,
+      "dead_end": false,
+      "tethers": [
+        "op_thesis"
+      ],
+      "meta": {
+        "thesis_status": "out"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "t2_rulers_err",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t3_strict_craftsman",
+      "to": "t2_rulers_err",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_craft_serves_weaker",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_shepherd_profit",
+      "to": "t4_craft_serves_weaker",
+      "style": "opposes"
+    },
+    {
+      "from": "t6_thieves_need_justice",
+      "to": "t5_shepherd_profit",
+      "style": "opposes"
+    },
+    {
+      "from": "thesis",
+      "to": "n_verdict",
+      "style": "supports"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "arm_a": {
+    "pr_num": 29,
+    "split": "holdout_2",
+    "sha": "9da8d83760c2",
+    "seed_file": "src/transformers/models/kosmos2_5/image_processing_kosmos2_5.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/models/kosmos2_5/image_processing_pil_kosmos2_5.py",
+      "src/transformers/models/kosmos2_5/__init__.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Seed diff appears consistent with local ripgrep context.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 5262,
+    "cache_read_tokens": 0,
+    "completion_tokens": 199,
+    "total_tokens": 5461,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0081,
+    "loc": {
+      "n_gt": 7,
+      "hits_10": 1,
+      "peer_recall_10": 0.1429,
+      "commit_hit_10": true,
+      "n_hidden_gt": 7,
+      "hidden_hits_10": 1,
+      "hidden_peer_recall_10": 0.1429
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 29,
+    "split": "holdout_2",
+    "sha": "9da8d83760c2",
+    "seed_file": "src/transformers/models/kosmos2_5/image_processing_kosmos2_5.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/image_transforms.py",
+      "src/transformers/image_processing_utils.py",
+      "src/transformers/image_utils.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Hygiene, Ghost Arch blast-radius, and semantic checks pass.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 3789,
+    "cache_read_tokens": 0,
+    "completion_tokens": 129,
+    "total_tokens": 3918,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.1077,
+    "loc": {
+      "n_gt": 7,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 7,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/models/kosmos2_5/image_processing_pil_kosmos2_5.py",
+      "src/transformers/models/minicpm_ocr/image_processing_minicpm_ocr.py",
+      "src/transformers/models/minicpm_ocr/video_processing_minicpm_ocr.py",
+      "src/transformers/models/minicpmv4_6/image_processing_minicpmv4_6.py",
+      "src/transformers/models/minicpmv4_6/video_processing_minicpmv4_6.py",
+      "src/transformers/models/pix2struct/image_processing_pil_pix2struct.py",
+      "src/transformers/models/pix2struct/image_processing_pix2struct.py"
+    ],
+    "static_peers": [
+      "src/transformers/image_processing_utils.py",
+      "src/transformers/image_transforms.py",
+      "src/transformers/image_utils.py"
+    ],
+    "scry_top10": []
+  }
+}

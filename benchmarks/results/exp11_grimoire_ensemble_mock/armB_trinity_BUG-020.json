@@ -1,0 +1,141 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp11-full_trinity-BUG-020",
+  "statement": "BUG-020: parse_lean_source assigns qed_id + 1 as step_num on terminal Qed/Hole, sorting it before earlier tactics/Root",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_cargo",
+      "label": "cargo::grimoire_repro_bug020",
+      "library": "Cargo::Test"
+    },
+    {
+      "id": "op_target",
+      "label": "scry-core/src/lean.rs:parse_lean_source",
+      "library": "Leyline::TrueName"
+    },
+    {
+      "id": "op_ward",
+      "label": "Summonr::WriteWard",
+      "library": "Summonr::Authority"
+    },
+    {
+      "id": "op_breaker",
+      "label": "Scry::HardCircuitBreaker",
+      "library": "Scry::Breaker"
+    },
+    {
+      "id": "op_dung",
+      "label": "data.arg_grounded",
+      "library": "Summonr::GlamourGate"
+    },
+    {
+      "id": "op_sigil_2",
+      "label": "scry-core/src/lean.rs:parse_lean_source [sig=b0d13d52]",
+      "library": "Leyline::Marain"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "BUG-020 (full_trinity)",
+      "detail": "Model: mock | Repo: scry@cbebb31b | parse_lean_source assigns qed_id + 1 as step_num on terminal Qed/Hole, sorting it before earlier tactics/Root",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t1",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1: leyline_find",
+      "detail": "sym= query=parse_lean_source\n@ok task=grimoire-BUG-020 updated=0 inv=[] quarantined=0 loop=ok(1)\nscry-core/src/lean.rs:parse_lean_source [function L57-251] sig=b0d13d52 body=724f4fde :: /// Parse a real Lean 4 source file (`.lean`) into a 3D/4D `ProofStrand`. pub fn parse_lean_source(source_label: &str, src: &str) -> ProofStran",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t2",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2: leyline_read",
+      "detail": "sym=scry-core/src/lean.rs:parse_lean_source query=\n@ok task=grimoire-BUG-020 updated=0 inv=[] quarantined=0 loop=ok(1)\n@sym scry-core/src/lean.rs:parse_lean_source [function L57-251] sig=b0d13d52 body=724f4fde doc=7db53992\n@imports\nuse crate::scene::{Link, LinkStyle, Node, NodeKind, Outpost, ProofStrand, Tether};\nuse serde_json::Value;\nuse std::coll",
+      "tethers": [
+        "op_sigil_2",
+        "op_target"
+      ]
+    },
+    {
+      "id": "t3",
+      "step_num": 4,
+      "kind": "Leap",
+      "title": "T3: apply_patch",
+      "detail": "sym=scry-core/src/lean.rs:parse_lean_source query=\nApplied patch to scry-core/src/lean.rs and refreshed Leyline index/sigil. Call verify_and_argue now.",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t4",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4: verify_and_argue",
+      "detail": "GLAMOUR GATE PERMITTED (data.arg_grounded: H_fix=IN). CARGO TEST PASSED!\nrunning 1 test\ntest lean::grimoire_repro_bug020_mod::grimoire_repro_bug020 ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s\n\n\n   Compiling scry-core v0.1.0 (<HOME>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_full_trinity_BUG-020/scry-core)\n    Finished `test` profile [unoptimiz",
+      "tethers": [
+        "op_cargo",
+        "op_dung"
+      ],
+      "meta": {
+        "dung_grounded": {
+          "H_fix": "IN",
+          "E_cargo": "IN",
+          "E_ward": "IN",
+          "E_sigil": "IN"
+        },
+        "cargo_passed": true,
+        "sigil_ok": true,
+        "ward_ok": true
+      }
+    },
+    {
+      "id": "qed",
+      "step_num": 6,
+      "kind": "Qed",
+      "title": "QED: Verified Cargo Fix",
+      "detail": "Independently verified `cargo test -p scry-core --lib grimoire_repro_bug020` PASS.",
+      "tethers": [
+        "op_cargo",
+        "op_dung"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "t1",
+      "style": "supports"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t3",
+      "style": "supports"
+    },
+    {
+      "from": "t3",
+      "to": "t4",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

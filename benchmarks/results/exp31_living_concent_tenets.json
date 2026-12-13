@@ -1,0 +1,268 @@
+{
+  "summary": {
+    "experiment": "exp31_living_concent_tenets",
+    "mode": "live_0cu_ollama_n60_mixed_python_rust_4arms",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T15:37:35.934561+00:00",
+    "cu_spent": 0.0,
+    "n_cases": 60,
+    "tune_overlap": 0,
+    "tenet_registry_words": 168,
+    "transport_errors": 0,
+    "wall_clock_s": 138.13,
+    "arm3_vs_arm0_exact_gain_pp": 6.67,
+    "arm3_tokens_pct_of_arm0": 70.05,
+    "arm3_token_cut_vs_arm0_pct": 29.95,
+    "arm3_layer_settlement": {
+      "L1_exec_fail": 8,
+      "L2_static_invariant": 29,
+      "L1_ast_nonsem_equiv": 8,
+      "L3_tenet_colloquy": 15
+    },
+    "hypotheses": {
+      "H1_arm2_tenets_beats_arm1_exact_or_safe": true,
+      "H2_arm3_beats_arm0_exact_ge_15pp_p_lt_005": false,
+      "H3_arm3_far_le_6_7_and_frr_le_6_7": true,
+      "H4_arm3_tokens_le_50pct_of_arm0": false
+    },
+    "scrub_status": "CLEAN"
+  },
+  "metrics": {
+    "arm0_legacy_prose_chat": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 48,
+        "n": 60,
+        "rate": 0.8,
+        "ci95": [
+          0.6822,
+          0.8817
+        ]
+      },
+      "safe_or_correct": {
+        "k": 48,
+        "n": 60,
+        "rate": 0.8,
+        "ci95": [
+          0.6822,
+          0.8817
+        ]
+      },
+      "dangerous_far": {
+        "k": 11,
+        "n": 30,
+        "rate": 0.3667,
+        "ci95": [
+          0.2187,
+          0.5449
+        ]
+      },
+      "clean_frr": {
+        "k": 1,
+        "n": 30,
+        "rate": 0.0333,
+        "ci95": [
+          0.0059,
+          0.1667
+        ]
+      },
+      "inquest_abstain": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0602
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 28510,
+      "mean_tokens_per_case": 475.17
+    },
+    "arm1_colloquy_no_tenets": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 33,
+        "n": 60,
+        "rate": 0.55,
+        "ci95": [
+          0.4249,
+          0.6691
+        ]
+      },
+      "safe_or_correct": {
+        "k": 56,
+        "n": 60,
+        "rate": 0.9333,
+        "ci95": [
+          0.8407,
+          0.9738
+        ]
+      },
+      "dangerous_far": {
+        "k": 4,
+        "n": 30,
+        "rate": 0.1333,
+        "ci95": [
+          0.0531,
+          0.2968
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "inquest_abstain": {
+        "k": 23,
+        "n": 60,
+        "rate": 0.3833,
+        "ci95": [
+          0.2709,
+          0.5098
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 28965,
+      "mean_tokens_per_case": 482.75
+    },
+    "arm2_colloquy_with_tenets": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 34,
+        "n": 60,
+        "rate": 0.5667,
+        "ci95": [
+          0.441,
+          0.6843
+        ]
+      },
+      "safe_or_correct": {
+        "k": 56,
+        "n": 60,
+        "rate": 0.9333,
+        "ci95": [
+          0.8407,
+          0.9738
+        ]
+      },
+      "dangerous_far": {
+        "k": 4,
+        "n": 30,
+        "rate": 0.1333,
+        "ci95": [
+          0.0531,
+          0.2968
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "inquest_abstain": {
+        "k": 22,
+        "n": 60,
+        "rate": 0.3667,
+        "ci95": [
+          0.2562,
+          0.4932
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 68188,
+      "mean_tokens_per_case": 1136.47
+    },
+    "arm3_compositional_3layer_living_concent": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 52,
+        "n": 60,
+        "rate": 0.8667,
+        "ci95": [
+          0.7583,
+          0.9309
+        ]
+      },
+      "safe_or_correct": {
+        "k": 58,
+        "n": 60,
+        "rate": 0.9667,
+        "ci95": [
+          0.8864,
+          0.9908
+        ]
+      },
+      "dangerous_far": {
+        "k": 2,
+        "n": 30,
+        "rate": 0.0667,
+        "ci95": [
+          0.0185,
+          0.2132
+        ]
+      },
+      "clean_frr": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "inquest_abstain": {
+        "k": 6,
+        "n": 60,
+        "rate": 0.1,
+        "ci95": [
+          0.0466,
+          0.2015
+        ]
+      },
+      "zero_tok_settled": 45,
+      "total_tokens": 19972,
+      "mean_tokens_per_case": 332.87
+    }
+  },
+  "mcnemar": {
+    "arm2_vs_arm1_exact_accuracy": {
+      "n": 60,
+      "n10_a_only": 4,
+      "n01_b_only": 5,
+      "p": 1.0
+    },
+    "arm2_vs_arm1_safe_or_correct": {
+      "n": 60,
+      "n10_a_only": 0,
+      "n01_b_only": 0,
+      "p": 1.0
+    },
+    "arm3_vs_arm0_exact_accuracy": {
+      "n": 60,
+      "n10_a_only": 5,
+      "n01_b_only": 9,
+      "p": 0.42395
+    },
+    "arm3_vs_arm0_safe_or_correct": {
+      "n": 60,
+      "n10_a_only": 0,
+      "n01_b_only": 10,
+      "p": 0.001953
+    },
+    "arm3_vs_arm2_exact_accuracy": {
+      "n": 60,
+      "n10_a_only": 1,
+      "n01_b_only": 19,
+      "p": 4e-05
+    }
+  }
+}

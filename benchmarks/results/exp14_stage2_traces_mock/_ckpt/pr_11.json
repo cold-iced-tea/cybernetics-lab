@@ -1,0 +1,113 @@
+{
+  "arm_a": {
+    "pr_num": 11,
+    "split": "holdout_1",
+    "sha": "ca4581c4421d",
+    "seed_file": "src/transformers/integrations/mxfp4.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/utils/quantization_config.py",
+      "src/transformers/quantizers/quantizer_mxfp4.py",
+      "src/transformers/quantizers/quantizer_fp_quant.py",
+      "src/transformers/quantizers/auto.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Seed diff appears consistent with local ripgrep context.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 7136,
+    "cache_read_tokens": 0,
+    "completion_tokens": 205,
+    "total_tokens": 7341,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0087,
+    "loc": {
+      "n_gt": 3,
+      "hits_10": 1,
+      "peer_recall_10": 0.3333,
+      "commit_hit_10": true,
+      "n_hidden_gt": 1,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 11,
+    "split": "holdout_1",
+    "sha": "ca4581c4421d",
+    "seed_file": "src/transformers/integrations/mxfp4.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/quantizers/quantizers_utils.py",
+      "src/transformers/quantizers/quantizer_mxfp4.py",
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/core_model_loading.py",
+      "src/transformers/integrations/hub_kernels.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Hygiene, Ghost Arch blast-radius, and semantic checks pass.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 3985,
+    "cache_read_tokens": 0,
+    "completion_tokens": 118,
+    "total_tokens": 4103,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.0976,
+    "loc": {
+      "n_gt": 3,
+      "hits_10": 2,
+      "peer_recall_10": 0.6667,
+      "commit_hit_10": true,
+      "n_hidden_gt": 1,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/quantizers/quantizer_mxfp4.py",
+      "tests/quantization/mxfp4/test_mxfp4.py"
+    ],
+    "static_peers": [
+      "src/transformers/core_model_loading.py",
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/quantizers/quantizer_mxfp4.py",
+      "src/transformers/quantizers/quantizers_utils.py",
+      "src/transformers/utils/import_utils.py"
+    ],
+    "scry_top10": []
+  }
+}

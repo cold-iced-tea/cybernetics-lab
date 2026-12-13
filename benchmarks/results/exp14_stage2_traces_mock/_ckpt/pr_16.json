@@ -1,0 +1,102 @@
+{
+  "arm_a": {
+    "pr_num": 16,
+    "split": "holdout_1",
+    "sha": "5c741e555856",
+    "seed_file": "src/transformers/models/ergo/configuration_ergo.py",
+    "label": "REJECT",
+    "category": "missing_hidden_peer",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/models/ergo/modeling_ergo.py",
+      "src/transformers/models/ergo/__init__.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Seed diff appears consistent with local ripgrep context.",
+    "correct": false,
+    "false_accept": true,
+    "false_reject": false,
+    "prompt_tokens": 3967,
+    "cache_read_tokens": 0,
+    "completion_tokens": 187,
+    "total_tokens": 4154,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0075,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 16,
+    "split": "holdout_1",
+    "sha": "5c741e555856",
+    "seed_file": "src/transformers/models/ergo/configuration_ergo.py",
+    "label": "REJECT",
+    "category": "missing_hidden_peer",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/utils/auto_docstring.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Hygiene, Ghost Arch blast-radius, and semantic checks pass.",
+    "correct": false,
+    "false_accept": true,
+    "false_reject": false,
+    "prompt_tokens": 2418,
+    "cache_read_tokens": 0,
+    "completion_tokens": 125,
+    "total_tokens": 2543,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.0951,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/models/ergo/modular_ergo.py",
+      "tests/models/ergo/test_modeling_ergo.py"
+    ],
+    "static_peers": [
+      "src/transformers/utils/auto_docstring.py"
+    ],
+    "scry_top10": []
+  }
+}

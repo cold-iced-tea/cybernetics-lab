@@ -1,0 +1,113 @@
+{
+  "arm_a": {
+    "pr_num": 17,
+    "split": "holdout_1",
+    "sha": "4001bfd0a7a2",
+    "seed_file": "src/transformers/testing_utils.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "tests/test_tensor_parallel_mixin.py",
+      "tests/utils/test_masking_utils.py",
+      "tests/utils/test_video_utils.py",
+      "tests/utils/test_versions_utils.py",
+      "tests/utils/test_tokenization_utils.py",
+      "tests/utils/test_testing_utils.py",
+      "tests/utils/test_skip_decorators.py",
+      "tests/utils/test_processing_utils.py",
+      "tests/utils/test_offline.py",
+      "src/transformers/__init__.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Seed diff appears consistent with local ripgrep context.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 5291,
+    "cache_read_tokens": 0,
+    "completion_tokens": 250,
+    "total_tokens": 5541,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0084,
+    "loc": {
+      "n_gt": 3,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 3,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 17,
+    "split": "holdout_1",
+    "sha": "4001bfd0a7a2",
+    "seed_file": "src/transformers/testing_utils.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Hygiene, Ghost Arch blast-radius, and semantic checks pass.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 2610,
+    "cache_read_tokens": 0,
+    "completion_tokens": 122,
+    "total_tokens": 2732,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.0968,
+    "loc": {
+      "n_gt": 3,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 3,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "tests/pipeline_parallel/test_pipeline_parallel.py",
+      "tests/tensor_parallel/test_tensor_parallel.py",
+      "tests/test_fsdp_mixin.py"
+    ],
+    "static_peers": [
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": []
+  }
+}

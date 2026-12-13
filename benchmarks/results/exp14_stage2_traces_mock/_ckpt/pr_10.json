@@ -1,0 +1,110 @@
+{
+  "arm_a": {
+    "pr_num": 10,
+    "split": "tune",
+    "sha": "1fe189c0a714",
+    "seed_file": "src/transformers/models/lfm3/configuration_lfm3.py",
+    "label": "REJECT",
+    "category": "semantic_logic_inversion",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/models/liquid_codec/modular_liquid_codec.py",
+      "src/transformers/models/lfm3_vl/modeling_lfm3_vl.py",
+      "src/transformers/models/lfm3_vl/__init__.py",
+      "src/transformers/models/lfm3/modeling_lfm3.py",
+      "src/transformers/models/lfm3/__init__.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Detected inverted guard in candidate diff.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 5084,
+    "cache_read_tokens": 0,
+    "completion_tokens": 225,
+    "total_tokens": 5309,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0088,
+    "loc": {
+      "n_gt": 7,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 7,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 10,
+    "split": "tune",
+    "sha": "1fe189c0a714",
+    "seed_file": "src/transformers/models/lfm3/configuration_lfm3.py",
+    "label": "REJECT",
+    "category": "semantic_logic_inversion",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/utils/auto_docstring.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Detected semantic logic inversion in candidate PR diff.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 3490,
+    "cache_read_tokens": 0,
+    "completion_tokens": 124,
+    "total_tokens": 3614,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.0953,
+    "loc": {
+      "n_gt": 7,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 7,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/models/emu3/configuration_emu3.py",
+      "src/transformers/models/lfm2/configuration_lfm2.py",
+      "src/transformers/models/lfm3/modular_lfm3.py",
+      "src/transformers/models/qwen3_vl/configuration_qwen3_vl.py",
+      "src/transformers/models/qwen3_vl/modular_qwen3_vl.py",
+      "tests/models/emu3/test_modeling_emu3.py",
+      "tests/test_tensor_parallel_mixin.py"
+    ],
+    "static_peers": [
+      "src/transformers/utils/auto_docstring.py"
+    ],
+    "scry_top10": []
+  }
+}

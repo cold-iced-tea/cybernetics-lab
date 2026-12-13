@@ -1,0 +1,174 @@
+{
+  "arm_a": {
+    "pr_num": 18,
+    "split": "holdout_1",
+    "sha": "9623b2cc25c9",
+    "seed_file": "src/transformers/models/mamba2/modeling_mamba2.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/models/bamba/modular_bamba.py",
+      "src/transformers/models/zamba2/modular_zamba2.py",
+      "src/transformers/models/zamba/modular_zamba.py",
+      "src/transformers/models/falcon_h1/modular_falcon_h1.py",
+      "src/transformers/models/mamba2/__init__.py",
+      "src/transformers/models/minimax/modular_minimax.py",
+      "tests/models/mamba2/test_modeling_mamba2.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Detected structural hygiene defect in candidate diff.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 5906,
+    "cache_read_tokens": 0,
+    "completion_tokens": 252,
+    "total_tokens": 6158,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0088,
+    "loc": {
+      "n_gt": 14,
+      "hits_10": 4,
+      "peer_recall_10": 0.2857,
+      "commit_hit_10": true,
+      "n_hidden_gt": 14,
+      "hidden_hits_10": 4,
+      "hidden_peer_recall_10": 0.2857
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 18,
+    "split": "holdout_1",
+    "sha": "9623b2cc25c9",
+    "seed_file": "src/transformers/models/mamba2/modeling_mamba2.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/models/bamba/modeling_bamba.py",
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/models/jamba/modeling_jamba.py",
+      "src/transformers/integrations/accelerate.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "K3 deterministic ward: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\") (summonr petition=p-81cd8d5ff4f1a6fd49b017a4c427d25a)",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 0,
+    "cache_read_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "turns": 0,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-81cd8d5ff4f1a6fd49b017a4c427d25a",
+    "k3_settled": true,
+    "k3_status": "REJECT",
+    "k3_reason": "hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\")",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.1167,
+    "loc": {
+      "n_gt": 14,
+      "hits_10": 4,
+      "peer_recall_10": 0.2857,
+      "commit_hit_10": true,
+      "n_hidden_gt": 14,
+      "hidden_hits_10": 4,
+      "hidden_peer_recall_10": 0.2857
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/models/bamba/modeling_bamba.py",
+      "src/transformers/models/bamba/modular_bamba.py",
+      "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+      "src/transformers/models/falcon_h1/modular_falcon_h1.py",
+      "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/models/granitemoehybrid/modular_granitemoehybrid.py",
+      "src/transformers/models/mamba/modeling_mamba.py",
+      "src/transformers/models/mamba2/modular_mamba2.py",
+      "src/transformers/models/nemotron_h/modeling_nemotron_h.py",
+      "src/transformers/models/nemotron_h/modular_nemotron_h.py",
+      "src/transformers/models/zamba2/modeling_zamba2.py",
+      "src/transformers/models/zamba2/modular_zamba2.py",
+      "tests/models/mamba2/test_modeling_mamba2.py"
+    ],
+    "static_peers": [
+      "src/transformers/integrations/accelerate.py",
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/masking_utils.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/utils/deprecation.py"
+    ],
+    "scry_top10": [
+      [
+        "src/transformers/models/bamba/modeling_bamba.py",
+        4
+      ],
+      [
+        "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+        4
+      ],
+      [
+        "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+        4
+      ],
+      [
+        "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+        4
+      ],
+      [
+        "src/transformers/models/jamba/modeling_jamba.py",
+        4
+      ],
+      [
+        "src/transformers/models/mamba/modeling_mamba.py",
+        4
+      ],
+      [
+        "src/transformers/models/nemotron_h/modeling_nemotron_h.py",
+        4
+      ],
+      [
+        "src/transformers/models/zamba2/modeling_zamba2.py",
+        4
+      ],
+      [
+        "src/transformers/cache_utils.py",
+        3
+      ],
+      [
+        "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+        3
+      ]
+    ]
+  }
+}

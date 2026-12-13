@@ -1,0 +1,357 @@
+{
+  "experiment": "whet_harvest_r36",
+  "recorded_at": "2026-12-13T19:30:02.508868+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 190.85,
+  "total_new_mutants": 100,
+  "total_surviving_lapses": 58,
+  "verified_foil_mutants_bad_schema": 0,
+  "verified_foil_mutants_dup_ids": 0,
+  "repo_stats": [
+    {
+      "repo": "scry",
+      "package": "scry-core",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 23,
+      "killed": 3,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-scry-6e07cb76",
+          "component": "scry-core/src/taint.rs",
+          "trigger_input": "L164: `if p_key > ex_key || (p_key == ex_key && p.rule < existing.rule) {` -> `if p_key > ex_key || (p_key == ex_key || p.rule < existing.rule) {`"
+        },
+        {
+          "bug_id": "foil-scry-537cee5d",
+          "component": "scry-core/src/siege.rs",
+          "trigger_input": "L283: `let is_last = turn + 1 == turns;` -> `let is_last = turn + 0 == turns;`"
+        },
+        {
+          "bug_id": "foil-scry-fa07e0ea",
+          "component": "scry-core/src/raft.rs",
+          "trigger_input": "L396: `let c1_op = quorum_candidates[(rot + 1) % 3];` -> `let c1_op = quorum_candidates[(rot + 0) % 3];`"
+        },
+        {
+          "bug_id": "foil-scry-40052af8",
+          "component": "scry-core/src/flight_recorder.rs",
+          "trigger_input": "L128: `if accs.get(&candidate).is_some_and(|a| a.count == 1) {` -> `if accs.get(&candidate).is_some_and(|a| a.count != 1) {`"
+        },
+        {
+          "bug_id": "foil-scry-e3d7ca8d",
+          "component": "scry-core/src/poison_pill.rs",
+          "trigger_input": "L139: `if id < self.node_names.len() && !matches.contains(&id) {` -> `if id < self.node_names.len() || !matches.contains(&id) {`"
+        },
+        {
+          "bug_id": "foil-scry-22e6ed9b",
+          "component": "scry-core/src/persistence.rs",
+          "trigger_input": "L96: `while i < a.len() && j < b.len() {` -> `while i <= a.len() && j < b.len() {`"
+        },
+        {
+          "bug_id": "foil-scry-96bc252d",
+          "component": "scry-core/src/boundary.rs",
+          "trigger_input": "L90: `((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0))` -> `((d1 > 0.0 || d2 < 0.0) || (d1 < 0.0 && d2 > 0.0))`"
+        },
+        {
+          "bug_id": "foil-scry-b9ac3bef",
+          "component": "scry-core/src/cloister.rs",
+          "trigger_input": "L460: `if norm_path == norm_pat {` -> `if norm_path != norm_pat {`"
+        },
+        {
+          "bug_id": "foil-scry-12637276",
+          "component": "scry-core/src/lapse.rs",
+          "trigger_input": "L490: `|| width <= 0.0` -> `|| width < 0.0`"
+        },
+        {
+          "bug_id": "foil-scry-5dfefd5d",
+          "component": "scry-core/src/petition.rs",
+          "trigger_input": "L403: `hex_part.len() >= 16 && hex_part.bytes().all(|b| b.is_ascii_hexdigit())` -> `hex_part.len() > 16 && hex_part.bytes().all(|b| b.is_ascii_hexdigit())`"
+        },
+        {
+          "bug_id": "foil-scry-868c8b10",
+          "component": "scry-core/src/voronoi.rs",
+          "trigger_input": "L50: `x = s - 1 - x;` -> `x = s - 0 - x;`"
+        },
+        {
+          "bug_id": "foil-scry-b31b18cf",
+          "component": "scry-core/src/taint.rs",
+          "trigger_input": "L217: `i as f32 / (hop_count - 1) as f32` -> `i as f32 / (hop_count - 0) as f32`"
+        },
+        {
+          "bug_id": "foil-scry-d11803ef",
+          "component": "scry-core/src/siege.rs",
+          "trigger_input": "L318: `if turns >= 2 {` -> `if turns > 2 {`"
+        },
+        {
+          "bug_id": "foil-scry-084833cd",
+          "component": "scry-core/src/raft.rs",
+          "trigger_input": "L426: `if first != last {` -> `if first == last {`"
+        },
+        {
+          "bug_id": "foil-scry-58ac40c2",
+          "component": "scry-core/src/federated.rs",
+          "trigger_input": "L180: `if locks.len() > MAX_FEDERATED_LOCKS {` -> `if locks.len() >= MAX_FEDERATED_LOCKS {`"
+        },
+        {
+          "bug_id": "foil-scry-ec0f7dd6",
+          "component": "scry-core/src/flight_recorder.rs",
+          "trigger_input": "L145: `ov.cur_streak + 1` -> `ov.cur_streak + 0`"
+        },
+        {
+          "bug_id": "foil-scry-a8e01ea5",
+          "component": "scry-core/src/poison_pill.rs",
+          "trigger_input": "L145: `if name.rsplit('/').next() == Some(query) && !matches.contains(&id) {` -> `if name.rsplit('/').next() != Some(query) && !matches.contains(&id) {`"
+        },
+        {
+          "bug_id": "foil-scry-de05d000",
+          "component": "scry-core/src/persistence.rs",
+          "trigger_input": "L108: `if union <= 0.0 {` -> `if union < 0.0 {`"
+        },
+        {
+          "bug_id": "foil-scry-9e32679c",
+          "component": "scry-core/src/boundary.rs",
+          "trigger_input": "L91: `&& ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))` -> `&& ((d3 > 0.0 && d4 <= 0.0) || (d3 < 0.0 && d4 > 0.0))`"
+        },
+        {
+          "bug_id": "foil-scry-bb13d2fc",
+          "component": "scry-core/src/actuarial.rs",
+          "trigger_input": "L246: `let overconfident = inferred_overconfident || explicit_overconfident;` -> `let overconfident = inferred_overconfident && explicit_overconfident;`"
+        },
+        {
+          "bug_id": "foil-scry-60a8d857",
+          "component": "scry-core/src/cloister.rs",
+          "trigger_input": "L477: `let mut dp = vec![vec![false; n + 1]; m + 1];` -> `let mut dp = vec![vec![false; n + 0]; m + 1];`"
+        },
+        {
+          "bug_id": "foil-scry-fd252e16",
+          "component": "scry-core/src/lapse.rs",
+          "trigger_input": "L491: `|| height <= 0.0` -> `|| height < 0.0`"
+        },
+        {
+          "bug_id": "foil-scry-ebd1842a",
+          "component": "scry-core/src/petition.rs",
+          "trigger_input": "L417: `.all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '/' | ':' | '@' | '~' | '^'))` -> `.all(|c| c.is_ascii_alphanumeric() && matches!(c, '_' | '-' | '.' | '/' | ':' | '@' | '~' | '^'))`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-proto",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 13,
+      "killed": 13,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-ee6fb439",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L295: `if a > b {` -> `if a >= b {`"
+        },
+        {
+          "bug_id": "foil-summonr-ef710fc3",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L306: `let allow_null = na && nb;` -> `let allow_null = na || nb;`"
+        },
+        {
+          "bug_id": "foil-summonr-94d41d5f",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L329: `if depth > MAX_REF_DEPTH {` -> `if depth >= MAX_REF_DEPTH {`"
+        },
+        {
+          "bug_id": "foil-summonr-3e0fff7b",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L333: `let sib_closed = sibling.get(\"additionalProperties\") == Some(&Value::Bool(false));` -> `let sib_closed = sibling.get(\"additionalProperties\") != Some(&Value::Bool(false));`"
+        },
+        {
+          "bug_id": "foil-summonr-bd35a240",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L392: `if cmp_json_number(&val, existing) == Some(std::cmp::Ordering::Greater) {` -> `if cmp_json_number(&val, existing) != Some(std::cmp::Ordering::Greater) {`"
+        },
+        {
+          "bug_id": "foil-summonr-c5cf5a33",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L401: `if cmp_json_number(&val, existing) == Some(std::cmp::Ordering::Less) {` -> `if cmp_json_number(&val, existing) != Some(std::cmp::Ordering::Less) {`"
+        },
+        {
+          "bug_id": "foil-summonr-d4cab0c3",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L445: `merge_schema_constraints(existing_prop, sib_obj, depth + 1)?;` -> `merge_schema_constraints(existing_prop, sib_obj, depth + 0)?;`"
+        },
+        {
+          "bug_id": "foil-summonr-50096e82",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L454: `} else if base_closed && !sib_props.is_empty() {` -> `} else if base_closed || !sib_props.is_empty() {`"
+        },
+        {
+          "bug_id": "foil-summonr-78e27d69",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L469: `merge_schema_constraints(existing_items, sib_obj, depth + 1)?;` -> `merge_schema_constraints(existing_items, sib_obj, depth + 0)?;`"
+        },
+        {
+          "bug_id": "foil-summonr-7267d30e",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L480: `if cmp_json_number(a, b) == Some(std::cmp::Ordering::Greater) {` -> `if cmp_json_number(a, b) != Some(std::cmp::Ordering::Greater) {`"
+        },
+        {
+          "bug_id": "foil-summonr-a07c7444",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L489: `if a > b {` -> `if a >= b {`"
+        },
+        {
+          "bug_id": "foil-summonr-24136e77",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L513: `if depth > MAX_REF_DEPTH {` -> `if depth >= MAX_REF_DEPTH {`"
+        },
+        {
+          "bug_id": "foil-summonr-e62c51d4",
+          "component": "crates/summonr-proto/src/schema.rs",
+          "trigger_input": "L517: `if *nodes > MAX_SCHEMA_NODES {` -> `if *nodes >= MAX_SCHEMA_NODES {`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-backend",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 12,
+      "killed": 14,
+      "compile_err_skipped": 2,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-e025a62a",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L11: `if name.is_empty() || name.len() > 64 {` -> `if name.is_empty() && name.len() > 64 {`"
+        },
+        {
+          "bug_id": "foil-summonr-cba07ccf",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L816: `.filter(|(k, _)| *k == \"context_length\" || k.ends_with(\".context_length\"))` -> `.filter(|(k, _)| *k != \"context_length\" || k.ends_with(\".context_length\"))`"
+        },
+        {
+          "bug_id": "foil-summonr-05eb379e",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L817: `.filter_map(|(_, v)| v.as_u64().filter(|&n| n > 0))` -> `.filter_map(|(_, v)| v.as_u64().filter(|&n| n >= 0))`"
+        },
+        {
+          "bug_id": "foil-summonr-f2f50ee1",
+          "component": "crates/summonr-backend/src/cassette.rs",
+          "trigger_input": "L240: `&& (status.is_some() || error.is_some())` -> `&& (status.is_some() && error.is_some())`"
+        },
+        {
+          "bug_id": "foil-summonr-6067a098",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L826: `if parts.next() == Some(\"num_ctx\") {` -> `if parts.next() != Some(\"num_ctx\") {`"
+        },
+        {
+          "bug_id": "foil-summonr-5ceb8c03",
+          "component": "crates/summonr-backend/src/command_backend.rs",
+          "trigger_input": "L273: `if v.len() >= 8 {` -> `if v.len() > 8 {`"
+        },
+        {
+          "bug_id": "foil-summonr-0cf56eaa",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L271: `.steps(&def.steps, def, tokens, prefix, depth + 1)` -> `.steps(&def.steps, def, tokens, prefix, depth + 0)`"
+        },
+        {
+          "bug_id": "foil-summonr-41c90ab7",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L830: `.filter(|&n| n > 0)` -> `.filter(|&n| n >= 0)`"
+        },
+        {
+          "bug_id": "foil-summonr-980b1333",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L278: `depth + 1,` -> `depth + 0,`"
+        },
+        {
+          "bug_id": "foil-summonr-9d257136",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L840: `.filter(|&n| n > 0);` -> `.filter(|&n| n >= 0);`"
+        },
+        {
+          "bug_id": "foil-summonr-324e7e21",
+          "component": "crates/summonr-backend/src/command_backend.rs",
+          "trigger_input": "L315: `if timeout_ms == 0 || timeout_ms > MAX_TIMEOUT_MS {` -> `if timeout_ms == 0 || timeout_ms >= MAX_TIMEOUT_MS {`"
+        },
+        {
+          "bug_id": "foil-summonr-093fc954",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L293: `if depth > MAX_PLAN_DEPTH {` -> `if depth >= MAX_PLAN_DEPTH {`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-reagents",
+      "baseline_ok": true,
+      "attempts": 22,
+      "lapses": 10,
+      "killed": 12,
+      "compile_err_skipped": 1,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-c93de01f",
+          "component": "crates/summonr-reagents/src/reagents/cmd_reagent.rs",
+          "trigger_input": "L71: `Value::Number(n) if n.is_i64() || n.is_u64() => Ok(n.to_string()),` -> `Value::Number(n) if n.is_i64() && n.is_u64() => Ok(n.to_string()),`"
+        },
+        {
+          "bug_id": "foil-summonr-fbed8f99",
+          "component": "crates/summonr-reagents/src/reagents/git_reagent.rs",
+          "trigger_input": "L128: `if text.len() + sep.len() + p.len() + 16 > SUMMARY_BYTES {` -> `if text.len() + sep.len() + p.len() + 06 > SUMMARY_BYTES {`"
+        },
+        {
+          "bug_id": "foil-summonr-74c7e489",
+          "component": "crates/summonr-reagents/src/reagents/http_reagent.rs",
+          "trigger_input": "L68: `|| (o[0] == 100 && (o[1] & 0b1100_0000) == 64)` -> `|| (o[0] == 100 || (o[1] & 0b1100_0000) == 64)`"
+        },
+        {
+          "bug_id": "foil-summonr-9cfe57d1",
+          "component": "crates/summonr-reagents/src/reagents/lot_reagent.rs",
+          "trigger_input": "L66: `if written > max_bytes {` -> `if written >= max_bytes {`"
+        },
+        {
+          "bug_id": "foil-summonr-746d3609",
+          "component": "crates/summonr-reagents/src/reagents/mcp_reagent.rs",
+          "trigger_input": "L86: `if token.is_empty() || token.bytes().any(|b| b == b'\\r' || b == b'\\n' || b == 0) {` -> `if token.is_empty() && token.bytes().any(|b| b == b'\\r' || b == b'\\n' || b == 0) {`"
+        },
+        {
+          "bug_id": "foil-summonr-ac2a0c29",
+          "component": "crates/summonr-reagents/src/reagents/sight_reagent.rs",
+          "trigger_input": "L54: `} else if b.len() >= 16 && &b[..4] == b\"RIFF\" && &b[8..12] == b\"WEBP\" {` -> `} else if b.len() > 16 && &b[..4] == b\"RIFF\" && &b[8..12] == b\"WEBP\" {`"
+        },
+        {
+          "bug_id": "foil-summonr-fb2c84de",
+          "component": "crates/summonr-reagents/src/cancellable_http.rs",
+          "trigger_input": "L69: `if authority.contains('[') || authority.contains(']') {` -> `if authority.contains('[') && authority.contains(']') {`"
+        },
+        {
+          "bug_id": "foil-summonr-54a046fc",
+          "component": "crates/summonr-reagents/src/reagents/git_reagent.rs",
+          "trigger_input": "L135: `if shown == 0 {` -> `if shown != 0 {`"
+        },
+        {
+          "bug_id": "foil-summonr-718651e3",
+          "component": "crates/summonr-reagents/src/reagents/lot_reagent.rs",
+          "trigger_input": "L90: `if i > 0 {` -> `if i >= 0 {`"
+        },
+        {
+          "bug_id": "foil-summonr-8b87074b",
+          "component": "crates/summonr-reagents/src/reagents/proc.rs",
+          "trigger_input": "L166: `Self((pid > 0).then_some(pid))` -> `Self((pid >= 0).then_some(pid))`"
+        }
+      ]
+    }
+  ],
+  "merge_rc_pass1": 0,
+  "merge_rc_pass2": 0,
+  "merge_deterministic": true,
+  "corpus_v34_total": 2507,
+  "corpus_v34_fixed_reverified": 1847,
+  "corpus_v34_skipped_invalid": 0,
+  "corpus_v34_quarantined": 0,
+  "corpus_sha256": "19b9fdb1baa73f9504644b08bddd9ea7ce2db5166fab1c209bcabb421fc38f1f",
+  "tune_sha256": "753ee0aea7a102cb7f2bbd404209a1204be0565c3afae6b44f7483b46066d269",
+  "holdout_sha256": "bde3ac4b6c9e5293e2b5cca5602c8c0fe9e7790a07405f34c2e85ab6ef422c72",
+  "scrub_status": "CLEAN"
+}
