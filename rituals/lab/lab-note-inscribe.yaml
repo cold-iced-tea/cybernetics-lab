@@ -1,0 +1,22 @@
+language_version: 1
+ritual: lab-note-inscribe
+description: "Zero-mana protocol logger: formats a receipt-pinned lab-notebook entry from exact git SHAs and result SHA-256."
+inputs:
+  entry_id: {type: string}
+  title: {type: string}
+  result_path: {type: string}
+  result_sha256: {type: string}
+  summonr_sha: {type: string}
+  scry_sha: {type: string}
+  leyline_sha: {type: string}
+  cu_spent: {type: number}
+  headline_finding: {type: string}
+mana: {requests: 0, tokens: 0, time: 15s}
+steps:
+  - id: assert_hashes
+    assert: "count(inputs.result_sha256) == 64 and count(inputs.summonr_sha) >= 7"
+    message: "INSCRIBE REJECTED: result_sha256 must be a full 64-char SHA-256 hex digest and repo SHAs must be pinned."
+
+return:
+  entry_id: "${inputs.entry_id}"
+  markdown: "## ${inputs.entry_id} — ${inputs.title}\n- **Receipt:** `${inputs.result_path}` (`sha256:${inputs.result_sha256}`)\n- **Pinned SHAs:** `summonr@${inputs.summonr_sha}`, `scry@${inputs.scry_sha}`, `leyline@${inputs.leyline_sha}`\n- **Compute:** `${inputs.cu_spent} CU`\n- **Finding:** ${inputs.headline_finding}\n"

@@ -1,0 +1,41 @@
+language_version: 1
+ritual: failure-autopsy
+description: "Diagnoses a cluster of failed benchmark traces with strict verbatim-citation verification and K3 abstention."
+inputs:
+  experiment: {type: string}
+  cluster_label: {type: string}
+  raw_trace_excerpt: {type: string}
+model: openai/local-worker
+settings: {temperature: 0}
+mana: {requests: 1, tokens: 2500, time: 30s}
+steps:
+  - id: diagnose
+    model:
+      instructions: |
+        Inspect the raw failure trace excerpt and identify the root cause.
+        You MUST copy a verbatim substring (at least 10 characters) directly from the trace excerpt into `verbatim_citation`.
+        If the excerpt does not contain enough evidence to name a root cause, set `insufficient_evidence: true`.
+        Output JSON only.
+      prompt: "EXPERIMENT: ${inputs.experiment}\nCLUSTER: ${inputs.cluster_label}\n\nRAW TRACE EXCERPT:\n${inputs.raw_trace_excerpt}"
+      abstain_if: output.insufficient_evidence == true
+      schema:
+        type: object
+        additionalProperties: false
+        required: [insufficient_evidence, root_cause, verbatim_citation, recommended_fix]
+        properties:
+          insufficient_evidence: {type: boolean}
+          root_cause: {type: string, maxLength: 300}
+          verbatim_citation: {type: string, minLength: 10, maxLength: 200}
+          recommended_fix: {type: string, maxLength: 300}
+
+  - id: verify_quote
+    assert: "contains(inputs.raw_trace_excerpt, steps.diagnose.output.verbatim_citation)"
+    message: "AUTOPSY REJECTED: model's verbatim_citation does not appear literally in raw_trace_excerpt."
+
+return:
+  experiment: "${inputs.experiment}"
+  cluster: "${inputs.cluster_label}"
+  root_cause: "${steps.diagnose.output.root_cause}"
+  verbatim_citation: "${steps.diagnose.output.verbatim_citation}"
+  recommended_fix: "${steps.diagnose.output.recommended_fix}"
+  citation_verified: true

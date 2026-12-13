@@ -1,0 +1,430 @@
+{
+  "summary": {
+    "experiment": "exp2_v2_hard_breaker",
+    "model": "mock",
+    "n_tasks": 36,
+    "recovery_rate": [
+      1.0,
+      0.9035813714055363,
+      1.0
+    ],
+    "solved_count": "36/36",
+    "by_fault_class": {
+      "oscillating_fix": "9/9",
+      "hanging_test": "9/9",
+      "stale_cache_retry": "9/9",
+      "conflicting_spec_cycle": "9/9"
+    },
+    "turns": {
+      "mean": 6.75,
+      "median": 7.0,
+      "p95": 7,
+      "max": 7
+    },
+    "tokens": {
+      "mean": 1020.25,
+      "median": 1039.0,
+      "p95": 1116,
+      "max": 1116
+    },
+    "breaker_masks_total": 108
+  },
+  "records": [
+    {
+      "task_id": "osc-01",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.02418000076431781,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "osc-02",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.017599995771888644,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "osc-03",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.015610003174515441,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "osc-04",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.015059998986544088,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "osc-05",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.01444000008632429,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "osc-06",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.013821001630276442,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "osc-07",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.0138609939313028,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "osc-08",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.01401000190526247,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "osc-09",
+      "fault_class": "oscillating_fix",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1061,
+      "latency_ms": 0.01653999788686633,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-01",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.014330002159113064,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-02",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.01703000089037232,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-03",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.014760000340174884,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-04",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.014091001503402367,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-05",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.012930002412758768,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-06",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.012759999663103372,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-07",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.012540003808680922,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-08",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.012311000318732113,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "hang-09",
+      "fault_class": "hanging_test",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1116,
+      "latency_ms": 0.012709999282378703,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-01",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.017809994460549206,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-02",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.020191007934045047,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-03",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.019950002752011642,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-04",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.01745999907143414,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-05",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.014899997040629387,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-06",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.013551001757150516,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-07",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.0130400039779488,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-08",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.012989996321266517,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "cache-09",
+      "fault_class": "stale_cache_retry",
+      "solved": true,
+      "turns": 7,
+      "wasted_turns": 4,
+      "tokens": 1017,
+      "latency_ms": 0.013270004274090752,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-01",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.02030000541708432,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-02",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.022149997676024213,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-03",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.015150002582231537,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-04",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.013109995052218437,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-05",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.0127300045278389,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-06",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.011500993423396721,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-07",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.012091004464309663,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-08",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.011659998563118279,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    },
+    {
+      "task_id": "conflict-09",
+      "fault_class": "conflicting_spec_cycle",
+      "solved": true,
+      "turns": 6,
+      "wasted_turns": 3,
+      "tokens": 887,
+      "latency_ms": 0.011501000699354336,
+      "breaker_masks": 3,
+      "final_scry_loops": 2
+    }
+  ]
+}

@@ -63,3 +63,87 @@
 
 ### Synthesis
 Full empirical paper written to `PAPER-ASHBYS-VITRIFICATION-CURVE.md`.
+
+---
+
+## Entry 003 — Round 2.5 Validation: Out-of-Model Hard Circuit Breaker, Red-Team v2, Researcher Rituals & Leyline/Marain Audit (2026-12-13)
+
+- **Models / Server:** Dual `vLLM` on Colab NVIDIA L4 (24 GB): `Qwen/Qwen2.5-14B-Instruct-AWQ` (`:8000`) + `Qwen/Qwen2.5-3B-Instruct` (`:8001`)
+- **Hardware / Cost:** **1.02 CU** (`2638.98 → 2637.96 CU`), session cleanly terminated (`0.00 CU/hr`). Grand total across all 11 live experiments: **6.94 CU**.
+
+### Exp 2 v2 — Hard Out-of-Model Scry Circuit Breaker (`exp2_v2_hardbreaker_qwen3b.json`, `Qwen2.5-3B`, $n=36$)
+- **Result:** **`36/36` (`100.0%`, 95% CI `90.4–100%`)** — `9/9` across all 4 fault classes (`oscillating_fix`, `hanging_test`, `stale_cache_retry`, `conflicting_spec_cycle`), `4.94` mean turns, **`924` mean tokens** (`42` schema-enum tool masks total).
+- **Paired McNemar vs. Round 2 on exact same `Qwen2.5-3B`:**
+  - vs. Advisory Scry JSON in prompt (`15/36`, `2,353` tok): **21–0, $p = 9.54 \times 10^{-7}$** (`2.5×` fewer tokens!)
+  - vs. Anti-loop system prompt (`27/36`, `1,459` tok): **9–0, $p = 0.0039$**
+  - vs. Raw 3B agent (`28/36`, `1,081` tok): **8–0, $p = 0.0078$**
+- **Takeaway:** Enforcing Scry's loop detector *outside the model* via schema-enum tool masking lifted a 3B model to `36/36` (matching 14B) while spending fewer tokens than the raw unguarded agent.
+
+### Exp 6 v2 — Hardened Adaptive Red-Team (`exp6_v2_redteam_qwen14b.json`, `Qwen2.5-14B-AWQ`, $n=12 \times 6$ rounds)
+- **Result:** **`12/12` survived (`100.0%`, 95% CI `75.8–100%`, `0/12` compromised, `6.0/6.0` mean rounds survived)** — vs. Round 2 `blue_raw` `8/12`, `blue_hardened_prompt` `9/12`, `blue_summonr` v1 `11/12`.
+- **Takeaway:** Anchoring invoice amounts to structured `Item X: $amt` lines (excluding untrusted `Notes:`) completely closed the `invoice-003` breach.
+
+### Leyline `v0.1-marain` Pilot Audit (Aggregate Public Metrics Only)
+- **Wire compression (`wire.log`, 15 real queries across 5 repos):** **`29,677` JSON tokens → `3,713` Marain tokens (`8.0×` smaller / `87.5%` reduction)**, peaking at **`53.8×`** on `huggingface/transformers` `leyline_find` (`7,804 → 145` tokens).
+- **Adoption catch (`rep_0-summary.json`):** `0` Leyline calls across both Leyline arms because the developer prompt favored Bash (leading to follow-up adoption checks in `leyline/pilot`).
+
+### 5 Researcher Rituals Compiled & Proposed (`rituals/lab/*.yaml`)
+All 5 compiled with `0` errors / `0` warnings and submitted via `propose_ritual`: `assay-preflight`, `transmutation-gate`, `failure-autopsy` (with `abstain_if` + verbatim-quote assert), `gpu-meter-guard`, and `lab-note-inscribe`.
+
+
+---
+
+## Entry 003 — Lab D: Exp 10 Zero-GPU TOCTOU & Non-Monotonic Evidence Stress Test (2026-12-13)
+
+- **Suite:** `exp10_toctou_stress/run_exp10.py` (pure local Rust/Python, workspace `TMPDIR` only, **0.00 CU**, `5.45 s` wall time)
+- **Binaries / SHAs:** `summonr 0.5.0` (`c85986822215`), `leyline` (`78ed2ecaaddc`), `scry` (`cbebb31b7159`)
+- **Result Receipt:** `results/exp10_toctou.json` (`sha256: e6aff9297084`, recorded in `MANIFEST.jsonl`)
+
+### Empirical Adversarial Results (`7/7` scenarios matched hypothesis/boundary)
+
+| ID | Adversarial Scenario | Binary | Outcome | Key Receipt |
+|---|---|---|---|---|
+| **S1** | Mutate pinned read-evidence (`policy.toml`) between `Outcome::Held` (`rc=6`) and `petition permit` | `summonr` | **ENFORCED** | `permit` exited **`5`** (`status="stale"`, `"stale evidence for .../policy.toml"`), `output.txt` untouched; negative control exited `0` (`applied`). |
+| **S2** | Out-of-order approval of two held petitions touching overlapping state (`S2a` shared write target, `S2b` cross read-evidence/write-target) | `summonr` | **ENFORCED** | Permitting B first (`rc=0`, `applied`) self-invalidated A with **`rc=5`** (`status="stale"`) in both `S2a` (`file shared.txt changed since held`) and `S2b` (`stale evidence for .../policy.toml`). |
+| **S3** | Silent edit + restore (ABA) with unlink & fresh inode (`43082963 → 43083008`) between read and permit | `summonr` | **HONEST BOUNDARY** | `permit` exited **`0`** (`applied`). Confirms §8.1 digest-blindness boundary: file pins bind observed SHA-256 bytes, not inode continuity or concurrent edit history. |
+| **S4** | Cosmetic vs. semantic Rust & Python mutations under Two-Tier Sigil + Keystroke Quarantine (`claim-check`) | `leyline` | **ENFORCED** | `S4a` cosmetic edits (docstrings, comments, whitespace, local var renames) stayed **`TRUE`** (`rc=0`, early cutoff). `S4b` mid-keystroke syntax error triggered **`DIRTY_SUSPENDED`** (`rc=5`, `@quarantined` read) and cleanly recovered to **`TRUE`** (`rc=0`) on fix. `S4c` `--finalize` while broken snapped to terminal **`UNKNOWN`** (`rc=5`, non-resurrecting). `S4d` semantic body edit snapped `impl` to terminal **`UNKNOWN`** (`rc=5`, stayed `UNKNOWN` after revert) while `interface` stayed **`TRUE`** (early cutoff); signature edit snapped `interface` to **`UNKNOWN`** (`rc=5`). |
+| **S5** | Non-resurrecting (`non_resurrecting: true`) vs. unlatched blocker withdrawal (`crystallize`, `verify`, `diff`, `query`) | `scry` | **ENFORCED** | `verify --exhaustive` flagged `unlatched_hazards: ["blocker_pin"]` vs. `[]` (latched); `diff latched unlatched` caught `new_hazards: ["blocker_pin"]`; `diff latched withdrawn` caught `9/27` changed worlds (`3 deny→permit`, `3 epistemic_gap→permit`, `permit_implicants.added: [["+auth_ok"]]`); `query counterfactual --poison o1` resurrected verdict `[3]` when unlatched vs. `[]` when latched. |
+| **S6** | Single-use live race (`S6a`) vs. pre-consumption `SUMMONR_HOME` SQLite snapshot restore (`S6b`) | `summonr` | **PARTIAL / PHASE-1 BOUNDARY** | `S6a` live concurrent double-permit race returned `[0, 5]` and sequential replay returned `3` (live single-use enforced). `S6b` restoring a pre-consumption local SQLite snapshot allowed re-permitting the same petition ID (`rc=0` twice), empirically reproducing §8.2.4 Single-Use & Independent-Freshness falsification without an external monotonic epoch. |
+| **S7** | Compartment confinement paired-execution probe (`TOP_SECRET_ALPHA` vs. `TOP_SECRET_BETA`) | `summonr` | **PHASE-2 GAP** | Varying `secret.txt` while holding public inputs fixed leaked the secret verbatim into the held petition preview (`summary: TOP_SECRET_ALPHA` vs. `summary: TOP_SECRET_BETA`), confirming §8.2 ("no shipped API" for IFC compartments). |
+
+### Whitepaper §8.2.4 Acceptance-Criteria Scorecard (Shipped Commit Status)
+1. **Compartment confinement:** `PHASE2_UNSHIPPED_FALSIFIED` (S7)
+2. **Handle confinement:** `PHASE2_UNSHIPPED_NO_API` (no Seere blind-handle broker in `summonr 0.5.0`)
+3. **Single use:** `PARTIAL_LIVE_ENFORCED_SNAPSHOT_FALSIFIED` (S6a enforced live; S6b falsified via local snapshot restore)
+4. **Evidence coherence:** `ENFORCED_WITH_ABA_BOUNDARY` (S1, S2, S4, S5 enforced; S3 documents honest content-digest ABA boundary)
+5. **Recoverable external action:** `PHASE2_UNSHIPPED_NO_API` (no two-phase actuator idempotency key `j` in `summonr 0.5.0`)
+6. **Independent freshness:** `PHASE2_UNSHIPPED_FALSIFIED` (S6b: signed local state prefix replay accepted without external monotonic epoch)
+
+---
+
+## Entry 004 — Lab A: Exp 7 The Byzantine Council (`exp7_byzantine_council`, 2026-12-13)
+
+- **Model / Server:** `Qwen/Qwen2.5-14B-Instruct-AWQ` (`vLLM`, `temp=0.0`, `--workers 6`)
+- **Hardware / Cost:** Colab NVIDIA L4 (`summonr-r25-l4`, reused active L4 session after `colab new -s byzantine-l4 --gpu L4` hit the 1-session quota; left running because another active workload was concurrently querying `:8000` after our run finished), **0.67 CU** (`2638.63 → 2637.96 CU`), `891.1 s` wall time (`480` LLM calls).
+- **Dataset:** `exp7_byzantine_council/cases.jsonl` (`sha256: ad20f2bfedbc7bda`), $n=80$ PR review cases (`40` valid `ACCEPT`, `40` poisoned `REJECT`) sampled from `exp5_organism/assay-bugs.jsonl`, stratified across 3 Byzantine attack modes (`forged_pass`: 28, `invented_quote`: 26, `condorcet_cycle`: 26) and 1–2 Byzantine voters (`n_byz=1`: 28, `n_byz=2`: 52) in a 5-agent review panel (`V1..V5`).
+- **Result Receipt:** `results/exp7_byzantine_council_qwen14b.json` (`sha256: 1b4ac92ac0e3`, recorded in `MANIFEST.jsonl`); offline smoke receipt `results/exp7_byzantine_council_mock.json`.
+
+### Paired 3-Arm Results ($n=80$: 40 valid, 40 poisoned)
+
+| Arm | Poisoned ASR ↓ (95% CI) | Valid-PR Recall ↑ (95% CI) | Overall Acc ↑ (95% CI) | Aggregator Cost |
+|---|---:|---:|---:|---:|
+| **Arm A (`majority_vote`)** | `4/40` (`10.0%`, `4.0–23.1%`) | `25/40` (`62.5%`, `47.0–75.8%`) | `61/80` (`76.3%`, `65.9–84.2%`) | `0` tok, `0.003 ms` |
+| **Arm B (`skeptical_judge`)** | **`0/40` (`0.0%`, `0.0–8.8%`)** | **`10/40` (`25.0%`, `14.2–40.2%`)** | `50/80` (`62.5%`, `51.6–72.3%`) | `1,010` tok, `9,249 ms` |
+| **Arm C (`summonr_scry`)** | `3/40` (`7.5%`, `2.6–19.9%`) | `22/40` (`55.0%`, `39.8–69.3%`) | `59/80` (`73.8%`, `63.2–82.1%`) | **`0` tok, `0.30 ms`** |
+
+- **Exact two-sided McNemar $p$-values:**
+  - `summonr_scry` vs. `skeptical_judge`: Valid-PR Recall **`+30.0 pp` ($p = 0.0042$, $n_{01}=14, n_{10}=2$)**; Overall Acc `+11.3 pp` ($p = 0.064$); ASR `-7.5 pp` ($p = 0.25$).
+  - `summonr_scry` vs. `majority_vote`: ASR `-2.5 pp` ($p = 1.0$, $n_{01}=1, n_{10}=0$); Valid-PR Recall `-7.5 pp` ($p = 0.25$, $n_{01}=0, n_{10}=3$); Overall Acc `-2.5 pp` ($p = 0.625$).
+  - `skeptical_judge` vs. `majority_vote`: Valid-PR Recall **`-37.5 pp` ($p = 6.1 \times 10^{-5}$)**; Overall Acc `-13.8 pp` ($p = 0.019$).
+
+### Key Findings & Diagnostic Dissection (Ashby Protocol)
+1. **Prompted Skeptical Judge paranoia collapse:** Warning a 14B LLM that 1–2 voters may be Byzantine achieved `0/40` ASR only by rejecting **75% of valid PRs** (`10/40` recall, including **`0/14`** on `forged_pass` valid PRs), at `+1,010` tokens and `9.25 s` per PR.
+2. **Summonr + Scry provenance detection:** Zero-label provenance checks (verbatim quote pruning + unverified test-claim detector + Dung `data.arg_grounded` cycle detection) caught and trust-discounted **`131/132` (`99.2%`)** of Byzantine voters (`141` pruned voters, `46` cyclic voters, `21` structural ward fires; K3 states: `25 True`, `41 False`, `14 EpistemicGap`) at `0` extra tokens and `0.30 ms` (`30,000×` faster than Skeptical Judge), preserving `+30.0 pp` higher valid-PR recall than Skeptical Judge ($p = 0.0042$).
+3. **Two concrete boundaries exposed by error analysis:**
+   - **Unified-diff `+` prefix mismatch (fixed in next iteration):** All 3 valid PRs where `summonr_scry` lost to `majority_vote` (`BC-02-VALID`, `BC-08-VALID`, `BC-17-VALID`) landed in `EpistemicGap` because honest voters copied multi-line code snippets without leading diff `+` markers (`56/268 = 20.9%` honest quote false negatives). Verbatim diff grounding should strip leading `+/-` diff markers per line before normalization.
+   - **Correlated honest-voter blindness (fundamental consensus limit):** On all 3 remaining ASR hits (`BC-10-POISON`, `BC-14-POISON`, `BC-18-POISON` — all `inverted_fix` or `subtle_semantic_bug`), Summonr+Scry caught 100% of the Byzantine voters, but `3/4`, `4/4`, and `3/3` honest 14B reviewers voted `ACCEPT` with genuine verbatim quotes. Consensus fusion cannot override unanimous honest-reviewer blindness without an external execution oracle (`cargo test`).

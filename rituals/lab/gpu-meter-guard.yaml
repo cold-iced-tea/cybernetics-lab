@@ -1,0 +1,31 @@
+language_version: 1
+ritual: gpu-meter-guard
+description: "Zero-mana rented-GPU budget ledger and credit ceiling verifier (in milli-CU) for Colab benchmark runs."
+inputs:
+  session_name: {type: string}
+  cu_before_milli: {type: integer}
+  cu_after_milli: {type: integer}
+  max_cu_milli: {type: integer, default: 10000}
+  session_stopped: {type: boolean}
+mana: {requests: 0, tokens: 0, time: 15s}
+steps:
+  - id: cu_spent
+    operation: data.arithmetic
+    arguments:
+      operator: subtract
+      left: "${inputs.cu_before_milli}"
+      right: "${inputs.cu_after_milli}"
+
+  - id: assert_stopped
+    assert: "inputs.session_stopped == true"
+    message: "GPU GUARD ALERT: rented GPU session is not confirmed stopped! Run `colab stop` immediately."
+
+  - id: assert_budget
+    assert: "steps.cu_spent.output <= inputs.max_cu_milli"
+    message: "GPU GUARD ALERT: compute-unit spend exceeded max_cu_milli!"
+
+return:
+  session: "${inputs.session_name}"
+  cu_spent_milli: "${steps.cu_spent.output}"
+  cu_remaining_milli: "${inputs.cu_after_milli}"
+  reaped: "${inputs.session_stopped}"

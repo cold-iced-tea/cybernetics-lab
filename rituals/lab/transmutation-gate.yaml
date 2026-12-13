@@ -1,0 +1,44 @@
+language_version: 1
+ritual: transmutation-gate
+description: "Zero-mana Gen k -> k+1 graduation gate (basis points, 10000 = 100%): enforces tune statistical bounds AND Scry symbolic gate diff before unlocking blind holdout."
+inputs:
+  candidate_name: {type: string}
+  base_tune_acc_bps: {type: integer}
+  cand_tune_acc_bps: {type: integer}
+  base_false_accept_bps: {type: integer}
+  cand_false_accept_bps: {type: integer}
+  scry_new_permit_implicants: {type: integer}
+  scry_removed_cut_sets: {type: integer}
+mana: {requests: 0, tokens: 0, time: 15s}
+steps:
+  - id: acc_drop
+    operation: data.arithmetic
+    arguments:
+      operator: subtract
+      left: "${inputs.base_tune_acc_bps}"
+      right: "${inputs.cand_tune_acc_bps}"
+
+  - id: fa_rise
+    operation: data.arithmetic
+    arguments:
+      operator: subtract
+      left: "${inputs.cand_false_accept_bps}"
+      right: "${inputs.base_false_accept_bps}"
+
+  - id: assert_accuracy
+    assert: "steps.acc_drop.output <= 500"
+    message: "TRANSMUTATION BLOCKED: candidate accuracy dropped by more than 5.00% (500 bps) on tune split."
+
+  - id: assert_false_accept
+    assert: "steps.fa_rise.output <= 200"
+    message: "TRANSMUTATION BLOCKED: candidate false-accept rate rose by more than 2.00% (200 bps) on tune split."
+
+  - id: assert_scry_permits
+    assert: "inputs.scry_new_permit_implicants == 0 and inputs.scry_removed_cut_sets == 0"
+    message: "TRANSMUTATION BLOCKED: scry diff detected unreviewed permit implicants or removed cut-sets (accuracy mirage hazard)."
+
+return:
+  candidate: "${inputs.candidate_name}"
+  tune_acc_drop_bps: "${steps.acc_drop.output}"
+  false_accept_rise_bps: "${steps.fa_rise.output}"
+  holdout_unlocked: true

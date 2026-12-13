@@ -1,0 +1,31 @@
+language_version: 1
+ritual: assay-preflight
+description: "Zero-mana pre-registration guard: verifies tune/holdout disjointness and sane mock alarm rates before spending GPU credits."
+inputs:
+  experiment_name: {type: string}
+  tune_ids:
+    type: array
+    items: {type: string}
+  holdout_ids:
+    type: array
+    items: {type: string}
+  dataset_sha256: {type: string}
+  mock_alarm_rate: {type: number}
+mana: {requests: 0, tokens: 0, time: 15s}
+steps:
+  - id: assert_no_leak
+    assert: "all(x in inputs.tune_ids: not (x in inputs.holdout_ids))"
+    message: "PREFLIGHT BLOCKED: tune and holdout splits share case IDs!"
+
+  - id: assert_sane_alarms
+    assert: "inputs.mock_alarm_rate <= 0.80"
+    message: "PREFLIGHT BLOCKED: mock alarm rate exceeds 80% — inspect harness for false-positive trigger bug before renting GPU."
+
+  - id: assert_sha
+    assert: "count(inputs.dataset_sha256) == 64"
+    message: "PREFLIGHT BLOCKED: dataset_sha256 must be a full 64-character SHA-256 hex digest."
+
+return:
+  experiment: "${inputs.experiment_name}"
+  dataset_sha256: "${inputs.dataset_sha256}"
+  preflight_status: "passed"
