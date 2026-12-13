@@ -15,7 +15,8 @@ import json
 import subprocess
 from pathlib import Path
 
-LAB_ROOT = Path("/home/ozymandias/Work/summonr-lab-data")
+LAB_ROOT = Path("/home/ozymandias/Work/summonr-lab-data")  # Public: cold-iced-tea/cybernetics-lab
+PRIVATE_ROOT = Path("/home/ozymandias/Work/summonr-team")   # Private/non-public internal lab data & briefs
 BENCH_ROOT = LAB_ROOT / "benchmarks"
 MANIFEST_PATH = BENCH_ROOT / "MANIFEST.jsonl"
 REPOS = {
@@ -82,7 +83,7 @@ def cmd_sweep_check() -> None:
             continue
         for item in sorted(base.iterdir()):
             name = item.name
-            if name in ("summonr", "scry", "leyline", "summonr-lab-data", "marain", "Work", "Projects"):
+            if name in ("summonr", "scry", "leyline", "summonr-lab-data", "summonr-team", "marain", "Work", "Projects"):
                 continue
             if any(k in name.lower() for k in ("bench", "report", "assay", "results-", "lab-note", "playtest", "verification")):
                 suspects.append(item)
