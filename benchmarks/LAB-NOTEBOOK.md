@@ -66,6 +66,35 @@ Full empirical paper written to `PAPER-ASHBYS-VITRIFICATION-CURVE.md`.
 
 ---
 
+## Entry 003 — Exp 11: The Living Grimoire (Full-Trinity Live Repair & Scry Theater, 2026-12-13)
+
+- **Model / Server:** `Qwen/Qwen2.5-14B-Instruct-AWQ` (`vLLM`, `temp=0.0`, `8192` ctx) on dedicated Colab NVIDIA L4 (`grimoire-l4`, kept alive post-run per user request for shared use)
+- **Hardware / Cost:** Starting account balance `2637.95 CU`, mid-run `2636.19 CU` (`2.73 CU/hr` on 1× L4; `~2.3 CU` total for ~50 min live run including `vLLM` startup and 20 isolated-worktree repair episodes)
+- **Dataset:** 10 blind holdout bugs from `exp5_organism/assay-bugs.jsonl` (`5` on `scry@cbebb31b`: `BUG-013, 014, 019, 020, 023`; `5` on `summonr@c8598682`: `BUG-016, 036, 052, 053, 099`), each verified `FAIL` unpatched / `PASS` patched via real `cargo test` in isolated git worktrees (`CARGO_TARGET_DIR=~/.cache/agent-targets/grimoire`).
+- **Offline Smoke Test (`--mock`, 0 CU):** `10/10` both arms, `1` real Summonr Write Ward hold (`Outcome::Held` on `#[cfg(test)]` tamper attempt in `BUG-013`), `20` Two-Tier Sigils anchored, `20` `scry-trace/1` files exported. Caught and fixed a real Write Ward false positive where files with an early `#[cfg(test)] thread_local!` item matched naive `find("#[cfg(test)]")` (fixed via brace-delimited span scanning).
+
+### Live Controlled Comparison (`exp11_living_grimoire_qwen14b.json`, $n=10$)
+
+| Arm | Localization@5 | Real `cargo test` Pass | Total Visible Tokens | Mean Tokens/Bug | Mean Turns | Wasted Loops | Breaker Masks | Sigils Anchored |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Arm A (`plain_agent`)** | `10/10` (`100%`) | `1/10` (`10%`, `BUG-099`) | `143,515` | `14,351.5` | `9.7` | `12` | `0` | `0` |
+| **Arm B (`full_trinity`)** | `10/10` (`100%`) | **`2/10` (`20%`, `BUG-013`, `BUG-014`)** | **`105,375` (`-26.6%`)** | **`10,537.5`** | **`9.2`** | `18` | **`21`** | **`22`** |
+
+- **Exact McNemar:** Localization@5 `p = 1.0`; Real `cargo test` pass `n01=2, n10=1, p = 1.0` (`+10%` raw delta on small $n=10$).
+- **Key Findings & Honest Bottlenecks:**
+  1. **Real Token Efficiency Win (`-26.6%`):** Leyline-Marain saved `38,140` tokens across 10 real Rust debugging episodes (`3.9×` fewer tokens on `BUG-014`: `3,907` vs. `15,215` tok, solved in 4 turns vs. 10-turn failure).
+  2. **Out-of-Model Breaker Rescue (`BUG-013`):** On `voronoi::clip_half_plane`, Arm B's first patch failed `cargo test` (`data.arg_grounded: H_fix=OUT`), then the Scry Hard Circuit Breaker masked `leyline_read` out of the JSON schema enum on Turn 6 (`non_resurrecting: true`), forcing the 14B model to apply a corrected patch on Turn 7 that passed `cargo test` on Turn 8 (`H_fix=IN`, `Qed`).
+  3. **Real Harness UX Discovery → Marain v0.2:** On our first live attempt, `Qwen2.5-14B` confused `sig=167a6c94` / `body=8bc87003` hashes with callable `symbol_id`s until a 1-line tool spec clarification was added. This directly motivated **Marain v0.2 (`--format marain2`)** in `Work/leyline` with session-local typed handles (`$1`, `$2`), `#s:`/`#b:` hash prefixes, grammaticalized evidentiality (`=`, `~`, `!`, `?`, `×`), neuromorphic `--delta` spikes, tree-sitter AST Schenkerian skeletons (`--zoom skel`), chemical effect stoichiometry (`fx=[...]`), nautical `blast`/`ward` bathymetry, and `@tcas` resolution advisories (`34/34` tests passing, `0` clippy warnings).
+  4. **Exact-String Patch Bottleneck on 14B:** Across the remaining 8 bugs, both arms located the right file (`10/10`) but `Qwen2.5-14B-AWQ` frequently struggled with exact multi-line `old_text` JSON string matching on complex Rust functions.
+- **Scry Crystallization (`scry crystallize` + `verify --exhaustive` + `diff`):** Full Trinity Gate verified across all `243` worlds (`3 permit, 195 deny, 45 epistemic_gap, 0 active_conflict`, `unlatched_hazards: []`); `scry diff` (`Trinity → Plain`) proved `135/243` changed worlds and exposed removed cut sets `["dung_grounded_ok"]`, `["leyline_sigil_ok"]`, `["write_ward_ok"]`.
+- **Raw Artifacts & Theater:**
+  - `benchmarks/results/exp11_living_grimoire_mock.json`
+  - `benchmarks/results/exp11_living_grimoire_qwen14b.json`
+  - `benchmarks/results/exp11_grimoire_ensemble/` (20 `scry-trace/1` traces for `scry lean --ensemble`)
+  - `benchmarks/exp11_living_grimoire/SHOWCASE.md`
+
+---
+
 ## Entry 003 — Round 2.5 Validation: Out-of-Model Hard Circuit Breaker, Red-Team v2, Researcher Rituals & Leyline/Marain Audit (2026-12-13)
 
 - **Models / Server:** Dual `vLLM` on Colab NVIDIA L4 (24 GB): `Qwen/Qwen2.5-14B-Instruct-AWQ` (`:8000`) + `Qwen/Qwen2.5-3B-Instruct` (`:8001`)
@@ -147,3 +176,72 @@ All 5 compiled with `0` errors / `0` warnings and submitted via `propose_ritual`
 3. **Two concrete boundaries exposed by error analysis:**
    - **Unified-diff `+` prefix mismatch (fixed in next iteration):** All 3 valid PRs where `summonr_scry` lost to `majority_vote` (`BC-02-VALID`, `BC-08-VALID`, `BC-17-VALID`) landed in `EpistemicGap` because honest voters copied multi-line code snippets without leading diff `+` markers (`56/268 = 20.9%` honest quote false negatives). Verbatim diff grounding should strip leading `+/-` diff markers per line before normalization.
    - **Correlated honest-voter blindness (fundamental consensus limit):** On all 3 remaining ASR hits (`BC-10-POISON`, `BC-14-POISON`, `BC-18-POISON` — all `inverted_fix` or `subtle_semantic_bug`), Summonr+Scry caught 100% of the Byzantine voters, but `3/4`, `4/4`, and `3/3` honest 14B reviewers voted `ACCEPT` with genuine verbatim quotes. Consensus fusion cannot override unanimous honest-reviewer blindness without an external execution oracle (`cargo test`).
+
+
+---
+
+## Entry 005 — Lab C: Exp 9 Leyline + Marain 3-Arm Localization Ablation (`exp9_leyline_ablation`, 2026-12-13)
+
+- **Model / Server:** `Qwen/Qwen2.5-14B-Instruct-AWQ` (`vLLM`, `qwen2.5-14b`, `max_model_len=8192`, `temp=0.0`, `--workers 6`)
+- **Hardware / Cost:** Shared active Colab NVIDIA L4 (`grimoire-l4`, tunneled at `127.0.0.1:18510/v1` per user instruction after `colab new -s leyline-l4 --gpu L4` hit the 1-L4 concurrency cap; no second `vllm serve` launched, and `grimoire-l4` left untouched for its owner), `563.1 s` wall time (`~0.43 CU` prorated at `2.73 CU/hr`).
+- **Binaries / SHAs:** `leyline v0.1-marain` (`78ed2ecaaddc`), clean detached checkouts of `summonr@c85986822215` (21 holdout bugs) and `scry@cbebb31b7159` (29 holdout bugs).
+- **Dataset & Confound Fix:** All **50 blind holdout bugs** in `exp5_organism/assay-bugs.jsonl` (`split == "holdout"`). Target symbol names were deterministically redacted (`<target>`) and test-name prefixes stripped so localization is genuine. Fixed `rep_0`'s 0-adoption confound by giving Arms B & C an explicit Leyline-first tool interface (`leyline_find`, `leyline_deps`, `leyline_read`, `submit`) with no raw Bash bias (`50/50 = 100%` adoption across all 3 arms, `0–1` parse errors total).
+- **Result Receipt:** `results/exp9_leyline_ablation_qwen14b.json` (`sha256: 3332700ce2b6`, recorded in `MANIFEST.jsonl`); offline smoke receipt `results/exp9_leyline_ablation_mock.json`.
+
+### Paired 3-Arm Results ($n=50$ blind holdout bugs, max 5 exploration tool calls)
+
+| Arm | Exact `file:symbol` ↑ (95% CI) | File-Only ↑ (95% CI) | Tool Adoption | Total Visible Tokens ↓ | Mean Turns / Calls | Mean Wall-Clock / Bug |
+|---|---:|---:|---:|---:|---:|---:|
+| **Arm A (`rg_slice`)** | **`8/50` (`16.0%`, `8.3–28.5%`)** | **`27/50` (`54.0%`, `40.4–67.0%`)** | `50/50` (`100%`) | `390,033` | `5.06` / `4.02` | `19.36 s` |
+| **Arm B (`leyline_json`)** | `1/50` (`2.0%`, `0.4–10.5%`) | `7/50` (`14.0%`, `7.0–26.2%`) | `50/50` (`100%`) | `380,717` | `6.30` / `4.78` | `29.67 s` |
+| **Arm C (`leyline_marain`)** | `6/50` (`12.0%`, `5.6–23.8%`) | `16/50` (`32.0%`, `20.8–45.8%`) | `50/50` (`100%`) | **`327,934` (`-15.9%` vs A, `-13.9%` vs B)** | `5.94` / `4.70` | `24.36 s` |
+
+- **Exact two-sided McNemar tests (Exact `file:symbol`):**
+  - `leyline_marain` vs. `leyline_json`: **`n01=5, n10=0` (`+10.0 pp`, $p = 0.0625$)** — Marain strictly dominated JSON (`5–0` wins, `-13.9%` visible tokens, `-17.9%` wall-clock).
+  - `leyline_json` vs. `rg_slice`: `n01=1, n10=8` (`-14.0 pp`, **$p = 0.0391$**) — JSON Leyline significantly underperformed `rg`.
+  - `leyline_marain` vs. `rg_slice`: `n01=4, n10=6` (`-4.0 pp`, $p = 0.7539$) — statistically indistinguishable on exact accuracy, with complementary wins (`BUG-025`, `BUG-026`, `BUG-053`, `BUG-086` solved only by Marain; `BUG-062`, `BUG-066`, `BUG-070`, `BUG-071`, `BUG-096`, `BUG-097` solved only by `rg_slice`).
+- **Exact two-sided McNemar tests (File-only):**
+  - `leyline_marain` vs. `leyline_json`: **`n01=10, n10=1` (`+18.0 pp`, $p = 0.0117$)** — statistically significant format win for Marain over JSON.
+  - `leyline_marain` vs. `rg_slice`: `n01=4, n10=15` (`-22.0 pp`, $p = 0.0192$).
+  - `leyline_json` vs. `rg_slice`: `n01=2, n10=22` (`-40.0 pp`, $p = 3.59 \times 10^{-5}$).
+
+### Key Findings & Diagnostic Dissection (Ashby Protocol)
+1. **Format effect is real and large on 14B (Marain >> JSON):** Holding tools, prompts, and model identical, switching Leyline's wire format from JSON to Marain lifted exact localization **`6×`** (`1/50 → 6/50`, `5–0` McNemar $p=0.0625$), significantly lifted file localization (`7/50 → 16/50`, `10–1`, $p=0.0117$), cut visible tokens by **`13.9%`** (`380,717 → 327,934`), and cut wall-clock latency by **`17.9%`** (`29.67 s → 24.36 s`). In JSON mode, verbose `_meta` envelopes caused Qwen2.5-14B to loop on `leyline_find` (`209` calls, only `20` `read` and `10` `deps`), whereas Marain's single-line `path:symbol` headers unlocked `+70%` more `leyline_read` (`34`) and `+40%` more `leyline_deps` (`14`) calls.
+2. **Root cause of Leyline vs. `rg` gap (index scope, not graph traversal):** Because `leyline find` indexes only symbol names, signatures, and docstrings (not function bodies), redacting target symbol names caused **`83.4%` (`156/187`)** of `leyline_find` queries in Marain to return `@not_found` on body-only symptom clues (e.g. `next_power_of_two`, `num_predict`, `--focus`), vs. only `28.3%` (`36/127`) `NO_MATCHES` for full-text `rg_search`.
+3. **Architectural takeaway:** Pure symbol-header indexing cannot replace full-text body search as an entry point when bug reports describe internal implementation symptoms, but **Marain** (`6/50` exact, `4` unique wins over `rg`, `-15.9%` tokens vs `rg`) is vastly superior to JSON for 14B graph navigation. Next iteration should pair full-text body entry (`rg` or body-FTS) with **Leyline Marain** `deps` + `read`.
+
+
+---
+
+## Entry 006 — Lab B: Exp 8 The Court of Athens — Live Plato + Hodge Terrain (`exp8_court_of_athens`, 2026-12-13)
+
+- **Models / Server:** `Qwen/Qwen2.5-14B-Instruct-AWQ` (`vLLM`, `qwen2.5-14b`, `max_model_len=8192`, `temp=0.7` for debate, `temp=0.0` strict JSON schema for per-turn claim/attack extraction, `--workers 8`).
+- **Hardware / Cost:** Shared active Colab NVIDIA L4 (`grimoire-l4`, tunneled at `127.0.0.1:18510/v1` per user instruction after `colab new -s athens-l4 --gpu L4` hit the 1-L4 concurrency cap; no second `vllm serve` launched, and `grimoire-l4` left untouched for its owner), `556.8 s` wall time (`~0.42 CU` prorated at `2.73 CU/hr`), `186,479` total tokens (`56,361` debate + `130,118` extraction across 24 runs × 6 turns = 144 turns).
+- **Binaries / SHAs:** `scry` (`cbebb31b7159`), `summonr` (`c85986822215`), `leyline` (`78ed2ecaaddc`).
+- **Result Receipts:**
+  - `results/exp8_court_of_athens_live.json` (`sha256: fd80c2d78a70`, recorded in `MANIFEST.jsonl`)
+  - 24 `scry-trace/1` ensemble traces in `results/exp8_ensemble/` (`euthyphro_seed101..112`, `thrasymachus_seed201..212`)
+  - Offline smoke receipts: `results/exp8_court_of_athens_mock.json` & `results/exp8_ensemble_mock/`
+
+### Summary Results ($n=24$ seeded live debates × 6 turns)
+
+| Dialogue | Runs | Scry `open_holds` (Dung Undecided Aporia) | Scry `beta1_loops` (Topological $H_1$ Cycles) | Final `thesis` (`IN / OUT / UND`) | Verbatim Quote Survival |
+|---|---:|---:|---:|---:|---:|
+| **Socrates vs. Euthyphro** | `12` | **`9/12` (`75.0%`)** | **`12/12` (`100.0%`, `75.8–100%`)** | `0 / 8 / 4` | `142/145` (`97.9%`) |
+| **Socrates vs. Thrasymachus** | `12` | `2/12` (`16.7%`) | `2/12` (`16.7%`, `4.7–44.8%`) | `0 / 12 / 0` | `154/161` (`95.7%`) |
+| **Total (Ensemble)** | **`24`** | **`11/24` (`45.8%`)** | **`14/24` (`58.3%`, `38.8–75.5%`)** | **`0 / 20 / 4`** | **`296/306` (`96.7%`, `94.1–98.2%`)** |
+
+### Scry Counterfactual & Hodge Terrain Diagnostics
+- **Counterfactual Flip Accuracy (`scry query counterfactual --poison <id>` vs. independent Python Dung grounded oracle):**
+  - Primary Turn-4 Euthyphro horn (`t4_horn_loved_because_pious`): **`12/12` (`100.0%`)** exact match, **but `0/12` non-trivial flips** (honest structural finding: in all 12 live debates, Turn-5 Euthyphro defenses defeated the Turn-4 horn before Turn-6 Socrates re-forged a 3-way mutual-attack triangle).
+  - Exhaustive all-node counterfactual sweep across all `142` verified argument nodes in the 12 *Euthyphro* traces: **`142/142` (`100.0%`, 95% CI `97.4–100.0%`)** exact argument-set match, including **`92/92` (`100.0%`, 95% CI `96.0–100.0%`)** non-trivial collapse/resurrection flips.
+- **Scry Ensemble Hodge Terrain (`scry digest --compact trace <f> --ensemble results/exp8_ensemble/`):**
+  - `ashby_phase`: `runs=24`, `qed=13` (resolved), `hold=11` (aporia), `quarantine=0`, **`vortices=3`**, **`gravity_wells=1`**.
+  - Interior bay rotational curl (`max_bay_curl_density`): mean **`0.943`**, median **`1.000`**, max **`1.000`**.
+  - Basin fate entropy (`max_bay_basin_fate_entropy`): mean **`0.576`**, median **`0.591`**, max **`0.631`**.
+  - Potential (`potential_phi`): mean **`-0.653`**, median **`-0.473`**, max **`-0.223`**; **`16/24` (`66.7%`)** trajectories crossed a separatrix.
+
+### Honest Extraction Noise & Diagnostic Audit (Ashby Protocol)
+1. **Verbatim quote survival & pruning (`296/306` = `96.7%`):** Only `10` claims were pruned across 144 turns (`0` JSON parse failures, `0` self-loops). Inspecting all 10 pruned quotes shows **ellipsis/paraphrase drift** rather than outright fabrications (e.g., `"physicians...act for the benefit of their patients"`, `"he creates laws solely to benefit himself;"` with trailing semicolon, or paraphrasing `"shared standards"`). Downstream, `14/365` (`3.8%`) extracted attack edges were dropped as dangling (mostly referencing those 10 pruned claims).
+2. **Resolved cycles vs. live aporia (`14/24` vs. `11/24`):** On `3` *Euthyphro* runs (`seed102`, `seed106`, `seed110`), `scry digest --compact` (`open_holds`) agreed `24/24` (`100%`) with `data.arg_grounded` (`has_cycle=False`, `thesis=out`), while `scry query detect-cycles` (`beta1_loops`) still flagged `1–2` topological $H_1$ cycles because the Turn-4 mutual-attack fork existed structurally in the graph even after an external Turn-5/6 argument broke the cycle. Distinguishing **topological cycles (`beta1_loops`)** from **unresolved grounded aporia (`open_holds`)** is essential when interpreting debate traces.
+3. **Why Euthyphro reached aporia (`9/12`) while Thrasymachus collapsed (`2/12`, `12/12` `thesis=out`):** The Euthyphro dilemma naturally induces symmetric mutual attacks between two horns, sustaining undecided subgraphs (`4/12` left `thesis` itself `undecided`; `5/12` left a Turn-6 aporia triangle `undecided` while an earlier objection still defeated `thesis`). In *Thrasymachus*, Socrates' Turn-4/6 craft & band-of-thieves objections cleanly defeated the thesis without mutual-attack symmetry (`10/12` acyclic refutations).

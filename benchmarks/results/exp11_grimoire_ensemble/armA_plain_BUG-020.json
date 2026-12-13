@@ -1,0 +1,187 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp11-plain_agent-BUG-020",
+  "statement": "BUG-020: parse_lean_source assigns qed_id + 1 as step_num on terminal Qed/Hole, sorting it before earlier tactics/Root",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_cargo",
+      "label": "cargo::grimoire_repro_bug020",
+      "library": "Cargo::Test"
+    },
+    {
+      "id": "op_target",
+      "label": "scry-core/src/lean.rs:parse_lean_source",
+      "library": "Leyline::TrueName"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "BUG-020 (plain_agent)",
+      "detail": "Model: qwen2.5-14b | Repo: scry@cbebb31b | parse_lean_source assigns qed_id + 1 as step_num on terminal Qed/Hole, sorting it before earlier tactics/Root",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t1",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1: rg_search",
+      "detail": "path=/home/user/repos/scry-core query=parse_lean_source\n./scry/src/main.rs:16:    layout_proof_compare, layout_proof_with_clay, parse_lean_search_json, parse_lean_source,\n./scry/src/main.rs:1575:                Ok(parse_lean_source(label, &text))\n./scry-core/tests/lean.rs:3:    layout_proof_compare, parse_lean_search_json, parse_lean_source, Camera, Fold",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t2",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2: read_slice",
+      "detail": "path=./scry-core/src/lean.rs query=parse_lean_source\n58: pub fn parse_lean_source(source_label: &str, src: &str) -> ProofStrand {\n59:     let mut theorem = source_label.to_string();\n60:     let mut statement = String::new();\n61:     let mut in_proof = false;\n62:     let mut nodes: Vec<Node> = Vec::new();\n63:     let mut outposts: Vec<Outpost> = Vec::n",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t3",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3: rg_search",
+      "detail": "path=./scry-core/src/lean.rs query=step_num\n./scry/src/main.rs:1322:                            .child(format!(\"#{:>2}  {}\", n.step_num, n.title)),\n./scry-core/tests/query.rs:86:        \"nodes\":[{\"id\":\"start\",\"step_num\":0},{\"id\":\"fetch1\",\"step_num\":1,\"state_id\":\"fetch\"},\n./scry-core/tests/query.rs:87:        {\"id\":\"check\",\"step_num\":2},{\"id\":",
+      "tethers": []
+    },
+    {
+      "id": "t4",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4: rg_search",
+      "detail": "path=./scry-core/src/lean.rs query=step_num\n./scry/src/main.rs:1322:                            .child(format!(\"#{:>2}  {}\", n.step_num, n.title)),\n./scry-core/tests/query.rs:86:        \"nodes\":[{\"id\":\"start\",\"step_num\":0},{\"id\":\"fetch1\",\"step_num\":1,\"state_id\":\"fetch\"},\n./scry-core/tests/query.rs:87:        {\"id\":\"check\",\"step_num\":2},{\"id\":",
+      "tethers": []
+    },
+    {
+      "id": "t5",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5: rg_search",
+      "detail": "path=/scry-core/src/lean.rs query=step_num\n./scry/src/main.rs:1322:                            .child(format!(\"#{:>2}  {}\", n.step_num, n.title)),\n./scry-core/tests/query.rs:86:        \"nodes\":[{\"id\":\"start\",\"step_num\":0},{\"id\":\"fetch1\",\"step_num\":1,\"state_id\":\"fetch\"},\n./scry-core/tests/query.rs:87:        {\"id\":\"check\",\"step_num\":2},{\"id\":",
+      "tethers": []
+    },
+    {
+      "id": "t6",
+      "step_num": 7,
+      "kind": "Auto",
+      "title": "T6: read_slice",
+      "detail": "path=./scry-core/src/parser.rs query=step_num\nERROR: file not found: ./scry-core/src/parser.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t7",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7: read_slice",
+      "detail": "path=./scry-core/src/parser.rs query=\nERROR: file not found: ./scry-core/src/parser.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t8",
+      "step_num": 9,
+      "kind": "Auto",
+      "title": "T8: read_slice",
+      "detail": "path=./scry-core/tests/adversarial.rs query=\n110:         trace(json!([{\"id\":\"a\",\"meta\":{\"quarantined\":true}},{\"id\":\"b\",\"meta\":{\"status\":\"abstained\"}},\n111:                      {\"id\":\"c\",\"meta\":{\"arg_status\":\"pruned\"}}]),\n112:               json!([{\"from\":\"a\",\"to\":\"b\",\"style\":\"opposes\"},{\"from\":\"b\",\"to\":\"c\",\"style\":\"opposes\"},{\"from\":\"c\",\"to\"",
+      "tethers": []
+    },
+    {
+      "id": "t9",
+      "step_num": 10,
+      "kind": "Auto",
+      "title": "T9: rg_search",
+      "detail": "path=parse_lean_source query=fn parse_lean_source\n./scry-core/src/lean.rs:58:pub fn parse_lean_source(source_label: &str, src: &str) -> ProofStrand {",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t10",
+      "step_num": 11,
+      "kind": "Auto",
+      "title": "T10: read_slice",
+      "detail": "path=./scry-core/src/lean.rs query=read_slice\n58: pub fn parse_lean_source(source_label: &str, src: &str) -> ProofStrand {\n59:     let mut theorem = source_label.to_string();\n60:     let mut statement = String::new();\n61:     let mut in_proof = false;\n62:     let mut nodes: Vec<Node> = Vec::new();\n63:     let mut outposts: Vec<Outpost> = Vec::n",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "hole_unsolved",
+      "step_num": 12,
+      "kind": "Hole",
+      "title": "HOLD: Unresolved",
+      "detail": "Episode ended without passing `grimoire_repro_bug020`.",
+      "tethers": [
+        "op_cargo"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "t1",
+      "style": "supports"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t3",
+      "style": "supports"
+    },
+    {
+      "from": "t3",
+      "to": "t4",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "t5",
+      "style": "supports"
+    },
+    {
+      "from": "t5",
+      "to": "t6",
+      "style": "supports"
+    },
+    {
+      "from": "t6",
+      "to": "t7",
+      "style": "supports"
+    },
+    {
+      "from": "t7",
+      "to": "t8",
+      "style": "supports"
+    },
+    {
+      "from": "t8",
+      "to": "t9",
+      "style": "supports"
+    },
+    {
+      "from": "t9",
+      "to": "t10",
+      "style": "supports"
+    },
+    {
+      "from": "t10",
+      "to": "hole_unsolved",
+      "style": "supports"
+    }
+  ]
+}

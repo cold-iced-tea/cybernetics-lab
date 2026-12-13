@@ -1,0 +1,199 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp11-plain_agent-BUG-019",
+  "statement": "BUG-019: voronoi::clip_power_cell ignores coincident sites (n_len < 1e-12) even when weights differ, producing 100% overlapping cells",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_cargo",
+      "label": "cargo::grimoire_repro_bug019",
+      "library": "Cargo::Test"
+    },
+    {
+      "id": "op_target",
+      "label": "scry-core/src/voronoi.rs:clip_power_cell",
+      "library": "Leyline::TrueName"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "BUG-019 (plain_agent)",
+      "detail": "Model: qwen2.5-14b | Repo: scry@cbebb31b | voronoi::clip_power_cell ignores coincident sites (n_len < 1e-12) even when weights differ, producing 100% overlapping cells",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t1",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1: rg_search",
+      "detail": "path=./scry-core query=grimoire_repro_bug019\n./scry-core/src/voronoi.rs:570:mod grimoire_repro_bug019_mod {\n./scry-core/src/voronoi.rs:574:    fn grimoire_repro_bug019() {",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t2",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2: read_slice",
+      "detail": "path=./scry-core/src/voronoi.rs query=\n560:                 polygon: std::mem::take(&mut cells[i]),\n561:                 centroid: if area > eps { centroid } else { sites[i].pos },\n562:                 area,\n563:             }\n564:         })\n565:         .collect()\n566: }\n567: \n568: \n569: #[cfg(test)]\n570: mod grimoire_repro_bug019_mod ",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t3",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3: read_slice",
+      "detail": "path=./scry-core/src/voronoi.rs query=handling coincident sites\n560:                 polygon: std::mem::take(&mut cells[i]),\n561:                 centroid: if area > eps { centroid } else { sites[i].pos },\n562:                 area,\n563:             }\n564:         })\n565:         .collect()\n566: }\n567: \n568: \n569: #[cfg(test)]\n570: mod grimoire_repro_bug019_mod ",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t4",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4: run_cargo_test",
+      "detail": "path=./scry-core query=grimoire_repro_bug019\nCARGO TEST FAILED:\nrunning 1 test\ntest voronoi::grimoire_repro_bug019_mod::grimoire_repro_bug019 ... FAILED\n\nfailures:\n\n---- voronoi::grimoire_repro_bug019_mod::grimoire_repro_bug019 stdout ----\n\nthread 'voronoi::grimoire_repro_bug019_mod::grimoire_repro_bug019' (3684465) panicked at scry-core/src/v",
+      "tethers": [
+        "op_cargo"
+      ],
+      "dead_end": true
+    },
+    {
+      "id": "t5",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5: read_slice",
+      "detail": "path=./scry-core/src/voronoi.rs query=clip_power_cell\n570: mod grimoire_repro_bug019_mod {\n571:     use super::*;\n572: \n573:     #[test]\n574:     fn grimoire_repro_bug019() {\n575:         let parent = vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];\n576:         let sites = vec![\n577:             PowerSite { uid: 1, pos: [5.0, 5.0], weight: 1.",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t6",
+      "step_num": 7,
+      "kind": "Auto",
+      "title": "T6: read_slice",
+      "detail": "path=src/voronoi.rs query=clip_power_cell\nERROR: file not found: src/voronoi.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t7",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7: read_slice",
+      "detail": "path=src/voronoi.rs query=Check the content of the file\nERROR: file not found: src/voronoi.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t8",
+      "step_num": 9,
+      "kind": "Auto",
+      "title": "T8: read_slice",
+      "detail": "path=src/grimoire_repro_bug019_mod.rs query=586\nERROR: file not found: src/grimoire_repro_bug019_mod.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t9",
+      "step_num": 10,
+      "kind": "Auto",
+      "title": "T9: read_slice",
+      "detail": "path=src/grimoire_repro_bug019.rs query=start_line=0\nERROR: file not found: src/grimoire_repro_bug019.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t10",
+      "step_num": 11,
+      "kind": "Auto",
+      "title": "T10: rg_search",
+      "detail": "path=src/ query=grimoire_repro_bug019\n./scry-core/src/voronoi.rs:570:mod grimoire_repro_bug019_mod {\n./scry-core/src/voronoi.rs:574:    fn grimoire_repro_bug019() {",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "hole_unsolved",
+      "step_num": 12,
+      "kind": "Hole",
+      "title": "HOLD: Unresolved",
+      "detail": "Episode ended without passing `grimoire_repro_bug019`.",
+      "tethers": [
+        "op_cargo"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "t1",
+      "style": "supports"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t3",
+      "style": "supports"
+    },
+    {
+      "from": "t3",
+      "to": "t4",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "t5",
+      "style": "supports"
+    },
+    {
+      "from": "t5",
+      "to": "t6",
+      "style": "supports"
+    },
+    {
+      "from": "t6",
+      "to": "t7",
+      "style": "supports"
+    },
+    {
+      "from": "t7",
+      "to": "t8",
+      "style": "supports"
+    },
+    {
+      "from": "t8",
+      "to": "t9",
+      "style": "supports"
+    },
+    {
+      "from": "t9",
+      "to": "t10",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "t3",
+      "style": "opposes"
+    },
+    {
+      "from": "t10",
+      "to": "hole_unsolved",
+      "style": "supports"
+    }
+  ]
+}

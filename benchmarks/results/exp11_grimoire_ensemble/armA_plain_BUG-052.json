@@ -1,0 +1,201 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp11-plain_agent-BUG-052",
+  "statement": "BUG-052: io::Recording fails to forward Io::simulates to self.inner, breaking simulation-gating when wrapping Gated or Replay",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_cargo",
+      "label": "cargo::grimoire_repro_bug052",
+      "library": "Cargo::Test"
+    },
+    {
+      "id": "op_target",
+      "label": "crates/summonr-backend/src/io.rs:Recording::simulates",
+      "library": "Leyline::TrueName"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "BUG-052 (plain_agent)",
+      "detail": "Model: qwen2.5-14b | Repo: summonr@c8598682 | io::Recording fails to forward Io::simulates to self.inner, breaking simulation-gating when wrapping Gated or Replay",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t1",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1: rg_search",
+      "detail": "path=/summonr-backend query=impl Io for Recording\n./crates/summonr-backend/src/io.rs:417:impl Io for Recording {\n./examples/10-bughunt/benchmark/gemini-125.json:399:    \"text\": \"impl Io for Scripted {\\nfn offline(&self) -> bool {\\nself.tools.offline()\\n}\\nfn scripted(&self) -> bool {\\ntrue\\n}\\nfn chat(\\n&self,\\n_base_url: &str,\\n_model: &str,\\nstep",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t2",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2: read_slice",
+      "detail": "path=./crates/summonr-backend/src/io.rs query=impl Io for Recording\n417: impl Io for Recording {\n418:     fn offline(&self) -> bool {\n419:         self.inner.offline()\n420:     }\n421: \n422:     fn scripted(&self) -> bool {\n423:         self.inner.scripted()\n424:     }\n425: \n426:     fn chat(\n427:         &self,\n428:         base_url: &str,\n429:         model: &str,\n",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t3",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3: read_slice",
+      "detail": "path=./crates/summonr-backend/src/io.rs query=start_line=498\n498: /// The core always wraps a replay in `Gated::simulate`, so writes are never looked up.\n499: pub struct Replay {\n500:     version: u32,\n501:     queues: Mutex<HashMap<String, VecDeque<Entry>>>,\n502: }\n503: \n504: impl Replay {\n505:     pub fn new(cassette: Cassette) -> Self {\n506:         let ve",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t4",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4: edit_file",
+      "detail": "path=./crates/summonr-backend/src/io.rs query=impl Io for Recording {\\n    fn simulates(&self, operation: \nERROR: old_text not found in ./crates/summonr-backend/src/io.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t5",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5: read_slice",
+      "detail": "path=./crates/summonr-backend/src/io.rs query=start_line=410\n410:     fn append(&self, entry: Entry) -> Result<(), String> {\n411:         let mut c = self.cassette.lock().unwrap();\n412:         c.entries.push(entry);\n413:         cassette::save(&self.path, &c).map_err(|e| format!(\"cassette could not be saved: {e}\"))\n414:     }\n415: }\n416: \n417: impl Io for Re",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t6",
+      "step_num": 7,
+      "kind": "Auto",
+      "title": "T6: edit_file",
+      "detail": "path=./crates/summonr-backend/src/io.rs query=fn simulates(&self, operation: &str, cfg: Option<&crate::uti\nERROR: old_text not found in ./crates/summonr-backend/src/io.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t7",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7: read_slice",
+      "detail": "path=./crates/summonr-backend/src/io.rs query=start_line=460\n460:                 })?;\n461:             }\n462:         }\n463:         result\n464:     }\n465: \n466:     fn call(\n467:         &self,\n468:         root: Option<&str>,\n469:         operation: &str,\n470:         args: &Value,\n471:         auth: &reagent::Authority,\n472:     ) -> Result<Value, reagent",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t8",
+      "step_num": 9,
+      "kind": "Leap",
+      "title": "T8: edit_file",
+      "detail": "path=./crates/summonr-backend/src/io.rs query=fn simulates(&self, _step: &str, _operation: &str, _args: &V\nApplied edit to ./crates/summonr-backend/src/io.rs (376 -> 506 chars).",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t9",
+      "step_num": 10,
+      "kind": "Auto",
+      "title": "T9: run_cargo_test",
+      "detail": "path=grimoire_repro_bug052 query=grimoire_repro_bug052\nCARGO TEST FAILED:\nCompiling summonr-proto v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-052/crates/summonr-proto)\n   Compiling summonr-ritual v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-052/crates/summonr-ri",
+      "tethers": [
+        "op_cargo"
+      ],
+      "dead_end": true
+    },
+    {
+      "id": "t10",
+      "step_num": 11,
+      "kind": "Leap",
+      "title": "T10: edit_file",
+      "detail": "path=./crates/summonr-backend/src/io.rs query=fn simulates(&self, _step: &str, _operation: &str, _args: &V\nApplied edit to ./crates/summonr-backend/src/io.rs (65 -> 38 chars).",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "hole_unsolved",
+      "step_num": 12,
+      "kind": "Hole",
+      "title": "HOLD: Unresolved",
+      "detail": "Episode ended without passing `grimoire_repro_bug052`.",
+      "tethers": [
+        "op_cargo"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "t1",
+      "style": "supports"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t3",
+      "style": "supports"
+    },
+    {
+      "from": "t3",
+      "to": "t4",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "t5",
+      "style": "supports"
+    },
+    {
+      "from": "t5",
+      "to": "t6",
+      "style": "supports"
+    },
+    {
+      "from": "t6",
+      "to": "t7",
+      "style": "supports"
+    },
+    {
+      "from": "t7",
+      "to": "t8",
+      "style": "supports"
+    },
+    {
+      "from": "t8",
+      "to": "t9",
+      "style": "supports"
+    },
+    {
+      "from": "t9",
+      "to": "t10",
+      "style": "supports"
+    },
+    {
+      "from": "t9",
+      "to": "t8",
+      "style": "opposes"
+    },
+    {
+      "from": "t10",
+      "to": "hole_unsolved",
+      "style": "supports"
+    }
+  ]
+}

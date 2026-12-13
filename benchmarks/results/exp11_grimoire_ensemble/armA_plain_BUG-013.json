@@ -1,0 +1,205 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp11-plain_agent-BUG-013",
+  "statement": "BUG-013: voronoi::clip_half_plane extrapolates clipped vertices far outside parent_poly when an edge straddles the +1e-11 tolerance band",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_cargo",
+      "label": "cargo::grimoire_repro_bug013",
+      "library": "Cargo::Test"
+    },
+    {
+      "id": "op_target",
+      "label": "scry-core/src/voronoi.rs:clip_half_plane",
+      "library": "Leyline::TrueName"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "BUG-013 (plain_agent)",
+      "detail": "Model: qwen2.5-14b | Repo: scry@cbebb31b | voronoi::clip_half_plane extrapolates clipped vertices far outside parent_poly when an edge straddles the +1e-11 tolerance band",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t1",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1: rg_search",
+      "detail": "path=crates/scry-core/src/voronoi.rs query=voronoi::clip_half_plane\n(no matches)",
+      "tethers": []
+    },
+    {
+      "id": "t2",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2: run_cargo_test",
+      "detail": "path=scry-core query=grimoire_repro_bug013\nCARGO TEST FAILED:\nrunning 1 test\ntest voronoi::grimoire_repro_bug013_mod::grimoire_repro_bug013 ... FAILED\n\nfailures:\n\n---- voronoi::grimoire_repro_bug013_mod::grimoire_repro_bug013 stdout ----\n\nthread 'voronoi::grimoire_repro_bug013_mod::grimoire_repro_bug013' (3478493) panicked at scry-core/src/v",
+      "tethers": [
+        "op_cargo"
+      ],
+      "dead_end": true
+    },
+    {
+      "id": "t3",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3: rg_search",
+      "detail": "path=/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-013/scry-core query=clip_half_plane\n./scry-core/src/voronoi.rs:145:fn clip_half_plane(poly: &[[f64; 2]], nx: f64, ny: f64, b: f64, out: &mut Vec<[f64; 2]>) {\n./scry-core/src/voronoi.rs:226:        clip_half_plane(out, nx, ny, b, scratch);\n./scry-core/src/voronoi.rs:582:        clip_half_plane(&poly, nx, ny, b, &mut out);",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t4",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4: read_slice",
+      "detail": "path=./scry-core/src/voronoi.rs query=read_slice\n145: fn clip_half_plane(poly: &[[f64; 2]], nx: f64, ny: f64, b: f64, out: &mut Vec<[f64; 2]>) {\n146:     out.clear();\n147:     let n = poly.len();\n148:     if n < 3 {\n149:         return;\n150:     }\n151:     let mut prev = poly[n - 1];\n152:     let mut prev_d = nx * prev[0] + ny * prev[1] - b;\n153: ",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t5",
+      "step_num": 6,
+      "kind": "Leap",
+      "title": "T5: edit_file",
+      "detail": "path=./scry-core/src/voronoi.rs query=prev_d <= 1e-11\nApplied edit to ./scry-core/src/voronoi.rs (15 -> 13 chars).",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t6",
+      "step_num": 7,
+      "kind": "Auto",
+      "title": "T6: run_cargo_test",
+      "detail": "path= query=\nCARGO TEST FAILED:\nrunning 1 test\ntest voronoi::grimoire_repro_bug013_mod::grimoire_repro_bug013 ... FAILED\n\nfailures:\n\n---- voronoi::grimoire_repro_bug013_mod::grimoire_repro_bug013 stdout ----\n\nthread 'voronoi::grimoire_repro_bug013_mod::grimoire_repro_bug013' (3531684) panicked at scry-core/src/v",
+      "tethers": [
+        "op_cargo"
+      ],
+      "dead_end": true
+    },
+    {
+      "id": "t7",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7: edit_file",
+      "detail": "path=./scry-core/src/voronoi.rs query=prev_in = prev_d <= 1e-11;\\ncurr_in = curr_d <= 1e-11;\nERROR: old_text not found in ./scry-core/src/voronoi.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t8",
+      "step_num": 9,
+      "kind": "Auto",
+      "title": "T8: edit_file",
+      "detail": "path=./scry-core/src/voronoi.rs query=out.push([prev[0] + t * (curr[0] - prev[0]), prev[1] + t * (\nERROR: old_text not found in ./scry-core/src/voronoi.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t9",
+      "step_num": 10,
+      "kind": "Auto",
+      "title": "T9: read_slice",
+      "detail": "path=./scry-core/src/voronoi.rs query=vertex out of bounds\n580:         let b = -9.0e-12;\n581:         let mut out = Vec::new();\n582:         clip_half_plane(&poly, nx, ny, b, &mut out);\n583:         for v in &out {\n584:             assert!(\n585:                 v[0] >= -1e-6 && v[0] <= 1.0 + 1e-6 && v[1] >= -1e-6 && v[1] <= 1.0 + 1e-6,\n586:                ",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t10",
+      "step_num": 11,
+      "kind": "Auto",
+      "title": "T10: rg_search",
+      "detail": "path=./scry-core/src/ query=clip_half_plane\n./scry-core/src/voronoi.rs:145:fn clip_half_plane(poly: &[[f64; 2]], nx: f64, ny: f64, b: f64, out: &mut Vec<[f64; 2]>) {\n./scry-core/src/voronoi.rs:226:        clip_half_plane(out, nx, ny, b, scratch);\n./scry-core/src/voronoi.rs:582:        clip_half_plane(&poly, nx, ny, b, &mut out);",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "hole_unsolved",
+      "step_num": 12,
+      "kind": "Hole",
+      "title": "HOLD: Unresolved",
+      "detail": "Episode ended without passing `grimoire_repro_bug013`.",
+      "tethers": [
+        "op_cargo"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "t1",
+      "style": "supports"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t3",
+      "style": "supports"
+    },
+    {
+      "from": "t3",
+      "to": "t4",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "t5",
+      "style": "supports"
+    },
+    {
+      "from": "t5",
+      "to": "t6",
+      "style": "supports"
+    },
+    {
+      "from": "t6",
+      "to": "t7",
+      "style": "supports"
+    },
+    {
+      "from": "t7",
+      "to": "t8",
+      "style": "supports"
+    },
+    {
+      "from": "t8",
+      "to": "t9",
+      "style": "supports"
+    },
+    {
+      "from": "t9",
+      "to": "t10",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t1",
+      "style": "opposes"
+    },
+    {
+      "from": "t6",
+      "to": "t5",
+      "style": "opposes"
+    },
+    {
+      "from": "t10",
+      "to": "hole_unsolved",
+      "style": "supports"
+    }
+  ]
+}

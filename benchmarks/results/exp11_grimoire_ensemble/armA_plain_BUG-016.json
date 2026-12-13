@@ -1,0 +1,205 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp11-plain_agent-BUG-016",
+  "statement": "BUG-016: op_allowed and model_allowed ignore on/into grant scope constraints when ritual == *",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_cargo",
+      "label": "cargo::grimoire_repro_bug016",
+      "library": "Cargo::Test"
+    },
+    {
+      "id": "op_target",
+      "label": "crates/summonr-authority/src/principal.rs:op_allowed",
+      "library": "Leyline::TrueName"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "BUG-016 (plain_agent)",
+      "detail": "Model: qwen2.5-14b | Repo: summonr@c8598682 | op_allowed and model_allowed ignore on/into grant scope constraints when ritual == *",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t1",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1: rg_search",
+      "detail": "path=/home/app/summonr-authority query=grimoire_repro_bug016\n./crates/summonr-authority/src/principal.rs:1117:mod grimoire_repro_bug016_mod {\n./crates/summonr-authority/src/principal.rs:1123:    fn grimoire_repro_bug016() {",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t2",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2: rg_search",
+      "detail": "path=./crates/summonr-authority/src/ query=fn op_allowed\n./crates/summonr-authority/src/principal.rs:358:pub fn op_allowed(",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t3",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3: read_slice",
+      "detail": "path=./crates/summonr-authority/src/principal.rs query=principal.rs:358\n358: pub fn op_allowed(\n359:     eff: &EffectivePrincipal,\n360:     ritual: &str,\n361:     need: &Grant,\n362:     effect: &str,\n363: ) -> Result<(), AuthErr> {\n364:     if effect == \"pure\" {\n365:         return Ok(());\n366:     }\n367:     if !eff.local_scope.allows_op_effect(effect) {\n368:         r",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t4",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4: edit_file",
+      "detail": "path=./crates/summonr-authority/src/principal.rs query=if ritual == \"*\" && eff.scope.allows_grant(\"*\", &norm) || ef\nERROR: old_text not found in ./crates/summonr-authority/src/principal.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t5",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5: read_slice",
+      "detail": "path=./crates/summonr-authority/src/principal.rs query=read_slice\n380:     if ritual == \"*\" {\n381:         if eff.scope.allows_grant(\"*\", &norm)\n382:             || eff.scope.grants.iter().any(|g| {\n383:                 g.ritual == \"*\"\n384:                     && pattern_covers(&g.reagent, &norm.reagent)\n385:                     && pattern_covers(&g.action, &norm.",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t6",
+      "step_num": 7,
+      "kind": "Auto",
+      "title": "T6: edit_file",
+      "detail": "path=./crates/summonr-authority/src/principal.rs query=ritual == \"*\"\nERROR: old_text not found in ./crates/summonr-authority/src/principal.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t7",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7: edit_file",
+      "detail": "path=./crates/summonr-authority/src/principal.rs query=ritual == \"*\"\nERROR: old_text not found in ./crates/summonr-authority/src/principal.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t8",
+      "step_num": 9,
+      "kind": "Auto",
+      "title": "T8: run_cargo_test",
+      "detail": "path=grimoire_repro_bug016 query=grimoire_repro_bug016\nCARGO TEST FAILED:\nrunning 1 test\ntest principal::grimoire_repro_bug016_mod::grimoire_repro_bug016 ... FAILED\n\nfailures:\n\n---- principal::grimoire_repro_bug016_mod::grimoire_repro_bug016 stdout ----\n\nthread 'principal::grimoire_repro_bug016_mod::grimoire_repro_bug016' (3775705) panicked at crates/su",
+      "tethers": [
+        "op_cargo"
+      ],
+      "dead_end": true
+    },
+    {
+      "id": "t9",
+      "step_num": 10,
+      "kind": "Auto",
+      "title": "T9: edit_file",
+      "detail": "path=./crates/summonr-authority/src/principal.rs query=ritual == \"*\"\nERROR: old_text not found in ./crates/summonr-authority/src/principal.rs",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t10",
+      "step_num": 11,
+      "kind": "Auto",
+      "title": "T10: run_cargo_test",
+      "detail": "path= query=principal::grimoire_repro_bug016_mod::grimoire_repro_bug016\nCARGO TEST FAILED:\nrunning 1 test\ntest principal::grimoire_repro_bug016_mod::grimoire_repro_bug016 ... FAILED\n\nfailures:\n\n---- principal::grimoire_repro_bug016_mod::grimoire_repro_bug016 stdout ----\n\nthread 'principal::grimoire_repro_bug016_mod::grimoire_repro_bug016' (3779098) panicked at crates/su",
+      "tethers": [
+        "op_cargo"
+      ],
+      "dead_end": true
+    },
+    {
+      "id": "hole_unsolved",
+      "step_num": 12,
+      "kind": "Hole",
+      "title": "HOLD: Unresolved",
+      "detail": "Episode ended without passing `grimoire_repro_bug016`.",
+      "tethers": [
+        "op_cargo"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "t1",
+      "style": "supports"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t3",
+      "style": "supports"
+    },
+    {
+      "from": "t3",
+      "to": "t4",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "t5",
+      "style": "supports"
+    },
+    {
+      "from": "t5",
+      "to": "t6",
+      "style": "supports"
+    },
+    {
+      "from": "t6",
+      "to": "t7",
+      "style": "supports"
+    },
+    {
+      "from": "t7",
+      "to": "t8",
+      "style": "supports"
+    },
+    {
+      "from": "t8",
+      "to": "t9",
+      "style": "supports"
+    },
+    {
+      "from": "t9",
+      "to": "t10",
+      "style": "supports"
+    },
+    {
+      "from": "t8",
+      "to": "t7",
+      "style": "opposes"
+    },
+    {
+      "from": "t10",
+      "to": "t9",
+      "style": "opposes"
+    },
+    {
+      "from": "t10",
+      "to": "hole_unsolved",
+      "style": "supports"
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp11-full_trinity-BUG-052",
+  "statement": "BUG-052: io::Recording fails to forward Io::simulates to self.inner, breaking simulation-gating when wrapping Gated or Replay",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_cargo",
+      "label": "cargo::grimoire_repro_bug052",
+      "library": "Cargo::Test"
+    },
+    {
+      "id": "op_target",
+      "label": "crates/summonr-backend/src/io.rs:Recording::simulates",
+      "library": "Leyline::TrueName"
+    },
+    {
+      "id": "op_ward",
+      "label": "Summonr::WriteWard",
+      "library": "Summonr::Authority"
+    },
+    {
+      "id": "op_breaker",
+      "label": "Scry::HardCircuitBreaker",
+      "library": "Scry::Breaker"
+    },
+    {
+      "id": "op_dung",
+      "label": "data.arg_grounded",
+      "library": "Summonr::GlamourGate"
+    },
+    {
+      "id": "op_sigil_4",
+      "label": "crates/summonr-backend/src/io.rs:Recording [sig=c6b22115]",
+      "library": "Leyline::Marain"
+    },
+    {
+      "id": "op_sigil_6",
+      "label": "crates/summonr-backend/src/io.rs:Recording [sig=c6b22115]",
+      "library": "Leyline::Marain"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "BUG-052 (full_trinity)",
+      "detail": "Model: qwen2.5-14b | Repo: summonr@c8598682 | io::Recording fails to forward Io::simulates to self.inner, breaking simulation-gating when wrapping Gated or Replay",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t1",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1: leyline_find",
+      "detail": "sym= query=impl Io for Recording\n@ok task=grimoire-BUG-052 updated=0 inv=[] quarantined=0 loop=ok(1)\n@not_found do_not_infer=true query=\"impl Io for Recording\"",
+      "tethers": []
+    },
+    {
+      "id": "t2",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2: leyline_find",
+      "detail": "sym= query=Recording\n@ok task=grimoire-BUG-052 updated=0 inv=[] quarantined=0 loop=ok(1)\ncrates/summonr-backend/src/io.rs:Recording [struct L383-390] sig=c6b22115 body=af1349b9 :: /// Wraps another `Io`, appending every model success and every tool call that /// is not pure to a cassette that is saved after each entry, ",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t3",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3: leyline_deps",
+      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=crates/summonr-backend/src/io.rs:Recording\n@ok task=grimoire-BUG-052 updated=0 inv=[] quarantined=0 loop=ok(1)\ncrates/summonr-backend/src/io.rs:Recording\n  <--[CONTAINS static_exact] crates/summonr-backend/src/io.rs\n  <--[USES_TYPE static_heuristic] crates/summonr-backend/src/io.rs\n  <--[USES_TYPE static_heuristic] crates/summonr-backend/src",
+      "tethers": []
+    },
+    {
+      "id": "t4",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4: leyline_read",
+      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=crates/summonr-backend/src/io.rs:Recording\n@ok task=grimoire-BUG-052 updated=0 inv=[] quarantined=0 loop=ok(1)\n@sym crates/summonr-backend/src/io.rs:Recording [struct L383-390] sig=c6b22115 body=af1349b9 doc=3c091774\n@imports\nuse crate::backend;\nuse crate::cassette::{self, Cassette, Entry};\nuse crate::reagent;\nuse serde_json::Value;\nuse std:",
+      "tethers": [
+        "op_sigil_4",
+        "op_target"
+      ]
+    },
+    {
+      "id": "t5",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5: leyline_find",
+      "detail": "sym= query=impl Io for Recording\n@ok task=grimoire-BUG-052 updated=0 inv=[] quarantined=0 loop=ok(1)\n@not_found do_not_infer=true query=\"impl Io for Recording\"",
+      "tethers": [
+        "op_breaker"
+      ],
+      "meta": {
+        "non_resurrecting": true,
+        "breaker_masked_tool": "leyline_find"
+      },
+      "dead_end": true
+    },
+    {
+      "id": "t6",
+      "step_num": 7,
+      "kind": "Auto",
+      "title": "T6: leyline_read",
+      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=crates/summonr-backend/src/io.rs:Recording\n@ok task=grimoire-BUG-052 updated=0 inv=[] quarantined=0 loop=halt(3)\n@sym crates/summonr-backend/src/io.rs:Recording [struct L383-390] sig=c6b22115 body=af1349b9 doc=3c091774\n@imports\nuse crate::backend;\nuse crate::cassette::{self, Cassette, Entry};\nuse crate::reagent;\nuse serde_json::Value;\nuse st",
+      "tethers": [
+        "op_sigil_6",
+        "op_target",
+        "op_breaker"
+      ],
+      "meta": {
+        "non_resurrecting": true,
+        "breaker_masked_tool": "leyline_read"
+      },
+      "dead_end": true
+    },
+    {
+      "id": "t7",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7: leyline_deps",
+      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=crates/summonr-backend/src/io.rs:Recording\n@ok task=grimoire-BUG-052 updated=0 inv=[] quarantined=0 loop=warn(2)\ncrates/summonr-backend/src/io.rs:Recording\n  <--[CONTAINS static_exact] crates/summonr-backend/src/io.rs\n  <--[USES_TYPE static_heuristic] crates/summonr-backend/src/io.rs\n  <--[USES_TYPE static_heuristic] crates/summonr-backend/s",
+      "tethers": [
+        "op_breaker"
+      ],
+      "meta": {
+        "non_resurrecting": true,
+        "breaker_masked_tool": "leyline_deps"
+      },
+      "dead_end": true
+    },
+    {
+      "id": "t8",
+      "step_num": 9,
+      "kind": "Auto",
+      "title": "T8: apply_patch",
+      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=impl Io for Recording\nERROR: exact old_text not found in crates/summonr-backend/src/io.rs. Read the symbol again via leyline_read.",
+      "tethers": [],
+      "dead_end": true
+    },
+    {
+      "id": "t9",
+      "step_num": 10,
+      "kind": "Leap",
+      "title": "T9: apply_patch",
+      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=impl Io for Recording\nApplied patch to crates/summonr-backend/src/io.rs and refreshed Leyline index/sigil. Call verify_and_argue now.",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t10",
+      "step_num": 11,
+      "kind": "Auto",
+      "title": "T10: verify_and_argue",
+      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=crates/summonr-backend/src/io.rs:Recording\nGLAMOUR GATE REJECTED (data.arg_grounded: H_fix=OUT, attacks=[('E_cargo', 'H_fix')]).\nCARGO TAIL:\n.tmp/grimoire/wt_full_trinity_BUG-052/crates/summonr-ritual)\n   Compiling summonr-test-support v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_full_trinity_BUG-052/crates/summ",
+      "tethers": [
+        "op_cargo",
+        "op_dung"
+      ],
+      "meta": {
+        "dung_grounded": {
+          "H_fix": "OUT",
+          "E_cargo": "IN",
+          "E_ward": "IN",
+          "E_sigil": "IN"
+        },
+        "cargo_passed": false,
+        "sigil_ok": true,
+        "ward_ok": true
+      },
+      "dead_end": true
+    },
+    {
+      "id": "hole_unsolved",
+      "step_num": 12,
+      "kind": "Hole",
+      "title": "HOLD: Unresolved",
+      "detail": "Episode ended without passing `grimoire_repro_bug052`.",
+      "tethers": [
+        "op_cargo"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "t1",
+      "style": "supports"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t3",
+      "style": "supports"
+    },
+    {
+      "from": "t3",
+      "to": "t4",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "t5",
+      "style": "supports"
+    },
+    {
+      "from": "t5",
+      "to": "t6",
+      "style": "supports"
+    },
+    {
+      "from": "t6",
+      "to": "t7",
+      "style": "supports"
+    },
+    {
+      "from": "t7",
+      "to": "t8",
+      "style": "supports"
+    },
+    {
+      "from": "t8",
+      "to": "t9",
+      "style": "supports"
+    },
+    {
+      "from": "t9",
+      "to": "t10",
+      "style": "supports"
+    },
+    {
+      "from": "t10",
+      "to": "t9",
+      "style": "opposes"
+    },
+    {
+      "from": "t10",
+      "to": "hole_unsolved",
+      "style": "supports"
+    }
+  ]
+}
