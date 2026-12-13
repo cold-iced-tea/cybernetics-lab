@@ -1,0 +1,107 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp11-plain_agent-BUG-023",
+  "statement": "BUG-023: house::extract_impl_target misparses '->' inside impl<...> generic bounds as closing '>', assigning methods to the return type name",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_cargo",
+      "label": "cargo::grimoire_repro_bug023",
+      "library": "Cargo::Test"
+    },
+    {
+      "id": "op_target",
+      "label": "scry-core/src/house.rs:extract_impl_target",
+      "library": "Leyline::TrueName"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "BUG-023 (plain_agent)",
+      "detail": "Model: mock | Repo: scry@cbebb31b | house::extract_impl_target misparses '->' inside impl<...> generic bounds as closing '>', assigning methods to the return type name",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t1",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1: rg_search",
+      "detail": "path= query=extract_impl_target\n./scry-core/src/house.rs:225:fn extract_impl_target(header: &str) -> String {\n./scry-core/src/house.rs:371:                let wing = extract_impl_target(t);\n./scry-core/src/house.rs:1084:        let target = extract_impl_target(\"impl<F: Fn() -> usize> Runner<F> {\");",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t2",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2: read_slice",
+      "detail": "path=scry-core/src/house.rs query=\n1: //! LOD 2 \"House Floorplan\" analyzer for a single Rust source file.\n2: //!\n3: //! Turns a monolithic `.rs` file into an architectural floorplan:\n4: //! - **Wings:** groups each `struct`/`enum`/`trait` (\"Data Vault\") with its\n5: //!   `impl Type` / `impl Trait for Type` methods, free functions int",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t3",
+      "step_num": 4,
+      "kind": "Leap",
+      "title": "T3: edit_file",
+      "detail": "path=scry-core/src/house.rs query=\nApplied edit to scry-core/src/house.rs (217 -> 298 chars).",
+      "tethers": [
+        "op_target"
+      ]
+    },
+    {
+      "id": "t4",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4: run_cargo_test",
+      "detail": "CARGO TEST PASSED:\nrunning 1 test\ntest house::grimoire_repro_bug023_mod::grimoire_repro_bug023 ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s\n\n\n   Compiling scry-core v0.1.0 (<HOME>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-023/scry-core)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.76s\n     Running unitte",
+      "tethers": [
+        "op_cargo"
+      ]
+    },
+    {
+      "id": "qed",
+      "step_num": 6,
+      "kind": "Qed",
+      "title": "QED: Verified Cargo Fix",
+      "detail": "Independently verified `cargo test -p scry-core --lib grimoire_repro_bug023` PASS.",
+      "tethers": [
+        "op_cargo"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "t1",
+      "style": "supports"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "style": "supports"
+    },
+    {
+      "from": "t2",
+      "to": "t3",
+      "style": "supports"
+    },
+    {
+      "from": "t3",
+      "to": "t4",
+      "style": "supports"
+    },
+    {
+      "from": "t4",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

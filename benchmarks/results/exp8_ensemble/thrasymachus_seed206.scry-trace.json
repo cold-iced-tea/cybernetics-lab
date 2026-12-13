@@ -1,0 +1,404 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp8:thrasymachus:seed-206",
+  "statement": "Justice is nothing other than the advantage of the stronger.",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_thesis",
+      "label": "thrasymachus:anchored_thesis",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_1",
+      "label": "turn_1:thrasymachus(qwen2.5-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_2",
+      "label": "turn_2:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    },
+    {
+      "id": "op_turn_3",
+      "label": "turn_3:thrasymachus(qwen2.5-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_4",
+      "label": "turn_4:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    },
+    {
+      "id": "op_turn_5",
+      "label": "turn_5:thrasymachus(qwen2.5-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_6",
+      "label": "turn_6:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_root",
+      "kind": "Root",
+      "title": "thrasymachus \u00b7 seed 206",
+      "detail": "Socrates=qwen2.5-14b vs Thrasymachus=qwen2.5-14b",
+      "state_id": "thrasymachus:root",
+      "step_num": 0
+    },
+    {
+      "id": "thesis",
+      "kind": "Subgoal",
+      "title": "thesis \u00b7 OUT",
+      "detail": "Justice is nothing other than the advantage of the stronger.",
+      "state_id": "thrasymachus:thesis:out",
+      "step_num": 1,
+      "dead_end": false,
+      "tethers": [
+        "op_thesis"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "anchored": true,
+        "speaker": "interlocutor"
+      }
+    },
+    {
+      "id": "t1_advantage_of_stronger",
+      "kind": "Auto",
+      "title": "t1_advantage_of_stronger \u00b7 IN (t1 defense)",
+      "detail": "Rulers create laws for their own benefit. | quote: \"rulers create laws not for the sake of their subjects but for themselves\"",
+      "state_id": "thrasymachus:t1:defense:in",
+      "step_num": 2,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_1"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 1,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t2_divine_disagreement",
+      "kind": "Subgoal",
+      "title": "t2_divine_disagreement \u00b7 OUT (t2 objection)",
+      "detail": "Rulers sometimes enact laws contrary to their own interests. | quote: \"Can it be said that rulers sometimes enact laws that are actually contrary to their own best interests\"",
+      "state_id": "thrasymachus:t2:objection:out",
+      "step_num": 3,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_2"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "turn": 2,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t3_true_ruler_never_errs",
+      "kind": "Auto",
+      "title": "t3_true_ruler_never_errs \u00b7 IN (t3 defense)",
+      "detail": "Rulers never make mistakes. | quote: \"A ruler in the strict sense, like a true craftsman, never errs;\"",
+      "state_id": "thrasymachus:t3:defense:in",
+      "step_num": 4,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_3"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 3,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t3_shepherd_fattens_for_gain",
+      "kind": "Auto",
+      "title": "t3_shepherd_fattens_for_gain \u00b7 IN (t3 defense)",
+      "detail": "Shepherds fatten sheep for their own gain, not the sheep's. | quote: \"The shepherd fattens sheep not for their benefit but his own gain,\"",
+      "state_id": "thrasymachus:t3:defense:in",
+      "step_num": 5,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_3"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 3,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t3_rulers_act_for_own_advantage",
+      "kind": "Auto",
+      "title": "t3_rulers_act_for_own_advantage \u00b7 IN (t3 defense)",
+      "detail": "Rulers act for their own advantage, not that of their subjects. | quote: \"and similarly, rulers act for their own advantage, not that of their subjects.\"",
+      "state_id": "thrasymachus:t3:defense:in",
+      "step_num": 6,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_3"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 3,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t4_physicians_treat_patients",
+      "kind": "Subgoal",
+      "title": "t4_physicians_treat_patients \u00b7 OUT (t4 objection)",
+      "detail": "Physicians treat the sick for the health of their patients. | quote: \"physicians treat the sick for the health of their patients\"",
+      "state_id": "thrasymachus:t4:objection:out",
+      "step_num": 7,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_4"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "turn": 4,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t4_captains_steer_ships",
+      "kind": "Subgoal",
+      "title": "t4_captains_steer_ships \u00b7 OUT (t4 objection)",
+      "detail": "Captains steer ships for the safety of their crew. | quote: \"captains steer ships for the safety of their crew\"",
+      "state_id": "thrasymachus:t4:objection:out",
+      "step_num": 8,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_4"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "turn": 4,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t4_basic_crafts_serve_weaker",
+      "kind": "Subgoal",
+      "title": "t4_basic_crafts_serve_weaker \u00b7 OUT (t4 objection)",
+      "detail": "Basic crafts serve the weaker, not the stronger. | quote: \"even the most basic crafts serve the weaker, not the stronger\"",
+      "state_id": "thrasymachus:t4:objection:out",
+      "step_num": 9,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_4"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "turn": 4,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_shepherds_fatten_for_slaughter",
+      "kind": "Auto",
+      "title": "t5_shepherds_fatten_for_slaughter \u00b7 IN (t5 defense)",
+      "detail": "Shepherds fatten sheep for slaughter. | quote: \"Shepherds may care for sheep, but only to fatten them for slaughter, not for the sheep's benefit.\"",
+      "state_id": "thrasymachus:t5:defense:in",
+      "step_num": 10,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 5,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_rulers_make_laws_for_self_interest",
+      "kind": "Auto",
+      "title": "t5_rulers_make_laws_for_self_interest \u00b7 IN (t5 defense)",
+      "detail": "Rulers make laws for their own ends. | quote: \"Likewise, rulers make laws to serve their own ends, not those of their subjects.\"",
+      "state_id": "thrasymachus:t5:defense:in",
+      "step_num": 11,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 5,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_true_rulers_embodiment_injustice",
+      "kind": "Auto",
+      "title": "t5_true_rulers_embodiment_injustice \u00b7 IN (t5 defense)",
+      "detail": "True rulers embody a form of injustice. | quote: \"True rulers, acting purely from self-interest, embody a form of injustice that is superior and more advantageous than the weak, cooperative nature of justice.\"",
+      "state_id": "thrasymachus:t5:defense:in",
+      "step_num": 12,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 5,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t6_rulers_agree_chaos",
+      "kind": "Auto",
+      "title": "t6_rulers_agree_chaos \u00b7 IN (t6 objection)",
+      "detail": "Rulers cannot agree among themselves and act chaotically. | quote: \"If rulers, who are supposed to be the strongest, cannot even agree among themselves about what is just and act in chaos, like a band of thieves\"",
+      "state_id": "thrasymachus:t6:objection:in",
+      "step_num": 13,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_6"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 6,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t6_workers_bound_justice",
+      "kind": "Auto",
+      "title": "t6_workers_bound_justice \u00b7 IN (t6 objection)",
+      "detail": "Workers are bound by justice to serve their employers. | quote: \"if those who work for others\u2014like hired hands or wage earners\u2014are bound by justice to do what is best for their employers, not themselves\"",
+      "state_id": "thrasymachus:t6:objection:in",
+      "step_num": 14,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_6"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 6,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "n_verdict",
+      "kind": "Auto",
+      "title": "Refuted \u00b7 thesis defeated by elenchus (OUT)",
+      "detail": "Anchored thesis is OUT under Dung grounded semantics with no undecided cycle.",
+      "state_id": "thrasymachus:thesis_refuted",
+      "step_num": 15,
+      "dead_end": false,
+      "tethers": [
+        "op_thesis"
+      ],
+      "meta": {
+        "thesis_status": "out"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "t2_divine_disagreement",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t3_true_ruler_never_errs",
+      "to": "t2_divine_disagreement",
+      "style": "opposes"
+    },
+    {
+      "from": "t3_shepherd_fattens_for_gain",
+      "to": "t2_divine_disagreement",
+      "style": "opposes"
+    },
+    {
+      "from": "t3_rulers_act_for_own_advantage",
+      "to": "t2_divine_disagreement",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_physicians_treat_patients",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_captains_steer_ships",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_basic_crafts_serve_weaker",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_shepherds_fatten_for_slaughter",
+      "to": "t4_basic_crafts_serve_weaker",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_rulers_make_laws_for_self_interest",
+      "to": "t4_physicians_treat_patients",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_rulers_make_laws_for_self_interest",
+      "to": "t4_captains_steer_ships",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_true_rulers_embodiment_injustice",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t6_rulers_agree_chaos",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t6_workers_bound_justice",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "thesis",
+      "to": "n_verdict",
+      "style": "supports"
+    }
+  ]
+}

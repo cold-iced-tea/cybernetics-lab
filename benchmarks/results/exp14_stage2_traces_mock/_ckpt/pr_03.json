@@ -1,0 +1,162 @@
+{
+  "arm_a": {
+    "pr_num": 3,
+    "split": "tune",
+    "sha": "88595e6d40b5",
+    "seed_file": "src/transformers/conversion_mapping.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "tests/utils/test_modeling_utils.py",
+      "tests/utils/test_fusion_mapping.py",
+      "tests/utils/test_core_model_loading.py",
+      "src/transformers/quantizers/quantizer_gguf.py",
+      "src/transformers/quantizers/quantizer_finegrained_fp8.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Seed diff appears consistent with local ripgrep context.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 5152,
+    "cache_read_tokens": 0,
+    "completion_tokens": 217,
+    "total_tokens": 5369,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0089,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 3,
+    "split": "tune",
+    "sha": "88595e6d40b5",
+    "seed_file": "src/transformers/conversion_mapping.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/models/__init__.py",
+      "src/transformers/models/auto/auto_mappings.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/models/auto/image_processing_auto.py",
+      "tests/test_modeling_common.py",
+      "src/transformers/models/auto/processing_auto.py",
+      "src/transformers/models/auto/tokenization_auto.py",
+      "src/transformers/core_model_loading.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/exporters/exporter_dynamo.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "Hygiene, Ghost Arch blast-radius, and semantic checks pass.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 3249,
+    "cache_read_tokens": 0,
+    "completion_tokens": 220,
+    "total_tokens": 3469,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.1078,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/configuration_utils.py",
+      "tests/models/qwen4_moe/test_modeling_qwen4_moe.py"
+    ],
+    "static_peers": [
+      "src/transformers/core_model_loading.py",
+      "src/transformers/fusion_mapping.py",
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/integrations/peft.py",
+      "src/transformers/modeling_layers.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/quantizers/quantizer_finegrained_fp8.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": [
+      [
+        "src/transformers/models/__init__.py",
+        12
+      ],
+      [
+        "src/transformers/models/auto/auto_mappings.py",
+        12
+      ],
+      [
+        "src/transformers/models/auto/modeling_auto.py",
+        12
+      ],
+      [
+        "src/transformers/models/auto/image_processing_auto.py",
+        5
+      ],
+      [
+        "tests/test_modeling_common.py",
+        4
+      ],
+      [
+        "src/transformers/models/auto/processing_auto.py",
+        3
+      ],
+      [
+        "src/transformers/models/auto/tokenization_auto.py",
+        3
+      ],
+      [
+        "src/transformers/exporters/exporter_dynamo.py",
+        2
+      ],
+      [
+        "src/transformers/modeling_utils.py",
+        2
+      ],
+      [
+        "src/transformers/models/auto/video_processing_auto.py",
+        2
+      ]
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "experiment": "whet_proof_r24_alcuin_r18",
+  "recorded_at": "2026-12-13T17:10:06.763386+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 14.34,
+  "baseline_ok": true,
+  "mutants_tested": 2,
+  "mutants_killed": 2,
+  "phase18_leyline_marain_closure": "14/14 killable + 2 equiv = 16/16",
+  "details": [
+    {
+      "bug_id": "foil-leyline-22f3765f",
+      "component": "crates/leyline-core/src/db.rs",
+      "matched_line": 610,
+      "status": "KILLED"
+    },
+    {
+      "bug_id": "foil-leyline-decc6bd9",
+      "component": "crates/leyline-core/src/db.rs",
+      "matched_line": 1183,
+      "status": "KILLED"
+    }
+  ],
+  "shard_rows_updated": 2,
+  "merge_rc": 0,
+  "corpus_sha256": "5f66157450b338450c889a673978a5ce1821ddee5f99180cc7ddc215a045dac6",
+  "scrub_status": "CLEAN"
+}

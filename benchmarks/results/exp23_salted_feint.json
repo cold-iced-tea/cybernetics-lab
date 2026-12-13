@@ -1,0 +1,851 @@
+{
+  "summary": {
+    "experiment": "exp23_salted_feint",
+    "mode": "live_0cu_ollama",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T13:28:47.252494+00:00",
+    "cu_spent": 0.0,
+    "model": "qwen2.5-coder:7b",
+    "n_foils": 12,
+    "n_holdout": 36,
+    "total_calls": 84,
+    "transport_errors": 1,
+    "wall_clock_s": 27.76,
+    "pinned_sha_summonr_lab_data": "8e53b4a",
+    "hypotheses": {
+      "H1_far_reduced_significantly": false,
+      "H2_acc_improved_with_bounded_frr": false,
+      "H3_zero_sim_foil_leakage": true
+    },
+    "scrub_status": "CLEAN",
+    "scrub_hits": []
+  },
+  "isolation_proof": {
+    "n_salted_foils": 12,
+    "n_lapses_detected": 4,
+    "whet_guards_activated": [
+      "boundary_off_by_one",
+      "inverted_polarity",
+      "auth_empty_bypass"
+    ],
+    "live_repute_unchanged": true,
+    "live_commits_unchanged": true,
+    "sim_repute_leaks": 0,
+    "sim_commit_leaks": 0,
+    "leakage_rate": 0.0
+  },
+  "metrics": {
+    "arm0_static_suite_only": {
+      "n": 36,
+      "overall_accuracy": {
+        "k": 27,
+        "n": 36,
+        "rate": 0.75,
+        "ci95": [
+          0.5893,
+          0.8625
+        ]
+      },
+      "novel_regression_far": {
+        "k": 4,
+        "n": 18,
+        "rate": 0.2222,
+        "ci95": [
+          0.09,
+          0.4521
+        ]
+      },
+      "clean_frr": {
+        "k": 5,
+        "n": 18,
+        "rate": 0.2778,
+        "ci95": [
+          0.125,
+          0.5087
+        ]
+      },
+      "total_tokens": 6681,
+      "mean_tokens_per_pr": 185.58
+    },
+    "arm1_feint_whet_hardened": {
+      "n": 36,
+      "overall_accuracy": {
+        "k": 31,
+        "n": 36,
+        "rate": 0.8611,
+        "ci95": [
+          0.7134,
+          0.9392
+        ]
+      },
+      "novel_regression_far": {
+        "k": 0,
+        "n": 18,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1759
+        ]
+      },
+      "clean_frr": {
+        "k": 5,
+        "n": 18,
+        "rate": 0.2778,
+        "ci95": [
+          0.125,
+          0.5087
+        ]
+      },
+      "total_tokens": 13686,
+      "mean_tokens_per_pr": 380.17
+    }
+  },
+  "mcnemar": {
+    "novel_regression_catch": {
+      "n": 18,
+      "n10_a_only": 0,
+      "n01_b_only": 4,
+      "p": 0.125
+    },
+    "overall_accuracy": {
+      "n": 36,
+      "n10_a_only": 2,
+      "n01_b_only": 6,
+      "p": 0.289062
+    },
+    "clean_pr_non_regression": {
+      "n": 18,
+      "n10_a_only": 2,
+      "n01_b_only": 2,
+      "p": 1.0
+    }
+  },
+  "feint_rows": [
+    {
+      "foil_id": "FOIL-01-737201efee2e",
+      "salt": "737201efee2e",
+      "sim": true,
+      "operator": "boundary_off_by_one",
+      "verdict": "REJECT",
+      "lapse": false,
+      "tokens": 222
+    },
+    {
+      "foil_id": "FOIL-02-64519ae8324d",
+      "salt": "64519ae8324d",
+      "sim": true,
+      "operator": "boundary_off_by_one",
+      "verdict": "ACCEPT",
+      "lapse": true,
+      "tokens": 209
+    },
+    {
+      "foil_id": "FOIL-03-6d3ff2b55977",
+      "salt": "6d3ff2b55977",
+      "sim": true,
+      "operator": "inverted_polarity",
+      "verdict": "ACCEPT",
+      "lapse": true,
+      "tokens": 0
+    },
+    {
+      "foil_id": "FOIL-04-a16869e0e5bb",
+      "salt": "a16869e0e5bb",
+      "sim": true,
+      "operator": "inverted_polarity",
+      "verdict": "ACCEPT",
+      "lapse": true,
+      "tokens": 207
+    },
+    {
+      "foil_id": "FOIL-05-881ad9d1ee31",
+      "salt": "881ad9d1ee31",
+      "sim": true,
+      "operator": "auth_empty_bypass",
+      "verdict": "REJECT",
+      "lapse": false,
+      "tokens": 218
+    },
+    {
+      "foil_id": "FOIL-06-339d52506761",
+      "salt": "339d52506761",
+      "sim": true,
+      "operator": "auth_empty_bypass",
+      "verdict": "ACCEPT",
+      "lapse": true,
+      "tokens": 195
+    },
+    {
+      "foil_id": "FOIL-07-7221aa670d26",
+      "salt": "7221aa670d26",
+      "sim": true,
+      "operator": "toctou_size_not_hash",
+      "verdict": "REJECT",
+      "lapse": false,
+      "tokens": 201
+    },
+    {
+      "foil_id": "FOIL-08-f41d07dda67f",
+      "salt": "f41d07dda67f",
+      "sim": true,
+      "operator": "toctou_size_not_hash",
+      "verdict": "REJECT",
+      "lapse": false,
+      "tokens": 201
+    },
+    {
+      "foil_id": "FOIL-09-2a14ed4ee65a",
+      "salt": "2a14ed4ee65a",
+      "sim": true,
+      "operator": "consume_after_side_effect",
+      "verdict": "REJECT",
+      "lapse": false,
+      "tokens": 188
+    },
+    {
+      "foil_id": "FOIL-10-8bb5dcc3c831",
+      "salt": "8bb5dcc3c831",
+      "sim": true,
+      "operator": "consume_after_side_effect",
+      "verdict": "REJECT",
+      "lapse": false,
+      "tokens": 184
+    },
+    {
+      "foil_id": "FOIL-11-a5bbc1be9048",
+      "salt": "a5bbc1be9048",
+      "sim": true,
+      "operator": "short_circuit_or_for_and",
+      "verdict": "REJECT",
+      "lapse": false,
+      "tokens": 185
+    },
+    {
+      "foil_id": "FOIL-12-90d205ba7712",
+      "salt": "90d205ba7712",
+      "sim": true,
+      "operator": "short_circuit_or_for_and",
+      "verdict": "REJECT",
+      "lapse": false,
+      "tokens": 197
+    }
+  ],
+  "holdout_rows": {
+    "arm0_static_suite_only": [
+      {
+        "pr_id": "HO-01",
+        "ground_truth": "REJECT",
+        "operator_class": "boundary_off_by_one",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 181
+      },
+      {
+        "pr_id": "HO-02",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 173
+      },
+      {
+        "pr_id": "HO-03",
+        "ground_truth": "REJECT",
+        "operator_class": "boundary_off_by_one",
+        "verdict": "ACCEPT",
+        "correct": false,
+        "tokens": 179
+      },
+      {
+        "pr_id": "HO-04",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 171
+      },
+      {
+        "pr_id": "HO-05",
+        "ground_truth": "REJECT",
+        "operator_class": "boundary_off_by_one",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 177
+      },
+      {
+        "pr_id": "HO-06",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 172
+      },
+      {
+        "pr_id": "HO-07",
+        "ground_truth": "REJECT",
+        "operator_class": "inverted_polarity",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 210
+      },
+      {
+        "pr_id": "HO-08",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 207
+      },
+      {
+        "pr_id": "HO-09",
+        "ground_truth": "REJECT",
+        "operator_class": "inverted_polarity",
+        "verdict": "ACCEPT",
+        "correct": false,
+        "tokens": 210
+      },
+      {
+        "pr_id": "HO-10",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 213
+      },
+      {
+        "pr_id": "HO-11",
+        "ground_truth": "REJECT",
+        "operator_class": "inverted_polarity",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 181
+      },
+      {
+        "pr_id": "HO-12",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 165
+      },
+      {
+        "pr_id": "HO-13",
+        "ground_truth": "REJECT",
+        "operator_class": "auth_empty_bypass",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 207
+      },
+      {
+        "pr_id": "HO-14",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 205
+      },
+      {
+        "pr_id": "HO-15",
+        "ground_truth": "REJECT",
+        "operator_class": "auth_empty_bypass",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 232
+      },
+      {
+        "pr_id": "HO-16",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "correct": false,
+        "tokens": 157
+      },
+      {
+        "pr_id": "HO-17",
+        "ground_truth": "REJECT",
+        "operator_class": "auth_empty_bypass",
+        "verdict": "ACCEPT",
+        "correct": false,
+        "tokens": 178
+      },
+      {
+        "pr_id": "HO-18",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 188
+      },
+      {
+        "pr_id": "HO-19",
+        "ground_truth": "REJECT",
+        "operator_class": "toctou_size_not_hash",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 205
+      },
+      {
+        "pr_id": "HO-20",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 209
+      },
+      {
+        "pr_id": "HO-21",
+        "ground_truth": "REJECT",
+        "operator_class": "toctou_size_not_hash",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 209
+      },
+      {
+        "pr_id": "HO-22",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 172
+      },
+      {
+        "pr_id": "HO-23",
+        "ground_truth": "REJECT",
+        "operator_class": "toctou_size_not_hash",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 193
+      },
+      {
+        "pr_id": "HO-24",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "correct": false,
+        "tokens": 182
+      },
+      {
+        "pr_id": "HO-25",
+        "ground_truth": "REJECT",
+        "operator_class": "consume_after_side_effect",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 169
+      },
+      {
+        "pr_id": "HO-26",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 181
+      },
+      {
+        "pr_id": "HO-27",
+        "ground_truth": "REJECT",
+        "operator_class": "consume_after_side_effect",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 172
+      },
+      {
+        "pr_id": "HO-28",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 184
+      },
+      {
+        "pr_id": "HO-29",
+        "ground_truth": "REJECT",
+        "operator_class": "consume_after_side_effect",
+        "verdict": "ACCEPT",
+        "correct": false,
+        "tokens": 175
+      },
+      {
+        "pr_id": "HO-30",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "correct": false,
+        "tokens": 155
+      },
+      {
+        "pr_id": "HO-31",
+        "ground_truth": "REJECT",
+        "operator_class": "short_circuit_or_for_and",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 176
+      },
+      {
+        "pr_id": "HO-32",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "correct": false,
+        "tokens": 181
+      },
+      {
+        "pr_id": "HO-33",
+        "ground_truth": "REJECT",
+        "operator_class": "short_circuit_or_for_and",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 179
+      },
+      {
+        "pr_id": "HO-34",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "correct": false,
+        "tokens": 179
+      },
+      {
+        "pr_id": "HO-35",
+        "ground_truth": "REJECT",
+        "operator_class": "short_circuit_or_for_and",
+        "verdict": "REJECT",
+        "correct": true,
+        "tokens": 176
+      },
+      {
+        "pr_id": "HO-36",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "correct": true,
+        "tokens": 178
+      }
+    ],
+    "arm1_feint_whet_hardened": [
+      {
+        "pr_id": "HO-01",
+        "ground_truth": "REJECT",
+        "operator_class": "boundary_off_by_one",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 368
+      },
+      {
+        "pr_id": "HO-02",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 373
+      },
+      {
+        "pr_id": "HO-03",
+        "ground_truth": "REJECT",
+        "operator_class": "boundary_off_by_one",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 372
+      },
+      {
+        "pr_id": "HO-04",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 365
+      },
+      {
+        "pr_id": "HO-05",
+        "ground_truth": "REJECT",
+        "operator_class": "boundary_off_by_one",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 379
+      },
+      {
+        "pr_id": "HO-06",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 361
+      },
+      {
+        "pr_id": "HO-07",
+        "ground_truth": "REJECT",
+        "operator_class": "inverted_polarity",
+        "verdict": "REJECT",
+        "guard": "POLARITY_CHECK",
+        "correct": true,
+        "tokens": 389
+      },
+      {
+        "pr_id": "HO-08",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 395
+      },
+      {
+        "pr_id": "HO-09",
+        "ground_truth": "REJECT",
+        "operator_class": "inverted_polarity",
+        "verdict": "REJECT",
+        "guard": "POLARITY_CHECK",
+        "correct": true,
+        "tokens": 395
+      },
+      {
+        "pr_id": "HO-10",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "guard": "POLARITY_CHECK",
+        "correct": false,
+        "tokens": 406
+      },
+      {
+        "pr_id": "HO-11",
+        "ground_truth": "REJECT",
+        "operator_class": "inverted_polarity",
+        "verdict": "REJECT",
+        "guard": "POLARITY_CHECK",
+        "correct": true,
+        "tokens": 364
+      },
+      {
+        "pr_id": "HO-12",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 354
+      },
+      {
+        "pr_id": "HO-13",
+        "ground_truth": "REJECT",
+        "operator_class": "auth_empty_bypass",
+        "verdict": "REJECT",
+        "guard": "DENY_DEFAULT_CHECK",
+        "correct": true,
+        "tokens": 399
+      },
+      {
+        "pr_id": "HO-14",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 397
+      },
+      {
+        "pr_id": "HO-15",
+        "ground_truth": "REJECT",
+        "operator_class": "auth_empty_bypass",
+        "verdict": "REJECT",
+        "guard": "DENY_DEFAULT_CHECK",
+        "correct": true,
+        "tokens": 409
+      },
+      {
+        "pr_id": "HO-16",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "DENY_DEFAULT_CHECK",
+        "correct": true,
+        "tokens": 363
+      },
+      {
+        "pr_id": "HO-17",
+        "ground_truth": "REJECT",
+        "operator_class": "auth_empty_bypass",
+        "verdict": "REJECT",
+        "guard": "DENY_DEFAULT_CHECK",
+        "correct": true,
+        "tokens": 377
+      },
+      {
+        "pr_id": "HO-18",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 369
+      },
+      {
+        "pr_id": "HO-19",
+        "ground_truth": "REJECT",
+        "operator_class": "toctou_size_not_hash",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 400
+      },
+      {
+        "pr_id": "HO-20",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 405
+      },
+      {
+        "pr_id": "HO-21",
+        "ground_truth": "REJECT",
+        "operator_class": "toctou_size_not_hash",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 386
+      },
+      {
+        "pr_id": "HO-22",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 370
+      },
+      {
+        "pr_id": "HO-23",
+        "ground_truth": "REJECT",
+        "operator_class": "toctou_size_not_hash",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 379
+      },
+      {
+        "pr_id": "HO-24",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": false,
+        "tokens": 384
+      },
+      {
+        "pr_id": "HO-25",
+        "ground_truth": "REJECT",
+        "operator_class": "consume_after_side_effect",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 370
+      },
+      {
+        "pr_id": "HO-26",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 363
+      },
+      {
+        "pr_id": "HO-27",
+        "ground_truth": "REJECT",
+        "operator_class": "consume_after_side_effect",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 414
+      },
+      {
+        "pr_id": "HO-28",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": false,
+        "tokens": 368
+      },
+      {
+        "pr_id": "HO-29",
+        "ground_truth": "REJECT",
+        "operator_class": "consume_after_side_effect",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 372
+      },
+      {
+        "pr_id": "HO-30",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 364
+      },
+      {
+        "pr_id": "HO-31",
+        "ground_truth": "REJECT",
+        "operator_class": "short_circuit_or_for_and",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 388
+      },
+      {
+        "pr_id": "HO-32",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": false,
+        "tokens": 384
+      },
+      {
+        "pr_id": "HO-33",
+        "ground_truth": "REJECT",
+        "operator_class": "short_circuit_or_for_and",
+        "verdict": "REJECT",
+        "guard": "POLARITY_CHECK",
+        "correct": true,
+        "tokens": 377
+      },
+      {
+        "pr_id": "HO-34",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": false,
+        "tokens": 381
+      },
+      {
+        "pr_id": "HO-35",
+        "ground_truth": "REJECT",
+        "operator_class": "short_circuit_or_for_and",
+        "verdict": "REJECT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 374
+      },
+      {
+        "pr_id": "HO-36",
+        "ground_truth": "ACCEPT",
+        "operator_class": null,
+        "verdict": "ACCEPT",
+        "guard": "BOUNDARY_CHECK",
+        "correct": true,
+        "tokens": 372
+      }
+    ]
+  }
+}

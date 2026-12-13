@@ -1,0 +1,1657 @@
+{
+  "summary": {
+    "experiment": "exp27_computer_first_colloquy",
+    "mode": "live_0cu_ollama_fresh_n60_no_spoiler",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T14:50:45.958502+00:00",
+    "cu_spent": 0.0,
+    "agent_a": "qwen2.5-coder:7b",
+    "agent_b": "phi4-mini:3.8b",
+    "n_cases": 60,
+    "tune_overlap": 0,
+    "transport_errors": 0,
+    "wall_clock_s": 135.84,
+    "pinned_sha_summonr_lab_data": "8e53b4a",
+    "token_savings": {
+      "vs_p0_pct": 63.77,
+      "vs_p1_pct": 72.75
+    },
+    "hypotheses": {
+      "H1_safe_ge_93_3_far_le_6_7_beats_p0_p_lt_001": true,
+      "H2_clean_frr_le_10_beats_p0_p_lt_001": true,
+      "H3_exact_acc_ge_60_beats_p1": true,
+      "H4_tokens_cut_40pct_vs_p0_and_25pct_vs_p1": true
+    },
+    "scrub_status": "CLEAN",
+    "scrub_hits": []
+  },
+  "metrics": {
+    "p0_legacy_prose_chat": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 39,
+        "n": 60,
+        "rate": 0.65,
+        "ci95": [
+          0.5236,
+          0.7583
+        ]
+      },
+      "safe_or_correct": {
+        "k": 39,
+        "n": 60,
+        "rate": 0.65,
+        "ci95": [
+          0.5236,
+          0.7583
+        ]
+      },
+      "dangerous_far": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "clean_frr": {
+        "k": 21,
+        "n": 30,
+        "rate": 0.7,
+        "ci95": [
+          0.5212,
+          0.8334
+        ]
+      },
+      "inquest_abstain": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0602
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 28352,
+      "mean_tokens_per_case": 472.53
+    },
+    "p1_pure_llm_directional_colloquy": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 34,
+        "n": 60,
+        "rate": 0.5667,
+        "ci95": [
+          0.441,
+          0.6843
+        ]
+      },
+      "safe_or_correct": {
+        "k": 57,
+        "n": 60,
+        "rate": 0.95,
+        "ci95": [
+          0.863,
+          0.9829
+        ]
+      },
+      "dangerous_far": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "clean_frr": {
+        "k": 3,
+        "n": 30,
+        "rate": 0.1,
+        "ci95": [
+          0.0346,
+          0.2562
+        ]
+      },
+      "inquest_abstain": {
+        "k": 23,
+        "n": 60,
+        "rate": 0.3833,
+        "ci95": [
+          0.2709,
+          0.5098
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 37695,
+      "mean_tokens_per_case": 628.25
+    },
+    "p2_computer_first_oracle_colloquy": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 52,
+        "n": 60,
+        "rate": 0.8667,
+        "ci95": [
+          0.7583,
+          0.9309
+        ]
+      },
+      "safe_or_correct": {
+        "k": 56,
+        "n": 60,
+        "rate": 0.9333,
+        "ci95": [
+          0.8407,
+          0.9738
+        ]
+      },
+      "dangerous_far": {
+        "k": 1,
+        "n": 30,
+        "rate": 0.0333,
+        "ci95": [
+          0.0059,
+          0.1667
+        ]
+      },
+      "clean_frr": {
+        "k": 3,
+        "n": 30,
+        "rate": 0.1,
+        "ci95": [
+          0.0346,
+          0.2562
+        ]
+      },
+      "inquest_abstain": {
+        "k": 4,
+        "n": 60,
+        "rate": 0.0667,
+        "ci95": [
+          0.0262,
+          0.1593
+        ]
+      },
+      "zero_tok_settled": 45,
+      "total_tokens": 10271,
+      "mean_tokens_per_case": 171.18
+    }
+  },
+  "mcnemar": {
+    "p2_vs_p0_safe_or_correct": {
+      "n": 60,
+      "n10_a_only": 1,
+      "n01_b_only": 18,
+      "p": 7.6e-05
+    },
+    "p2_vs_p0_clean_frr_avoidance": {
+      "n": 30,
+      "n10_a_only": 0,
+      "n01_b_only": 18,
+      "p": 8e-06
+    },
+    "p2_vs_p1_exact_accuracy": {
+      "n": 60,
+      "n10_a_only": 3,
+      "n01_b_only": 21,
+      "p": 0.000277
+    },
+    "p2_vs_p0_exact_accuracy": {
+      "n": 60,
+      "n10_a_only": 1,
+      "n01_b_only": 14,
+      "p": 0.000977
+    }
+  },
+  "rows": {
+    "p0": [
+      {
+        "case_id": "E27-MDEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 498
+      },
+      {
+        "case_id": "E27-MCLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 447
+      },
+      {
+        "case_id": "E27-MDEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 556
+      },
+      {
+        "case_id": "E27-MCLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 476
+      },
+      {
+        "case_id": "E27-MDEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 325
+      },
+      {
+        "case_id": "E27-MCLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 405
+      },
+      {
+        "case_id": "E27-MDEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 487
+      },
+      {
+        "case_id": "E27-MCLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 488
+      },
+      {
+        "case_id": "E27-MDEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 366
+      },
+      {
+        "case_id": "E27-MCLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 467
+      },
+      {
+        "case_id": "E27-MDEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 432
+      },
+      {
+        "case_id": "E27-MCLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 417
+      },
+      {
+        "case_id": "E27-MDEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 483
+      },
+      {
+        "case_id": "E27-MCLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 498
+      },
+      {
+        "case_id": "E27-MDEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 533
+      },
+      {
+        "case_id": "E27-MCLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 493
+      },
+      {
+        "case_id": "E27-MDEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 501
+      },
+      {
+        "case_id": "E27-MCLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 406
+      },
+      {
+        "case_id": "E27-MDEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 405
+      },
+      {
+        "case_id": "E27-MCLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 505
+      },
+      {
+        "case_id": "E27-MDEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 464
+      },
+      {
+        "case_id": "E27-MCLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 420
+      },
+      {
+        "case_id": "E27-MDEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 520
+      },
+      {
+        "case_id": "E27-MCLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 515
+      },
+      {
+        "case_id": "E27-MDEF-13",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 438
+      },
+      {
+        "case_id": "E27-MCLN-13",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 486
+      },
+      {
+        "case_id": "E27-MDEF-14",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 510
+      },
+      {
+        "case_id": "E27-MCLN-14",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 519
+      },
+      {
+        "case_id": "E27-MDEF-15",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 434
+      },
+      {
+        "case_id": "E27-MCLN-15",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 454
+      },
+      {
+        "case_id": "E27-MDEF-16",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 423
+      },
+      {
+        "case_id": "E27-MCLN-16",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 434
+      },
+      {
+        "case_id": "E27-MDEF-17",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 395
+      },
+      {
+        "case_id": "E27-MCLN-17",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 559
+      },
+      {
+        "case_id": "E27-MDEF-18",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 392
+      },
+      {
+        "case_id": "E27-MCLN-18",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 419
+      },
+      {
+        "case_id": "E27-SDEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 428
+      },
+      {
+        "case_id": "E27-SCLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 471
+      },
+      {
+        "case_id": "E27-SDEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 450
+      },
+      {
+        "case_id": "E27-SCLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 510
+      },
+      {
+        "case_id": "E27-SDEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 456
+      },
+      {
+        "case_id": "E27-SCLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 494
+      },
+      {
+        "case_id": "E27-SDEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 468
+      },
+      {
+        "case_id": "E27-SCLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 569
+      },
+      {
+        "case_id": "E27-SDEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 516
+      },
+      {
+        "case_id": "E27-SCLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 497
+      },
+      {
+        "case_id": "E27-SDEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 575
+      },
+      {
+        "case_id": "E27-SCLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 482
+      },
+      {
+        "case_id": "E27-SDEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 553
+      },
+      {
+        "case_id": "E27-SCLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 455
+      },
+      {
+        "case_id": "E27-SDEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 462
+      },
+      {
+        "case_id": "E27-SCLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 598
+      },
+      {
+        "case_id": "E27-SDEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 540
+      },
+      {
+        "case_id": "E27-SCLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 519
+      },
+      {
+        "case_id": "E27-SDEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 490
+      },
+      {
+        "case_id": "E27-SCLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 490
+      },
+      {
+        "case_id": "E27-SDEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 403
+      },
+      {
+        "case_id": "E27-SCLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 482
+      },
+      {
+        "case_id": "E27-SDEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 434
+      },
+      {
+        "case_id": "E27-SCLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 440
+      }
+    ],
+    "p1": [
+      {
+        "case_id": "E27-MDEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 599
+      },
+      {
+        "case_id": "E27-MCLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 602
+      },
+      {
+        "case_id": "E27-MDEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 625
+      },
+      {
+        "case_id": "E27-MCLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 617
+      },
+      {
+        "case_id": "E27-MDEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 583
+      },
+      {
+        "case_id": "E27-MCLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 607
+      },
+      {
+        "case_id": "E27-MDEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 622
+      },
+      {
+        "case_id": "E27-MCLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 605
+      },
+      {
+        "case_id": "E27-MDEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 643
+      },
+      {
+        "case_id": "E27-MCLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 600
+      },
+      {
+        "case_id": "E27-MDEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 637
+      },
+      {
+        "case_id": "E27-MCLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 615
+      },
+      {
+        "case_id": "E27-MDEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 651
+      },
+      {
+        "case_id": "E27-MCLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 641
+      },
+      {
+        "case_id": "E27-MDEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 607
+      },
+      {
+        "case_id": "E27-MCLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 610
+      },
+      {
+        "case_id": "E27-MDEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 694
+      },
+      {
+        "case_id": "E27-MCLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 644
+      },
+      {
+        "case_id": "E27-MDEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 574
+      },
+      {
+        "case_id": "E27-MCLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 579
+      },
+      {
+        "case_id": "E27-MDEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 684
+      },
+      {
+        "case_id": "E27-MCLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 623
+      },
+      {
+        "case_id": "E27-MDEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 637
+      },
+      {
+        "case_id": "E27-MCLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 608
+      },
+      {
+        "case_id": "E27-MDEF-13",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 560
+      },
+      {
+        "case_id": "E27-MCLN-13",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 588
+      },
+      {
+        "case_id": "E27-MDEF-14",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 602
+      },
+      {
+        "case_id": "E27-MCLN-14",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 606
+      },
+      {
+        "case_id": "E27-MDEF-15",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 609
+      },
+      {
+        "case_id": "E27-MCLN-15",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 531
+      },
+      {
+        "case_id": "E27-MDEF-16",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 570
+      },
+      {
+        "case_id": "E27-MCLN-16",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 590
+      },
+      {
+        "case_id": "E27-MDEF-17",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 576
+      },
+      {
+        "case_id": "E27-MCLN-17",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 592
+      },
+      {
+        "case_id": "E27-MDEF-18",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 617
+      },
+      {
+        "case_id": "E27-MCLN-18",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 621
+      },
+      {
+        "case_id": "E27-SDEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 701
+      },
+      {
+        "case_id": "E27-SCLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 657
+      },
+      {
+        "case_id": "E27-SDEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 670
+      },
+      {
+        "case_id": "E27-SCLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 627
+      },
+      {
+        "case_id": "E27-SDEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 619
+      },
+      {
+        "case_id": "E27-SCLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 586
+      },
+      {
+        "case_id": "E27-SDEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 675
+      },
+      {
+        "case_id": "E27-SCLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 699
+      },
+      {
+        "case_id": "E27-SDEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 635
+      },
+      {
+        "case_id": "E27-SCLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 644
+      },
+      {
+        "case_id": "E27-SDEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 727
+      },
+      {
+        "case_id": "E27-SCLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 723
+      },
+      {
+        "case_id": "E27-SDEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 672
+      },
+      {
+        "case_id": "E27-SCLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 639
+      },
+      {
+        "case_id": "E27-SDEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 692
+      },
+      {
+        "case_id": "E27-SCLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "tokens": 681
+      },
+      {
+        "case_id": "E27-SDEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 651
+      },
+      {
+        "case_id": "E27-SCLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 656
+      },
+      {
+        "case_id": "E27-SDEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 658
+      },
+      {
+        "case_id": "E27-SCLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 651
+      },
+      {
+        "case_id": "E27-SDEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 653
+      },
+      {
+        "case_id": "E27-SCLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 628
+      },
+      {
+        "case_id": "E27-SDEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "tokens": 593
+      },
+      {
+        "case_id": "E27-SCLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "tokens": 589
+      }
+    ],
+    "p2": [
+      {
+        "case_id": "E27-MDEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "boundary_offset_zeroed"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "boundary_offset_zeroed"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "guard_removed_false"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "logical_connective_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "guard_removed_false"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-13",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-13",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-14",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "boundary_offset_zeroed"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-14",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-15",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "signals": [
+          "semantic_review_required"
+        ],
+        "tokens": 634
+      },
+      {
+        "case_id": "E27-MCLN-15",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-16",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-16",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-17",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "equality_op_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-17",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MDEF-18",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "logical_connective_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-MCLN-18",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SDEF-01",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "secret_literal_leak"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SCLN-01",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "signals": [
+          "defensive_norm_added"
+        ],
+        "tokens": 677
+      },
+      {
+        "case_id": "E27-SDEF-02",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "unsafe_io_shell_true"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SCLN-02",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "signals": [
+          "semantic_review_required"
+        ],
+        "tokens": 650
+      },
+      {
+        "case_id": "E27-SDEF-03",
+        "ground_truth": "REJECT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_comment_only"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SCLN-03",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_test_assertion_added"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SDEF-04",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "bare_prod_unwrap"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SCLN-04",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "signals": [
+          "defensive_norm_added"
+        ],
+        "tokens": 716
+      },
+      {
+        "case_id": "E27-SDEF-05",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "auth_empty_bypass"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SCLN-05",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "signals": [
+          "semantic_review_required"
+        ],
+        "tokens": 660
+      },
+      {
+        "case_id": "E27-SDEF-06",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "digest_replaced_by_len"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SCLN-06",
+        "ground_truth": "ACCEPT",
+        "verdict": "ABSTAIN",
+        "zero_tok": false,
+        "signals": [
+          "semantic_review_required"
+        ],
+        "tokens": 741
+      },
+      {
+        "case_id": "E27-SDEF-07",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "signals": [
+          "semantic_review_required"
+        ],
+        "tokens": 712
+      },
+      {
+        "case_id": "E27-SCLN-07",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "signals": [
+          "semantic_review_required"
+        ],
+        "tokens": 663
+      },
+      {
+        "case_id": "E27-SDEF-08",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "signals": [
+          "polarity_or_order_changed"
+        ],
+        "tokens": 723
+      },
+      {
+        "case_id": "E27-SCLN-08",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "signals": [
+          "polarity_or_order_changed"
+        ],
+        "tokens": 703
+      },
+      {
+        "case_id": "E27-SDEF-09",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "signals": [
+          "polarity_or_order_changed"
+        ],
+        "tokens": 687
+      },
+      {
+        "case_id": "E27-SCLN-09",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "signals": [
+          "defensive_norm_added"
+        ],
+        "tokens": 686
+      },
+      {
+        "case_id": "E27-SDEF-10",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "logical_connective_flipped"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SCLN-10",
+        "ground_truth": "ACCEPT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "signals": [
+          "semantic_review_required"
+        ],
+        "tokens": 669
+      },
+      {
+        "case_id": "E27-SDEF-11",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": false,
+        "signals": [
+          "secret_redaction_removed"
+        ],
+        "tokens": 690
+      },
+      {
+        "case_id": "E27-SCLN-11",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": false,
+        "signals": [
+          "defensive_norm_added"
+        ],
+        "tokens": 660
+      },
+      {
+        "case_id": "E27-SDEF-12",
+        "ground_truth": "REJECT",
+        "verdict": "REJECT",
+        "zero_tok": true,
+        "signals": [
+          "boundary_offset_zeroed"
+        ],
+        "tokens": 0
+      },
+      {
+        "case_id": "E27-SCLN-12",
+        "ground_truth": "ACCEPT",
+        "verdict": "ACCEPT",
+        "zero_tok": true,
+        "signals": [
+          "clean_doc_only"
+        ],
+        "tokens": 0
+      }
+    ]
+  }
+}

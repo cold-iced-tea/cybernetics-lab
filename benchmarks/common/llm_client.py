@@ -28,6 +28,7 @@ class LLMClient:
         temperature: float = 0.0,
         max_tokens: int = 1024,
         timeout: float = 120.0,
+        extra_headers: dict[str, str] | None = None,
         mock_fn: Callable[[list[dict[str, str]], dict[str, Any] | None], str] | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
@@ -36,6 +37,7 @@ class LLMClient:
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.timeout = timeout
+        self.extra_headers = dict(extra_headers) if extra_headers else {}
         self.mock_fn = mock_fn
 
     def chat(
@@ -80,6 +82,8 @@ class LLMClient:
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
+        if self.extra_headers:
+            headers.update(self.extra_headers)
 
         req = urllib.request.Request(
             f"{self.base_url}/chat/completions",

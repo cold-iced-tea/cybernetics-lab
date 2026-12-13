@@ -1,0 +1,115 @@
+{
+  "experiment": "whet_harvest_r23_summonr_scry",
+  "recorded_at": "2026-12-13T17:07:12.535577+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 879.38,
+  "total_new_mutants": 38,
+  "total_surviving_lapses": 16,
+  "repo_stats": [
+    {
+      "repo": "scry",
+      "package": "scry-core",
+      "baseline_ok": true,
+      "attempts": 22,
+      "lapses": 8,
+      "killed": 14,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-scry-4895124b",
+          "component": "scry-core/src/watch.rs",
+          "trigger_input": "L127: `if line.len() > MAX_WATCH_LINE_BYTES {` -> `if line.len() >= MAX_WATCH_LINE_BYTES {`"
+        },
+        {
+          "bug_id": "foil-scry-fbec738c",
+          "component": "scry-core/src/divination.rs",
+          "trigger_input": "L222: `if cfg.require_static_edges && graph.node_names.len() > 1 && total_static_edges == 0 {` -> `if cfg.require_static_edges && graph.node_names.len() >= 1 && total_static_edges == 0 {`"
+        },
+        {
+          "bug_id": "foil-scry-e5501f78",
+          "component": "scry-core/src/watch.rs",
+          "trigger_input": "L141: `if v.get(\"from\").is_some() && v.get(\"to\").is_some() {` -> `if v.get(\"from\").is_some() || v.get(\"to\").is_some() {`"
+        },
+        {
+          "bug_id": "foil-scry-12a6df2c",
+          "component": "scry-core/src/lean_search.rs",
+          "trigger_input": "L30: `if c == '?' && i + 1 < chars.len() && chars[i + 1].is_alphabetic() {` -> `if c == '?' && i + 1 <= chars.len() && chars[i + 1].is_alphabetic() {`"
+        },
+        {
+          "bug_id": "foil-scry-318aa554",
+          "component": "scry-core/src/watch.rs",
+          "trigger_input": "L143: `} else if v.get(\"compartment\").is_some() && v.get(\"kind\").is_none() {` -> `} else if v.get(\"compartment\").is_some() || v.get(\"kind\").is_none() {`"
+        },
+        {
+          "bug_id": "foil-scry-aa0250cc",
+          "component": "scry-core/src/lean_search.rs",
+          "trigger_input": "L45: `&& i + 6 < chars.len()` -> `&& i + 6 <= chars.len()`"
+        },
+        {
+          "bug_id": "foil-scry-43cea012",
+          "component": "scry-core/src/divination.rs",
+          "trigger_input": "L345: `.any(|&nxt| !visited[nxt] || (src == dst && nxt == src));` -> `.any(|&nxt| !visited[nxt] || (src != dst && nxt == src));`"
+        },
+        {
+          "bug_id": "foil-scry-c935d867",
+          "component": "scry-core/src/watch.rs",
+          "trigger_input": "L276: `if self.strand.tethers.len() >= MAX_WATCH_LINKS {` -> `if self.strand.tethers.len() > MAX_WATCH_LINKS {`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-core",
+      "baseline_ok": true,
+      "attempts": 16,
+      "lapses": 8,
+      "killed": 8,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-bc3c5244",
+          "component": "crates/summonr-core/src/core/rites.rs",
+          "trigger_input": "L150: `if gate.kind == GateKind::Touchstone {` -> `if gate.kind != GateKind::Touchstone {`"
+        },
+        {
+          "bug_id": "foil-summonr-97152e9f",
+          "component": "crates/summonr-core/src/core/cantrips.rs",
+          "trigger_input": "L27: `|| self.definition.len() > MAX_CANTRIP_DEFINITION_BYTES` -> `|| self.definition.len() >= MAX_CANTRIP_DEFINITION_BYTES`"
+        },
+        {
+          "bug_id": "foil-summonr-fd6e1bec",
+          "component": "crates/summonr-core/src/core/proposals.rs",
+          "trigger_input": "L30: `if self.definition.trim().is_empty() || self.definition.len() > MAX_PROPOSAL_DEFINITION_BYTES` -> `if self.definition.trim().is_empty() || self.definition.len() >= MAX_PROPOSAL_DEFINITION_BYTES`"
+        },
+        {
+          "bug_id": "foil-summonr-05fc7a68",
+          "component": "crates/summonr-core/src/core/rites.rs",
+          "trigger_input": "L177: `let st = def.stages.iter().find(|s| &s.id == sid).unwrap();` -> `let st = def.stages.iter().find(|s| &s.id != sid).unwrap();`"
+        },
+        {
+          "bug_id": "foil-summonr-c3a1fab6",
+          "component": "crates/summonr-core/src/core/cantrips.rs",
+          "trigger_input": "L47: `if self.name.trim().is_empty() || self.name.len() > 128 {` -> `if self.name.trim().is_empty() || self.name.len() >= 128 {`"
+        },
+        {
+          "bug_id": "foil-summonr-c5698e2e",
+          "component": "crates/summonr-core/src/core/cantrips.rs",
+          "trigger_input": "L64: `if self.name.trim().is_empty() || self.name.len() > 128 {` -> `if self.name.trim().is_empty() || self.name.len() >= 128 {`"
+        },
+        {
+          "bug_id": "foil-summonr-6da0055d",
+          "component": "crates/summonr-core/src/core/drills.rs",
+          "trigger_input": "L157: `if file.cases.len() > MAX_DRAFT_DRILL_CASES {` -> `if file.cases.len() >= MAX_DRAFT_DRILL_CASES {`"
+        },
+        {
+          "bug_id": "foil-summonr-fd589ae2",
+          "component": "crates/summonr-core/src/core/proposals.rs",
+          "trigger_input": "L40: `if h.trim().is_empty() || h.len() > 128 {` -> `if h.trim().is_empty() || h.len() >= 128 {`"
+        }
+      ]
+    }
+  ],
+  "merge_rc": 0,
+  "corpus_sha256": "4acbefc069e979bc4b6b7be5f2e60726e6df453540604438c0672acaa46f5c6f",
+  "scrub_status": "CLEAN"
+}

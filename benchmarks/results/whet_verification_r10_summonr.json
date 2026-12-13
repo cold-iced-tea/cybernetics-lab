@@ -1,0 +1,85 @@
+{
+  "experiment": "whet_verification_r10_summonr",
+  "timestamp_utc": "2026-12-13T15:19:28.837310+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 189.04,
+  "baseline_ok": {
+    "summonr-proto": true,
+    "summonr-reagents": true,
+    "summonr-authority": true
+  },
+  "wayland_r3_reverify": {
+    "n_targeted": 33,
+    "killed_count": 28,
+    "survived_count": 4,
+    "unmatched_count": 0,
+    "compile_err_count": 1,
+    "killed_ids": [
+      "foil-summonr-07921ef4",
+      "foil-summonr-2837095f",
+      "foil-summonr-28da9841",
+      "foil-summonr-3d6cbc48",
+      "foil-summonr-43069f99",
+      "foil-summonr-4c334bf4",
+      "foil-summonr-5cd4babb",
+      "foil-summonr-5ff01476",
+      "foil-summonr-616b842f",
+      "foil-summonr-62ef6777",
+      "foil-summonr-6d1c374f",
+      "foil-summonr-6deb9a96",
+      "foil-summonr-703ca4ce",
+      "foil-summonr-7c1c8fc2",
+      "foil-summonr-7e80280d",
+      "foil-summonr-99db875c",
+      "foil-summonr-9aebf0e0",
+      "foil-summonr-a293b100",
+      "foil-summonr-c06533f7",
+      "foil-summonr-c238be6b",
+      "foil-summonr-c409c78f",
+      "foil-summonr-cf6da310",
+      "foil-summonr-d264c570",
+      "foil-summonr-d86e8cf1",
+      "foil-summonr-e113aca1",
+      "foil-summonr-ea3fb588",
+      "foil-summonr-f63977ef",
+      "foil-summonr-fe97ac7e"
+    ],
+    "survived_ids": [
+      "foil-summonr-166d413c",
+      "foil-summonr-20f8def5",
+      "foil-summonr-68bbf7b5",
+      "foil-summonr-f9b8965f"
+    ],
+    "unmatched_ids": [],
+    "compile_err_ids": [
+      "foil-summonr-119185a4"
+    ]
+  },
+  "fresh_harvest_summonr_core_authority": {
+    "n_compiling_harvested": 36,
+    "verified_foil_case_killed": 17,
+    "test_gap_lapse_survived": 19,
+    "compile_err_skipped": 0,
+    "appended_to_shard": 36,
+    "top_lapse_ids": [
+      "foil-summonr-61e27348",
+      "foil-summonr-013af951",
+      "foil-summonr-7cb6c19f",
+      "foil-summonr-67a880c3",
+      "foil-summonr-5c86f848",
+      "foil-summonr-6e0e2635",
+      "foil-summonr-31987dc4",
+      "foil-summonr-de1b0498",
+      "foil-summonr-b30284c1",
+      "foil-summonr-886bd337",
+      "foil-summonr-8bbe6667",
+      "foil-summonr-4e5bb60e",
+      "foil-summonr-b5a5afec",
+      "foil-summonr-3678c0df",
+      "foil-summonr-6260d126"
+    ]
+  },
+  "updated_prev_lapses": 28,
+  "corpus_v9_sha256": "0d938f2e4d85053bdcf08e7957b51140f9275085dda2d1c125cbc74a85a9ae1a",
+  "scrub_status": "CLEAN"
+}

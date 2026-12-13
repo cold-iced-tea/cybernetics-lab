@@ -1,0 +1,55 @@
+{
+  "experiment": "whet_harvest_r11_corpus_v10",
+  "timestamp_utc": "2026-12-13T15:24:56.840649+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 33.92,
+  "total_new_mutants_appended": 24,
+  "repo_stats": [
+    {
+      "repo": "scry",
+      "baseline_ok": true,
+      "harvested": 12,
+      "verified_foil_case_killed": 0,
+      "test_gap_lapse_survived": 12,
+      "compile_err_skipped": 0,
+      "lapse_ids": [
+        "foil-scry-a19e264d",
+        "foil-scry-307b8947",
+        "foil-scry-7c61f3f4",
+        "foil-scry-25cf1cb0",
+        "foil-scry-e7c36fcf",
+        "foil-scry-6eb6ca9d",
+        "foil-scry-1d167beb",
+        "foil-scry-b0802cd5",
+        "foil-scry-44c53367",
+        "foil-scry-89aaddf1",
+        "foil-scry-1869e716",
+        "foil-scry-e75bb309"
+      ]
+    },
+    {
+      "repo": "leyline",
+      "baseline_ok": false,
+      "harvested": 0
+    },
+    {
+      "repo": "summonr",
+      "baseline_ok": true,
+      "harvested": 12,
+      "verified_foil_case_killed": 6,
+      "test_gap_lapse_survived": 6,
+      "compile_err_skipped": 1,
+      "lapse_ids": [
+        "foil-summonr-f2dcbf96",
+        "foil-summonr-4801454e",
+        "foil-summonr-f6cdc071",
+        "foil-summonr-4cfe09f8",
+        "foil-summonr-c4145315",
+        "foil-summonr-aa3f6f86"
+      ]
+    }
+  ],
+  "merge_rc": 0,
+  "corpus_v10_sha256": "51a353c71b6969c90959510400c5d81e2a6400d5b43eaf607d85bee3d8d013e7",
+  "scrub_status": "CLEAN"
+}

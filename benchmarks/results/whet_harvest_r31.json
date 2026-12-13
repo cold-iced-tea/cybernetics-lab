@@ -1,0 +1,164 @@
+{
+  "experiment": "whet_harvest_r31",
+  "recorded_at": "2026-12-13T18:14:25.608690+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 122.81,
+  "total_new_mutants": 48,
+  "total_surviving_lapses": 22,
+  "verified_foil_mutants_bad_schema": 0,
+  "verified_foil_mutants_dup_ids": 0,
+  "repo_stats": [
+    {
+      "repo": "summonr",
+      "package": "summonr-proto",
+      "baseline_ok": true,
+      "attempts": 16,
+      "lapses": 4,
+      "killed": 12,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-df537fb6",
+          "component": "crates/summonr-proto/src/ipc_frame.rs",
+          "trigger_input": "L7: `if body.len() > MAX_FRAME {` -> `if body.len() >= MAX_FRAME {`"
+        },
+        {
+          "bug_id": "foil-summonr-6616616e",
+          "component": "crates/summonr-proto/src/window_design.rs",
+          "trigger_input": "L43: `s.chars().count() <= 64 && !s.chars().any(char::is_control)` -> `s.chars().count() < 64 && !s.chars().any(char::is_control)`"
+        },
+        {
+          "bug_id": "foil-summonr-3b088f45",
+          "component": "crates/summonr-proto/src/ipc_frame.rs",
+          "trigger_input": "L27: `if n > MAX_FRAME {` -> `if n >= MAX_FRAME {`"
+        },
+        {
+          "bug_id": "foil-summonr-ee088a44",
+          "component": "crates/summonr-proto/src/window_design.rs",
+          "trigger_input": "L65: `if rows.len() <= 5 && rows.iter().all(|s| printable(s)) {` -> `if rows.len() < 5 && rows.iter().all(|s| printable(s)) {`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-backend",
+      "baseline_ok": true,
+      "attempts": 16,
+      "lapses": 10,
+      "killed": 6,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-0e8de0cc",
+          "component": "crates/summonr-backend/src/cassette.rs",
+          "trigger_input": "L196: `file.take(MAX_CASSETTE_BYTES + 1)` -> `file.take(MAX_CASSETTE_BYTES + 0)`"
+        },
+        {
+          "bug_id": "foil-summonr-d51167d6",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L320: `if variable.is_empty() || variable.contains(char::is_whitespace) {` -> `if variable.is_empty() && variable.contains(char::is_whitespace) {`"
+        },
+        {
+          "bug_id": "foil-summonr-ef8f6317",
+          "component": "crates/summonr-backend/src/records.rs",
+          "trigger_input": "L112: `let outcome = |o| items.iter().filter(|i| i.status == o).count();` -> `let outcome = |o| items.iter().filter(|i| i.status != o).count();`"
+        },
+        {
+          "bug_id": "foil-summonr-e4761fcd",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L87: `if run.chars().count() >= 64 {` -> `if run.chars().count() > 64 {`"
+        },
+        {
+          "bug_id": "foil-summonr-a1611255",
+          "component": "crates/summonr-backend/src/cassette.rs",
+          "trigger_input": "L199: `if buf.len() as u64 > MAX_CASSETTE_BYTES {` -> `if buf.len() as u64 >= MAX_CASSETTE_BYTES {`"
+        },
+        {
+          "bug_id": "foil-summonr-8099eb05",
+          "component": "crates/summonr-backend/src/command_backend.rs",
+          "trigger_input": "L52: `Err(e) if e.kind() == std::io::ErrorKind::NotFound => {` -> `Err(e) if e.kind() != std::io::ErrorKind::NotFound => {`"
+        },
+        {
+          "bug_id": "foil-summonr-a4bee512",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L334: `if parallel == 0 {` -> `if parallel != 0 {`"
+        },
+        {
+          "bug_id": "foil-summonr-bee42df2",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L199: `if required_tokens > window.tokens {` -> `if required_tokens >= window.tokens {`"
+        },
+        {
+          "bug_id": "foil-summonr-d7c8caaf",
+          "component": "crates/summonr-backend/src/plan.rs",
+          "trigger_input": "L353: `keep_going: s.on_failure.as_deref() == Some(\"continue\"),` -> `keep_going: s.on_failure.as_deref() != Some(\"continue\"),`"
+        },
+        {
+          "bug_id": "foil-summonr-aa2032cd",
+          "component": "crates/summonr-backend/src/backend.rs",
+          "trigger_input": "L407: `(settings.contains_key(\"seed\") && attunement.and_then(|level| level.seed) == Some(SeedMode::Ignored))` -> `(settings.contains_key(\"seed\") && attunement.and_then(|level| level.seed) != Some(SeedMode::Ignored))`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-reagents",
+      "baseline_ok": true,
+      "attempts": 16,
+      "lapses": 8,
+      "killed": 8,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-8ee50d12",
+          "component": "crates/summonr-reagents/src/cancellable_http.rs",
+          "trigger_input": "L40: `if url.bytes().any(|b| b <= 0x20 || b == 0x7f) {` -> `if url.bytes().any(|b| b < 0x20 || b == 0x7f) {`"
+        },
+        {
+          "bug_id": "foil-summonr-d58552bb",
+          "component": "crates/summonr-reagents/src/reagents/cmd_reagent.rs",
+          "trigger_input": "L36: `if trimmed.chars().count() > MAX_OUTPUT_CHARS {` -> `if trimmed.chars().count() >= MAX_OUTPUT_CHARS {`"
+        },
+        {
+          "bug_id": "foil-summonr-33e72d23",
+          "component": "crates/summonr-reagents/src/reagents/git_reagent.rs",
+          "trigger_input": "L49: `&& s.len() <= 200` -> `&& s.len() < 200`"
+        },
+        {
+          "bug_id": "foil-summonr-12839336",
+          "component": "crates/summonr-reagents/src/reagents/lot_reagent.rs",
+          "trigger_input": "L136: `if self.pos + 8 > 32 {` -> `if self.pos + 8 >= 32 {`"
+        },
+        {
+          "bug_id": "foil-summonr-24f252e7",
+          "component": "crates/summonr-reagents/src/reagents/mcp_reagent.rs",
+          "trigger_input": "L53: `if Instant::now() < *exp {` -> `if Instant::now() <= *exp {`"
+        },
+        {
+          "bug_id": "foil-summonr-f448ac54",
+          "component": "crates/summonr-reagents/src/reagents/proc.rs",
+          "trigger_input": "L70: `cfg.http_auth.values().any(|e| e.token_env == name)` -> `cfg.http_auth.values().any(|e| e.token_env != name)`"
+        },
+        {
+          "bug_id": "foil-summonr-ce0ab2e5",
+          "component": "crates/summonr-reagents/src/reagents/cmd_reagent.rs",
+          "trigger_input": "L56: `.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')` -> `.all(|c| c.is_ascii_alphanumeric() || c != '_' || c == '-')`"
+        },
+        {
+          "bug_id": "foil-summonr-bb83b008",
+          "component": "crates/summonr-reagents/src/reagents/file_reagent.rs",
+          "trigger_input": "L69: `if fd < 0 {` -> `if fd <= 0 {`"
+        }
+      ]
+    }
+  ],
+  "merge_rc_pass1": 0,
+  "merge_rc_pass2": 0,
+  "merge_deterministic": true,
+  "corpus_v29_total": 1946,
+  "corpus_v29_fixed_reverified": 1493,
+  "corpus_v29_invalid": 0,
+  "corpus_v29_quarantined": 0,
+  "corpus_sha256": "4d014c8fc2ba4348a603e9caa093a25d4b5abe20baeac1df2e6c37864907a496",
+  "scrub_status": "CLEAN"
+}

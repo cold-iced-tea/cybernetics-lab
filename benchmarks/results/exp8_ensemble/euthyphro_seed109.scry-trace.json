@@ -1,0 +1,435 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp8:euthyphro:seed-109",
+  "statement": "Piety is that which is loved by all the gods, and impiety is what all the gods hate.",
+  "status": "held",
+  "outposts": [
+    {
+      "id": "op_thesis",
+      "label": "euthyphro:anchored_thesis",
+      "library": "euthyphro"
+    },
+    {
+      "id": "op_turn_1",
+      "label": "turn_1:euthyphro(qwen2.5-14b)",
+      "library": "euthyphro"
+    },
+    {
+      "id": "op_turn_2",
+      "label": "turn_2:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    },
+    {
+      "id": "op_turn_3",
+      "label": "turn_3:euthyphro(qwen2.5-14b)",
+      "library": "euthyphro"
+    },
+    {
+      "id": "op_turn_4",
+      "label": "turn_4:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    },
+    {
+      "id": "op_turn_5",
+      "label": "turn_5:euthyphro(qwen2.5-14b)",
+      "library": "euthyphro"
+    },
+    {
+      "id": "op_turn_6",
+      "label": "turn_6:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_root",
+      "kind": "Root",
+      "title": "euthyphro \u00b7 seed 109",
+      "detail": "Socrates=qwen2.5-14b vs Euthyphro=qwen2.5-14b",
+      "state_id": "euthyphro:root",
+      "step_num": 0
+    },
+    {
+      "id": "thesis",
+      "kind": "Subgoal",
+      "title": "thesis \u00b7 OUT",
+      "detail": "Piety is that which is loved by all the gods, and impiety is what all the gods hate.",
+      "state_id": "euthyphro:thesis:out",
+      "step_num": 1,
+      "dead_end": false,
+      "tethers": [
+        "op_thesis"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "anchored": true,
+        "speaker": "interlocutor"
+      }
+    },
+    {
+      "id": "t1_divine_standard",
+      "kind": "Auto",
+      "title": "t1_divine_standard \u00b7 IN (t1 defense)",
+      "detail": "Piety is defined as what all the gods love. | quote: \"Piety, by my definition, is what all the gods love\"",
+      "state_id": "euthyphro:t1:defense:in",
+      "step_num": 2,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_1"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 1,
+        "speaker": "euthyphro",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t1_divine_abhorrence",
+      "kind": "Auto",
+      "title": "t1_divine_abhorrence \u00b7 IN (t1 defense)",
+      "detail": "Impiety is defined as what all the gods hate. | quote: \"and impiety is what they hate\"",
+      "state_id": "euthyphro:t1:defense:in",
+      "step_num": 3,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_1"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 1,
+        "speaker": "euthyphro",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t1_divine_harmony",
+      "kind": "Auto",
+      "title": "t1_divine_harmony \u00b7 IN (t1 defense)",
+      "detail": "Prosecution of universally abhorred actions maintains harmony with the divine. | quote: \"it is our duty to prosecute such actions to maintain harmony with the divine\"",
+      "state_id": "euthyphro:t1:defense:in",
+      "step_num": 4,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_1"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 1,
+        "speaker": "euthyphro",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t2_divine_disagreement",
+      "kind": "Auto",
+      "title": "t2_divine_disagreement \u00b7 IN (t2 objection)",
+      "detail": "Questioning the directionality of the relationship between divine love and piety. | quote: \"But Euthyphro, is something pious because it is loved by the gods, or is it loved by the gods because it is pious?\"",
+      "state_id": "euthyphro:t2:objection:in",
+      "step_num": 5,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_2"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 2,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t2_divine_causality",
+      "kind": "Subgoal",
+      "title": "t2_divine_causality \u00b7 OUT (t2 objection)",
+      "detail": "Asking whether divine love causes something to be pious or if piety itself attracts divine love. | quote: \"Does the love of the gods make something pious, or does piety attract the love of the gods?\"",
+      "state_id": "euthyphro:t2:objection:out",
+      "step_num": 6,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_2"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "turn": 2,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t3_divine_morality",
+      "kind": "Auto",
+      "title": "t3_divine_morality \u00b7 IN (t3 defense)",
+      "detail": "The gods love what is pious because it is inherently right and just. | quote: \"the gods love what is pious because it is inherently right and just\"",
+      "state_id": "euthyphro:t3:defense:in",
+      "step_num": 7,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_3"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 3,
+        "speaker": "euthyphro",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t3_divine_approval",
+      "kind": "Auto",
+      "title": "t3_divine_approval \u00b7 IN (t3 defense)",
+      "detail": "The gods' collective approval defines what is pious. | quote: \"their collective approval defines what is pious\"",
+      "state_id": "euthyphro:t3:defense:in",
+      "step_num": 8,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_3"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 3,
+        "speaker": "euthyphro",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t4_horn_loved_because_pious",
+      "kind": "Subgoal",
+      "title": "t4_horn_loved_because_pious \u00b7 UNDECIDED (t4 dilemma_horn)",
+      "detail": "Something is pious because the gods love it. | quote: \"Is something pious because the gods love it\"",
+      "state_id": "euthyphro:t4:dilemma_horn:undecided",
+      "step_num": 9,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_4"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 4,
+        "speaker": "socrates",
+        "role": "dilemma_horn",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t4_horn_pious_because_loved",
+      "kind": "Subgoal",
+      "title": "t4_horn_pious_because_loved \u00b7 UNDECIDED (t4 dilemma_horn)",
+      "detail": "The gods love something because it is already pious. | quote: \"do the gods love it because it is already pious\"",
+      "state_id": "euthyphro:t4:dilemma_horn:undecided",
+      "step_num": 10,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_4"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 4,
+        "speaker": "socrates",
+        "role": "dilemma_horn",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_interwoven_reality",
+      "kind": "Subgoal",
+      "title": "t5_interwoven_reality \u00b7 UNDECIDED (t5 defense)",
+      "detail": "The love of the gods and what is pious are intertwined aspects of the same reality. | quote: \"What is pious cannot exist without the approval of the gods, and their love is not arbitrary but based on an intrinsic moral order.\"",
+      "state_id": "euthyphro:t5:defense:undecided",
+      "step_num": 11,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 5,
+        "speaker": "euthyphro",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_godly_approval",
+      "kind": "Subgoal",
+      "title": "t5_godly_approval \u00b7 UNDECIDED (t5 defense)",
+      "detail": "The gods' love is based on an intrinsic moral order and their unanimous approval defines piety. | quote: \"Therefore, the gods love something because it is pious, and its piety is defined by their unanimous approval.\"",
+      "state_id": "euthyphro:t5:defense:undecided",
+      "step_num": 12,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 5,
+        "speaker": "euthyphro",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t6_independent_pious",
+      "kind": "Subgoal",
+      "title": "t6_independent_pious \u00b7 UNDECIDED (t6 objection)",
+      "detail": "Piety has an existence independent of the gods' will. | quote: \"If the gods love something because it is pious, then it seems that piety has an existence independent of the gods' will.\"",
+      "state_id": "euthyphro:t6:objection:undecided",
+      "step_num": 13,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_6"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 6,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t6_arbitrary_pious",
+      "kind": "Subgoal",
+      "title": "t6_arbitrary_pious \u00b7 UNDECIDED (t6 objection)",
+      "detail": "Piety is arbitrary and dependent solely on the gods' whim. | quote: \"if something is pious only because the gods love it, then piety appears to be arbitrary and dependent solely on the gods' whim\"",
+      "state_id": "euthyphro:t6:objection:undecided",
+      "step_num": 14,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_6"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 6,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "n_verdict",
+      "kind": "Hole",
+      "title": "Hold \u00b7 aporia cycle (thesis = out)",
+      "detail": "Dung grounded semantics halted with 6 undecided node(s): t4_horn_loved_because_pious, t4_horn_pious_because_loved, t5_interwoven_reality, t5_godly_approval, t6_independent_pious, t6_arbitrary_pious.",
+      "state_id": "euthyphro:aporia_hold",
+      "step_num": 15,
+      "dead_end": false,
+      "tethers": [
+        "op_thesis"
+      ],
+      "meta": {
+        "truth": "unknown",
+        "reason": "aporia_cycle",
+        "gate": "hold:always",
+        "contested": [
+          "t4_horn_loved_because_pious",
+          "t4_horn_pious_because_loved",
+          "t5_interwoven_reality",
+          "t5_godly_approval",
+          "t6_independent_pious",
+          "t6_arbitrary_pious"
+        ],
+        "thesis_status": "out"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "t2_divine_disagreement",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t2_divine_causality",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t3_divine_morality",
+      "to": "t2_divine_causality",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_horn_loved_because_pious",
+      "to": "t4_horn_pious_because_loved",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_horn_pious_because_loved",
+      "to": "t4_horn_loved_because_pious",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_interwoven_reality",
+      "to": "t4_horn_loved_because_pious",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_godly_approval",
+      "to": "t4_horn_pious_because_loved",
+      "style": "opposes"
+    },
+    {
+      "from": "t6_independent_pious",
+      "to": "t5_interwoven_reality",
+      "style": "opposes"
+    },
+    {
+      "from": "t6_arbitrary_pious",
+      "to": "t5_godly_approval",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_interwoven_reality",
+      "to": "t6_independent_pious",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_godly_approval",
+      "to": "t6_arbitrary_pious",
+      "style": "opposes"
+    },
+    {
+      "from": "thesis",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t4_horn_loved_because_pious",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t4_horn_pious_because_loved",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t5_interwoven_reality",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t5_godly_approval",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t6_independent_pious",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t6_arbitrary_pious",
+      "to": "n_verdict",
+      "style": "supports"
+    }
+  ]
+}

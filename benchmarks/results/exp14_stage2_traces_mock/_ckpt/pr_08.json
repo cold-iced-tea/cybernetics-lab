@@ -1,0 +1,121 @@
+{
+  "arm_a": {
+    "pr_num": 8,
+    "split": "tune",
+    "sha": "e814abe91068",
+    "seed_file": "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "src/transformers/models/qwen4_exp/configuration_qwen4_exp.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Detected structural hygiene defect in candidate diff.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 3922,
+    "cache_read_tokens": 0,
+    "completion_tokens": 195,
+    "total_tokens": 4117,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 0.0087,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 1,
+      "peer_recall_10": 0.5,
+      "commit_hit_10": true,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 1,
+      "hidden_peer_recall_10": 0.5
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 8,
+    "split": "tune",
+    "sha": "e814abe91068",
+    "seed_file": "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "tests/models/qwen4_exp/test_modeling_qwen4_exp.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/masking_utils.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/utils/output_capturing.py",
+      "src/transformers/modeling_outputs.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Rejected per Summonr Outcome::Held / structural hygiene or omitted Ghost Arch peer.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 2585,
+    "cache_read_tokens": 0,
+    "completion_tokens": 158,
+    "total_tokens": 2743,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 2,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-3e70f91cc652d99bc0539ba49ff9807f",
+    "k3_settled": false,
+    "k3_status": "REJECT",
+    "k3_reason": "hygiene_bypass_pattern:# TODO: placeholder",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.2128,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 1,
+      "peer_recall_10": 0.5,
+      "commit_hit_10": true,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 1,
+      "hidden_peer_recall_10": 0.5
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "src/transformers/models/qwen4_moe/modeling_qwen4_moe.py"
+    ],
+    "static_peers": [
+      "src/transformers/masking_utils.py",
+      "src/transformers/modeling_outputs.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": [
+      [
+        "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+        3
+      ],
+      [
+        "tests/models/qwen4_exp/test_modeling_qwen4_exp.py",
+        2
+      ]
+    ]
+  }
+}

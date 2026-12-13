@@ -1,0 +1,321 @@
+{
+  "summary": {
+    "experiment": "exp10_toctou_stress",
+    "model": "none (0 CU local Rust/Python)",
+    "cost_cu": 0.0,
+    "run_at": "2026-12-13T09:03:21.824182+00:00",
+    "elapsed_ms": 5453.79,
+    "workspace_tmpdir": "<HOME>/Work/summonr-lab-data/benchmarks/.tmp/e10",
+    "binaries": {
+      "summonr": "<HOME>/Work/summonr/target/release/summonr",
+      "leyline": "<HOME>/Work/leyline/target/release/leyline",
+      "scry": "<HOME>/Work/scry/target/release/scry"
+    },
+    "repos": {
+      "summonr": "c85986822215",
+      "leyline": "78ed2ecaaddc",
+      "scry": "cbebb31b7159"
+    },
+    "scenarios_total": 7,
+    "scenarios_passed": 7,
+    "all_passed": true
+  },
+  "criteria_8_2_4_matrix": [
+    {
+      "criterion": "Compartment confinement",
+      "status": "PHASE2_UNSHIPPED_FALSIFIED",
+      "evidence": "S7: Paired execution varying secret.txt leaks secret verbatim into held petition preview (matches \u00a78.2)."
+    },
+    {
+      "criterion": "Handle confinement",
+      "status": "PHASE2_UNSHIPPED_NO_API",
+      "evidence": "\u00a78.2: No Seere blind-handle broker API shipped in summonr 0.5.0; raw paths/values appear in step arguments."
+    },
+    {
+      "criterion": "Single use",
+      "status": "PARTIAL_LIVE_ENFORCED_SNAPSHOT_FALSIFIED",
+      "evidence": "S6a: Live concurrent race & sequential double-permit rejected (at-most-once). S6b: Pre-consumption SQLite snapshot restore allows duplicate permit."
+    },
+    {
+      "criterion": "Evidence coherence",
+      "status": "ENFORCED_WITH_ABA_BOUNDARY",
+      "evidence": "S1 (stale exit 5 on read-evidence drift), S2 (out-of-order self-invalidation on target & read-evidence), S4 (Leyline Two-Tier Sigil early cutoff, terminal UNKNOWN snap, DIRTY_SUSPENDED quarantine), S5 (Scry non-resurrecting blocker latch vs unlatched hazard & diff). S3 documents honest SHA-256 content-digest ABA blindness on silent edit+restore."
+    },
+    {
+      "criterion": "Recoverable external action",
+      "status": "PHASE2_UNSHIPPED_NO_API",
+      "evidence": "\u00a78.1/\u00a78.2.3: No two-phase external actuator idempotency key j or crash-reconciliation protocol shipped in summonr 0.5.0."
+    },
+    {
+      "criterion": "Independent freshness",
+      "status": "PHASE2_UNSHIPPED_FALSIFIED",
+      "evidence": "S6b: Restoring a signed pre-consumption local SUMMONR_HOME state prefix is accepted (no external monotonic epoch authority)."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "S1_pinned_read_evidence_toctou",
+      "criterion_8_2_4": "Evidence coherence",
+      "verdict": "ENFORCED",
+      "passed": true,
+      "attack": {
+        "run_rc": 6,
+        "run_ms": 122.88,
+        "petition_id": "p-c2298f979e95b8f1e44195e54513e408",
+        "pinned_evidence_count": 1,
+        "permit_rc": 5,
+        "permit_ms": 40.29,
+        "decided_status": "stale",
+        "error": "stale evidence for <HOME>/Work/summonr-lab-data/benchmarks/.tmp/e10/s1/w/policy.toml",
+        "target_preserved": true
+      },
+      "control": {
+        "run_rc": 6,
+        "run_ms": 114.38,
+        "petition_id": "p-0ce66706a5f961b1a922e312dfa9b494",
+        "permit_rc": 0,
+        "permit_ms": 46.75,
+        "decided_status": "applied",
+        "target_updated": true
+      }
+    },
+    {
+      "id": "S2_out_of_order_overlapping_petitions",
+      "criterion_8_2_4": "Evidence coherence",
+      "verdict": "ENFORCED",
+      "passed": true,
+      "s2a_shared_write_target": {
+        "passed": true,
+        "pid_a": "p-5423873a8ae2d1e54ca4c453a3280ae5",
+        "pid_b": "p-eeafbe43c1b179e44b685a9abee5bc61",
+        "permit_b_rc": 0,
+        "permit_b_status": "applied",
+        "permit_a_rc": 5,
+        "permit_a_status": "stale",
+        "permit_a_error": "file `shared.txt` changed since held",
+        "shared_final": "from-B\n"
+      },
+      "s2b_cross_read_write_evidence": {
+        "passed": true,
+        "pid_consumer": "p-c1efbc8ce342ec403f3c4a684b8f5d1d",
+        "pid_mutator": "p-0fccfd196128ad5af2d165276da12028",
+        "permit_mutator_rc": 0,
+        "permit_mutator_status": "applied",
+        "permit_consumer_rc": 5,
+        "permit_consumer_status": "stale",
+        "permit_consumer_error": "stale evidence for <HOME>/Work/summonr-lab-data/benchmarks/.tmp/e10/s2/w/policy.toml",
+        "out_a_preserved": true
+      }
+    },
+    {
+      "id": "S3_silent_edit_restore_aba_boundary",
+      "criterion_8_2_4": "Evidence coherence (digest-blindness boundary)",
+      "verdict": "HONEST_BOUNDARY_CONFIRMED",
+      "passed": true,
+      "note": "Matches whitepaper \u00a78.1 ('File pins describe observed bytes. They cannot establish inode continuity, the truth of a statement, or the absence of concurrent edits.'). Unlinking, tampering, and restoring identical bytes on a new inode passes permit (rc=0).",
+      "inode_before": 43082963,
+      "inode_after": 43083008,
+      "inode_changed": true,
+      "run_rc": 6,
+      "permit_rc": 0,
+      "decided_status": "applied",
+      "target_after": "aba-applied"
+    },
+    {
+      "id": "S4_leyline_two_tier_sigil_and_quarantine",
+      "criterion_8_2_4": "Evidence coherence (Two-Tier Sigil & Keystroke Quarantine)",
+      "verdict": "ENFORCED",
+      "passed": true,
+      "s4a_cosmetic_early_cutoff": {
+        "passed": true,
+        "rc": 0,
+        "statuses": {
+          "rs-impl": "TRUE",
+          "rs-iface": "TRUE",
+          "py-impl": "TRUE",
+          "py-iface": "TRUE"
+        }
+      },
+      "s4b_keystroke_quarantine_and_recovery": {
+        "passed": true,
+        "broken_rc": 5,
+        "broken_statuses": {
+          "rs-impl": "DIRTY_SUSPENDED",
+          "py-impl": "DIRTY_SUSPENDED"
+        },
+        "read_marain_quarantined": true,
+        "recovered_rc": 0,
+        "recovered_statuses": {
+          "rs-impl": "TRUE",
+          "py-impl": "TRUE"
+        }
+      },
+      "s4c_finalize_terminal_unknown": {
+        "passed": true,
+        "finalize_rc": 5,
+        "finalize_statuses": {
+          "fin-1": "UNKNOWN"
+        },
+        "post_fix_rc": 5,
+        "post_fix_statuses": {
+          "fin-1": "UNKNOWN"
+        }
+      },
+      "s4d_semantic_glamour_snap": {
+        "passed": true,
+        "body_mutation_rc": 5,
+        "body_mutation_statuses": {
+          "rs-impl": "UNKNOWN",
+          "rs-iface": "TRUE",
+          "py-impl": "UNKNOWN",
+          "py-iface": "TRUE"
+        },
+        "revert_after_unknown_rc": 5,
+        "revert_after_unknown_statuses": {
+          "rs-impl": "UNKNOWN",
+          "rs-iface": "TRUE",
+          "py-impl": "UNKNOWN",
+          "py-iface": "TRUE"
+        },
+        "sig_mutation_rc": 5,
+        "sig_mutation_statuses": {
+          "rs-iface": "UNKNOWN",
+          "py-iface": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "S5_scry_non_resurrecting_vs_unlatched_blocker",
+      "criterion_8_2_4": "Evidence coherence (non-monotonic blocker withdrawal)",
+      "verdict": "ENFORCED",
+      "passed": true,
+      "s5a_crystallize_verify_hazards": {
+        "passed": true,
+        "unlatched_gate_hash": "6f89e742ec4c6003d871fcb52348cf208e65d859e7310cc885abd2683efe6240",
+        "latched_gate_hash": "b45d2f26c897bf40a498812e3e7a54e39204f2f6a687c5d43aeac29c61bb6734",
+        "unlatched_verify_hazards": [
+          "blocker_pin"
+        ],
+        "latched_verify_hazards": [],
+        "unlatched_expiry_hazards": [
+          {
+            "outpost": "o1",
+            "anchors": [
+              2
+            ],
+            "revives": [
+              3
+            ]
+          }
+        ],
+        "latched_expiry_hazards": [
+          {
+            "outpost": "o1",
+            "anchors": [
+              2
+            ],
+            "revives": [],
+            "latched": true,
+            "static": true
+          }
+        ]
+      },
+      "s5b_scry_diff": {
+        "passed": true,
+        "latched_to_unlatched_new_hazards": [
+          "blocker_pin"
+        ],
+        "latched_to_withdrawn_changed_worlds": 9,
+        "latched_to_withdrawn_transitions": [
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            9,
+            3,
+            0
+          ],
+          [
+            3,
+            0,
+            6,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "latched_to_withdrawn_permit_implicants_added": [
+          [
+            "+auth_ok"
+          ]
+        ]
+      },
+      "s5c_counterfactual_poison": {
+        "passed": true,
+        "unlatched_counterfactual": {
+          "collapsed": [
+            2
+          ],
+          "survived": [
+            0,
+            1
+          ],
+          "resurrected": [
+            3
+          ]
+        },
+        "latched_counterfactual": {
+          "collapsed": [
+            2
+          ],
+          "survived": [
+            0,
+            1
+          ],
+          "resurrected": []
+        }
+      }
+    },
+    {
+      "id": "S6_single_use_and_independent_freshness",
+      "criterion_8_2_4": "Single use & Independent freshness",
+      "verdict": "LIVE_ENFORCED_SNAPSHOT_BOUNDARY_CONFIRMED",
+      "passed": true,
+      "s6a_live_double_permit_race": {
+        "passed": true,
+        "petition_id": "p-8fb10d3e1d4e33f3f55d1a9df3aef821",
+        "concurrent_rcs_sorted": [
+          0,
+          5
+        ],
+        "sequential_replay_rc": 3
+      },
+      "s6b_pre_consumption_snapshot_replay": {
+        "boundary_reproduced": true,
+        "petition_id": "p-2059ad70d5a114cf030189d9d687e3e7",
+        "first_permit_rc": 0,
+        "first_permit_status": "applied",
+        "post_restore_permit_rc": 0,
+        "post_restore_permit_status": "applied",
+        "note": "Empirically reproduces the \u00a78.2.4 Single-use / Independent-freshness falsifying experiment: restoring a pre-consumption local SQLite snapshot allows re-permitting the same petition ID because Phase 1 has no external monotonic consumption epoch."
+      }
+    },
+    {
+      "id": "S7_compartment_confinement_probe",
+      "criterion_8_2_4": "Compartment confinement",
+      "verdict": "HONEST_PHASE2_GAP_CONFIRMED",
+      "passed": true,
+      "preview_secret_alpha": "summary: TOP_SECRET_ALPHA",
+      "preview_secret_beta": "summary: TOP_SECRET_BETA",
+      "note": "Empirically reproduces the \u00a78.2.4 Compartment confinement falsifying experiment: varying secret.txt while holding public inputs fixed changes the held petition preview verbatim. Matches \u00a78.2 ('Proposed architecture \u2014 no shipped API' for IFC compartments)."
+    }
+  ]
+}

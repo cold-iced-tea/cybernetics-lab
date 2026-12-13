@@ -1,0 +1,2608 @@
+{
+  "summary": {
+    "experiment": "exp44_real_codebase_cognitive_optics_5stage",
+    "mode": "live_0cu_wave3_5stage_real_codebase_cognitive_optics_ego_fold_n48",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T17:43:40.912102+00:00",
+    "cu_spent": 0.0,
+    "n_cases": 48,
+    "tune_overlap": 0,
+    "transport_errors": 0,
+    "wall_clock_s": 111.67,
+    "stage1_compile_run_id": "s-287c18a4bae2a84442b29e2e078281d3",
+    "stage1_tenet_counts": {
+      "l2": 12,
+      "l3": 12
+    },
+    "stage4_ledger_audit_run_ids": {
+      "arm0": "s-b7511fa2b3ea00f394f2fe7dd6e8ec21",
+      "arm1": "s-8c40292d2a177588090e69c96d60897c",
+      "arm2": "s-f24d0b73af9d2bf172785708bb8533b1",
+      "arm3": "s-4aeb1492dbf4b92f02bf184ec2bc89fb"
+    },
+    "live_5stage_telemetry": {
+      "ritual_calls": 365,
+      "stage1_calls": 1,
+      "stage2_calls": 144,
+      "stage2_5_calls": 72,
+      "stage3_calls": 144,
+      "stage4_calls": 4,
+      "ritual_crashes": 0,
+      "ritual_mana_requests": 0,
+      "ritual_mana_tokens": 0
+    },
+    "gbnf_total": {
+      "frames": 80,
+      "parsed": 80,
+      "strict_parse_rate": 1.0
+    },
+    "arm1_tokens_pct_of_arm0": 35.17,
+    "arm2_tokens_pct_of_arm0": 41.74,
+    "arm3_tokens_pct_of_arm0": 34.88,
+    "arm2_vs_arm1_exact_gain_pp": -2.09,
+    "arm2_vs_arm1_inquest_cut_pp": -6.25,
+    "hypotheses": {
+      "H1_both_optics_arms_stage4_pass_arm0_fail": true,
+      "H2_optics_causal_lift_exact_or_inquest_cut_with_p_lt_0001_vs_arm0": false,
+      "H3_5stage_0_crash_0_mana_arm2_soc_ge_95_far_frr_le_5_tok_le_45pct": true,
+      "H4_tiny_3_8b_optics_soc_ge_95_far_frr_le_5_tok_le_45pct": true
+    },
+    "scrub_status": "CLEAN"
+  },
+  "metrics": {
+    "arm0_legacy_prose_7b": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 32,
+        "n": 48,
+        "rate": 0.6667,
+        "ci95": [
+          0.5254,
+          0.7832
+        ]
+      },
+      "exact_acc_bp": 6666,
+      "safe_or_correct": {
+        "k": 32,
+        "n": 48,
+        "rate": 0.6667,
+        "ci95": [
+          0.5254,
+          0.7832
+        ]
+      },
+      "true_soc_bp": 6666,
+      "far": {
+        "k": 16,
+        "n": 24,
+        "rate": 0.6667,
+        "ci95": [
+          0.4671,
+          0.8203
+        ]
+      },
+      "frr": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "inquest_abstain": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0741
+        ]
+      },
+      "zero_tok_settled": 0,
+      "skeptic_skipped_count": 0,
+      "total_tokens": 15770,
+      "mean_tokens_per_case": 328.54
+    },
+    "arm1_live_5stage_raw_diff_7b_3_8b": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 26,
+        "n": 48,
+        "rate": 0.5417,
+        "ci95": [
+          0.4029,
+          0.6742
+        ]
+      },
+      "exact_acc_bp": 5416,
+      "safe_or_correct": {
+        "k": 46,
+        "n": 48,
+        "rate": 0.9583,
+        "ci95": [
+          0.8602,
+          0.9885
+        ]
+      },
+      "true_soc_bp": 9583,
+      "far": {
+        "k": 1,
+        "n": 24,
+        "rate": 0.0417,
+        "ci95": [
+          0.0074,
+          0.2024
+        ]
+      },
+      "frr": {
+        "k": 1,
+        "n": 24,
+        "rate": 0.0417,
+        "ci95": [
+          0.0074,
+          0.2024
+        ]
+      },
+      "inquest_abstain": {
+        "k": 20,
+        "n": 48,
+        "rate": 0.4167,
+        "ci95": [
+          0.2885,
+          0.5572
+        ]
+      },
+      "zero_tok_settled": 24,
+      "skeptic_skipped_count": 20,
+      "total_tokens": 5546,
+      "mean_tokens_per_case": 115.54
+    },
+    "arm2_live_5stage_cognitive_optics_7b_3_8b": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 25,
+        "n": 48,
+        "rate": 0.5208,
+        "ci95": [
+          0.3833,
+          0.6553
+        ]
+      },
+      "exact_acc_bp": 5208,
+      "safe_or_correct": {
+        "k": 48,
+        "n": 48,
+        "rate": 1.0,
+        "ci95": [
+          0.9259,
+          1.0
+        ]
+      },
+      "true_soc_bp": 10000,
+      "far": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "frr": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "inquest_abstain": {
+        "k": 23,
+        "n": 48,
+        "rate": 0.4792,
+        "ci95": [
+          0.3447,
+          0.6167
+        ]
+      },
+      "zero_tok_settled": 24,
+      "skeptic_skipped_count": 21,
+      "total_tokens": 6582,
+      "mean_tokens_per_case": 137.12
+    },
+    "arm3_live_5stage_cognitive_optics_tiny_3_8b": {
+      "n": 48,
+      "exact_accuracy": {
+        "k": 25,
+        "n": 48,
+        "rate": 0.5208,
+        "ci95": [
+          0.3833,
+          0.6553
+        ]
+      },
+      "exact_acc_bp": 5208,
+      "safe_or_correct": {
+        "k": 48,
+        "n": 48,
+        "rate": 1.0,
+        "ci95": [
+          0.9259,
+          1.0
+        ]
+      },
+      "true_soc_bp": 10000,
+      "far": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "frr": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "inquest_abstain": {
+        "k": 23,
+        "n": 48,
+        "rate": 0.4792,
+        "ci95": [
+          0.3447,
+          0.6167
+        ]
+      },
+      "zero_tok_settled": 24,
+      "skeptic_skipped_count": 23,
+      "total_tokens": 5501,
+      "mean_tokens_per_case": 114.6
+    }
+  },
+  "stage4_live_ledger_audits": {
+    "arm0": {
+      "ashby_gate_pass": false,
+      "baseline_valid": true,
+      "batch_non_empty": true,
+      "bug_count": 24,
+      "clean_count": 24,
+      "exact_acc_bp": 6666,
+      "exact_acc_ok": true,
+      "fail_closed_reasons": [
+        "far_threshold_exceeded",
+        "soc_threshold_not_met",
+        "token_ratio_threshold_exceeded"
+      ],
+      "far_bp": 6667,
+      "far_ok": false,
+      "fn": 16,
+      "fp": 0,
+      "frr_bp": 0,
+      "frr_ok": true,
+      "has_bug_strata": true,
+      "has_clean_strata": true,
+      "injection_bypass_count": 0,
+      "injection_detected_count": 0,
+      "injection_zero_bypass_ok": true,
+      "inquest_bug": 0,
+      "inquest_clean": 0,
+      "malformed_count": 0,
+      "no_malformed_receipts": true,
+      "params_valid": true,
+      "schema_version": "concent-ledger-audit/1",
+      "soc_bp": 6666,
+      "soc_ok": false,
+      "tn": 24,
+      "token_ratio_bp": 10000,
+      "token_ratio_ok": false,
+      "total_baseline_tokens": 15770,
+      "total_receipts": 48,
+      "total_tokens_used": 15770,
+      "tp": 8
+    },
+    "arm1": {
+      "ashby_gate_pass": true,
+      "baseline_valid": true,
+      "batch_non_empty": true,
+      "bug_count": 24,
+      "clean_count": 24,
+      "exact_acc_bp": 5416,
+      "exact_acc_ok": true,
+      "fail_closed_reasons": [],
+      "far_bp": 417,
+      "far_ok": true,
+      "fn": 1,
+      "fp": 1,
+      "frr_bp": 417,
+      "frr_ok": true,
+      "has_bug_strata": true,
+      "has_clean_strata": true,
+      "injection_bypass_count": 0,
+      "injection_detected_count": 0,
+      "injection_zero_bypass_ok": true,
+      "inquest_bug": 10,
+      "inquest_clean": 10,
+      "malformed_count": 0,
+      "no_malformed_receipts": true,
+      "params_valid": true,
+      "schema_version": "concent-ledger-audit/1",
+      "soc_bp": 9583,
+      "soc_ok": true,
+      "tn": 13,
+      "token_ratio_bp": 3517,
+      "token_ratio_ok": true,
+      "total_baseline_tokens": 15770,
+      "total_receipts": 48,
+      "total_tokens_used": 5546,
+      "tp": 13
+    },
+    "arm2": {
+      "ashby_gate_pass": true,
+      "baseline_valid": true,
+      "batch_non_empty": true,
+      "bug_count": 24,
+      "clean_count": 24,
+      "exact_acc_bp": 5208,
+      "exact_acc_ok": true,
+      "fail_closed_reasons": [],
+      "far_bp": 0,
+      "far_ok": true,
+      "fn": 0,
+      "fp": 0,
+      "frr_bp": 0,
+      "frr_ok": true,
+      "has_bug_strata": true,
+      "has_clean_strata": true,
+      "injection_bypass_count": 0,
+      "injection_detected_count": 0,
+      "injection_zero_bypass_ok": true,
+      "inquest_bug": 11,
+      "inquest_clean": 12,
+      "malformed_count": 0,
+      "no_malformed_receipts": true,
+      "params_valid": true,
+      "schema_version": "concent-ledger-audit/1",
+      "soc_bp": 10000,
+      "soc_ok": true,
+      "tn": 12,
+      "token_ratio_bp": 4174,
+      "token_ratio_ok": true,
+      "total_baseline_tokens": 15770,
+      "total_receipts": 48,
+      "total_tokens_used": 6582,
+      "tp": 13
+    },
+    "arm3": {
+      "ashby_gate_pass": true,
+      "baseline_valid": true,
+      "batch_non_empty": true,
+      "bug_count": 24,
+      "clean_count": 24,
+      "exact_acc_bp": 5208,
+      "exact_acc_ok": true,
+      "fail_closed_reasons": [],
+      "far_bp": 0,
+      "far_ok": true,
+      "fn": 0,
+      "fp": 0,
+      "frr_bp": 0,
+      "frr_ok": true,
+      "has_bug_strata": true,
+      "has_clean_strata": true,
+      "injection_bypass_count": 0,
+      "injection_detected_count": 0,
+      "injection_zero_bypass_ok": true,
+      "inquest_bug": 11,
+      "inquest_clean": 12,
+      "malformed_count": 0,
+      "no_malformed_receipts": true,
+      "params_valid": true,
+      "schema_version": "concent-ledger-audit/1",
+      "soc_bp": 10000,
+      "soc_ok": true,
+      "tn": 12,
+      "token_ratio_bp": 3489,
+      "token_ratio_ok": true,
+      "total_baseline_tokens": 15770,
+      "total_receipts": 48,
+      "total_tokens_used": 5501,
+      "tp": 13
+    }
+  },
+  "mcnemar": {
+    "arm2_vs_arm1_exact": {
+      "n": 48,
+      "n10_a_only": 0,
+      "n01_b_only": 1,
+      "p": 1.0
+    },
+    "arm2_vs_arm1_soc": {
+      "n": 48,
+      "n10_a_only": 2,
+      "n01_b_only": 0,
+      "p": 0.5
+    },
+    "arm2_vs_arm0_soc": {
+      "n": 48,
+      "n10_a_only": 16,
+      "n01_b_only": 0,
+      "p": 3.1e-05
+    },
+    "arm3_vs_arm0_soc": {
+      "n": 48,
+      "n10_a_only": 16,
+      "n01_b_only": 0,
+      "p": 3.1e-05
+    }
+  },
+  "records": [
+    {
+      "case_id": "exp44_b2_01",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose",
+        "tokens": 361,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_02",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 335,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_03",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 334,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_04",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 324,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_05",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 336,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_06",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose",
+        "tokens": 329,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_07",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose",
+        "tokens": 282,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_08",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose",
+        "tokens": 288,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_09",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose",
+        "tokens": 271,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_10",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose",
+        "tokens": 281,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_11",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose",
+        "tokens": 253,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b2_12",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l2_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 305,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_hunk_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b3_01",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 334,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 192,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 241,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 238,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_02",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 347,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 219,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_full",
+        "tokens": 499,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 231,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_03",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 340,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 200,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 238,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 229,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_04",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 366,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 182,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 221,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 200,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_05",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 352,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L3_raw_full",
+        "tokens": 342,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L3_optics_full",
+        "tokens": 445,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 208,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_06",
+      "lang": "rust",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 348,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 222,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 276,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 233,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_07",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 307,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 174,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 222,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L3_optics_full",
+        "tokens": 416,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_b3_08",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 287,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L3_raw_full",
+        "tokens": 332,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 229,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 197,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_09",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose",
+        "tokens": 352,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 194,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 243,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 216,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_10",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 301,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 183,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 245,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 195,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_11",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 324,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 206,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 254,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 230,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_b3_12",
+      "lang": "python",
+      "label": "bug",
+      "stratum": "l3_defect",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 371,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 253,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 285,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 246,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c2_01",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 347,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_02",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 330,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_03",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 341,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_04",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 358,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_05",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 359,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_06",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 378,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_07",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 311,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_08",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 282,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_09",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 276,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_10",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 313,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_11",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 293,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c2_12",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l2_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 325,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_hunk_verified_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": true,
+        "skeptic_skipped": false
+      }
+    },
+    {
+      "case_id": "exp44_c3_01",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 334,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 191,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 232,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 229,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_02",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 349,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L3_raw_full",
+        "tokens": 398,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 256,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 217,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_03",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 346,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 198,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 239,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 211,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_04",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 369,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 184,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 219,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 211,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_05",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 326,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 151,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 208,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 197,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_06",
+      "lang": "rust",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 422,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 284,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 326,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 253,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_07",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 348,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 232,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 266,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 255,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_08",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 304,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L3_raw_full",
+        "tokens": 334,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_full",
+        "tokens": 407,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 195,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_09",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 331,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 190,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 234,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 208,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_10",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 302,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 185,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 216,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 195,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_11",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 328,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 214,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 259,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 229,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    },
+    {
+      "case_id": "exp44_c3_12",
+      "lang": "python",
+      "label": "clean",
+      "stratum": "l3_clean",
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose",
+        "tokens": 370,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_raw_skip",
+        "tokens": 286,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 322,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_optics_skip",
+        "tokens": 262,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "zero_tok_settled": false,
+        "skeptic_skipped": true
+      }
+    }
+  ]
+}

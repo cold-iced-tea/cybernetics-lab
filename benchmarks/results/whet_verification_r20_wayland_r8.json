@@ -1,0 +1,29 @@
+{
+  "experiment": "whet_verification_r20_wayland_r8",
+  "timestamp_utc": "2026-12-13T16:26:10.599165+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 15.82,
+  "baseline_ok": true,
+  "wayland_r8_reverify": {
+    "n_targeted": 8,
+    "killed_count": 8,
+    "survived_count": 0,
+    "unmatched_count": 0,
+    "compile_err_count": 0,
+    "killed_ids": [
+      "foil-summonr-ec298bca",
+      "foil-summonr-45c5b7b7",
+      "foil-summonr-1769e865",
+      "foil-summonr-cfcce3de",
+      "foil-summonr-76c56be3",
+      "foil-summonr-31f2445d",
+      "foil-summonr-63c910b4",
+      "foil-summonr-118fea57"
+    ],
+    "survived_ids": []
+  },
+  "updated_summonr_ritual_lapses": 8,
+  "merge_rc": 1,
+  "corpus_sha256": "021f2bc541d079a227b03ba9e4d0e9977322155de854ee30059fef0353021472",
+  "scrub_status": "CLEAN"
+}

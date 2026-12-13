@@ -1,0 +1,337 @@
+{
+  "experiment": "whet_harvest_r37",
+  "recorded_at": "2026-12-13T19:39:35.375329+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 102.19,
+  "total_new_mutants": 103,
+  "total_surviving_lapses": 54,
+  "verified_foil_mutants_bad_schema": 0,
+  "verified_foil_mutants_dup_ids": 0,
+  "repo_stats": [
+    {
+      "repo": "leyline",
+      "package": "leyline-core",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 14,
+      "killed": 12,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-leyline-53f6963e",
+          "component": "crates/leyline-core/src/query.rs",
+          "trigger_input": "L206: `\"quarantined\": i(8)? != 0` -> `\"quarantined\": i(8)? == 0`"
+        },
+        {
+          "bug_id": "foil-leyline-41acc2fa",
+          "component": "crates/leyline-core/src/parse.rs",
+          "trigger_input": "L439: `slot_bufs[idx + 10],` -> `slot_bufs[idx + 00],`"
+        },
+        {
+          "bug_id": "foil-leyline-f1a2d14a",
+          "component": "crates/leyline-core/src/parse.rs",
+          "trigger_input": "L440: `node.scope_names[idx + 10],` -> `node.scope_names[idx + 00],`"
+        },
+        {
+          "bug_id": "foil-leyline-db725170",
+          "component": "crates/leyline-core/src/foil.rs",
+          "trigger_input": "L170: `if matches!(bytes[j], b'b' | b'c') && j + 1 < bytes.len() && bytes[j + 1] == b'r' {` -> `if matches!(bytes[j], b'b' | b'c') && j + 1 <= bytes.len() && bytes[j + 1] == b'r' {`"
+        },
+        {
+          "bug_id": "foil-leyline-7f5d58a4",
+          "component": "crates/leyline-core/src/strain.rs",
+          "trigger_input": "L109: `&& hour <= 23` -> `&& hour < 23`"
+        },
+        {
+          "bug_id": "foil-leyline-7f5e0130",
+          "component": "crates/leyline-core/src/writ.rs",
+          "trigger_input": "L318: `if is_secret_token_prefix(trimmed_punct) || looks_like_jwt(trimmed_punct) {` -> `if is_secret_token_prefix(trimmed_punct) && looks_like_jwt(trimmed_punct) {`"
+        },
+        {
+          "bug_id": "foil-leyline-a5ddc0f6",
+          "component": "crates/leyline-core/src/marain.rs",
+          "trigger_input": "L102: `if bytes.first() != Some(&b'\\'') || bytes.len() < 3 {` -> `if bytes.first() != Some(&b'\\'') || bytes.len() <= 3 {`"
+        },
+        {
+          "bug_id": "foil-leyline-f7ed6639",
+          "component": "crates/leyline-core/src/parse.rs",
+          "trigger_input": "L442: `slot_bufs[idx + 11],` -> `slot_bufs[idx + 01],`"
+        },
+        {
+          "bug_id": "foil-leyline-b010f883",
+          "component": "crates/leyline-core/src/aspect.rs",
+          "trigger_input": "L216: `let in_hunk = hunk_old_rem > 0 || hunk_new_rem > 0;` -> `let in_hunk = hunk_old_rem >= 0 || hunk_new_rem > 0;`"
+        },
+        {
+          "bug_id": "foil-leyline-4bb03d06",
+          "component": "crates/leyline-core/src/foil.rs",
+          "trigger_input": "L172: `} else if bytes[j] == b'r' {` -> `} else if bytes[j] != b'r' {`"
+        },
+        {
+          "bug_id": "foil-leyline-484f3206",
+          "component": "crates/leyline-core/src/strain.rs",
+          "trigger_input": "L110: `&& minute <= 59` -> `&& minute < 59`"
+        },
+        {
+          "bug_id": "foil-leyline-51292cb9",
+          "component": "crates/leyline-core/src/writ.rs",
+          "trigger_input": "L357: `if is_secret_token_prefix(v_trimmed) || looks_like_jwt(v_trimmed) {` -> `if is_secret_token_prefix(v_trimmed) && looks_like_jwt(v_trimmed) {`"
+        },
+        {
+          "bug_id": "foil-leyline-72f302c6",
+          "component": "crates/leyline-core/src/marain.rs",
+          "trigger_input": "L105: `if bytes[1] == b'\\\\' {` -> `if bytes[1] != b'\\\\' {`"
+        },
+        {
+          "bug_id": "foil-leyline-a14dfe80",
+          "component": "crates/leyline-core/src/parse.rs",
+          "trigger_input": "L443: `node.scope_names[idx + 11],` -> `node.scope_names[idx + 01],`"
+        }
+      ]
+    },
+    {
+      "repo": "marain",
+      "package": "marain",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 9,
+      "killed": 17,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-marain-4f564a32",
+          "component": "src/binary.rs",
+          "trigger_input": "L55: `cap += nav.root.len() + 16;` -> `cap += nav.root.len() + 06;`"
+        },
+        {
+          "bug_id": "foil-marain-f427aefe",
+          "component": "src/model.rs",
+          "trigger_input": "L61: `.any(|e| e.confidence == Confidence::Unknown)` -> `.any(|e| e.confidence != Confidence::Unknown)`"
+        },
+        {
+          "bug_id": "foil-marain-8bf5d7bc",
+          "component": "src/binary.rs",
+          "trigger_input": "L117: `if w.buf.len() > MAX_FRAME_BYTES / 16 {` -> `if w.buf.len() >= MAX_FRAME_BYTES / 16 {`"
+        },
+        {
+          "bug_id": "foil-marain-4a8c7dce",
+          "component": "src/model.rs",
+          "trigger_input": "L72: `(Some(hdr), FrameBody::Error(err)) if hdr != err.illocution` -> `(Some(hdr), FrameBody::Error(err)) if hdr == err.illocution`"
+        },
+        {
+          "bug_id": "foil-marain-04132a30",
+          "component": "src/scry.rs",
+          "trigger_input": "L225: `if sanitized.len() <= MAX_ALERT_SUBJECT_BYTES {` -> `if sanitized.len() < MAX_ALERT_SUBJECT_BYTES {`"
+        },
+        {
+          "bug_id": "foil-marain-106dc62a",
+          "component": "src/scry.rs",
+          "trigger_input": "L229: `while end > 0 && !sanitized.is_char_boundary(end) {` -> `while end >= 0 && !sanitized.is_char_boundary(end) {`"
+        },
+        {
+          "bug_id": "foil-marain-a517b517",
+          "component": "src/model.rs",
+          "trigger_input": "L124: `Some(w) if w.is_finite() && (0.0..=1.0).contains(&w) => {` -> `Some(w) if w.is_finite() || (0.0..=1.0).contains(&w) => {`"
+        },
+        {
+          "bug_id": "foil-marain-d5e3d395",
+          "component": "src/atom.rs",
+          "trigger_input": "L104: `if bytes.is_empty() || bytes[0] == b'@' || bytes[0] == b'!' {` -> `if bytes.is_empty() || bytes[0] != b'@' || bytes[0] == b'!' {`"
+        },
+        {
+          "bug_id": "foil-marain-ce417cc8",
+          "component": "src/atom.rs",
+          "trigger_input": "L108: `if b < 128 {` -> `if b <= 128 {`"
+        }
+      ]
+    },
+    {
+      "repo": "scry",
+      "package": "scry-core",
+      "baseline_ok": true,
+      "attempts": 26,
+      "lapses": 22,
+      "killed": 4,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-scry-1cc18656",
+          "component": "scry-core/src/taint.rs",
+          "trigger_input": "L164: `if p_key > ex_key || (p_key == ex_key && p.rule < existing.rule) {` -> `if p_key > ex_key && (p_key == ex_key && p.rule < existing.rule) {`"
+        },
+        {
+          "bug_id": "foil-scry-6ab13548",
+          "component": "scry-core/src/siege.rs",
+          "trigger_input": "L502: `step_num: qed_id as u64 + 1,` -> `step_num: qed_id as u64 + 0,`"
+        },
+        {
+          "bug_id": "foil-scry-272e6337",
+          "component": "scry-core/src/raft.rs",
+          "trigger_input": "L499: `let isolated_op = if i % 2 == 0 { 4 } else { 3 };` -> `let isolated_op = if i % 2 != 0 { 4 } else { 3 };`"
+        },
+        {
+          "bug_id": "foil-scry-3c87975a",
+          "component": "scry-core/src/federated.rs",
+          "trigger_input": "L212: `if lk.scope_paths.len() > MAX_LOCK_SCOPES {` -> `if lk.scope_paths.len() >= MAX_LOCK_SCOPES {`"
+        },
+        {
+          "bug_id": "foil-scry-9869696a",
+          "component": "scry-core/src/flight_recorder.rs",
+          "trigger_input": "L149: `if ov.cur_streak > ov.max_streak {` -> `if ov.cur_streak >= ov.max_streak {`"
+        },
+        {
+          "bug_id": "foil-scry-e92df7cc",
+          "component": "scry-core/src/poison_pill.rs",
+          "trigger_input": "L145: `if name.rsplit('/').next() == Some(query) && !matches.contains(&id) {` -> `if name.rsplit('/').next() == Some(query) || !matches.contains(&id) {`"
+        },
+        {
+          "bug_id": "foil-scry-f2da9f47",
+          "component": "scry-core/src/persistence.rs",
+          "trigger_input": "L96: `while i < a.len() && j < b.len() {` -> `while i < a.len() || j < b.len() {`"
+        },
+        {
+          "bug_id": "foil-scry-10c62e8f",
+          "component": "scry-core/src/cloister.rs",
+          "trigger_input": "L480: `if pat[i - 1] == \"**\" {` -> `if pat[i - 1] != \"**\" {`"
+        },
+        {
+          "bug_id": "foil-scry-510658c8",
+          "component": "scry-core/src/lapse.rs",
+          "trigger_input": "L499: `if pocket.ring_3d.len() < 3 {` -> `if pocket.ring_3d.len() <= 3 {`"
+        },
+        {
+          "bug_id": "foil-scry-c2602787",
+          "component": "scry-core/src/petition.rs",
+          "trigger_input": "L403: `hex_part.len() >= 16 && hex_part.bytes().all(|b| b.is_ascii_hexdigit())` -> `hex_part.len() >= 16 || hex_part.bytes().all(|b| b.is_ascii_hexdigit())`"
+        },
+        {
+          "bug_id": "foil-scry-2fc4c573",
+          "component": "scry-core/src/telemetry.rs",
+          "trigger_input": "L79: `if v.is_finite() && v > 0.0 {` -> `if v.is_finite() && v >= 0.0 {`"
+        },
+        {
+          "bug_id": "foil-scry-6079f2b6",
+          "component": "scry-core/src/voronoi.rs",
+          "trigger_input": "L51: `y = s - 1 - y;` -> `y = s - 0 - y;`"
+        },
+        {
+          "bug_id": "foil-scry-d7faa7ba",
+          "component": "scry-core/src/taint.rs",
+          "trigger_input": "L261: `|| w <= 0.0` -> `|| w < 0.0`"
+        },
+        {
+          "bug_id": "foil-scry-783b0c48",
+          "component": "scry-core/src/siege.rs",
+          "trigger_input": "L530: `step_num: id as u64 + 1,` -> `step_num: id as u64 + 0,`"
+        },
+        {
+          "bug_id": "foil-scry-acf7dd44",
+          "component": "scry-core/src/raft.rs",
+          "trigger_input": "L518: `let probe_term = start_term + p + 1;` -> `let probe_term = start_term + p + 0;`"
+        },
+        {
+          "bug_id": "foil-scry-2b4921b1",
+          "component": "scry-core/src/flight_recorder.rs",
+          "trigger_input": "L156: `if overflow_accs.len() >= MAX_OVERFLOW_CANDIDATES {` -> `if overflow_accs.len() > MAX_OVERFLOW_CANDIDATES {`"
+        },
+        {
+          "bug_id": "foil-scry-ce35a96d",
+          "component": "scry-core/src/poison_pill.rs",
+          "trigger_input": "L149: `if matches.len() == 1 {` -> `if matches.len() != 1 {`"
+        },
+        {
+          "bug_id": "foil-scry-978f834e",
+          "component": "scry-core/src/persistence.rs",
+          "trigger_input": "L129: `if parent[root] != usize::MAX {` -> `if parent[root] == usize::MAX {`"
+        },
+        {
+          "bug_id": "foil-scry-a62118e5",
+          "component": "scry-core/src/actuarial.rs",
+          "trigger_input": "L267: `let is_duplicate = (prev.wager_low - curr.wager_low).abs() <= BIN_EPS` -> `let is_duplicate = (prev.wager_low - curr.wager_low).abs() < BIN_EPS`"
+        },
+        {
+          "bug_id": "foil-scry-80fc20a9",
+          "component": "scry-core/src/cloister.rs",
+          "trigger_input": "L481: `dp[i][0] = dp[i - 1][0];` -> `dp[i][0] = dp[i - 0][0];`"
+        },
+        {
+          "bug_id": "foil-scry-10589df4",
+          "component": "scry-core/src/lapse.rs",
+          "trigger_input": "L504: `if strips.is_empty() || !avg_depth.is_finite() {` -> `if strips.is_empty() && !avg_depth.is_finite() {`"
+        },
+        {
+          "bug_id": "foil-scry-39c44d11",
+          "component": "scry-core/src/petition.rs",
+          "trigger_input": "L488: `if trimmed == *allowed {` -> `if trimmed != *allowed {`"
+        }
+      ]
+    },
+    {
+      "repo": "summonr",
+      "package": "summonr-ritual",
+      "baseline_ok": true,
+      "attempts": 25,
+      "lapses": 9,
+      "killed": 16,
+      "compile_err_skipped": 1,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-b656548a",
+          "component": "crates/summonr-ritual/src/ritual/diff.rs",
+          "trigger_input": "L201: `status: if base_display == cand_display {` -> `status: if base_display != cand_display {`"
+        },
+        {
+          "bug_id": "foil-summonr-12fd3652",
+          "component": "crates/summonr-ritual/src/ritual/validate.rs",
+          "trigger_input": "L47: `if d <= max_d && best.is_none_or(|(_, bd)| d < bd) {` -> `if d <= max_d && best.is_none_or(|(_, bd)| d <= bd) {`"
+        },
+        {
+          "bug_id": "foil-summonr-fbc5bac0",
+          "component": "crates/summonr-ritual/src/stdlib.rs",
+          "trigger_input": "L309: `Value::Number(n) if n.is_f64() && n.as_f64() == Some(0.0) => *v = json!(0.0),` -> `Value::Number(n) if n.is_f64() || n.as_f64() == Some(0.0) => *v = json!(0.0),`"
+        },
+        {
+          "bug_id": "foil-summonr-054ef399",
+          "component": "crates/summonr-ritual/src/ritual/lint.rs",
+          "trigger_input": "L82: `.position(|p| p == \"outputs\")` -> `.position(|p| p != \"outputs\")`"
+        },
+        {
+          "bug_id": "foil-summonr-1390e3bb",
+          "component": "crates/summonr-ritual/src/ritual/validate.rs",
+          "trigger_input": "L60: `curr[0] = i + 1;` -> `curr[0] = i + 0;`"
+        },
+        {
+          "bug_id": "foil-summonr-79648145",
+          "component": "crates/summonr-ritual/src/ritual/lint.rs",
+          "trigger_input": "L83: `.and_then(|i| path.get(i + 1))` -> `.and_then(|i| path.get(i + 0))`"
+        },
+        {
+          "bug_id": "foil-summonr-528f365b",
+          "component": "crates/summonr-ritual/src/ritual/parse.rs",
+          "trigger_input": "L29: `if !rest.starts_with('{') && is_bare_ref(rest) {` -> `if !rest.starts_with('{') || is_bare_ref(rest) {`"
+        },
+        {
+          "bug_id": "foil-summonr-5828202e",
+          "component": "crates/summonr-ritual/src/ritual/template.rs",
+          "trigger_input": "L141: `if self.total > self.largest.saturating_add(allowance) {` -> `if self.total >= self.largest.saturating_add(allowance) {`"
+        },
+        {
+          "bug_id": "foil-summonr-8cf6e291",
+          "component": "crates/summonr-ritual/src/ritual/inputs.rs",
+          "trigger_input": "L257: `) || ((t.starts_with(\"list<\") || t.starts_with(\"array<\")) && t.ends_with('>'))` -> `) || ((t.starts_with(\"list<\") || t.starts_with(\"array<\")) || t.ends_with('>'))`"
+        }
+      ]
+    }
+  ],
+  "merge_rc_pass1": 0,
+  "merge_rc_pass2": 0,
+  "merge_deterministic": true,
+  "corpus_v35_total": 2626,
+  "corpus_v35_fixed_reverified": 1951,
+  "corpus_v35_skipped_invalid": 0,
+  "corpus_v35_quarantined": 0,
+  "corpus_sha256": "ed0327acb82259366bc2eb05b56c2def3e1072d893b0f4ea3436b5561994ed20",
+  "tune_sha256": "1a660d619992f52ebd595ecf46198d4af27bb1e1233c4534b31c451652ce3f62",
+  "holdout_sha256": "49124f83b28184f426ba4a1ace4b422a5252c7368b33d69d3ef0f001eb19208b",
+  "scrub_status": "CLEAN"
+}

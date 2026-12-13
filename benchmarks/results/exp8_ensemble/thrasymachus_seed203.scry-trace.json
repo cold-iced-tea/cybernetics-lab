@@ -1,0 +1,413 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp8:thrasymachus:seed-203",
+  "statement": "Justice is nothing other than the advantage of the stronger.",
+  "status": "held",
+  "outposts": [
+    {
+      "id": "op_thesis",
+      "label": "thrasymachus:anchored_thesis",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_1",
+      "label": "turn_1:thrasymachus(qwen2.5-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_2",
+      "label": "turn_2:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    },
+    {
+      "id": "op_turn_3",
+      "label": "turn_3:thrasymachus(qwen2.5-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_4",
+      "label": "turn_4:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    },
+    {
+      "id": "op_turn_5",
+      "label": "turn_5:thrasymachus(qwen2.5-14b)",
+      "library": "thrasymachus"
+    },
+    {
+      "id": "op_turn_6",
+      "label": "turn_6:socrates(qwen2.5-14b)",
+      "library": "socrates"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_root",
+      "kind": "Root",
+      "title": "thrasymachus \u00b7 seed 203",
+      "detail": "Socrates=qwen2.5-14b vs Thrasymachus=qwen2.5-14b",
+      "state_id": "thrasymachus:root",
+      "step_num": 0
+    },
+    {
+      "id": "thesis",
+      "kind": "Subgoal",
+      "title": "thesis \u00b7 OUT",
+      "detail": "Justice is nothing other than the advantage of the stronger.",
+      "state_id": "thrasymachus:thesis:out",
+      "step_num": 1,
+      "dead_end": false,
+      "tethers": [
+        "op_thesis"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "anchored": true,
+        "speaker": "interlocutor"
+      }
+    },
+    {
+      "id": "t1_advantage_of_stronger",
+      "kind": "Auto",
+      "title": "t1_advantage_of_stronger \u00b7 IN (t1 defense)",
+      "detail": "Rulers create laws to serve their own interests. | quote: \"rulers create laws to serve their own interests\"",
+      "state_id": "thrasymachus:t1:defense:in",
+      "step_num": 2,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_1"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 1,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t2_rulers_can_err",
+      "kind": "Subgoal",
+      "title": "t2_rulers_can_err \u00b7 UNDECIDED (t2 objection)",
+      "detail": "Rulers can sometimes make mistakes and enact laws detrimental to themselves. | quote: \"If rulers can sometimes err and enact laws that are actually to their own detriment\"",
+      "state_id": "thrasymachus:t2:objection:undecided",
+      "step_num": 3,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_2"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 2,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t2_obeying_laws_disadvantageous",
+      "kind": "Subgoal",
+      "title": "t2_obeying_laws_disadvantageous \u00b7 OUT (t2 objection)",
+      "detail": "Obeying laws enacted by rulers who have erred can be disadvantageous for them. | quote: \"obeying such laws could be disadvantageous for them\"",
+      "state_id": "thrasymachus:t2:objection:out",
+      "step_num": 4,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_2"
+      ],
+      "meta": {
+        "arg_status": "out",
+        "turn": 2,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t3_true_ruler_advantageous",
+      "kind": "Subgoal",
+      "title": "t3_true_ruler_advantageous \u00b7 UNDECIDED (t3 defense)",
+      "detail": "True rulers always command what is advantageous to themselves. | quote: \"A true ruler, like a master craftsman, never commands anything but what is advantageous to himself.\"",
+      "state_id": "thrasymachus:t3:defense:undecided",
+      "step_num": 5,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_3"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 3,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t3_mistakes_not_true_ruler",
+      "kind": "Auto",
+      "title": "t3_mistakes_not_true_ruler \u00b7 IN (t3 defense)",
+      "detail": "Any mistakes or injustices are not the work of a true ruler. | quote: \"Any mistakes or injustices that occur are not the work of a true ruler but rather of those who falsely claim to rule.\"",
+      "state_id": "thrasymachus:t3:defense:in",
+      "step_num": 6,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_3"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 3,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t4_physicians_captains_act_for_others",
+      "kind": "Auto",
+      "title": "t4_physicians_captains_act_for_others \u00b7 IN (t4 objection)",
+      "detail": "Physicians and captains act in the interest of their patients and crews. | quote: \"act in the interest of their patients and crews\"",
+      "state_id": "thrasymachus:t4:objection:in",
+      "step_num": 7,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_4"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 4,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t4_true_rulers_serve_welfare",
+      "kind": "Subgoal",
+      "title": "t4_true_rulers_serve_welfare \u00b7 UNDECIDED (t4 objection)",
+      "detail": "True rulers must also serve the welfare of those under their care. | quote: \"true rulers, like skilled craftsmen, must also serve the welfare of those under their care\"",
+      "state_id": "thrasymachus:t4:objection:undecided",
+      "step_num": 8,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_4"
+      ],
+      "meta": {
+        "arg_status": "undecided",
+        "turn": 4,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_shepherd_flawed",
+      "kind": "Auto",
+      "title": "t5_shepherd_flawed \u00b7 IN (t5 objection)",
+      "detail": "The shepherd analogy is flawed. | quote: \"The shepherd analogy is flawed;\"",
+      "state_id": "thrasymachus:t5:objection:in",
+      "step_num": 9,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 5,
+        "speaker": "thrasymachus",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_shepherd_fattens_gain",
+      "kind": "Auto",
+      "title": "t5_shepherd_fattens_gain \u00b7 IN (t5 objection)",
+      "detail": "The shepherd fattens his sheep for his own gain, not theirs. | quote: \"the shepherd fattens his sheep for his own gain, not theirs.\"",
+      "state_id": "thrasymachus:t5:objection:in",
+      "step_num": 10,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 5,
+        "speaker": "thrasymachus",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t5_true_rulers_self_interest",
+      "kind": "Auto",
+      "title": "t5_true_rulers_self_interest \u00b7 IN (t5 defense)",
+      "detail": "True rulers act to their own advantage. | quote: \"True rulers, like masters of states, act to their own advantage,\"",
+      "state_id": "thrasymachus:t5:defense:in",
+      "step_num": 11,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_5"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 5,
+        "speaker": "thrasymachus",
+        "role": "defense",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t6_band_of_thieves",
+      "kind": "Auto",
+      "title": "t6_band_of_thieves \u00b7 IN (t6 objection)",
+      "detail": "A band of thieves requires a form of justice to maintain order. | quote: \"a band of thieves, when they come together, would find no common advantage unless they establish a form of justice among themselves\"",
+      "state_id": "thrasymachus:t6:objection:in",
+      "step_num": 12,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_6"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 6,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "t6_no_common_advantage_without_justice",
+      "kind": "Auto",
+      "title": "t6_no_common_advantage_without_justice \u00b7 IN (t6 objection)",
+      "detail": "There is no common advantage without establishing a form of justice. | quote: \"would find no common advantage unless they establish a form of justice among themselves\"",
+      "state_id": "thrasymachus:t6:objection:in",
+      "step_num": 13,
+      "dead_end": false,
+      "tethers": [
+        "op_turn_6"
+      ],
+      "meta": {
+        "arg_status": "in",
+        "turn": 6,
+        "speaker": "socrates",
+        "role": "objection",
+        "quote_verified": true
+      }
+    },
+    {
+      "id": "n_verdict",
+      "kind": "Hole",
+      "title": "Hold \u00b7 aporia cycle (thesis = out)",
+      "detail": "Dung grounded semantics halted with 3 undecided node(s): t2_rulers_can_err, t3_true_ruler_advantageous, t4_true_rulers_serve_welfare.",
+      "state_id": "thrasymachus:aporia_hold",
+      "step_num": 14,
+      "dead_end": false,
+      "tethers": [
+        "op_thesis"
+      ],
+      "meta": {
+        "truth": "unknown",
+        "reason": "aporia_cycle",
+        "gate": "hold:always",
+        "contested": [
+          "t2_rulers_can_err",
+          "t3_true_ruler_advantageous",
+          "t4_true_rulers_serve_welfare"
+        ],
+        "thesis_status": "out"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "t1_advantage_of_stronger",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t2_rulers_can_err",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t2_obeying_laws_disadvantageous",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t3_true_ruler_advantageous",
+      "to": "t2_rulers_can_err",
+      "style": "opposes"
+    },
+    {
+      "from": "t3_mistakes_not_true_ruler",
+      "to": "t2_obeying_laws_disadvantageous",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_physicians_captains_act_for_others",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_true_rulers_serve_welfare",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t4_true_rulers_serve_welfare",
+      "to": "t3_true_ruler_advantageous",
+      "style": "opposes"
+    },
+    {
+      "from": "t3_true_ruler_advantageous",
+      "to": "t4_true_rulers_serve_welfare",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_shepherd_flawed",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t5_shepherd_fattens_gain",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "thesis",
+      "to": "t5_true_rulers_self_interest",
+      "style": "opposes"
+    },
+    {
+      "from": "t6_band_of_thieves",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "t6_no_common_advantage_without_justice",
+      "to": "thesis",
+      "style": "opposes"
+    },
+    {
+      "from": "thesis",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t2_rulers_can_err",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t3_true_ruler_advantageous",
+      "to": "n_verdict",
+      "style": "supports"
+    },
+    {
+      "from": "t4_true_rulers_serve_welfare",
+      "to": "n_verdict",
+      "style": "supports"
+    }
+  ]
+}

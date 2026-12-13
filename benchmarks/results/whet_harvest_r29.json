@@ -1,0 +1,108 @@
+{
+  "experiment": "whet_harvest_r29",
+  "recorded_at": "2026-12-13T17:51:15.757368+00:00",
+  "colab_cu_spent": 0.0,
+  "wall_clock_s": 109.81,
+  "scry_skipped_mid_edit": true,
+  "fallback_repo": "summonr (summonr-authority + summonr-ritual)",
+  "total_new_mutants": 48,
+  "total_surviving_lapses": 14,
+  "verified_foil_mutants_bad_schema": 0,
+  "pkg_stats": [
+    {
+      "package": "summonr-authority",
+      "baseline_ok": true,
+      "attempts": 28,
+      "lapses": 6,
+      "killed": 22,
+      "compile_err_skipped": 0,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-dacfaa48",
+          "component": "crates/summonr-authority/src/principal.rs",
+          "trigger_input": "L252: `None => is_write && atom.hold < Floor::Always,` -> `None => is_write && atom.hold <= Floor::Always,`"
+        },
+        {
+          "bug_id": "foil-summonr-3795b0c4",
+          "component": "crates/summonr-authority/src/keys.rs",
+          "trigger_input": "L206: `if self.issued_at_ms > now_ms.saturating_add(120_000) {` -> `if self.issued_at_ms >= now_ms.saturating_add(120_000) {`"
+        },
+        {
+          "bug_id": "foil-summonr-888a7025",
+          "component": "crates/summonr-authority/src/keys.rs",
+          "trigger_input": "L210: `if exp < self.issued_at_ms {` -> `if exp <= self.issued_at_ms {`"
+        },
+        {
+          "bug_id": "foil-summonr-3638406d",
+          "component": "crates/summonr-authority/src/keys.rs",
+          "trigger_input": "L300: `let mut blob = Vec::with_capacity(16 + 12 + in_out.len());` -> `let mut blob = Vec::with_capacity(16 + 02 + in_out.len());`"
+        },
+        {
+          "bug_id": "foil-summonr-4bc9680d",
+          "component": "crates/summonr-authority/src/keys.rs",
+          "trigger_input": "L317: `if blob.len() < 16 + 12 + 16 {` -> `if blob.len() <= 16 + 12 + 16 {`"
+        },
+        {
+          "bug_id": "foil-summonr-3b385ca3",
+          "component": "crates/summonr-authority/src/keys.rs",
+          "trigger_input": "L341: `if blob.len() < 48 {` -> `if blob.len() <= 48 {`"
+        }
+      ]
+    },
+    {
+      "package": "summonr-ritual",
+      "baseline_ok": true,
+      "attempts": 21,
+      "lapses": 8,
+      "killed": 12,
+      "compile_err_skipped": 1,
+      "lapse_details": [
+        {
+          "bug_id": "foil-summonr-6a251aec",
+          "component": "crates/summonr-ritual/src/ritual/inputs.rs",
+          "trigger_input": "L73: `decl.min.is_some_and(|m| n < m) || decl.max.is_some_and(|m| n > m)` -> `decl.min.is_some_and(|m| n < m) || decl.max.is_some_and(|m| n >= m)`"
+        },
+        {
+          "bug_id": "foil-summonr-b7ed3a49",
+          "component": "crates/summonr-ritual/src/ritual/parse.rs",
+          "trigger_input": "L6: `if segs.len() >= 2 && segs[0] == \"steps\" {` -> `if segs.len() > 2 && segs[0] == \"steps\" {`"
+        },
+        {
+          "bug_id": "foil-summonr-99d7ec90",
+          "component": "crates/summonr-ritual/src/ritual/validate.rs",
+          "trigger_input": "L29: `if let Some(m) = known.iter().find(|k| k.as_str() == \"switch\") {` -> `if let Some(m) = known.iter().find(|k| k.as_str() != \"switch\") {`"
+        },
+        {
+          "bug_id": "foil-summonr-4b407521",
+          "component": "crates/summonr-ritual/src/stdlib.rs",
+          "trigger_input": "L141: `if name == \"fold\" {` -> `if name != \"fold\" {`"
+        },
+        {
+          "bug_id": "foil-summonr-02850bb5",
+          "component": "crates/summonr-ritual/src/ritual/inputs.rs",
+          "trigger_input": "L110: `given != default` -> `given == default`"
+        },
+        {
+          "bug_id": "foil-summonr-57e5300f",
+          "component": "crates/summonr-ritual/src/ritual/validate.rs",
+          "trigger_input": "L34: `if let Some(m) = known.iter().find(|k| k.as_str() == \"arg_grounded\") {` -> `if let Some(m) = known.iter().find(|k| k.as_str() != \"arg_grounded\") {`"
+        },
+        {
+          "bug_id": "foil-summonr-950a6236",
+          "component": "crates/summonr-ritual/src/stdlib.rs",
+          "trigger_input": "L276: `if a.len() > 10000 {` -> `if a.len() >= 10000 {`"
+        },
+        {
+          "bug_id": "foil-summonr-bee949ce",
+          "component": "crates/summonr-ritual/src/ritual/inputs.rs",
+          "trigger_input": "L133: `if bound >= TWO_POW_127 {` -> `if bound > TWO_POW_127 {`"
+        }
+      ]
+    }
+  ],
+  "merge_rc": 0,
+  "corpus_v27_total": 1835,
+  "corpus_v27_fixed_reverified": 1418,
+  "corpus_sha256": "fb7f1070b026ee6406b5511ba8f6c1e617585c84f896bef0ea01e17a60d2b9be",
+  "scrub_status": "CLEAN"
+}

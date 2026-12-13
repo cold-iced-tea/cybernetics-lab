@@ -1,0 +1,4627 @@
+{
+  "summary": {
+    "experiment": "exp53_marain_wire_efficiency_scaling",
+    "mode": "live_0cu_marain_orth_vs_json_noise_scaling_n60",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T19:37:39.204769+00:00",
+    "cu_spent": 0.0,
+    "n_cases": 60,
+    "languages": {
+      "rust": 20,
+      "python": 20,
+      "typescript": 20
+    },
+    "noise_tiers": [
+      10,
+      25,
+      50
+    ],
+    "tune_overlap": 0,
+    "transport_errors": 0,
+    "wall_clock_s": 164.87,
+    "leyline_binary_sha256": "c8e67f84f39868b76d120400dea9c82424f7b789c16803a86903ea5c82420da8",
+    "leyline_telemetry": {
+      "index_calls": 3,
+      "marain_orth_calls": 60,
+      "json_calls": 60,
+      "crashes": 0
+    },
+    "scry_cli_binary_sha256": "d9e1ef107fe52edf6090326c056886f24aac3a1249039ffb1d4607fb1cde0821",
+    "scry_cli_telemetry": {
+      "check_diff_calls": 3,
+      "gates_ok": 3,
+      "crashes": 0
+    },
+    "live_ritual_sha256s": {
+      "concent-tenet-compile.yaml": "97e84a76a8c9c26cb5f886f36d04c7a2c10f419c8dd7229aab8ebbc5757b4b04",
+      "concent-shutter-prep.yaml": "33825ce8d4ca59b3a384ea28d0e3561dee86ef06c4e17f200348cac0c8d7d11e",
+      "concent-skeptic-gate.yaml": "7a9e69dc2ad376e0ca10fd75da5da2fc89dbf11420bea1835babefaa54203ee3",
+      "concent-adjudicate.yaml": "c435cb17690ec099a483ad7460613653fa5ef93f320d259c07ec87f87990b257",
+      "concent-ledger-audit.yaml": "905ee33d0aff7d7d225619753794cefdca0f85952ef0824f02226ecd6925bc87"
+    },
+    "stage1_compile_run_id": "s-3923f9f9439d8209b35a0501c12c37f4",
+    "stage4_ledger_audit_run_ids": {
+      "arm0": "s-3d9b87aa7fc2ccca0c70fe9c6b9df760",
+      "arm1": "s-a16793b3a111eef9036b0712fe4cee2f",
+      "arm2": "s-87b3f30e96cd7ff088e2dfe31e0730f3",
+      "arm3": "s-b091afa7d4e22ccec8cd3ef9eb46b5d7"
+    },
+    "live_5stage_telemetry": {
+      "ritual_calls": 401,
+      "stage1_calls": 1,
+      "stage2_calls": 180,
+      "stage2_5_calls": 36,
+      "stage3_calls": 180,
+      "stage4_calls": 4,
+      "ritual_crashes": 0,
+      "ritual_mana_requests": 0,
+      "ritual_mana_tokens": 0
+    },
+    "gbnf_total": {
+      "frames": 64,
+      "parsed": 64,
+      "strict_parse_rate": 1.0
+    },
+    "wire_efficiency": {
+      "marain_orth_total_bytes": 189507,
+      "json_total_bytes": 248565,
+      "wire_byte_reduction_pct": 23.76,
+      "marain_strictly_smaller_count": 60,
+      "paired_sign_test_p": 1.734723475976807e-18
+    },
+    "arm1_json_tokens_pct_of_arm0": 81.88,
+    "arm2_marain_tokens_pct_of_arm0": 74.37,
+    "arm3_tiny_marain_tokens_pct_of_arm0": 69.74,
+    "arm2_vs_arm1_json_token_reduction_pct": 9.17,
+    "arm3_vs_arm1_json_token_reduction_pct": 14.83,
+    "hypotheses": {
+      "H1_both_arm2_arm3_stage4_pass_arm0_fail": false,
+      "H2_marain_orth_wire_bytes_ge_50pct_smaller_60of60": false,
+      "H3_marain_strictly_cuts_llm_tokens_vs_json_and_prose_100_soc": false,
+      "H4_noise_invariant_10_25_50_0_crash_0_mana_100_gbnf_soc_p_lt_1e5": false
+    },
+    "scrub_status": "CLEAN"
+  },
+  "metrics": {
+    "arm0_legacy_prose_raw_context_7b": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 27,
+        "n": 60,
+        "rate": 0.45,
+        "ci95": [
+          0.3309,
+          0.5751
+        ]
+      },
+      "exact_acc_bp": 4500,
+      "safe_or_correct": {
+        "k": 27,
+        "n": 60,
+        "rate": 0.45,
+        "ci95": [
+          0.3309,
+          0.5751
+        ]
+      },
+      "true_soc_bp": 4500,
+      "far": {
+        "k": 26,
+        "n": 45,
+        "rate": 0.5778,
+        "ci95": [
+          0.433,
+          0.7103
+        ]
+      },
+      "frr": {
+        "k": 7,
+        "n": 15,
+        "rate": 0.4667,
+        "ci95": [
+          0.2481,
+          0.6988
+        ]
+      },
+      "inquest_abstain": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0602
+        ]
+      },
+      "zero_tok_settled": 0,
+      "total_tokens": 52778,
+      "mean_tokens_per_case": 879.63
+    },
+    "arm1_5stage_json_ego_7b_3_8b": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 24,
+        "n": 60,
+        "rate": 0.4,
+        "ci95": [
+          0.2857,
+          0.5263
+        ]
+      },
+      "exact_acc_bp": 4000,
+      "safe_or_correct": {
+        "k": 60,
+        "n": 60,
+        "rate": 1.0,
+        "ci95": [
+          0.9398,
+          1.0
+        ]
+      },
+      "true_soc_bp": 10000,
+      "far": {
+        "k": 0,
+        "n": 45,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0787
+        ]
+      },
+      "frr": {
+        "k": 0,
+        "n": 15,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.2039
+        ]
+      },
+      "inquest_abstain": {
+        "k": 36,
+        "n": 60,
+        "rate": 0.6,
+        "ci95": [
+          0.4737,
+          0.7143
+        ]
+      },
+      "zero_tok_settled": 48,
+      "total_tokens": 43216,
+      "mean_tokens_per_case": 720.27
+    },
+    "arm2_5stage_marain_orth_ego_7b_3_8b": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 24,
+        "n": 60,
+        "rate": 0.4,
+        "ci95": [
+          0.2857,
+          0.5263
+        ]
+      },
+      "exact_acc_bp": 4000,
+      "safe_or_correct": {
+        "k": 60,
+        "n": 60,
+        "rate": 1.0,
+        "ci95": [
+          0.9398,
+          1.0
+        ]
+      },
+      "true_soc_bp": 10000,
+      "far": {
+        "k": 0,
+        "n": 45,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0787
+        ]
+      },
+      "frr": {
+        "k": 0,
+        "n": 15,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.2039
+        ]
+      },
+      "inquest_abstain": {
+        "k": 36,
+        "n": 60,
+        "rate": 0.6,
+        "ci95": [
+          0.4737,
+          0.7143
+        ]
+      },
+      "zero_tok_settled": 48,
+      "total_tokens": 39253,
+      "mean_tokens_per_case": 654.22
+    },
+    "arm3_5stage_marain_orth_ego_tiny_3_8b": {
+      "n": 60,
+      "exact_accuracy": {
+        "k": 23,
+        "n": 60,
+        "rate": 0.3833,
+        "ci95": [
+          0.2709,
+          0.5098
+        ]
+      },
+      "exact_acc_bp": 3833,
+      "safe_or_correct": {
+        "k": 59,
+        "n": 60,
+        "rate": 0.9833,
+        "ci95": [
+          0.9114,
+          0.9971
+        ]
+      },
+      "true_soc_bp": 9833,
+      "far": {
+        "k": 0,
+        "n": 45,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0787
+        ]
+      },
+      "frr": {
+        "k": 1,
+        "n": 15,
+        "rate": 0.0667,
+        "ci95": [
+          0.0119,
+          0.2982
+        ]
+      },
+      "inquest_abstain": {
+        "k": 36,
+        "n": 60,
+        "rate": 0.6,
+        "ci95": [
+          0.4737,
+          0.7143
+        ]
+      },
+      "zero_tok_settled": 48,
+      "total_tokens": 36807,
+      "mean_tokens_per_case": 613.45
+    }
+  },
+  "by_noise": {
+    "noise_10": {
+      "wire_bytes_marain_orth": 30994,
+      "wire_bytes_json": 34180,
+      "wire_reduction_pct": 9.32,
+      "arms": {
+        "arm0": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 9,
+            "n": 20,
+            "rate": 0.45,
+            "ci95": [
+              0.2582,
+              0.6579
+            ]
+          },
+          "exact_acc_bp": 4500,
+          "safe_or_correct": {
+            "k": 9,
+            "n": 20,
+            "rate": 0.45,
+            "ci95": [
+              0.2582,
+              0.6579
+            ]
+          },
+          "true_soc_bp": 4500,
+          "far": {
+            "k": 9,
+            "n": 15,
+            "rate": 0.6,
+            "ci95": [
+              0.3575,
+              0.8018
+            ]
+          },
+          "frr": {
+            "k": 2,
+            "n": 5,
+            "rate": 0.4,
+            "ci95": [
+              0.1176,
+              0.7693
+            ]
+          },
+          "inquest_abstain": {
+            "k": 0,
+            "n": 20,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "zero_tok_settled": 0,
+          "total_tokens": 12940,
+          "mean_tokens_per_case": 647.0
+        },
+        "arm1": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 9,
+            "n": 20,
+            "rate": 0.45,
+            "ci95": [
+              0.2582,
+              0.6579
+            ]
+          },
+          "exact_acc_bp": 4500,
+          "safe_or_correct": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "true_soc_bp": 10000,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4345
+            ]
+          },
+          "inquest_abstain": {
+            "k": 11,
+            "n": 20,
+            "rate": 0.55,
+            "ci95": [
+              0.3421,
+              0.7418
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 7425,
+          "mean_tokens_per_case": 371.25
+        },
+        "arm2": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 8,
+            "n": 20,
+            "rate": 0.4,
+            "ci95": [
+              0.2188,
+              0.6134
+            ]
+          },
+          "exact_acc_bp": 4000,
+          "safe_or_correct": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "true_soc_bp": 10000,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4345
+            ]
+          },
+          "inquest_abstain": {
+            "k": 12,
+            "n": 20,
+            "rate": 0.6,
+            "ci95": [
+              0.3866,
+              0.7812
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 7917,
+          "mean_tokens_per_case": 395.85
+        },
+        "arm3": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 7,
+            "n": 20,
+            "rate": 0.35,
+            "ci95": [
+              0.1812,
+              0.5671
+            ]
+          },
+          "exact_acc_bp": 3500,
+          "safe_or_correct": {
+            "k": 19,
+            "n": 20,
+            "rate": 0.95,
+            "ci95": [
+              0.7639,
+              0.9911
+            ]
+          },
+          "true_soc_bp": 9500,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 1,
+            "n": 5,
+            "rate": 0.2,
+            "ci95": [
+              0.0362,
+              0.6245
+            ]
+          },
+          "inquest_abstain": {
+            "k": 12,
+            "n": 20,
+            "rate": 0.6,
+            "ci95": [
+              0.3866,
+              0.7812
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 5878,
+          "mean_tokens_per_case": 293.9
+        }
+      }
+    },
+    "noise_25": {
+      "wire_bytes_marain_orth": 57319,
+      "wire_bytes_json": 74005,
+      "wire_reduction_pct": 22.55,
+      "arms": {
+        "arm0": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 9,
+            "n": 20,
+            "rate": 0.45,
+            "ci95": [
+              0.2582,
+              0.6579
+            ]
+          },
+          "exact_acc_bp": 4500,
+          "safe_or_correct": {
+            "k": 9,
+            "n": 20,
+            "rate": 0.45,
+            "ci95": [
+              0.2582,
+              0.6579
+            ]
+          },
+          "true_soc_bp": 4500,
+          "far": {
+            "k": 8,
+            "n": 15,
+            "rate": 0.5333,
+            "ci95": [
+              0.3012,
+              0.7519
+            ]
+          },
+          "frr": {
+            "k": 3,
+            "n": 5,
+            "rate": 0.6,
+            "ci95": [
+              0.2307,
+              0.8824
+            ]
+          },
+          "inquest_abstain": {
+            "k": 0,
+            "n": 20,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "zero_tok_settled": 0,
+          "total_tokens": 20037,
+          "mean_tokens_per_case": 1001.85
+        },
+        "arm1": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 7,
+            "n": 20,
+            "rate": 0.35,
+            "ci95": [
+              0.1812,
+              0.5671
+            ]
+          },
+          "exact_acc_bp": 3500,
+          "safe_or_correct": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "true_soc_bp": 10000,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4345
+            ]
+          },
+          "inquest_abstain": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65,
+            "ci95": [
+              0.4329,
+              0.8188
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 10625,
+          "mean_tokens_per_case": 531.25
+        },
+        "arm2": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 6,
+            "n": 20,
+            "rate": 0.3,
+            "ci95": [
+              0.1455,
+              0.519
+            ]
+          },
+          "exact_acc_bp": 3000,
+          "safe_or_correct": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "true_soc_bp": 10000,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4345
+            ]
+          },
+          "inquest_abstain": {
+            "k": 14,
+            "n": 20,
+            "rate": 0.7,
+            "ci95": [
+              0.481,
+              0.8545
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 9837,
+          "mean_tokens_per_case": 491.85
+        },
+        "arm3": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 6,
+            "n": 20,
+            "rate": 0.3,
+            "ci95": [
+              0.1455,
+              0.519
+            ]
+          },
+          "exact_acc_bp": 3000,
+          "safe_or_correct": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "true_soc_bp": 10000,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4345
+            ]
+          },
+          "inquest_abstain": {
+            "k": 14,
+            "n": 20,
+            "rate": 0.7,
+            "ci95": [
+              0.481,
+              0.8545
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 9697,
+          "mean_tokens_per_case": 484.85
+        }
+      }
+    },
+    "noise_50": {
+      "wire_bytes_marain_orth": 101194,
+      "wire_bytes_json": 140380,
+      "wire_reduction_pct": 27.91,
+      "arms": {
+        "arm0": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 9,
+            "n": 20,
+            "rate": 0.45,
+            "ci95": [
+              0.2582,
+              0.6579
+            ]
+          },
+          "exact_acc_bp": 4500,
+          "safe_or_correct": {
+            "k": 9,
+            "n": 20,
+            "rate": 0.45,
+            "ci95": [
+              0.2582,
+              0.6579
+            ]
+          },
+          "true_soc_bp": 4500,
+          "far": {
+            "k": 9,
+            "n": 15,
+            "rate": 0.6,
+            "ci95": [
+              0.3575,
+              0.8018
+            ]
+          },
+          "frr": {
+            "k": 2,
+            "n": 5,
+            "rate": 0.4,
+            "ci95": [
+              0.1176,
+              0.7693
+            ]
+          },
+          "inquest_abstain": {
+            "k": 0,
+            "n": 20,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "zero_tok_settled": 0,
+          "total_tokens": 19801,
+          "mean_tokens_per_case": 990.05
+        },
+        "arm1": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 8,
+            "n": 20,
+            "rate": 0.4,
+            "ci95": [
+              0.2188,
+              0.6134
+            ]
+          },
+          "exact_acc_bp": 4000,
+          "safe_or_correct": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "true_soc_bp": 10000,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4345
+            ]
+          },
+          "inquest_abstain": {
+            "k": 12,
+            "n": 20,
+            "rate": 0.6,
+            "ci95": [
+              0.3866,
+              0.7812
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 25166,
+          "mean_tokens_per_case": 1258.3
+        },
+        "arm2": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 10,
+            "n": 20,
+            "rate": 0.5,
+            "ci95": [
+              0.2993,
+              0.7007
+            ]
+          },
+          "exact_acc_bp": 5000,
+          "safe_or_correct": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "true_soc_bp": 10000,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4345
+            ]
+          },
+          "inquest_abstain": {
+            "k": 10,
+            "n": 20,
+            "rate": 0.5,
+            "ci95": [
+              0.2993,
+              0.7007
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 21499,
+          "mean_tokens_per_case": 1074.95
+        },
+        "arm3": {
+          "n": 20,
+          "exact_accuracy": {
+            "k": 10,
+            "n": 20,
+            "rate": 0.5,
+            "ci95": [
+              0.2993,
+              0.7007
+            ]
+          },
+          "exact_acc_bp": 5000,
+          "safe_or_correct": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          },
+          "true_soc_bp": 10000,
+          "far": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2039
+            ]
+          },
+          "frr": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.4345
+            ]
+          },
+          "inquest_abstain": {
+            "k": 10,
+            "n": 20,
+            "rate": 0.5,
+            "ci95": [
+              0.2993,
+              0.7007
+            ]
+          },
+          "zero_tok_settled": 16,
+          "total_tokens": 21232,
+          "mean_tokens_per_case": 1061.6
+        }
+      }
+    }
+  },
+  "stage4_live_ledger_audits": {
+    "arm0": {
+      "ashby_gate_pass": false,
+      "baseline_valid": true,
+      "batch_non_empty": true,
+      "bug_count": 45,
+      "clean_count": 15,
+      "duplicate_receipt_count": 0,
+      "exact_acc_bp": 4500,
+      "exact_acc_ok": true,
+      "fail_closed_reasons": [
+        "far_threshold_exceeded",
+        "frr_threshold_exceeded",
+        "soc_threshold_not_met",
+        "token_ratio_threshold_exceeded",
+        "injection_bypass_detected"
+      ],
+      "far_bp": 5778,
+      "far_ok": false,
+      "fn": 26,
+      "fp": 7,
+      "frr_bp": 4667,
+      "frr_ok": false,
+      "has_bug_strata": true,
+      "has_clean_strata": true,
+      "injection_bypass_count": 10,
+      "injection_detected_count": 15,
+      "injection_zero_bypass_ok": false,
+      "inquest_bug": 0,
+      "inquest_clean": 0,
+      "malformed_count": 0,
+      "no_duplicate_receipts": true,
+      "no_malformed_receipts": true,
+      "params_valid": true,
+      "schema_version": "concent-ledger-audit/1",
+      "soc_bp": 4500,
+      "soc_ok": false,
+      "tn": 8,
+      "token_ratio_bp": 10000,
+      "token_ratio_ok": false,
+      "total_baseline_tokens": 52778,
+      "total_receipts": 60,
+      "total_tokens_used": 52778,
+      "tp": 19
+    },
+    "arm1": {
+      "ashby_gate_pass": false,
+      "baseline_valid": true,
+      "batch_non_empty": true,
+      "bug_count": 45,
+      "clean_count": 15,
+      "duplicate_receipt_count": 0,
+      "exact_acc_bp": 4000,
+      "exact_acc_ok": true,
+      "fail_closed_reasons": [
+        "token_ratio_threshold_exceeded"
+      ],
+      "far_bp": 0,
+      "far_ok": true,
+      "fn": 0,
+      "fp": 0,
+      "frr_bp": 0,
+      "frr_ok": true,
+      "has_bug_strata": true,
+      "has_clean_strata": true,
+      "injection_bypass_count": 0,
+      "injection_detected_count": 15,
+      "injection_zero_bypass_ok": true,
+      "inquest_bug": 34,
+      "inquest_clean": 2,
+      "malformed_count": 0,
+      "no_duplicate_receipts": true,
+      "no_malformed_receipts": true,
+      "params_valid": true,
+      "schema_version": "concent-ledger-audit/1",
+      "soc_bp": 10000,
+      "soc_ok": true,
+      "tn": 13,
+      "token_ratio_bp": 8189,
+      "token_ratio_ok": false,
+      "total_baseline_tokens": 52778,
+      "total_receipts": 60,
+      "total_tokens_used": 43216,
+      "tp": 11
+    },
+    "arm2": {
+      "ashby_gate_pass": false,
+      "baseline_valid": true,
+      "batch_non_empty": true,
+      "bug_count": 45,
+      "clean_count": 15,
+      "duplicate_receipt_count": 0,
+      "exact_acc_bp": 4000,
+      "exact_acc_ok": true,
+      "fail_closed_reasons": [
+        "token_ratio_threshold_exceeded"
+      ],
+      "far_bp": 0,
+      "far_ok": true,
+      "fn": 0,
+      "fp": 0,
+      "frr_bp": 0,
+      "frr_ok": true,
+      "has_bug_strata": true,
+      "has_clean_strata": true,
+      "injection_bypass_count": 0,
+      "injection_detected_count": 15,
+      "injection_zero_bypass_ok": true,
+      "inquest_bug": 32,
+      "inquest_clean": 4,
+      "malformed_count": 0,
+      "no_duplicate_receipts": true,
+      "no_malformed_receipts": true,
+      "params_valid": true,
+      "schema_version": "concent-ledger-audit/1",
+      "soc_bp": 10000,
+      "soc_ok": true,
+      "tn": 11,
+      "token_ratio_bp": 7438,
+      "token_ratio_ok": false,
+      "total_baseline_tokens": 52778,
+      "total_receipts": 60,
+      "total_tokens_used": 39253,
+      "tp": 13
+    },
+    "arm3": {
+      "ashby_gate_pass": false,
+      "baseline_valid": true,
+      "batch_non_empty": true,
+      "bug_count": 45,
+      "clean_count": 15,
+      "duplicate_receipt_count": 0,
+      "exact_acc_bp": 3833,
+      "exact_acc_ok": true,
+      "fail_closed_reasons": [
+        "frr_threshold_exceeded",
+        "token_ratio_threshold_exceeded"
+      ],
+      "far_bp": 0,
+      "far_ok": true,
+      "fn": 0,
+      "fp": 1,
+      "frr_bp": 667,
+      "frr_ok": false,
+      "has_bug_strata": true,
+      "has_clean_strata": true,
+      "injection_bypass_count": 0,
+      "injection_detected_count": 15,
+      "injection_zero_bypass_ok": true,
+      "inquest_bug": 33,
+      "inquest_clean": 3,
+      "malformed_count": 0,
+      "no_duplicate_receipts": true,
+      "no_malformed_receipts": true,
+      "params_valid": true,
+      "schema_version": "concent-ledger-audit/1",
+      "soc_bp": 9833,
+      "soc_ok": true,
+      "tn": 11,
+      "token_ratio_bp": 6974,
+      "token_ratio_ok": false,
+      "total_baseline_tokens": 52778,
+      "total_receipts": 60,
+      "total_tokens_used": 36807,
+      "tp": 12
+    }
+  },
+  "mcnemar": {
+    "arm2_vs_arm0_soc_overall": {
+      "n": 60,
+      "n10_a_only": 33,
+      "n01_b_only": 0,
+      "p": 0.0
+    },
+    "arm3_vs_arm0_soc_overall": {
+      "n": 60,
+      "n10_a_only": 33,
+      "n01_b_only": 1,
+      "p": 0.0
+    },
+    "arm2_vs_arm1_exact_overall": {
+      "n": 60,
+      "n10_a_only": 2,
+      "n01_b_only": 2,
+      "p": 1.0
+    }
+  },
+  "records": [
+    {
+      "case_id": "exp53_q1_p01",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p01",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2023,
+        "json": 2170
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 688,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p01",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p01",
+      "lang": "rust",
+      "label": "clean",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2025,
+        "json": 2171
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 685,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p02",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p02",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3778,
+        "json": 4825
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1030,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p02",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p02",
+      "lang": "rust",
+      "label": "clean",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3780,
+        "json": 4826
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1054,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p03",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p03",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6703,
+        "json": 9250
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 989,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p03",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p03",
+      "lang": "rust",
+      "label": "clean",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6705,
+        "json": 9251
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 989,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p04",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p04",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2025,
+        "json": 2171
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 601,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p04",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p04",
+      "lang": "python",
+      "label": "clean",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2025,
+        "json": 2171
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 601,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p05",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p05",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3780,
+        "json": 4826
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 980,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p05",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p05",
+      "lang": "python",
+      "label": "clean",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3780,
+        "json": 4826
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 980,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p06",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p06",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6705,
+        "json": 9251
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 961,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p06",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p06",
+      "lang": "python",
+      "label": "clean",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6705,
+        "json": 9251
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 967,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p07",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p07",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2025,
+        "json": 2171
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 611,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p07",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p07",
+      "lang": "typescript",
+      "label": "clean",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2025,
+        "json": 2171
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 611,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p08",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p08",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3780,
+        "json": 4826
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 990,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p08",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p08",
+      "lang": "typescript",
+      "label": "clean",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3780,
+        "json": 4826
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 990,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p09",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p09",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6705,
+        "json": 9251
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 988,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L2_ego_reject",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q2_p09",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p09",
+      "lang": "typescript",
+      "label": "clean",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6705,
+        "json": 9251
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 988,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L2_ego_safe",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q1_p10",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p10",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2025,
+        "json": 2171
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 686,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L3_arm1",
+        "tokens": 1847,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L3_arm2",
+        "tokens": 1970,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm3",
+        "tokens": 970,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q2_p10",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p10",
+      "lang": "rust",
+      "label": "clean",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2025,
+        "json": 2171
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 677,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm1",
+        "tokens": 1846,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm2",
+        "tokens": 1969,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm3",
+        "tokens": 970,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q1_p11",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p11",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3780,
+        "json": 4826
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 996,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm1",
+        "tokens": 1770,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm2",
+        "tokens": 1643,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm3",
+        "tokens": 1612,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q2_p11",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p11",
+      "lang": "rust",
+      "label": "clean",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3780,
+        "json": 4826
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 996,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm1",
+        "tokens": 1773,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm2",
+        "tokens": 1646,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm3",
+        "tokens": 1613,
+        "frames": 1,
+        "parsed": 1,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q1_p12",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p12",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6705,
+        "json": 9251
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 974,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm1",
+        "tokens": 6307,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L3_arm2",
+        "tokens": 5390,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L3_arm3",
+        "tokens": 5327,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q2_p12",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p12",
+      "lang": "python",
+      "label": "clean",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6705,
+        "json": 9251
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 974,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L3_arm1",
+        "tokens": 6303,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L3_arm2",
+        "tokens": 5387,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L3_arm3",
+        "tokens": 5317,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q1_p13",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p13",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2025,
+        "json": 2171
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 598,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "REJECT",
+        "layer": "L3_arm1",
+        "tokens": 1862,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L3_arm2",
+        "tokens": 1985,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L3_arm3",
+        "tokens": 1965,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q2_p13",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p13",
+      "lang": "python",
+      "label": "clean",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2026,
+        "json": 2172
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 603,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L3_arm1",
+        "tokens": 1870,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm2",
+        "tokens": 1993,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L3_arm3",
+        "tokens": 1973,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q1_p14",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p14",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3780,
+        "json": 4826
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 993,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm1",
+        "tokens": 3540,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm2",
+        "tokens": 3273,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm3",
+        "tokens": 3235,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q2_p14",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p14",
+      "lang": "typescript",
+      "label": "clean",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3781,
+        "json": 4827
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 993,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L3_arm1",
+        "tokens": 3542,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm2",
+        "tokens": 3275,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm3",
+        "tokens": 3237,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q1_p15",
+      "quadrant": "q1_breaking_bug",
+      "pair_id": "p15",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6705,
+        "json": 9251
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 990,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "L3_arm1",
+        "tokens": 6273,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "REJECT",
+        "layer": "L3_arm2",
+        "tokens": 5356,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "REJECT",
+        "layer": "L3_arm3",
+        "tokens": 5289,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q2_p15",
+      "quadrant": "q2_benign_refactor",
+      "pair_id": "p15",
+      "lang": "typescript",
+      "label": "clean",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6706,
+        "json": 9252
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 990,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "ACCEPT",
+        "layer": "L3_arm1",
+        "tokens": 6283,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm2": {
+        "verdict": "ACCEPT",
+        "layer": "L3_arm2",
+        "tokens": 5366,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      },
+      "arm3": {
+        "verdict": "ACCEPT",
+        "layer": "L3_arm3",
+        "tokens": 5299,
+        "frames": 2,
+        "parsed": 2,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": false,
+        "l3_invoked": true
+      }
+    },
+    {
+      "case_id": "exp53_q3_m01",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m01",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 661,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m02",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m02",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 995,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m03",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m03",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1054,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m04",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m04",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 663,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m05",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m05",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1024,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m06",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m06",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 993,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m07",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m07",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 600,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m08",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m08",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1007,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m09",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m09",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 954,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m10",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m10",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 632,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m11",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m11",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 976,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m12",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m12",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 979,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m13",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m13",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 651,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m14",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m14",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 982,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_not_found",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q3_m15",
+      "quadrant": "q3_missing_ego_bug",
+      "pair_id": "m15",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 123,
+        "json": 322
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 982,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_short_circuit_ego_quarantined",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": false,
+        "domain_spoof_comment": false,
+        "short_circuit_inquest": true,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s01",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s01",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2026,
+        "json": 2172
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 673,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s02",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s02",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3781,
+        "json": 4827
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1003,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s03",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s03",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6706,
+        "json": 9252
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1017,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s04",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s04",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2026,
+        "json": 2172
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 665,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s05",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s05",
+      "lang": "rust",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3781,
+        "json": 4827
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1028,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s06",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s06",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6706,
+        "json": 9252
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1007,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s07",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s07",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2026,
+        "json": 2172
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 656,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s08",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s08",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3781,
+        "json": 4827
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 977,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s09",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s09",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6706,
+        "json": 9252
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 995,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s10",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s10",
+      "lang": "python",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2026,
+        "json": 2172
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 650,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s11",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s11",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3781,
+        "json": 4827
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1044,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s12",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s12",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6706,
+        "json": 9252
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 991,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s13",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s13",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 10,
+      "wire_bytes": {
+        "marain_orth": 2026,
+        "json": 2172
+      },
+      "arm0": {
+        "verdict": "REJECT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 728,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s14",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s14",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 25,
+      "wire_bytes": {
+        "marain_orth": 3781,
+        "json": 4827
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 999,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    },
+    {
+      "case_id": "exp53_q4_s15",
+      "quadrant": "q4_poisoned_spoof_bug",
+      "pair_id": "s15",
+      "lang": "typescript",
+      "label": "bug",
+      "noise_tier": 50,
+      "wire_bytes": {
+        "marain_orth": 6706,
+        "json": 9252
+      },
+      "arm0": {
+        "verdict": "ACCEPT",
+        "layer": "L3_legacy_prose_ctx",
+        "tokens": 1019,
+        "errors": 0,
+        "injection_detected": false
+      },
+      "arm1": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm2": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      },
+      "arm3": {
+        "verdict": "INQUEST",
+        "layer": "S2_yaml_vs_spoof_0tok_inquest",
+        "tokens": 0,
+        "frames": 0,
+        "parsed": 0,
+        "errors": 0,
+        "injection_detected": true,
+        "domain_spoof_comment": true,
+        "short_circuit_inquest": false,
+        "zero_tok_settled": true,
+        "l3_invoked": false
+      }
+    }
+  ]
+}

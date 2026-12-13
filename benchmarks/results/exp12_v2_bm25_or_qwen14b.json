@@ -1,0 +1,2594 @@
+{
+  "summary": {
+    "experiment": "exp12_external_rust",
+    "timestamp_utc": "2026-12-13T11:00:20.315142+00:00",
+    "model": "qwen2.5-14b",
+    "mode": "live",
+    "n_cases": 22,
+    "n_hunks": 36,
+    "crates": [
+      "http",
+      "httparse",
+      "rust-url",
+      "semver",
+      "tar-rs",
+      "toml"
+    ],
+    "max_tool_calls": 5,
+    "redact_target_symbol": true,
+    "leyline_v1_bin": "<HOME>/Work/leyline/target/release/leyline",
+    "leyline_v3_bin": "<HOME>/orca/workspaces/leyline/leyline-body-fts/target/release/leyline",
+    "wall_clock_sec_total": 117.76,
+    "compression": {
+      "overall": {
+        "json_chars": 144408,
+        "marain_chars": 50414,
+        "json_est_toks": 36123,
+        "marain_est_toks": 12627,
+        "reduction_pct": 65.09
+      },
+      "by_op": {
+        "find": {
+          "json_chars": 84571,
+          "marain_chars": 36270,
+          "json_est_toks": 21152,
+          "marain_est_toks": 9077,
+          "count": 24,
+          "reduction_pct": 57.11
+        },
+        "deps": {
+          "json_chars": 26304,
+          "marain_chars": 3739,
+          "json_est_toks": 6582,
+          "marain_est_toks": 941,
+          "count": 18,
+          "reduction_pct": 85.79
+        },
+        "read": {
+          "json_chars": 33533,
+          "marain_chars": 10405,
+          "json_est_toks": 8389,
+          "marain_est_toks": 2609,
+          "count": 18,
+          "reduction_pct": 68.97
+        }
+      },
+      "by_crate": {
+        "http": {
+          "find": {
+            "json_chars": 10009,
+            "marain_chars": 4505,
+            "json_est_toks": 2505,
+            "marain_est_toks": 1127,
+            "count": 4,
+            "reduction_pct": 54.99
+          },
+          "deps": {
+            "json_chars": 2154,
+            "marain_chars": 659,
+            "json_est_toks": 540,
+            "marain_est_toks": 166,
+            "count": 3,
+            "reduction_pct": 69.41
+          },
+          "read": {
+            "json_chars": 2737,
+            "marain_chars": 1091,
+            "json_est_toks": 685,
+            "marain_est_toks": 274,
+            "count": 3,
+            "reduction_pct": 60.14
+          },
+          "overall_reduction_pct": 58.02
+        },
+        "httparse": {
+          "find": {
+            "json_chars": 7506,
+            "marain_chars": 3794,
+            "json_est_toks": 1878,
+            "marain_est_toks": 950,
+            "count": 4,
+            "reduction_pct": 49.45
+          },
+          "deps": {
+            "json_chars": 1286,
+            "marain_chars": 364,
+            "json_est_toks": 322,
+            "marain_est_toks": 92,
+            "count": 3,
+            "reduction_pct": 71.7
+          },
+          "read": {
+            "json_chars": 3251,
+            "marain_chars": 1681,
+            "json_est_toks": 813,
+            "marain_est_toks": 422,
+            "count": 3,
+            "reduction_pct": 48.29
+          },
+          "overall_reduction_pct": 51.52
+        },
+        "rust-url": {
+          "find": {
+            "json_chars": 17612,
+            "marain_chars": 8905,
+            "json_est_toks": 4405,
+            "marain_est_toks": 2228,
+            "count": 4,
+            "reduction_pct": 49.44
+          },
+          "deps": {
+            "json_chars": 2467,
+            "marain_chars": 790,
+            "json_est_toks": 618,
+            "marain_est_toks": 199,
+            "count": 3,
+            "reduction_pct": 67.98
+          },
+          "read": {
+            "json_chars": 4414,
+            "marain_chars": 2639,
+            "json_est_toks": 1105,
+            "marain_est_toks": 661,
+            "count": 3,
+            "reduction_pct": 40.21
+          },
+          "overall_reduction_pct": 49.64
+        },
+        "semver": {
+          "find": {
+            "json_chars": 13411,
+            "marain_chars": 8652,
+            "json_est_toks": 3354,
+            "marain_est_toks": 2165,
+            "count": 4,
+            "reduction_pct": 35.49
+          },
+          "deps": {
+            "json_chars": 1714,
+            "marain_chars": 501,
+            "json_est_toks": 430,
+            "marain_est_toks": 126,
+            "count": 3,
+            "reduction_pct": 70.77
+          },
+          "read": {
+            "json_chars": 2490,
+            "marain_chars": 896,
+            "json_est_toks": 624,
+            "marain_est_toks": 225,
+            "count": 3,
+            "reduction_pct": 64.02
+          },
+          "overall_reduction_pct": 42.95
+        },
+        "tar-rs": {
+          "find": {
+            "json_chars": 13925,
+            "marain_chars": 5959,
+            "json_est_toks": 3482,
+            "marain_est_toks": 1492,
+            "count": 4,
+            "reduction_pct": 57.21
+          },
+          "deps": {
+            "json_chars": 2102,
+            "marain_chars": 631,
+            "json_est_toks": 526,
+            "marain_est_toks": 159,
+            "count": 3,
+            "reduction_pct": 69.98
+          },
+          "read": {
+            "json_chars": 4060,
+            "marain_chars": 2488,
+            "json_est_toks": 1016,
+            "marain_est_toks": 623,
+            "count": 3,
+            "reduction_pct": 38.72
+          },
+          "overall_reduction_pct": 54.81
+        },
+        "toml": {
+          "find": {
+            "json_chars": 22108,
+            "marain_chars": 4455,
+            "json_est_toks": 5528,
+            "marain_est_toks": 1115,
+            "count": 4,
+            "reduction_pct": 79.85
+          },
+          "deps": {
+            "json_chars": 16581,
+            "marain_chars": 794,
+            "json_est_toks": 4146,
+            "marain_est_toks": 199,
+            "count": 3,
+            "reduction_pct": 95.21
+          },
+          "read": {
+            "json_chars": 16581,
+            "marain_chars": 1610,
+            "json_est_toks": 4146,
+            "marain_est_toks": 404,
+            "count": 3,
+            "reduction_pct": 90.29
+          },
+          "overall_reduction_pct": 87.59
+        }
+      }
+    },
+    "arms": {
+      "leyline_body_fts_marain": {
+        "n": 22,
+        "exact_hits": 2,
+        "exact_acc": 0.0909,
+        "exact_wilson_95": [
+          0.0253,
+          0.2781
+        ],
+        "file_hits": 11,
+        "file_acc": 0.5,
+        "file_wilson_95": [
+          0.3072,
+          0.6928
+        ],
+        "short_symbol_hits": 2,
+        "short_symbol_acc": 0.0909,
+        "short_symbol_wilson_95": [
+          0.0253,
+          0.2781
+        ],
+        "tool_adopted": 22,
+        "tool_adoption_rate": 1.0,
+        "parse_errors_total": 0,
+        "tool_call_breakdown": {
+          "leyline_find": 37,
+          "leyline_deps": 25,
+          "leyline_read": 29
+        },
+        "not_found_calls": 19,
+        "not_found_call_rate": 0.2088,
+        "not_found_episodes": 14,
+        "not_found_episode_rate": 0.6364,
+        "total_visible_tokens": 189372,
+        "prompt_tokens_total": 185674,
+        "completion_tokens_total": 3698,
+        "tokens_per_bug": {
+          "mean": 8607.818181818182,
+          "median": 8421.0,
+          "p95": 11526.0,
+          "max": 14510.0
+        },
+        "tool_obs_chars_total": 150454,
+        "tool_obs_est_tokens_total": 37648,
+        "tool_obs_est_tokens_per_bug": {
+          "mean": 1711.2727272727273,
+          "median": 1812.5,
+          "p95": 2738.0,
+          "max": 3278.0
+        },
+        "tool_calls": {
+          "mean": 4.136363636363637,
+          "median": 4.0,
+          "p95": 5.0,
+          "max": 5.0
+        },
+        "turns": {
+          "mean": 5.136363636363637,
+          "median": 5.0,
+          "p95": 6.0,
+          "max": 6.0
+        },
+        "wall_clock_sec_total": 440.92,
+        "wall_clock_sec": {
+          "mean": 20.041999999999998,
+          "median": 19.451,
+          "p95": 23.849,
+          "max": 26.579
+        },
+        "per_crate": {
+          "http": {
+            "n": 6,
+            "exact_hits": 2,
+            "exact_acc": 0.3333,
+            "file_hits": 4,
+            "file_acc": 0.6667,
+            "total_tokens": 56002
+          },
+          "httparse": {
+            "n": 3,
+            "exact_hits": 0,
+            "exact_acc": 0.0,
+            "file_hits": 2,
+            "file_acc": 0.6667,
+            "total_tokens": 29326
+          },
+          "rust-url": {
+            "n": 4,
+            "exact_hits": 0,
+            "exact_acc": 0.0,
+            "file_hits": 1,
+            "file_acc": 0.25,
+            "total_tokens": 34943
+          },
+          "semver": {
+            "n": 1,
+            "exact_hits": 0,
+            "exact_acc": 0.0,
+            "file_hits": 1,
+            "file_acc": 1.0,
+            "total_tokens": 5549
+          },
+          "tar-rs": {
+            "n": 4,
+            "exact_hits": 0,
+            "exact_acc": 0.0,
+            "file_hits": 2,
+            "file_acc": 0.5,
+            "total_tokens": 30172
+          },
+          "toml": {
+            "n": 4,
+            "exact_hits": 0,
+            "exact_acc": 0.0,
+            "file_hits": 1,
+            "file_acc": 0.25,
+            "total_tokens": 33380
+          }
+        }
+      }
+    },
+    "mcnemar": {}
+  },
+  "cases": [
+    {
+      "id": "ext-http-3dd9f5e",
+      "repo": "http",
+      "target": "c6af28b",
+      "fix_commit": "3dd9f5e1c3c228c26e6836ee60b36129351bfd3b",
+      "category": "panic",
+      "tags": [
+        "header-map",
+        "linked-values"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "src/header/map.rs"
+      ],
+      "gt_by_file": {
+        "src/header/map.rs": [
+          "HeaderMap::insert_occupied_mult"
+        ]
+      },
+      "redacted_summary": "OccupiedEntry::insert_mult panicked when the entry already held three or more values"
+    },
+    {
+      "id": "ext-http-6e2dd42",
+      "repo": "http",
+      "target": "68e0abb",
+      "fix_commit": "6e2dd42a15d4c1711baa2191bd1d15022e1e2e9c",
+      "category": "arithmetic-overflow",
+      "tags": [
+        "header-map",
+        "size-hint",
+        "reserve"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "src/header/map.rs"
+      ],
+      "gt_by_file": {
+        "src/header/map.rs": [
+          "HeaderMap as Extend<(HeaderName, T)>::extend",
+          "HeaderMap as Extend<(Option<HeaderName>, T)>::extend"
+        ]
+      },
+      "redacted_summary": "<target> trusted an iterator's size_hint, so an over-estimate overflowed reserve and panicked"
+    },
+    {
+      "id": "ext-http-a8309a9",
+      "repo": "http",
+      "target": "2f84006",
+      "fix_commit": "a8309a93ce24c19c89cf36bfac504ebed7b96dc7",
+      "category": "input-validation",
+      "tags": [
+        "uri",
+        "authority",
+        "trailing-bytes"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "src/uri/authority.rs"
+      ],
+      "gt_by_file": {
+        "src/uri/authority.rs": [
+          "Authority::from_static"
+        ]
+      },
+      "redacted_summary": "<target> accepted a valid authority prefix followed by unparsed bytes (a scheme, path or query)"
+    },
+    {
+      "id": "ext-http-a9cdbf8",
+      "repo": "http",
+      "target": "df75ca3",
+      "fix_commit": "a9cdbf8aaf87198020389ba14f92d9784740c91c",
+      "category": "http-framing",
+      "tags": [
+        "uri",
+        "control-char"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "src/uri/path.rs"
+      ],
+      "gt_by_file": {
+        "src/uri/path.rs": [
+          "scan_path_and_query"
+        ]
+      },
+      "redacted_summary": "PathAndQuery accepted the DEL control character (0x7F) in the path and the query"
+    },
+    {
+      "id": "ext-http-c6af28b",
+      "repo": "http",
+      "target": "fdc6ab8",
+      "fix_commit": "c6af28bfd8ef171a7f8c61e551d3ee68db4ca577",
+      "category": "http-framing",
+      "tags": [
+        "header-name",
+        "h2",
+        "tchar"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "src/header/name.rs"
+      ],
+      "gt_by_file": {
+        "src/header/name.rs": [
+          "HEADER_CHARS_H2"
+        ]
+      },
+      "redacted_summary": "HeaderName::from_lowercase accepted a double quote, which the tchar grammar forbids in field names"
+    },
+    {
+      "id": "ext-http-e559023",
+      "repo": "http",
+      "target": "2178e17",
+      "fix_commit": "e559023f67e3fad6ecc3ee91307be178e0f13626",
+      "category": "input-validation",
+      "tags": [
+        "uri",
+        "length-limit"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "src/uri/path.rs"
+      ],
+      "gt_by_file": {
+        "src/uri/path.rs": [
+          "PathAndQuery",
+          "scan_path_and_query"
+        ]
+      },
+      "redacted_summary": "<target> parsing skipped the URI length limit that the rest of the URI parser enforces"
+    },
+    {
+      "id": "ext-httparse-5654959",
+      "repo": "httparse",
+      "target": "6f6ff10",
+      "fix_commit": "5654959604e2b5c9f5cf7f82c986d4edc225ab13",
+      "category": "input-validation",
+      "tags": [
+        "request-line",
+        "empty-token"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "src/lib.rs"
+      ],
+      "gt_by_file": {
+        "src/lib.rs": [
+          "parse_token",
+          "parse_uri"
+        ]
+      },
+      "redacted_summary": "The token and URI parsers accepted empty results, so a request line with an empty method or path parsed"
+    },
+    {
+      "id": "ext-httparse-7ab0192",
+      "repo": "httparse",
+      "target": "3af76f4",
+      "fix_commit": "7ab01920b151a121ac81dc7a30a7c82c4d99480c",
+      "category": "http-framing",
+      "tags": [
+        "header-name",
+        "whitespace",
+        "smuggling"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "src/lib.rs"
+      ],
+      "gt_by_file": {
+        "src/lib.rs": [
+          "parse_headers_iter_uninit"
+        ]
+      },
+      "redacted_summary": "With spaces allowed after header names, one invalid character between the name and the colon was accepted"
+    },
+    {
+      "id": "ext-httparse-c0631f2",
+      "repo": "httparse",
+      "target": "5c385a9",
+      "fix_commit": "c0631f26e86157a8110a202c112b0ea7a051025b",
+      "category": "http-framing",
+      "tags": [
+        "status-line",
+        "lf-only"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "src/lib.rs"
+      ],
+      "gt_by_file": {
+        "src/lib.rs": [
+          "Response::parse_with_config"
+        ]
+      },
+      "redacted_summary": "A response with no reason phrase and LF-only line endings folded the status line into the first header name (`200\\nfoo`)"
+    },
+    {
+      "id": "ext-rust-url-13b385b",
+      "repo": "rust-url",
+      "target": "cad4a84",
+      "fix_commit": "13b385b299238306d2601ddc1c0043afcd2f2046",
+      "category": "panic",
+      "tags": [
+        "serializer",
+        "start-position"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "form_urlencoded/src/lib.rs"
+      ],
+      "gt_by_file": {
+        "form_urlencoded/src/lib.rs": [
+          "Serializer::for_suffix"
+        ]
+      },
+      "redacted_summary": "form_urlencoded::<target> panicked when the start position was past the end of the target"
+    },
+    {
+      "id": "ext-rust-url-25137be",
+      "repo": "rust-url",
+      "target": "51f7158",
+      "fix_commit": "25137be1fc1d35cc8ea7d43fc0a02166b023a483",
+      "category": "injection",
+      "tags": [
+        "percent-encoding",
+        "path"
+      ],
+      "hunk_count": 3,
+      "gt_files": [
+        "url/src/parser.rs"
+      ],
+      "gt_by_file": {
+        "url/src/parser.rs": [
+          "FRAGMENT",
+          "PATH",
+          "PATH_SEGMENT",
+          "QUERY",
+          "SPECIAL_PATH_SEGMENT",
+          "SPECIAL_QUERY",
+          "USERINFO"
+        ]
+      },
+      "redacted_summary": "The path percent-encode set left `^` unencoded, so it reached the serialized URL raw"
+    },
+    {
+      "id": "ext-rust-url-e219288",
+      "repo": "rust-url",
+      "target": "e9613c3",
+      "fix_commit": "e219288fc2702301803e72f7efb66d3c5c25c980",
+      "category": "recursion-dos",
+      "tags": [
+        "quadratic",
+        "path-normalization"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "url/src/parser.rs"
+      ],
+      "gt_by_file": {
+        "url/src/parser.rs": [
+          "Parser::last_slash_can_be_removed"
+        ]
+      },
+      "redacted_summary": "Each `..` segment at the root searched back through the scheme and authority, making parsing quadratic"
+    },
+    {
+      "id": "ext-rust-url-e654efb",
+      "repo": "rust-url",
+      "target": "8a1e3e2",
+      "fix_commit": "e654efb9c19732f680f14db43a673a726b834f42",
+      "category": "logic-state",
+      "tags": [
+        "percent-decoding",
+        "data-url"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "data-url/src/lib.rs"
+      ],
+      "gt_by_file": {
+        "data-url/src/lib.rs": [
+          "decode_without_base64"
+        ]
+      },
+      "redacted_summary": "Decoding a non-base64 data: URL repeated bytes after a `%` that was not followed by two hex digits"
+    },
+    {
+      "id": "ext-semver-5742fc2",
+      "repo": "semver",
+      "target": "35d918d",
+      "fix_commit": "5742fc2f584dc14b46199d797de65305fe9b5144",
+      "category": "logic-state",
+      "tags": [
+        "version-req",
+        "prerelease"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "src/eval.rs"
+      ],
+      "gt_by_file": {
+        "src/eval.rs": [
+          "matches_impl",
+          "matches_tilde"
+        ]
+      },
+      "redacted_summary": "The requirement <I.J matched I.J.0 prereleases, which it must exclude"
+    },
+    {
+      "id": "ext-tar-rs-17b1fd8",
+      "repo": "tar-rs",
+      "target": "de1a587",
+      "fix_commit": "17b1fd84e632071cb8eef9d3709bf347bd266446",
+      "category": "path-traversal",
+      "tags": [
+        "unpack",
+        "symlink",
+        "chmod"
+      ],
+      "hunk_count": 3,
+      "gt_files": [
+        "src/archive.rs",
+        "src/entry.rs"
+      ],
+      "gt_by_file": {
+        "src/archive.rs": [
+          "Archive::unpack"
+        ],
+        "src/entry.rs": [
+          "Entry::unpack_in",
+          "EntryFields::unpack_dir"
+        ]
+      },
+      "redacted_summary": "Unpacking a directory entry over an earlier symlink of the same name followed the symlink, changing permissions on a directory outside the destination"
+    },
+    {
+      "id": "ext-tar-rs-97d5033",
+      "repo": "tar-rs",
+      "target": "6adcb40",
+      "fix_commit": "97d5033eb80bf90c746a8b76dd31ca8a39326991",
+      "category": "logic-state",
+      "tags": [
+        "header",
+        "octal",
+        "numeric-field"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "src/header.rs"
+      ],
+      "gt_by_file": {
+        "src/header.rs": [
+          "octal_into"
+        ]
+      },
+      "redacted_summary": "<target> did not zero-terminate numeric header fields, so overwriting a field kept stale bytes from the previous value"
+    },
+    {
+      "id": "ext-tar-rs-9c5df0b",
+      "repo": "tar-rs",
+      "target": "88b1e3b",
+      "fix_commit": "9c5df0bfd70d1b063516b90fca2cf2e0dbe8b758",
+      "category": "parser-framing",
+      "tags": [
+        "builder",
+        "gnu-longname",
+        "stream-corruption"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "src/builder.rs"
+      ],
+      "gt_by_file": {
+        "src/builder.rs": [
+          "prepare_header_path"
+        ]
+      },
+      "redacted_summary": "Builder wrote a GNU long-name extension before validating the truncated path, so a refused `..` path left an orphaned header that corrupted later entries"
+    },
+    {
+      "id": "ext-tar-rs-bab14dd",
+      "repo": "tar-rs",
+      "target": "2349b49",
+      "fix_commit": "bab14dd84b411ac16ecb56d4f2d2f7bfb88a9838",
+      "category": "parser-framing",
+      "tags": [
+        "pax",
+        "extension-header",
+        "smuggling",
+        "ghsa"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "src/archive.rs"
+      ],
+      "gt_by_file": {
+        "src/archive.rs": [
+          "EntriesFields::next_entry_raw"
+        ]
+      },
+      "redacted_summary": "A PAX header was applied to the next extension header instead of the next file entry, so an archive extracted differently than under other tar parsers (GHSA-3cv2-h65g-fgmm)"
+    },
+    {
+      "id": "ext-toml-9361907",
+      "repo": "toml",
+      "target": "dd405739",
+      "fix_commit": "9361907ad1bdbb32cba56dc117fe10309c337bd3",
+      "category": "recursion-dos",
+      "tags": [
+        "decoder",
+        "stack-overflow",
+        "sign"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "crates/toml_parser/src/decoder/scalar.rs"
+      ],
+      "gt_by_file": {
+        "crates/toml_parser/src/decoder/scalar.rs": [
+          "decode_invalid",
+          "decode_sign_prefix"
+        ]
+      },
+      "redacted_summary": "The scalar decoder recursed once per leading `+` or `-`, so a long run of signs overflowed the stack"
+    },
+    {
+      "id": "ext-toml-a77c61e",
+      "repo": "toml",
+      "target": "64284e5b",
+      "fix_commit": "a77c61e01ef2c3a120bd68bc5efa835e96f7dffc",
+      "category": "recursion-dos",
+      "tags": [
+        "parser",
+        "stack-overflow"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "crates/toml_parser/src/parser/document.rs"
+      ],
+      "gt_by_file": {
+        "crates/toml_parser/src/parser/document.rs": [
+          "value"
+        ]
+      },
+      "redacted_summary": "The document parser recursed once per redundant `=`, so a long run of them overflowed the stack"
+    },
+    {
+      "id": "ext-toml-ee71246",
+      "repo": "toml",
+      "target": "f687b570",
+      "fix_commit": "ee71246d387a01726723164f99a92d6344aba792",
+      "category": "input-validation",
+      "tags": [
+        "serde",
+        "duplicate-key"
+      ],
+      "hunk_count": 1,
+      "gt_files": [
+        "crates/toml/src/table.rs"
+      ],
+      "gt_by_file": {
+        "crates/toml/src/table.rs": [
+          "Table as de::Deserialize<'de>::deserialize::Visitor as de::Visitor<'de>::visit_map"
+        ]
+      },
+      "redacted_summary": "Deserializing into a Table kept the last of duplicate keys instead of rejecting them"
+    },
+    {
+      "id": "ext-toml-fb0c1b3",
+      "repo": "toml",
+      "target": "5e70a703",
+      "fix_commit": "fb0c1b376d291ee4ffdf5297a67579f2ad7ce70d",
+      "category": "arithmetic-overflow",
+      "tags": [
+        "writer",
+        "quote-count"
+      ],
+      "hunk_count": 2,
+      "gt_files": [
+        "crates/toml_writer/src/string.rs"
+      ],
+      "gt_by_file": {
+        "crates/toml_writer/src/string.rs": [
+          "TomlStringBuilder",
+          "ValueMetrics::calculate"
+        ]
+      },
+      "redacted_summary": "Counting consecutive quotes while choosing a string style overflowed on a long enough run of quotes"
+    }
+  ],
+  "episodes": {
+    "leyline_body_fts_marain": [
+      {
+        "case_id": "ext-http-3dd9f5e",
+        "repo": "http",
+        "category": "panic",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/header/map.rs"
+        ],
+        "gt_symbols": [
+          "src/header/map.rs:HeaderMap::insert_occupied_mult"
+        ],
+        "pred_file": "src/header/map.rs",
+        "pred_symbol": "HeaderMap::insert_occupied_mult",
+        "exact_hit": true,
+        "file_hit": true,
+        "short_symbol_hit": true,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 8804,
+        "completion_tokens": 175,
+        "total_tokens": 8979,
+        "tool_obs_chars": 7813,
+        "tool_obs_est_tokens": 1955,
+        "wall_clock_sec": 21.127,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "OccupiedEntry::insert_mult panicked when the entry already held three or more values",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 3749,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-3dd9f5e updated=0 inv=[] loop=ok(1)\nsrc/header/map.rs:OccupiedEntry::insert_mult [method L3412-3436] sig=eaffac90 body=f4440a68 match=relaxed :: /// Sets the value of the e"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/header/map.rs:OccupiedEntry::insert_mult",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 165,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-3dd9f5e updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"src/header/map.rs:OccupiedEntry::insert_mult\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/header/map.rs:OccupiedEntry::insert_mult",
+              "include_imports": false
+            },
+            "obs_chars": 1123,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-3dd9f5e updated=0 inv=[] loop=ok(1)\n@sym src/header/map.rs:OccupiedEntry::insert_mult [method L3412-3436] sig=eaffac90 body=f4440a68 doc=bd6507ec\n@src\n/// Sets the value of"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_find",
+            "args": {
+              "query": "insert_occupied_mult panicked",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2776,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-3dd9f5e updated=0 inv=[] loop=ok(1)\nsrc/header/map.rs:HeaderMap::insert_occupied_mult [method L1432-1454] sig=0491e9ba body=ff83a199 match=relaxed :: fn insert_occupied_mul"
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "src/header/map.rs",
+            "symbol": "HeaderMap::insert_occupied_mult"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-http-6e2dd42",
+        "repo": "http",
+        "category": "arithmetic-overflow",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/header/map.rs"
+        ],
+        "gt_symbols": [
+          "src/header/map.rs:HeaderMap as Extend<(HeaderName, T)>::extend",
+          "src/header/map.rs:HeaderMap as Extend<(Option<HeaderName>, T)>::extend"
+        ],
+        "pred_file": "src/header/map.rs",
+        "pred_symbol": "HeaderMap::extend",
+        "exact_hit": true,
+        "file_hit": true,
+        "short_symbol_hit": true,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 6503,
+        "completion_tokens": 145,
+        "total_tokens": 6648,
+        "tool_obs_chars": 8046,
+        "tool_obs_est_tokens": 2013,
+        "wall_clock_sec": 17.266,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "size_hint reserve panic",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 4541,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-6e2dd42 updated=0 inv=[] loop=warn(2)\n\"src/header/map.rs:HeaderMap as Extend<(Option<HeaderName>, T)>::extend\" [method L2092-2181] sig=c4a6e682 body=6e9a45c7 match=body :: "
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/header/map.rs:HeaderMap as Extend<(Option<HeaderName>, T)>::extend",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 193,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-6e2dd42 updated=0 inv=[] loop=warn(2)\n@not_found do_not_infer=true query=\"src/header/map.rs:HeaderMap as Extend<(Option<HeaderName>, T)>::extend\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/header/map.rs:HeaderMap as Extend<(Option<HeaderName>, T)>::extend",
+              "include_imports": false
+            },
+            "obs_chars": 3312,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-6e2dd42 updated=0 inv=[] loop=warn(2)\n@sym \"src/header/map.rs:HeaderMap as Extend<(Option<HeaderName>, T)>::extend\" [method L2092-2181] sig=c4a6e682 body=6e9a45c7 doc=8ed6b"
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "src/header/map.rs",
+            "symbol": "HeaderMap::extend"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-http-a8309a9",
+        "repo": "http",
+        "category": "input-validation",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/uri/authority.rs"
+        ],
+        "gt_symbols": [
+          "src/uri/authority.rs:Authority::from_static"
+        ],
+        "pred_file": "src/uri/mod.rs",
+        "pred_symbol": "Uri::query",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 5,
+        "turns": 6,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 12110,
+        "completion_tokens": 203,
+        "total_tokens": 12313,
+        "tool_obs_chars": 9380,
+        "tool_obs_est_tokens": 2347,
+        "wall_clock_sec": 24.914,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "authority prefix unparsed bytes scheme path query",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 5526,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a8309a9 updated=0 inv=[] loop=ok(1)\nsrc/uri/path.rs:PathAndQuery::query [method L148-190] sig=20d7512c body=dab87c9f match=relaxed :: /// Returns the query string component"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/uri/path.rs:PathAndQuery::query",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 156,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a8309a9 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"src/uri/path.rs:PathAndQuery::query\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/uri/mod.rs:Uri::query",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 146,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a8309a9 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"src/uri/mod.rs:Uri::query\""
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/uri/path.rs:PathAndQuery::query",
+              "include_imports": false
+            },
+            "obs_chars": 1734,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a8309a9 updated=0 inv=[] loop=ok(1)\n@sym src/uri/path.rs:PathAndQuery::query [method L148-190] sig=20d7512c body=dab87c9f doc=ee20888a\n@src\n/// Returns the query string com"
+          },
+          {
+            "turn": 5,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/uri/mod.rs:Uri::query",
+              "include_imports": false
+            },
+            "obs_chars": 1818,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a8309a9 updated=0 inv=[] loop=ok(1)\n@sym src/uri/mod.rs:Uri::query [method L656-702] sig=6baa3795 body=8d17d070 doc=0b6739e5\n@src\n/// Get the query string of this `Uri`, st"
+          },
+          {
+            "turn": 6,
+            "tool": "submit",
+            "file": "src/uri/mod.rs",
+            "symbol": "Uri::query"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-http-a9cdbf8",
+        "repo": "http",
+        "category": "http-framing",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/uri/path.rs"
+        ],
+        "gt_symbols": [
+          "src/uri/path.rs:scan_path_and_query"
+        ],
+        "pred_file": "src/uri/path.rs",
+        "pred_symbol": "PathAndQuery::query",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 8928,
+        "completion_tokens": 164,
+        "total_tokens": 9092,
+        "tool_obs_chars": 10947,
+        "tool_obs_est_tokens": 2738,
+        "wall_clock_sec": 20.884,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "PathAndQuery accepted the DEL control character",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 3532,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a9cdbf8 updated=0 inv=[] loop=ok(1)\nsrc/uri/path.rs:PathAndQuery::query [method L148-190] sig=20d7512c body=dab87c9f match=relaxed :: /// Returns the query string component"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/uri/path.rs:PathAndQuery::query",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 156,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a9cdbf8 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"src/uri/path.rs:PathAndQuery::query\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/uri/path.rs:PathAndQuery::query",
+              "include_imports": false
+            },
+            "obs_chars": 1734,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a9cdbf8 updated=0 inv=[] loop=ok(1)\n@sym src/uri/path.rs:PathAndQuery::query [method L148-190] sig=20d7512c body=dab87c9f doc=ee20888a\n@src\n/// Returns the query string com"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_find",
+            "args": {
+              "query": "DEL control character",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 5525,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-a9cdbf8 updated=0 inv=[] loop=ok(1)\nsrc/uri/path.rs:PathAndQuery::query [method L148-190] sig=20d7512c body=dab87c9f match=relaxed :: /// Returns the query string component"
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "src/uri/path.rs",
+            "symbol": "PathAndQuery::query"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-http-c6af28b",
+        "repo": "http",
+        "category": "http-framing",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/header/name.rs"
+        ],
+        "gt_symbols": [
+          "src/header/name.rs:HEADER_CHARS_H2"
+        ],
+        "pred_file": "src/header/name.rs",
+        "pred_symbol": "HeaderName::from_lowercase",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 2,
+        "turns": 3,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 4369,
+        "completion_tokens": 91,
+        "total_tokens": 4460,
+        "tool_obs_chars": 6726,
+        "tool_obs_est_tokens": 1683,
+        "wall_clock_sec": 11.549,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "HeaderName::from_lowercase double quote",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 4465,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-c6af28b updated=0 inv=[] loop=ok(1)\nsrc/header/name.rs:HeaderName::from_lowercase [method L1157-1202] sig=4cb548f1 body=c86c130a match=relaxed :: /// Converts a slice of by"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/header/name.rs:HeaderName::from_lowercase",
+              "include_imports": false
+            },
+            "obs_chars": 2261,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-c6af28b updated=0 inv=[] loop=ok(1)\n@sym src/header/name.rs:HeaderName::from_lowercase [method L1157-1202] sig=4cb548f1 body=c86c130a doc=b8562601\n@src\n/// Converts a slice"
+          },
+          {
+            "turn": 3,
+            "tool": "submit",
+            "file": "src/header/name.rs",
+            "symbol": "HeaderName::from_lowercase"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-http-e559023",
+        "repo": "http",
+        "category": "input-validation",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/uri/path.rs"
+        ],
+        "gt_symbols": [
+          "src/uri/path.rs:PathAndQuery",
+          "src/uri/path.rs:scan_path_and_query"
+        ],
+        "pred_file": "src/header/value.rs",
+        "pred_symbol": "HeaderValue::len",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 5,
+        "turns": 6,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 14339,
+        "completion_tokens": 171,
+        "total_tokens": 14510,
+        "tool_obs_chars": 13108,
+        "tool_obs_est_tokens": 3278,
+        "wall_clock_sec": 23.216,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "URI length limit",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2774,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-e559023 updated=0 inv=[] loop=ok(1)\n\"src/header/name.rs:HeaderName as PartialEq<str>::eq\" [method L1423-1438] sig=f918e4f4 body=1f1b1cc4 match=relaxed :: /// Performs a cas"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_find",
+            "args": {
+              "query": "URI length limit enforcement",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2776,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-e559023 updated=0 inv=[] loop=warn(2)\n\"src/header/name.rs:HeaderName as PartialEq<str>::eq\" [method L1423-1438] sig=f918e4f4 body=1f1b1cc4 match=relaxed :: /// Performs a c"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_find",
+            "args": {
+              "query": "uri length limit check",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2390,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-e559023 updated=0 inv=[] loop=ok(1)\n\"src/header/name.rs:HeaderName as PartialEq<str>::eq\" [method L1423-1438] sig=f918e4f4 body=1f1b1cc4 match=relaxed :: /// Performs a cas"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_find",
+            "args": {
+              "query": "uri length check",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2392,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-e559023 updated=0 inv=[] loop=warn(2)\n\"src/header/name.rs:HeaderName as PartialEq<str>::eq\" [method L1423-1438] sig=f918e4f4 body=1f1b1cc4 match=relaxed :: /// Performs a c"
+          },
+          {
+            "turn": 5,
+            "tool": "leyline_find",
+            "args": {
+              "query": "uri length limit",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2776,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-http-e559023 updated=0 inv=[] loop=halt(3)\n\"src/header/name.rs:HeaderName as PartialEq<str>::eq\" [method L1423-1438] sig=f918e4f4 body=1f1b1cc4 match=relaxed :: /// Performs a c"
+          },
+          {
+            "turn": 6,
+            "tool": "submit",
+            "file": "src/header/value.rs",
+            "symbol": "HeaderValue::len"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-httparse-5654959",
+        "repo": "httparse",
+        "category": "input-validation",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/lib.rs"
+        ],
+        "gt_symbols": [
+          "src/lib.rs:parse_token",
+          "src/lib.rs:parse_uri"
+        ],
+        "pred_file": "src/parser.rs",
+        "pred_symbol": "parse_request_line",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 5,
+        "turns": 6,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 11052,
+        "completion_tokens": 178,
+        "total_tokens": 11230,
+        "tool_obs_chars": 7544,
+        "tool_obs_est_tokens": 1888,
+        "wall_clock_sec": 22.975,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "empty results token uri parser accepts",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2414,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-5654959 updated=0 inv=[] loop=ok(1)\nsrc/lib.rs:ParserConfig [struct L243-248] sig=0cb8d100 body=af1349b9 match=relaxed :: /// Parser configuration. #[derive(Clone, Debu"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/lib.rs:Error",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 141,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-5654959 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"src/lib.rs:Error\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_find",
+            "args": {
+              "query": "empty results token parser",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2416,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-5654959 updated=0 inv=[] loop=warn(2)\nsrc/lib.rs:ParserConfig [struct L243-248] sig=0cb8d100 body=af1349b9 match=relaxed :: /// Parser configuration. #[derive(Clone, De"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_find",
+            "args": {
+              "query": "empty token parser",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2416,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-5654959 updated=0 inv=[] loop=halt(3)\nsrc/lib.rs:ParserConfig [struct L243-248] sig=0cb8d100 body=af1349b9 match=relaxed :: /// Parser configuration. #[derive(Clone, De"
+          },
+          {
+            "turn": 5,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/parser.rs:parse_request_line",
+              "include_imports": false
+            },
+            "obs_chars": 157,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-5654959 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"src/parser.rs:parse_request_line\""
+          },
+          {
+            "turn": 6,
+            "tool": "submit",
+            "file": "src/parser.rs",
+            "symbol": "parse_request_line"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-httparse-7ab0192",
+        "repo": "httparse",
+        "category": "http-framing",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/lib.rs"
+        ],
+        "gt_symbols": [
+          "src/lib.rs:parse_headers_iter_uninit"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "ParserConfig::allow_spaces_after_header_name_in_responses",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 5,
+        "turns": 6,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 11322,
+        "completion_tokens": 204,
+        "total_tokens": 11526,
+        "tool_obs_chars": 8706,
+        "tool_obs_est_tokens": 2178,
+        "wall_clock_sec": 26.579,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "header name invalid character",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2674,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-7ab0192 updated=0 inv=[] loop=ok(1)\nsrc/lib.rs:Error [type L135-152] sig=b74c114e body=af1349b9 match=relaxed :: /// An error in parsing. #[derive(Copy, Clone, PartialE"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/lib.rs:ParserConfig::allow_spaces_after_header_name_in_responses",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 193,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-7ab0192 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"src/lib.rs:ParserConfig::allow_spaces_after_header_name_in_responses\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_find",
+            "args": {
+              "query": "invalid character between header name and colon",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2676,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-7ab0192 updated=0 inv=[] loop=warn(2)\nsrc/lib.rs:Error [type L135-152] sig=b74c114e body=af1349b9 match=relaxed :: /// An error in parsing. #[derive(Copy, Clone, Partia"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_find",
+            "args": {
+              "query": "invalid character header name colon",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2676,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-7ab0192 updated=0 inv=[] loop=halt(3)\nsrc/lib.rs:Error [type L135-152] sig=b74c114e body=af1349b9 match=relaxed :: /// An error in parsing. #[derive(Copy, Clone, Partia"
+          },
+          {
+            "turn": 5,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/lib.rs:ParserConfig::allow_spaces_after_header_name_in_responses",
+              "include_imports": false
+            },
+            "obs_chars": 487,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-7ab0192 updated=0 inv=[] loop=ok(1)\n@sym src/lib.rs:ParserConfig::allow_spaces_after_header_name_in_responses [method L253-260] sig=7b32611d body=84b61944 doc=8e76b65f\n"
+          },
+          {
+            "turn": 6,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "ParserConfig::allow_spaces_after_header_name_in_responses"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-httparse-c0631f2",
+        "repo": "httparse",
+        "category": "http-framing",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/lib.rs"
+        ],
+        "gt_symbols": [
+          "src/lib.rs:Response::parse_with_config"
+        ],
+        "pred_file": "src/lib.rs",
+        "pred_symbol": "Error::description_str",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 6419,
+        "completion_tokens": 151,
+        "total_tokens": 6570,
+        "tool_obs_chars": 4317,
+        "tool_obs_est_tokens": 1080,
+        "wall_clock_sec": 18.437,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "status line header name",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 1747,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-c0631f2 updated=0 inv=[] loop=halt(3)\nsrc/lib.rs:Error [type L144-161] sig=b74c114e body=af1349b9 :: /// An error in parsing. #[derive(Copy, Clone, PartialEq, Eq, Debug"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_find",
+            "args": {
+              "query": "invalid response status",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 1747,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-c0631f2 updated=0 inv=[] loop=halt(4)\nsrc/lib.rs:Error [type L144-161] sig=b74c114e body=af1349b9 :: /// An error in parsing. #[derive(Copy, Clone, PartialEq, Eq, Debug"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/lib.rs:Error::description_str",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 160,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-c0631f2 updated=0 inv=[] loop=warn(2)\n@not_found do_not_infer=true query=\"src/lib.rs:Error::description_str\""
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/lib.rs:Error::description_str",
+              "include_imports": false
+            },
+            "obs_chars": 663,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-httparse-c0631f2 updated=0 inv=[] loop=warn(2)\n@sym src/lib.rs:Error::description_str [method L164-175] sig=a9e65ced body=b17d0a3f doc=af1349b9\n@src\n#[inline]\n    fn description"
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "src/lib.rs",
+            "symbol": "Error::description_str"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-rust-url-13b385b",
+        "repo": "rust-url",
+        "category": "panic",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "form_urlencoded/src/lib.rs"
+        ],
+        "gt_symbols": [
+          "form_urlencoded/src/lib.rs:Serializer::for_suffix"
+        ],
+        "pred_file": "form_urlencoded/src/lib.rs",
+        "pred_symbol": "Serializer",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 5,
+        "turns": 6,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 8124,
+        "completion_tokens": 185,
+        "total_tokens": 8309,
+        "tool_obs_chars": 3829,
+        "tool_obs_est_tokens": 959,
+        "wall_clock_sec": 22.892,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "form_urlencoded panicked start position end target",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 1344,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-13b385b updated=0 inv=[] loop=ok(1)\nform_urlencoded/src/lib.rs:Target [trait L182-186] sig=6208182a body=cb4a1c33 match=relaxed :: pub trait Target\n  pub trait Target {"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_find",
+            "args": {
+              "query": "Serializer finished target end",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 1510,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-13b385b updated=0 inv=[] loop=ok(1)\nform_urlencoded/src/lib.rs:Serializer [struct L174-180] sig=ad572194 body=af1349b9 match=relaxed :: /// The [`application/x-www-form"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "form_urlencoded/src/lib.rs:Serializer",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 162,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-13b385b updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"form_urlencoded/src/lib.rs:Serializer\""
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "form_urlencoded/src/lib.rs:Serializer",
+              "include_imports": false
+            },
+            "obs_chars": 443,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-13b385b updated=0 inv=[] loop=ok(1)\n@sym form_urlencoded/src/lib.rs:Serializer [struct L174-180] sig=ad572194 body=af1349b9 doc=0b18c74d\n@src\n/// The [`application/x-ww"
+          },
+          {
+            "turn": 5,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "form_urlencoded/src/lib.rs:string",
+              "include_imports": false
+            },
+            "obs_chars": 370,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-13b385b updated=0 inv=[] loop=ok(1)\n@sym form_urlencoded/src/lib.rs:string [function L358-363] sig=cb00a562 body=3a5cc125 doc=af1349b9\n@src\nfn string<T: Target>(target:"
+          },
+          {
+            "turn": 6,
+            "tool": "submit",
+            "file": "form_urlencoded/src/lib.rs",
+            "symbol": "Serializer"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-rust-url-25137be",
+        "repo": "rust-url",
+        "category": "injection",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "url/src/parser.rs"
+        ],
+        "gt_symbols": [
+          "url/src/parser.rs:FRAGMENT",
+          "url/src/parser.rs:PATH",
+          "url/src/parser.rs:PATH_SEGMENT",
+          "url/src/parser.rs:QUERY",
+          "url/src/parser.rs:SPECIAL_PATH_SEGMENT",
+          "url/src/parser.rs:SPECIAL_QUERY",
+          "url/src/parser.rs:USERINFO"
+        ],
+        "pred_file": "url/src/lib.rs",
+        "pred_symbol": "Url::set_path",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 10036,
+        "completion_tokens": 168,
+        "total_tokens": 10204,
+        "tool_obs_chars": 8433,
+        "tool_obs_est_tokens": 2111,
+        "wall_clock_sec": 19.262,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "percent-encoding path unencoded left set",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 5525,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-25137be updated=0 inv=[] loop=ok(1)\nform_urlencoded/src/lib.rs:Serializer::encoding_override [method L246-250] sig=47db4649 body=a57d7dfe match=relaxed :: /// Set the c"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "url/src/lib.rs:Url::set_path",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 173,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-25137be updated=0 inv=[] loop=ok(1)\nurl/src/lib.rs:Url::set_path\n  --[CALLS static_heuristic]--> url/src/parser.rs:to_u32"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "url/src/parser.rs:to_u32",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 149,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-25137be updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"url/src/parser.rs:to_u32\""
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "url/src/lib.rs:Url::set_path",
+              "include_imports": false
+            },
+            "obs_chars": 2586,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-25137be updated=0 inv=[] loop=ok(1)\n@sym url/src/lib.rs:Url::set_path [method L1731-1789] sig=7ea26c19 body=c959032f doc=10d2b188\n@src\n/// Change this URL\u2019s path.\n    /"
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "url/src/lib.rs",
+            "symbol": "Url::set_path"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-rust-url-e219288",
+        "repo": "rust-url",
+        "category": "recursion-dos",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "url/src/parser.rs"
+        ],
+        "gt_symbols": [
+          "url/src/parser.rs:Parser::last_slash_can_be_removed"
+        ],
+        "pred_file": "url/src/lib.rs",
+        "pred_symbol": "Url::path",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 9208,
+        "completion_tokens": 163,
+        "total_tokens": 9371,
+        "tool_obs_chars": 6869,
+        "tool_obs_est_tokens": 1720,
+        "wall_clock_sec": 20.262,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "quadratic path normalization",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 5189,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-e219288 updated=0 inv=[] loop=ok(1)\nurl/src/lib.rs:Url::path [method L1367-1397] sig=deb5ba8b body=994cc87d match=relaxed :: /// Return the path for this URL, as a perc"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "url/src/lib.rs:Url::path",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 149,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-e219288 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"url/src/lib.rs:Url::path\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "url/src/path_segments.rs:PathSegmentsMut::pop",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 170,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-e219288 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"url/src/path_segments.rs:PathSegmentsMut::pop\""
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "url/src/lib.rs:Url::path",
+              "include_imports": false
+            },
+            "obs_chars": 1361,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-e219288 updated=0 inv=[] loop=ok(1)\n@sym url/src/lib.rs:Url::path [method L1367-1397] sig=deb5ba8b body=994cc87d doc=8922a207\n@src\n/// Return the path for this URL, as "
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "url/src/lib.rs",
+            "symbol": "Url::path"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-rust-url-e654efb",
+        "repo": "rust-url",
+        "category": "logic-state",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "data-url/src/lib.rs"
+        ],
+        "gt_symbols": [
+          "data-url/src/lib.rs:decode_without_base64"
+        ],
+        "pred_file": "percent_encoding/src/lib.rs",
+        "pred_symbol": "fn after_percent_sign",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 6893,
+        "completion_tokens": 166,
+        "total_tokens": 7059,
+        "tool_obs_chars": 4603,
+        "tool_obs_est_tokens": 1151,
+        "wall_clock_sec": 19.341,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "percent decoding non-base64 data url repeated bytes",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2724,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-e654efb updated=0 inv=[] loop=ok(1)\npercent_encoding/src/lib.rs:PercentDecode::if_any [method L405-421] sig=101bbd63 body=b03ef50f match=relaxed :: /// If the percent-d"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "percent_encoding/src/lib.rs:PercentDecode::if_any",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 216,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-e654efb updated=0 inv=[] loop=ok(1)\npercent_encoding/src/lib.rs:PercentDecode::if_any\n  --[CALLS static_heuristic]--> percent_encoding/src/lib.rs:after_percent_sign"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "percent_encoding/src/lib.rs:after_percent_sign",
+              "include_imports": false
+            },
+            "obs_chars": 496,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-e654efb updated=0 inv=[] loop=ok(1)\n@sym percent_encoding/src/lib.rs:after_percent_sign [function L367-373] sig=8e7630ef body=c41571ff doc=af1349b9\n@src\nfn after_percen"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_find",
+            "args": {
+              "query": "non-base64 data url",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 1167,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-rust-url-e654efb updated=0 inv=[] loop=ok(1)\ndata-url/src/lib.rs:remove_base64_suffix [function L244-266] sig=3772764b body=b3a31244 :: /// None: no base64 suffix #[allow(clippy"
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "percent_encoding/src/lib.rs",
+            "symbol": "fn after_percent_sign"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-semver-5742fc2",
+        "repo": "semver",
+        "category": "logic-state",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/eval.rs"
+        ],
+        "gt_symbols": [
+          "src/eval.rs:matches_impl",
+          "src/eval.rs:matches_tilde"
+        ],
+        "pred_file": "src/eval.rs",
+        "pred_symbol": "fn matches_req",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 5397,
+        "completion_tokens": 152,
+        "total_tokens": 5549,
+        "tool_obs_chars": 2609,
+        "tool_obs_est_tokens": 653,
+        "wall_clock_sec": 19.371,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "prerelease match requirement",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 1359,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-semver-5742fc2 updated=0 inv=[] loop=ok(1)\ntests/util/mod.rs:prerelease [function L26-29] sig=225118f6 body=4a8d79be match=relaxed :: #[cfg_attr(not(no_track_caller), track_call"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/lib.rs:VersionReq::matches",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 172,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-semver-5742fc2 updated=0 inv=[] loop=ok(1)\nsrc/lib.rs:VersionReq::matches\n  --[CALLS static_heuristic]--> src/eval.rs:matches_req"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/eval.rs:matches_req",
+              "include_imports": false
+            },
+            "obs_chars": 758,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-semver-5742fc2 updated=0 inv=[] loop=ok(1)\n@sym src/eval.rs:matches_req [function L3-24] sig=000e2dee body=8458985e doc=af1349b9\n@src\npub(crate) fn matches_req(req: &VersionReq,"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "tests/util/mod.rs:prerelease",
+              "include_imports": false
+            },
+            "obs_chars": 320,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-semver-5742fc2 updated=0 inv=[] loop=ok(1)\n@sym tests/util/mod.rs:prerelease [function L26-29] sig=225118f6 body=4a8d79be doc=af1349b9\n@src\n#[cfg_attr(not(no_track_caller), trac"
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "src/eval.rs",
+            "symbol": "fn matches_req"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-tar-rs-17b1fd8",
+        "repo": "tar-rs",
+        "category": "path-traversal",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/archive.rs",
+          "src/entry.rs"
+        ],
+        "gt_symbols": [
+          "src/archive.rs:Archive::unpack",
+          "src/entry.rs:Entry::unpack_in",
+          "src/entry.rs:EntryFields::unpack_dir"
+        ],
+        "pred_file": "src/entry.rs",
+        "pred_symbol": "EntryFields::unpack",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 3,
+        "turns": 4,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 7515,
+        "completion_tokens": 124,
+        "total_tokens": 7639,
+        "tool_obs_chars": 12203,
+        "tool_obs_est_tokens": 3052,
+        "wall_clock_sec": 14.937,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "unpack symlink chmod",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 5527,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-17b1fd8 updated=0 inv=[] loop=ok(1)\nsrc/entry_type.rs:EntryType::symlink [method L97-100] sig=4355c092 body=53fbed1f match=relaxed :: /// Creates a new entry type represe"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/entry.rs:EntryFields::unpack",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 1149,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-17b1fd8 updated=0 inv=[] loop=ok(1)\nsrc/entry.rs:EntryFields::unpack\n  --[CALLS static_heuristic]--> src/entry.rs:EntryFields::unpack::get_mtime\n  --[CALLS static_heurist"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/entry.rs:EntryFields::unpack",
+              "include_imports": false
+            },
+            "obs_chars": 5527,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-17b1fd8 updated=0 inv=[] loop=ok(1)\n@sym src/entry.rs:EntryFields::unpack [method L461-901] sig=9cea3bda body=4d4c1c9a doc=8db640f1\n@src\n/// Returns access to the header "
+          },
+          {
+            "turn": 4,
+            "tool": "submit",
+            "file": "src/entry.rs",
+            "symbol": "EntryFields::unpack"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-tar-rs-97d5033",
+        "repo": "tar-rs",
+        "category": "logic-state",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/header.rs"
+        ],
+        "gt_symbols": [
+          "src/header.rs:octal_into"
+        ],
+        "pred_file": "src/header.rs",
+        "pred_symbol": "GnuSparseHeader",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 7086,
+        "completion_tokens": 147,
+        "total_tokens": 7233,
+        "tool_obs_chars": 4269,
+        "tool_obs_est_tokens": 1068,
+        "wall_clock_sec": 17.39,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "zero-terminate numeric header fields",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 1596,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-97d5033 updated=0 inv=[] loop=ok(1)\nsrc/header.rs:GnuExtSparseHeader::new [method L1360-1363] sig=2bc07fe9 body=513639a4 match=relaxed :: /// Crates a new zero'd out spar"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_find",
+            "args": {
+              "query": "octal numeric field",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2097,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-97d5033 updated=0 inv=[] loop=ok(1)\nsrc/header.rs:GnuSparseHeader [struct L121-129] sig=77e9a3b3 body=af1349b9 match=relaxed :: /// Description of the header of a spare e"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/header.rs:GnuSparseHeader"
+            },
+            "obs_chars": 424,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-97d5033 updated=0 inv=[] loop=ok(1)\n@sym src/header.rs:GnuSparseHeader [struct L121-129] sig=77e9a3b3 body=af1349b9 doc=0e2cd268\n@src\n/// Description of the header of a s"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/header.rs:GnuSparseHeader",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 152,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-97d5033 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"src/header.rs:GnuSparseHeader\""
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "src/header.rs",
+            "symbol": "GnuSparseHeader"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-tar-rs-9c5df0b",
+        "repo": "tar-rs",
+        "category": "parser-framing",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/builder.rs"
+        ],
+        "gt_symbols": [
+          "src/builder.rs:prepare_header_path"
+        ],
+        "pred_file": "src/header.rs",
+        "pred_symbol": "fn copy_path_into_inner",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 8373,
+        "completion_tokens": 160,
+        "total_tokens": 8533,
+        "tool_obs_chars": 6942,
+        "tool_obs_est_tokens": 1737,
+        "wall_clock_sec": 18.329,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "GNU long-name extension validate truncated path",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 3814,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-9c5df0b updated=0 inv=[] loop=ok(1)\nsrc/entry_type.rs:EntryType [type L2-41] sig=a998b530 body=af1349b9 match=relaxed :: /// Indicate the type of content described by a h"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/header.rs:copy_path_into_gnu_long",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 190,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-9c5df0b updated=0 inv=[] loop=ok(1)\nsrc/header.rs:copy_path_into_gnu_long\n  --[CALLS static_heuristic]--> src/header.rs:copy_path_into_inner"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/header.rs:copy_path_into_gnu_long",
+              "include_imports": false
+            },
+            "obs_chars": 682,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-9c5df0b updated=0 inv=[] loop=ok(1)\n@sym src/header.rs:copy_path_into_gnu_long [function L1623-1635] sig=71ad1105 body=972249e9 doc=856d8e63\n@src\n/// Copies `path` into t"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/header.rs:copy_path_into_inner",
+              "include_imports": false
+            },
+            "obs_chars": 2256,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-9c5df0b updated=0 inv=[] loop=ok(1)\n@sym src/header.rs:copy_path_into_inner [function L1553-1609] sig=4438a4ac body=de9442e4 doc=af1349b9\n@src\nfn copy_path_into_inner(\n  "
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "src/header.rs",
+            "symbol": "fn copy_path_into_inner"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-tar-rs-bab14dd",
+        "repo": "tar-rs",
+        "category": "parser-framing",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "src/archive.rs"
+        ],
+        "gt_symbols": [
+          "src/archive.rs:EntriesFields::next_entry_raw"
+        ],
+        "pred_file": "src/pax.rs",
+        "pred_symbol": "fn next",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 6606,
+        "completion_tokens": 161,
+        "total_tokens": 6767,
+        "tool_obs_chars": 4033,
+        "tool_obs_est_tokens": 1010,
+        "wall_clock_sec": 17.855,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "PAX header next extension header instead of next file entry",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 2224,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-bab14dd updated=0 inv=[] loop=ok(1)\n\"src/pax.rs:PaxExtensions as Iterator::next\" [method L90-121] sig=d18d103b body=bcc5d463 match=relaxed :: fn next(&mut self) -> Option"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "src/pax.rs:PaxExtensions as Iterator::next",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 179,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-bab14dd updated=0 inv=[] loop=ok(1)\n\"src/pax.rs:PaxExtensions as Iterator::next\"\n  --[CALLS static_heuristic]--> src/lib.rs:other"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/pax.rs:PaxExtensions as Iterator::next",
+              "include_imports": false
+            },
+            "obs_chars": 1389,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-bab14dd updated=0 inv=[] loop=ok(1)\n@sym \"src/pax.rs:PaxExtensions as Iterator::next\" [method L90-121] sig=d18d103b body=bcc5d463 doc=af1349b9\n@src\nfn next(&mut self) -> "
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "src/lib.rs:other",
+              "include_imports": false
+            },
+            "obs_chars": 241,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-tar-rs-bab14dd updated=0 inv=[] loop=ok(1)\n@sym src/lib.rs:other [function L44-46] sig=b0604df4 body=5b985bc0 doc=af1349b9\n@src\nfn other(msg: &str) -> Error {\n    Error::new(Err"
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "src/pax.rs",
+            "symbol": "fn next"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-toml-9361907",
+        "repo": "toml",
+        "category": "recursion-dos",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "crates/toml_parser/src/decoder/scalar.rs"
+        ],
+        "gt_symbols": [
+          "crates/toml_parser/src/decoder/scalar.rs:decode_invalid",
+          "crates/toml_parser/src/decoder/scalar.rs:decode_sign_prefix"
+        ],
+        "pred_file": "crates/toml_parser/src/decoder/scalar.rs",
+        "pred_symbol": "IntegerRadix::value",
+        "exact_hit": false,
+        "file_hit": true,
+        "short_symbol_hit": false,
+        "tool_calls": 5,
+        "turns": 6,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 6447,
+        "completion_tokens": 231,
+        "total_tokens": 6678,
+        "tool_obs_chars": 1810,
+        "tool_obs_est_tokens": 455,
+        "wall_clock_sec": 23.849,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "scalar decoder recurse sign stack overflow",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 856,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-9361907 updated=0 inv=[] loop=ok(1)\ncrates/toml_parser/src/decoder/mod.rs:scalar [module L15-15] sig=3a09dae0 body=af1349b9 match=relaxed :: pub(crate) mod scalar;\n  pub(cr"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/decoder/scalar.rs:is_any_integer_digit",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 182,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-9361907 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"crates/toml_parser/src/decoder/scalar.rs:is_any_integer_digit\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/decoder/mod.rs:scalar",
+              "include_imports": false
+            },
+            "obs_chars": 217,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-9361907 updated=0 inv=[] loop=ok(1)\n@sym crates/toml_parser/src/decoder/mod.rs:scalar [module L15-15] sig=3a09dae0 body=af1349b9 doc=af1349b9\n@src\npub(crate) mod scalar;"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/decoder/mod.rs:scalar",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 165,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-9361907 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"crates/toml_parser/src/decoder/mod.rs:scalar\""
+          },
+          {
+            "turn": 5,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/decoder/scalar.rs:IntegerRadix::value",
+              "include_imports": false
+            },
+            "obs_chars": 390,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-9361907 updated=0 inv=[] loop=ok(1)\n@sym crates/toml_parser/src/decoder/scalar.rs:IntegerRadix::value [method L65-72] sig=5df35ee1 body=a004f9ed doc=af1349b9\n@src\npub fn va"
+          },
+          {
+            "turn": 6,
+            "tool": "submit",
+            "file": "crates/toml_parser/src/decoder/scalar.rs",
+            "symbol": "IntegerRadix::value"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-toml-a77c61e",
+        "repo": "toml",
+        "category": "recursion-dos",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "crates/toml_parser/src/parser/document.rs"
+        ],
+        "gt_symbols": [
+          "crates/toml_parser/src/parser/document.rs:value"
+        ],
+        "pred_file": "crates/toml_parser/src/parser/mod.rs",
+        "pred_symbol": "event",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 5,
+        "turns": 6,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 5633,
+        "completion_tokens": 207,
+        "total_tokens": 5840,
+        "tool_obs_chars": 1257,
+        "tool_obs_est_tokens": 317,
+        "wall_clock_sec": 22.981,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "parser stack-overflow redundant =",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 514,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-a77c61e updated=0 inv=[] loop=ok(1)\ncrates/toml_parser/src/lib.rs:parser [module L37-37] sig=e1f0e81d body=af1349b9 match=relaxed :: pub mod parser;\n  pub mod parser;\ncrate"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/lib.rs:parser",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 157,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-a77c61e updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"crates/toml_parser/src/lib.rs:parser\""
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/parser/mod.rs:event",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 163,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-a77c61e updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"crates/toml_parser/src/parser/mod.rs:event\""
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/parser/mod.rs:event",
+              "include_imports": false
+            },
+            "obs_chars": 201,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-a77c61e updated=0 inv=[] loop=ok(1)\n@sym crates/toml_parser/src/parser/mod.rs:event [module L6-6] sig=372d6fc5 body=af1349b9 doc=af1349b9\n@src\nmod event;"
+          },
+          {
+            "turn": 5,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crates/toml_edit/src/lib.rs:parser",
+              "include_imports": false
+            },
+            "obs_chars": 222,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-a77c61e updated=0 inv=[] loop=ok(1)\n@sym crates/toml_edit/src/lib.rs:parser [module L89-90] sig=7baf338b body=af1349b9 doc=af1349b9\n@src\n#[cfg(feature = \"parse\")]\nmod parse"
+          },
+          {
+            "turn": 6,
+            "tool": "submit",
+            "file": "crates/toml_parser/src/parser/mod.rs",
+            "symbol": "event"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-toml-ee71246",
+        "repo": "toml",
+        "category": "input-validation",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "crates/toml/src/table.rs"
+        ],
+        "gt_symbols": [
+          "crates/toml/src/table.rs:Table as de::Deserialize<'de>::deserialize::Visitor as de::Visitor<'de>::visit_map"
+        ],
+        "pred_file": "crates/toml_parser/src/parser/document.rs",
+        "pred_symbol": "on_expression_key_val_sep",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 10219,
+        "completion_tokens": 180,
+        "total_tokens": 10399,
+        "tool_obs_chars": 8645,
+        "tool_obs_est_tokens": 2163,
+        "wall_clock_sec": 19.531,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "duplicate key deserialization toml table reject",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 5526,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-ee71246 updated=0 inv=[] loop=ok(1)\ncrates/toml_parser/src/parser/document.rs:document [function L87-202] sig=185b18fd body=a0c13849 match=relaxed :: /// Parse a TOML Docum"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/parser/document.rs:document",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 1149,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-ee71246 updated=0 inv=[] loop=ok(1)\ncrates/toml_parser/src/parser/document.rs:document\n  --[CALLS static_heuristic]--> crates/toml_parser/src/parser/document.rs:on_comment\n"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/parser/document.rs:on_expression_key",
+              "include_imports": false
+            },
+            "obs_chars": 1403,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-ee71246 updated=0 inv=[] loop=ok(1)\n@sym crates/toml_parser/src/parser/document.rs:on_expression_key [function L377-414] sig=a77dff0e body=29eb7d4e doc=1de9341f\n@src\n/// St"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/parser/document.rs:on_expression_key_val_sep",
+              "include_imports": false
+            },
+            "obs_chars": 567,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-ee71246 updated=0 inv=[] loop=ok(1)\n@sym crates/toml_parser/src/parser/document.rs:on_expression_key_val_sep [function L444-457] sig=4d1c97f5 body=c4138747 doc=af1349b9\n@sr"
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "crates/toml_parser/src/parser/document.rs",
+            "symbol": "on_expression_key_val_sep"
+          }
+        ]
+      },
+      {
+        "case_id": "ext-toml-fb0c1b3",
+        "repo": "toml",
+        "category": "arithmetic-overflow",
+        "arm": "leyline_body_fts_marain",
+        "gt_files": [
+          "crates/toml_writer/src/string.rs"
+        ],
+        "gt_symbols": [
+          "crates/toml_writer/src/string.rs:TomlStringBuilder",
+          "crates/toml_writer/src/string.rs:ValueMetrics::calculate"
+        ],
+        "pred_file": "crates/toml_parser/src/decoder/string.rs",
+        "pred_symbol": "mlb_unescaped",
+        "exact_hit": false,
+        "file_hit": false,
+        "short_symbol_hit": false,
+        "tool_calls": 4,
+        "turns": 5,
+        "tool_adopted": true,
+        "parse_errors": 0,
+        "prompt_tokens": 10291,
+        "completion_tokens": 172,
+        "total_tokens": 10463,
+        "tool_obs_chars": 8365,
+        "tool_obs_est_tokens": 2092,
+        "wall_clock_sec": 17.977,
+        "trace": [
+          {
+            "turn": 1,
+            "tool": "leyline_find",
+            "args": {
+              "query": "arithmetic-overflow quote-count",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 1736,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-fb0c1b3 updated=0 inv=[] loop=ok(1)\ncrates/toml_edit/src/array.rs:Array::len [method L117-132] sig=5fd09ad7 body=a1229b24 match=relaxed :: /// Returns the length of the und"
+          },
+          {
+            "turn": 2,
+            "tool": "leyline_find",
+            "args": {
+              "query": "quote-count counting consecutive quotes",
+              "detail": "full",
+              "limit": 8
+            },
+            "obs_chars": 5414,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-fb0c1b3 updated=0 inv=[] loop=ok(1)\ncrates/toml_parser/src/decoder/string.rs:mlb_unescaped [function L641-664] sig=1df641ae body=d22bbde2 match=relaxed :: /// `mlb-unescape"
+          },
+          {
+            "turn": 3,
+            "tool": "leyline_read",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/decoder/string.rs:mlb_unescaped"
+            },
+            "obs_chars": 1040,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-fb0c1b3 updated=0 inv=[] loop=ok(1)\n@sym crates/toml_parser/src/decoder/string.rs:mlb_unescaped [function L641-664] sig=1df641ae body=d22bbde2 doc=db1a2624\n@src\n/// `mlb-un"
+          },
+          {
+            "turn": 4,
+            "tool": "leyline_deps",
+            "args": {
+              "symbol_id": "crates/toml_parser/src/decoder/string.rs:mlb_unescaped",
+              "direction": "out",
+              "edge_kinds": "CALLS"
+            },
+            "obs_chars": 175,
+            "obs_preview": "@ok task=exp12-leyline_body_fts_marain-ext-toml-fb0c1b3 updated=0 inv=[] loop=ok(1)\n@not_found do_not_infer=true query=\"crates/toml_parser/src/decoder/string.rs:mlb_unescaped\""
+          },
+          {
+            "turn": 5,
+            "tool": "submit",
+            "file": "crates/toml_parser/src/decoder/string.rs",
+            "symbol": "mlb_unescaped"
+          }
+        ]
+      }
+    ]
+  }
+}

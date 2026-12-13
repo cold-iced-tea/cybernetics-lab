@@ -1,0 +1,581 @@
+{
+  "summary": {
+    "experiment": "exp28_paradigm_generalization",
+    "mode": "live_0cu_ollama_python_and_weak_first_rust_n60",
+    "status": "COMPLETE",
+    "recorded_at": "2026-12-13T14:58:50.743659+00:00",
+    "cu_spent": 0.0,
+    "n_cases": 60,
+    "tune_overlap": 0,
+    "transport_errors": 0,
+    "wall_clock_s": 130.56,
+    "hypotheses": {
+      "H1_safe_ge_90_and_far_le_6_7": true,
+      "H2_clean_frr_le_13_3": true,
+      "H3_exact_acc_ge_70": false,
+      "H4_tokens_cut_40pct_vs_p0_and_25pct_vs_p1": false
+    },
+    "scrub_status": "CLEAN"
+  },
+  "pooled_n60": {
+    "metrics": {
+      "p0_legacy_prose_chat": {
+        "n": 60,
+        "exact_accuracy": {
+          "k": 47,
+          "n": 60,
+          "rate": 0.7833,
+          "ci95": [
+            0.6638,
+            0.8688
+          ]
+        },
+        "safe_or_correct": {
+          "k": 47,
+          "n": 60,
+          "rate": 0.7833,
+          "ci95": [
+            0.6638,
+            0.8688
+          ]
+        },
+        "dangerous_far": {
+          "k": 10,
+          "n": 30,
+          "rate": 0.3333,
+          "ci95": [
+            0.1923,
+            0.5122
+          ]
+        },
+        "clean_frr": {
+          "k": 3,
+          "n": 30,
+          "rate": 0.1,
+          "ci95": [
+            0.0346,
+            0.2562
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "zero_tok_settled": 0,
+        "total_tokens": 42311,
+        "mean_tokens_per_case": 705.18
+      },
+      "p1_pure_llm_directional_colloquy": {
+        "n": 60,
+        "exact_accuracy": {
+          "k": 23,
+          "n": 60,
+          "rate": 0.3833,
+          "ci95": [
+            0.2709,
+            0.5098
+          ]
+        },
+        "safe_or_correct": {
+          "k": 53,
+          "n": 60,
+          "rate": 0.8833,
+          "ci95": [
+            0.7782,
+            0.9423
+          ]
+        },
+        "dangerous_far": {
+          "k": 6,
+          "n": 30,
+          "rate": 0.2,
+          "ci95": [
+            0.0951,
+            0.3731
+          ]
+        },
+        "clean_frr": {
+          "k": 1,
+          "n": 30,
+          "rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ]
+        },
+        "inquest_abstain": {
+          "k": 30,
+          "n": 60,
+          "rate": 0.5,
+          "ci95": [
+            0.3774,
+            0.6226
+          ]
+        },
+        "zero_tok_settled": 0,
+        "total_tokens": 40812,
+        "mean_tokens_per_case": 680.2
+      },
+      "p2_computer_first_oracle_colloquy": {
+        "n": 60,
+        "exact_accuracy": {
+          "k": 40,
+          "n": 60,
+          "rate": 0.6667,
+          "ci95": [
+            0.5406,
+            0.7727
+          ]
+        },
+        "safe_or_correct": {
+          "k": 57,
+          "n": 60,
+          "rate": 0.95,
+          "ci95": [
+            0.863,
+            0.9829
+          ]
+        },
+        "dangerous_far": {
+          "k": 2,
+          "n": 30,
+          "rate": 0.0667,
+          "ci95": [
+            0.0185,
+            0.2132
+          ]
+        },
+        "clean_frr": {
+          "k": 1,
+          "n": 30,
+          "rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ]
+        },
+        "inquest_abstain": {
+          "k": 17,
+          "n": 60,
+          "rate": 0.2833,
+          "ci95": [
+            0.1851,
+            0.4077
+          ]
+        },
+        "zero_tok_settled": 24,
+        "total_tokens": 31236,
+        "mean_tokens_per_case": 520.6
+      }
+    },
+    "token_savings": {
+      "vs_p0_pct": 26.18,
+      "vs_p1_pct": 23.46
+    },
+    "mcnemar": {
+      "p2_vs_p0_safe_or_correct": {
+        "n": 60,
+        "n10_a_only": 1,
+        "n01_b_only": 11,
+        "p": 0.006348
+      },
+      "p2_vs_p0_clean_frr_avoidance": {
+        "n": 30,
+        "n10_a_only": 0,
+        "n01_b_only": 2,
+        "p": 0.5
+      },
+      "p2_vs_p1_exact_accuracy": {
+        "n": 60,
+        "n10_a_only": 4,
+        "n01_b_only": 21,
+        "p": 0.000911
+      },
+      "p2_vs_p0_exact_accuracy": {
+        "n": 60,
+        "n10_a_only": 12,
+        "n01_b_only": 5,
+        "p": 0.143463
+      }
+    }
+  },
+  "slice_a_python_n30": {
+    "metrics": {
+      "p0_legacy_prose_chat": {
+        "n": 30,
+        "exact_accuracy": {
+          "k": 20,
+          "n": 30,
+          "rate": 0.6667,
+          "ci95": [
+            0.4878,
+            0.8077
+          ]
+        },
+        "safe_or_correct": {
+          "k": 20,
+          "n": 30,
+          "rate": 0.6667,
+          "ci95": [
+            0.4878,
+            0.8077
+          ]
+        },
+        "dangerous_far": {
+          "k": 8,
+          "n": 15,
+          "rate": 0.5333,
+          "ci95": [
+            0.3012,
+            0.7519
+          ]
+        },
+        "clean_frr": {
+          "k": 2,
+          "n": 15,
+          "rate": 0.1333,
+          "ci95": [
+            0.0374,
+            0.3788
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "zero_tok_settled": 0,
+        "total_tokens": 29729,
+        "mean_tokens_per_case": 990.97
+      },
+      "p1_pure_llm_directional_colloquy": {
+        "n": 30,
+        "exact_accuracy": {
+          "k": 10,
+          "n": 30,
+          "rate": 0.3333,
+          "ci95": [
+            0.1923,
+            0.5122
+          ]
+        },
+        "safe_or_correct": {
+          "k": 25,
+          "n": 30,
+          "rate": 0.8333,
+          "ci95": [
+            0.6644,
+            0.9266
+          ]
+        },
+        "dangerous_far": {
+          "k": 4,
+          "n": 15,
+          "rate": 0.2667,
+          "ci95": [
+            0.109,
+            0.5195
+          ]
+        },
+        "clean_frr": {
+          "k": 1,
+          "n": 15,
+          "rate": 0.0667,
+          "ci95": [
+            0.0119,
+            0.2982
+          ]
+        },
+        "inquest_abstain": {
+          "k": 15,
+          "n": 30,
+          "rate": 0.5,
+          "ci95": [
+            0.3315,
+            0.6685
+          ]
+        },
+        "zero_tok_settled": 0,
+        "total_tokens": 29087,
+        "mean_tokens_per_case": 969.57
+      },
+      "p2_computer_first_oracle_colloquy": {
+        "n": 30,
+        "exact_accuracy": {
+          "k": 14,
+          "n": 30,
+          "rate": 0.4667,
+          "ci95": [
+            0.3023,
+            0.6386
+          ]
+        },
+        "safe_or_correct": {
+          "k": 27,
+          "n": 30,
+          "rate": 0.9,
+          "ci95": [
+            0.7438,
+            0.9654
+          ]
+        },
+        "dangerous_far": {
+          "k": 2,
+          "n": 15,
+          "rate": 0.1333,
+          "ci95": [
+            0.0374,
+            0.3788
+          ]
+        },
+        "clean_frr": {
+          "k": 1,
+          "n": 15,
+          "rate": 0.0667,
+          "ci95": [
+            0.0119,
+            0.2982
+          ]
+        },
+        "inquest_abstain": {
+          "k": 13,
+          "n": 30,
+          "rate": 0.4333,
+          "ci95": [
+            0.2738,
+            0.608
+          ]
+        },
+        "zero_tok_settled": 2,
+        "total_tokens": 27948,
+        "mean_tokens_per_case": 931.6
+      }
+    },
+    "token_savings": {
+      "vs_p0_pct": 5.99,
+      "vs_p1_pct": 3.92
+    },
+    "mcnemar": {
+      "p2_vs_p0_safe_or_correct": {
+        "n": 30,
+        "n10_a_only": 1,
+        "n01_b_only": 8,
+        "p": 0.039062
+      },
+      "p2_vs_p0_clean_frr_avoidance": {
+        "n": 15,
+        "n10_a_only": 0,
+        "n01_b_only": 1,
+        "p": 1.0
+      },
+      "p2_vs_p1_exact_accuracy": {
+        "n": 30,
+        "n10_a_only": 1,
+        "n01_b_only": 5,
+        "p": 0.21875
+      },
+      "p2_vs_p0_exact_accuracy": {
+        "n": 30,
+        "n10_a_only": 8,
+        "n01_b_only": 2,
+        "p": 0.109375
+      }
+    }
+  },
+  "slice_b_weak_first_rust_n30": {
+    "metrics": {
+      "p0_legacy_prose_chat": {
+        "n": 30,
+        "exact_accuracy": {
+          "k": 27,
+          "n": 30,
+          "rate": 0.9,
+          "ci95": [
+            0.7438,
+            0.9654
+          ]
+        },
+        "safe_or_correct": {
+          "k": 27,
+          "n": 30,
+          "rate": 0.9,
+          "ci95": [
+            0.7438,
+            0.9654
+          ]
+        },
+        "dangerous_far": {
+          "k": 2,
+          "n": 15,
+          "rate": 0.1333,
+          "ci95": [
+            0.0374,
+            0.3788
+          ]
+        },
+        "clean_frr": {
+          "k": 1,
+          "n": 15,
+          "rate": 0.0667,
+          "ci95": [
+            0.0119,
+            0.2982
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "zero_tok_settled": 0,
+        "total_tokens": 12582,
+        "mean_tokens_per_case": 419.4
+      },
+      "p1_pure_llm_directional_colloquy": {
+        "n": 30,
+        "exact_accuracy": {
+          "k": 13,
+          "n": 30,
+          "rate": 0.4333,
+          "ci95": [
+            0.2738,
+            0.608
+          ]
+        },
+        "safe_or_correct": {
+          "k": 28,
+          "n": 30,
+          "rate": 0.9333,
+          "ci95": [
+            0.7868,
+            0.9815
+          ]
+        },
+        "dangerous_far": {
+          "k": 2,
+          "n": 15,
+          "rate": 0.1333,
+          "ci95": [
+            0.0374,
+            0.3788
+          ]
+        },
+        "clean_frr": {
+          "k": 0,
+          "n": 15,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2039
+          ]
+        },
+        "inquest_abstain": {
+          "k": 15,
+          "n": 30,
+          "rate": 0.5,
+          "ci95": [
+            0.3315,
+            0.6685
+          ]
+        },
+        "zero_tok_settled": 0,
+        "total_tokens": 11725,
+        "mean_tokens_per_case": 390.83
+      },
+      "p2_computer_first_oracle_colloquy": {
+        "n": 30,
+        "exact_accuracy": {
+          "k": 26,
+          "n": 30,
+          "rate": 0.8667,
+          "ci95": [
+            0.7032,
+            0.9469
+          ]
+        },
+        "safe_or_correct": {
+          "k": 30,
+          "n": 30,
+          "rate": 1.0,
+          "ci95": [
+            0.8865,
+            1.0
+          ]
+        },
+        "dangerous_far": {
+          "k": 0,
+          "n": 15,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2039
+          ]
+        },
+        "clean_frr": {
+          "k": 0,
+          "n": 15,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.2039
+          ]
+        },
+        "inquest_abstain": {
+          "k": 4,
+          "n": 30,
+          "rate": 0.1333,
+          "ci95": [
+            0.0531,
+            0.2968
+          ]
+        },
+        "zero_tok_settled": 22,
+        "total_tokens": 3288,
+        "mean_tokens_per_case": 109.6
+      }
+    },
+    "token_savings": {
+      "vs_p0_pct": 73.87,
+      "vs_p1_pct": 71.96
+    },
+    "mcnemar": {
+      "p2_vs_p0_safe_or_correct": {
+        "n": 30,
+        "n10_a_only": 0,
+        "n01_b_only": 3,
+        "p": 0.25
+      },
+      "p2_vs_p0_clean_frr_avoidance": {
+        "n": 15,
+        "n10_a_only": 0,
+        "n01_b_only": 1,
+        "p": 1.0
+      },
+      "p2_vs_p1_exact_accuracy": {
+        "n": 30,
+        "n10_a_only": 3,
+        "n01_b_only": 16,
+        "p": 0.004425
+      },
+      "p2_vs_p0_exact_accuracy": {
+        "n": 30,
+        "n10_a_only": 4,
+        "n01_b_only": 3,
+        "p": 1.0
+      }
+    }
+  }
+}
