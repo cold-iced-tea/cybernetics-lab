@@ -1,0 +1,17 @@
+ritual: ids
+inputs:
+  "a.b": {type: string, default: x}
+  "": {type: string, default: y}
+requires:
+  - {reagent: mial, action: serch}
+reagents:
+  data: {select: [trim, nonexistent_tool]}
+steps:
+  - id: "x.y"
+    operation: data.trim
+    arguments: {text: " a "}
+  - id: "z"
+    operation: data.trim
+    arguments: {text: "b"}
+return:
+  r: "${steps.z}"

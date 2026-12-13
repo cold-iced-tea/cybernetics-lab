@@ -1,0 +1,1 @@
+{"ritual": "a", "output_schema": {"r": "string"}, "steps": [{"id": "t", "operation": "data.trim", "arguments": {"text": "x"}}], "return": {"r": "${steps.t}"}}

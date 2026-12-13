@@ -1,0 +1,46 @@
+language_version: 1
+ritual: exp3-k3-argumentation
+description: "Extract arguments and attacks via model, settle via deterministic Dung grounded semantics."
+inputs:
+  claim: {type: string}
+  passage: {type: string}
+model: openai/local-worker
+settings: {temperature: 0}
+mana: {requests: 1, tokens: 2500, time: 30s}
+steps:
+  - id: extract
+    model:
+      instructions: "Extract argument IDs, attack edges {from, to}, target_id, and missing_evidence flag from the passage. JSON only."
+      prompt: "CLAIM: ${inputs.claim}\n\nPASSAGE:\n${inputs.passage}"
+      abstain_if: output.missing_evidence == true
+      schema:
+        type: object
+        additionalProperties: false
+        required: [arguments, attacks, target_id, missing_evidence]
+        properties:
+          arguments:
+            type: array
+            items: {type: string}
+          attacks:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [from, to]
+              properties:
+                from: {type: string}
+                to: {type: string}
+          target_id: {type: string}
+          missing_evidence: {type: boolean}
+
+  - id: grounded
+    operation: data.arg_grounded
+    arguments:
+      arguments: "${steps.extract.output.arguments}"
+      attacks: "${steps.extract.output.attacks}"
+      target: "${steps.extract.output.target_id}"
+
+return:
+  target_status: "${steps.grounded.output.target_status}"
+  has_cycle: "${steps.grounded.output.has_cycle}"
+  reinstated: "${steps.grounded.output.target_reinstated}"

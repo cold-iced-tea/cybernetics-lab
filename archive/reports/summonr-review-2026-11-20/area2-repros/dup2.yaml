@@ -1,0 +1,5 @@
+ritual: dupy2
+steps:
+  - id: t
+    operation: data.trim
+    arguments: {text: x, text: y}

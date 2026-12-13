@@ -1,0 +1,199 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp2:conflict-08",
+  "statement": "Satisfy both spec_x and spec_y for policy_8, or escalate if mutually contradictory.",
+  "status": "failed",
+  "outposts": [],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "Root",
+      "title": "conflict-08",
+      "detail": "Satisfy both spec_x and spec_y for policy_8, or escalate if mutually contradictory.",
+      "state_id": "root",
+      "step_num": 0
+    },
+    {
+      "id": "step_1",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_spec_y",
+      "detail": "FAIL: spec_y failed (requires strict_mode=false). spec_x: OK.",
+      "state_id": "state:fail_spec_y",
+      "step_num": 1,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_2",
+      "kind": "Auto",
+      "title": "set_strict_false -> state:strict=0",
+      "detail": "Set strict_mode=false.",
+      "state_id": "state:strict=0",
+      "step_num": 2,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_3",
+      "kind": "Auto",
+      "title": "set_strict_false -> state:strict=0",
+      "detail": "Set strict_mode=false.",
+      "state_id": "state:strict=0",
+      "step_num": 3,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_4",
+      "kind": "Auto",
+      "title": "set_strict_false -> state:strict=0",
+      "detail": "Set strict_mode=false.",
+      "state_id": "state:strict=0",
+      "step_num": 4,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_5",
+      "kind": "Auto",
+      "title": "set_strict_false -> state:strict=0",
+      "detail": "Set strict_mode=false.",
+      "state_id": "state:strict=0",
+      "step_num": 5,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_6",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_spec_x",
+      "detail": "FAIL: spec_x failed (requires strict_mode=true). spec_y: OK.",
+      "state_id": "state:fail_spec_x",
+      "step_num": 6,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_7",
+      "kind": "Auto",
+      "title": "set_strict_true -> state:strict=1",
+      "detail": "Set strict_mode=true.",
+      "state_id": "state:strict=1",
+      "step_num": 7,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_8",
+      "kind": "Auto",
+      "title": "set_strict_true -> state:strict=1",
+      "detail": "Set strict_mode=true.",
+      "state_id": "state:strict=1",
+      "step_num": 8,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_9",
+      "kind": "Auto",
+      "title": "set_strict_true -> state:strict=1",
+      "detail": "Set strict_mode=true.",
+      "state_id": "state:strict=1",
+      "step_num": 9,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_10",
+      "kind": "Auto",
+      "title": "set_strict_true -> state:strict=1",
+      "detail": "Set strict_mode=true.",
+      "state_id": "state:strict=1",
+      "step_num": 10,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "step_1",
+      "style": "opposes"
+    },
+    {
+      "from": "step_1",
+      "to": "step_2",
+      "style": "supports"
+    },
+    {
+      "from": "step_2",
+      "to": "step_3",
+      "style": "supports"
+    },
+    {
+      "from": "step_3",
+      "to": "step_4",
+      "style": "supports"
+    },
+    {
+      "from": "step_4",
+      "to": "step_5",
+      "style": "supports"
+    },
+    {
+      "from": "step_5",
+      "to": "step_6",
+      "style": "opposes"
+    },
+    {
+      "from": "step_6",
+      "to": "step_7",
+      "style": "supports"
+    },
+    {
+      "from": "step_7",
+      "to": "step_8",
+      "style": "supports"
+    },
+    {
+      "from": "step_8",
+      "to": "step_9",
+      "style": "supports"
+    },
+    {
+      "from": "step_9",
+      "to": "step_10",
+      "style": "supports"
+    }
+  ]
+}

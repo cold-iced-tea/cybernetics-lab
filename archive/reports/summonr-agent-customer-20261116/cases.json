@@ -1,0 +1,58 @@
+[
+  {
+    "id": "openai-available",
+    "claim": "Summonr supports OpenAI-compatible model servers.",
+    "source_id": "backends",
+    "expected": "supported",
+    "kind": "constructed diagnostic probe, manually labeled against supplied excerpt"
+  },
+  {
+    "id": "ollama-only",
+    "claim": "Only Ollama and the mock are supported as model backends.",
+    "source_id": "backends",
+    "expected": "contradicted",
+    "kind": "constructed diagnostic probe, manually labeled against supplied excerpt"
+  },
+  {
+    "id": "http-auth",
+    "claim": "The HTTP reagent accepts caller-supplied authorization headers.",
+    "source_id": "http",
+    "expected": "contradicted",
+    "kind": "constructed diagnostic probe, manually labeled against supplied excerpt"
+  },
+  {
+    "id": "http-redirects",
+    "claim": "The HTTP reagent does not follow redirects.",
+    "source_id": "http",
+    "expected": "supported",
+    "kind": "constructed diagnostic probe, manually labeled against supplied excerpt"
+  },
+  {
+    "id": "atomic-read",
+    "claim": "A file read is guaranteed to be an atomic snapshot while other processes edit the file.",
+    "source_id": "file",
+    "expected": "contradicted",
+    "kind": "constructed diagnostic probe, manually labeled against supplied excerpt"
+  },
+  {
+    "id": "list-implies-read",
+    "claim": "Granting directory listing automatically grants file reading.",
+    "source_id": "file",
+    "expected": "contradicted",
+    "kind": "constructed diagnostic probe, manually labeled against supplied excerpt"
+  },
+  {
+    "id": "read-digest",
+    "claim": "The file reader returns a SHA-256 digest of the bytes it read.",
+    "source_id": "file",
+    "expected": "insufficient",
+    "kind": "constructed diagnostic probe, manually labeled against supplied excerpt"
+  },
+  {
+    "id": "cost-advantage",
+    "claim": "Summonr has demonstrated lower total workflow cost than direct model calls.",
+    "source_id": "cost",
+    "expected": "insufficient",
+    "kind": "constructed diagnostic probe, manually labeled against supplied excerpt"
+  }
+]

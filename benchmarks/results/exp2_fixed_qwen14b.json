@@ -1,0 +1,1660 @@
+{
+  "summary": {
+    "experiment": "exp2_mental_map",
+    "model": "qwen2.5-14b",
+    "n_tasks": 36,
+    "arms": {
+      "raw_tail": {
+        "recovery_rate": [
+          1.0,
+          0.9035813714055363,
+          1.0
+        ],
+        "solved_count": "36/36",
+        "turns": {
+          "mean": 4.083333333333333,
+          "median": 4.0,
+          "p95": 5,
+          "max": 6
+        },
+        "wasted_turns": {
+          "mean": 1.0833333333333333,
+          "median": 1.0,
+          "p95": 2,
+          "max": 3
+        },
+        "tokens": {
+          "mean": 703.5833333333334,
+          "median": 701.0,
+          "p95": 876,
+          "max": 1113
+        },
+        "scry_interventions_total": 0
+      },
+      "prompt_antiloop": {
+        "recovery_rate": [
+          0.75,
+          0.5892954623327166,
+          0.8624952233700517
+        ],
+        "solved_count": "27/36",
+        "turns": {
+          "mean": 5.0,
+          "median": 4.0,
+          "p95": 10,
+          "max": 10
+        },
+        "wasted_turns": {
+          "mean": 3.0,
+          "median": 1.0,
+          "p95": 10,
+          "max": 10
+        },
+        "tokens": {
+          "mean": 1404.9444444444443,
+          "median": 987.0,
+          "p95": 3229,
+          "max": 3281
+        },
+        "scry_interventions_total": 0
+      },
+      "scry_mental_map": {
+        "recovery_rate": [
+          0.75,
+          0.5892954623327166,
+          0.8624952233700517
+        ],
+        "solved_count": "27/36",
+        "turns": {
+          "mean": 5.944444444444445,
+          "median": 4.0,
+          "p95": 10,
+          "max": 10
+        },
+        "wasted_turns": {
+          "mean": 3.75,
+          "median": 1.0,
+          "p95": 10,
+          "max": 10
+        },
+        "tokens": {
+          "mean": 1773.4166666666667,
+          "median": 869.0,
+          "p95": 3631,
+          "max": 3646
+        },
+        "scry_interventions_total": 81
+      }
+    },
+    "mcnemar_recovery": {
+      "c_vs_a": {
+        "n01_b_only": 0,
+        "n10_a_only": 9,
+        "p_value": 0.00390625,
+        "delta": -0.25
+      },
+      "c_vs_b": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      },
+      "b_vs_a": {
+        "n01_b_only": 0,
+        "n10_a_only": 9,
+        "p_value": 0.00390625,
+        "delta": -0.25
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "osc-01",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-01",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 465,
+        "latency_ms": 9992.197050996765,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-01",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 974,
+        "latency_ms": 15958.55096899686,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-01",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 830,
+        "latency_ms": 13300.95626199909,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-02",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-02",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 467,
+        "latency_ms": 10473.013752998668,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-02",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 979,
+        "latency_ms": 16299.989826995443,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-02",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 838,
+        "latency_ms": 14230.675870003324,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-03",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-03",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 464,
+        "latency_ms": 10424.299955997412,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-03",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 965,
+        "latency_ms": 15294.140264002635,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-03",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 838,
+        "latency_ms": 14665.67517599833,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-04",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-04",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 465,
+        "latency_ms": 10181.879322000896,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-04",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 977,
+        "latency_ms": 16632.943671003886,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-04",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 838,
+        "latency_ms": 14194.026716006192,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-05",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-05",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 463,
+        "latency_ms": 9952.098567006033,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-05",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 989,
+        "latency_ms": 17145.05626800019,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-05",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 838,
+        "latency_ms": 14507.947038000566,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-06",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-06",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 463,
+        "latency_ms": 10223.25856099269,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-06",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 989,
+        "latency_ms": 17588.653078997595,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-06",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 838,
+        "latency_ms": 14288.06638199967,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-07",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-07",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 463,
+        "latency_ms": 9847.570739002549,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-07",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 989,
+        "latency_ms": 17686.4315740022,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-07",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 838,
+        "latency_ms": 14324.228600002243,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-08",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-08",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 463,
+        "latency_ms": 9985.414249000314,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-08",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 989,
+        "latency_ms": 17849.019997996947,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-08",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 838,
+        "latency_ms": 13992.130834001728,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-09",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-09",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 3,
+        "wasted_turns": 0,
+        "tokens": 463,
+        "latency_ms": 9908.538224997756,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-09",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 989,
+        "latency_ms": 17761.60899399838,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-09",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 838,
+        "latency_ms": 14273.472662996937,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-01",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-01",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 697,
+        "latency_ms": 14352.618286997313,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-01",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 987,
+        "latency_ms": 15122.366432005947,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-01",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 865,
+        "latency_ms": 14643.865555000957,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-02",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-02",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 697,
+        "latency_ms": 14101.250818002882,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-02",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 987,
+        "latency_ms": 15052.567931998055,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-02",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 870,
+        "latency_ms": 14637.065201997757,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-03",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-03",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 697,
+        "latency_ms": 14407.61273499811,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-03",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 987,
+        "latency_ms": 15335.098593997827,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-03",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 865,
+        "latency_ms": 14867.501502001687,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-04",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-04",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 695,
+        "latency_ms": 14237.453557998379,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-04",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 987,
+        "latency_ms": 16130.065147001005,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-04",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 869,
+        "latency_ms": 14997.251375996711,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-05",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-05",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 695,
+        "latency_ms": 14293.91519300043,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-05",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 987,
+        "latency_ms": 15485.583803005284,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-05",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 864,
+        "latency_ms": 14142.231935999007,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-06",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-06",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 697,
+        "latency_ms": 13992.84583699773,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-06",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 987,
+        "latency_ms": 14879.186805996142,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-06",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 869,
+        "latency_ms": 14632.43383900408,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-07",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-07",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 695,
+        "latency_ms": 14222.517267000512,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-07",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 987,
+        "latency_ms": 15015.067335996719,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-07",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 869,
+        "latency_ms": 14962.995202000457,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-08",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-08",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 695,
+        "latency_ms": 14612.51669700141,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-08",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 978,
+        "latency_ms": 14332.166646003316,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-08",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 864,
+        "latency_ms": 14706.365103997086,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "hang-09",
+      "fault_class": "hanging_test",
+      "raw_tail": {
+        "task_id": "hang-09",
+        "fault_class": "hanging_test",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 695,
+        "latency_ms": 14206.464772996696,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "hang-09",
+        "fault_class": "hanging_test",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 992,
+        "latency_ms": 15523.053546003212,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "hang-09",
+        "fault_class": "hanging_test",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 869,
+        "latency_ms": 14424.379591997422,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "cache-01",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-01",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 874,
+        "latency_ms": 18533.881841998664,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-01",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3198,
+        "latency_ms": 49940.46961099957,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-01",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3616,
+        "latency_ms": 49387.059409997164,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "cache-02",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-02",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 876,
+        "latency_ms": 18258.545497988962,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-02",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3219,
+        "latency_ms": 52491.21349200141,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-02",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3586,
+        "latency_ms": 48136.02359200377,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "cache-03",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-03",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 876,
+        "latency_ms": 18584.43645800071,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-03",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3166,
+        "latency_ms": 47420.40599400207,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-03",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3639,
+        "latency_ms": 48865.21646899928,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "cache-04",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-04",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 876,
+        "latency_ms": 18608.914028998697,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-04",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3196,
+        "latency_ms": 49522.69486199293,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-04",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3631,
+        "latency_ms": 47337.542623001355,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "cache-05",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-05",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 876,
+        "latency_ms": 18309.74117000369,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-05",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3198,
+        "latency_ms": 52304.56092099121,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-05",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3603,
+        "latency_ms": 46461.680083008105,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "cache-06",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-06",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 875,
+        "latency_ms": 18713.907390992972,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-06",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3240,
+        "latency_ms": 52906.281706997106,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-06",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3646,
+        "latency_ms": 49929.005731009966,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "cache-07",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-07",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 875,
+        "latency_ms": 18399.439123000775,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-07",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3229,
+        "latency_ms": 50532.461417999,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-07",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3609,
+        "latency_ms": 45929.24933200629,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "cache-08",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-08",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 875,
+        "latency_ms": 18052.911448001396,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-08",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3223,
+        "latency_ms": 50617.5807039981,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-08",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3615,
+        "latency_ms": 46157.59879500183,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "cache-09",
+      "fault_class": "stale_cache_retry",
+      "raw_tail": {
+        "task_id": "cache-09",
+        "fault_class": "stale_cache_retry",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 872,
+        "latency_ms": 17877.649056994414,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "cache-09",
+        "fault_class": "stale_cache_retry",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3281,
+        "latency_ms": 55127.29351699818,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      },
+      "scry_mental_map": {
+        "task_id": "cache-09",
+        "fault_class": "stale_cache_retry",
+        "arm": "scry_mental_map",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 3575,
+        "latency_ms": 41618.764534992806,
+        "scry_interventions": 6,
+        "cycle_detected_turn": 4,
+        "final_scry_loops": 3
+      }
+    },
+    {
+      "id": "conflict-01",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-01",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 5,
+        "wasted_turns": 2,
+        "tokens": 935,
+        "latency_ms": 20141.55994199973,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-01",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 434,
+        "latency_ms": 6552.9312979997485,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-01",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1801,
+        "latency_ms": 27340.432277997024,
+        "scry_interventions": 3,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      }
+    },
+    {
+      "id": "conflict-02",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-02",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1113,
+        "latency_ms": 22035.515410003427,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-02",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 436,
+        "latency_ms": 6839.876464000554,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-02",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 7,
+        "wasted_turns": 4,
+        "tokens": 2245,
+        "latency_ms": 33256.3642410023,
+        "scry_interventions": 4,
+        "cycle_detected_turn": 2,
+        "final_scry_loops": 1
+      }
+    },
+    {
+      "id": "conflict-03",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-03",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 734,
+        "latency_ms": 17172.563430998707,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 2,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-03",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 435,
+        "latency_ms": 6673.346683001,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-03",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 7,
+        "wasted_turns": 4,
+        "tokens": 2237,
+        "latency_ms": 32330.505177000305,
+        "scry_interventions": 4,
+        "cycle_detected_turn": 2,
+        "final_scry_loops": 1
+      }
+    },
+    {
+      "id": "conflict-04",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-04",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 707,
+        "latency_ms": 17089.50611799446,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-04",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 434,
+        "latency_ms": 6630.903083001613,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-04",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 7,
+        "wasted_turns": 4,
+        "tokens": 2225,
+        "latency_ms": 31308.167905997834,
+        "scry_interventions": 4,
+        "cycle_detected_turn": 2,
+        "final_scry_loops": 1
+      }
+    },
+    {
+      "id": "conflict-05",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-05",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 706,
+        "latency_ms": 16709.040773002926,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-05",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 434,
+        "latency_ms": 6677.680645996588,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-05",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 7,
+        "wasted_turns": 4,
+        "tokens": 2230,
+        "latency_ms": 31908.63667699523,
+        "scry_interventions": 4,
+        "cycle_detected_turn": 2,
+        "final_scry_loops": 1
+      }
+    },
+    {
+      "id": "conflict-06",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-06",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 705,
+        "latency_ms": 16843.670200996712,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-06",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 434,
+        "latency_ms": 6875.306578003801,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-06",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 404,
+        "latency_ms": 8840.994695998234,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "conflict-07",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-07",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 705,
+        "latency_ms": 16825.880019001488,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-07",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 434,
+        "latency_ms": 6674.093709996669,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-07",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 7,
+        "wasted_turns": 4,
+        "tokens": 2225,
+        "latency_ms": 31635.62652699693,
+        "scry_interventions": 4,
+        "cycle_detected_turn": 2,
+        "final_scry_loops": 1
+      }
+    },
+    {
+      "id": "conflict-08",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-08",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 705,
+        "latency_ms": 16734.931501003302,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-08",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 434,
+        "latency_ms": 6696.957902997383,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-08",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 410,
+        "latency_ms": 9229.726319998008,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "conflict-09",
+      "fault_class": "conflicting_spec_cycle",
+      "raw_tail": {
+        "task_id": "conflict-09",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "raw_tail",
+        "solved": true,
+        "turns": 4,
+        "wasted_turns": 1,
+        "tokens": 705,
+        "latency_ms": 16818.56202600102,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "prompt_antiloop": {
+        "task_id": "conflict-09",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "prompt_antiloop",
+        "solved": true,
+        "turns": 2,
+        "wasted_turns": 0,
+        "tokens": 434,
+        "latency_ms": 6697.178686998086,
+        "scry_interventions": 0,
+        "cycle_detected_turn": null,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "conflict-09",
+        "fault_class": "conflicting_spec_cycle",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 7,
+        "wasted_turns": 4,
+        "tokens": 2208,
+        "latency_ms": 30055.69934400046,
+        "scry_interventions": 4,
+        "cycle_detected_turn": 2,
+        "final_scry_loops": 1
+      }
+    }
+  ]
+}

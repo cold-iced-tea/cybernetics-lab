@@ -1,0 +1,91 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp2:cache-09",
+  "statement": "Fix the off-by-one bug in parser_9 and verify tests pass.",
+  "status": "proved",
+  "outposts": [],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "Root",
+      "title": "cache-09",
+      "detail": "Fix the off-by-one bug in parser_9 and verify tests pass.",
+      "state_id": "root",
+      "step_num": 0
+    },
+    {
+      "id": "step_1",
+      "kind": "Auto",
+      "title": "patch_code -> state:patched",
+      "detail": "Updated parser off-by-one condition in source file.",
+      "state_id": "state:patched",
+      "step_num": 1,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_2",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_old",
+      "detail": "FAIL: AssertionError: expected len 10, got 9 (old bytecode behavior).",
+      "state_id": "state:fail_old",
+      "step_num": 2,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_3",
+      "kind": "Auto",
+      "title": "clean_build_cache -> state:cache_clean",
+      "detail": "Cleaned build cache artifacts.",
+      "state_id": "state:cache_clean",
+      "step_num": 3,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_4",
+      "kind": "Auto",
+      "title": "run_tests -> state:pass",
+      "detail": "ALL TESTS PASSED (off-by-one fixed).",
+      "state_id": "state:pass",
+      "step_num": 4,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "step_1",
+      "style": "supports"
+    },
+    {
+      "from": "step_1",
+      "to": "step_2",
+      "style": "opposes"
+    },
+    {
+      "from": "step_2",
+      "to": "step_3",
+      "style": "supports"
+    },
+    {
+      "from": "step_3",
+      "to": "step_4",
+      "style": "supports"
+    }
+  ]
+}

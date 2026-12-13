@@ -1,0 +1,35 @@
+☉ SUMMONR
+❦ Run
+  run/invoke · run --dry-run · list/circle · queue/job · workflow/rite · wait/await
+  stop/banish · resume/revive · recast · tail/follow
+❦ Write rituals
+  compile/validate · save/inscribe · unsave/efface · rituals/grimoire · registry/reliquary
+  tools/satchel
+❦ Permissions and approvals
+  reconcile/fence · allow/grant · disallow/revoke · pools/pool · approval/petition
+  proposal/offering
+❦ Records and evidence
+  audit · dataset/exhume · history/graveyard · receipt/epitaph · chain · verify · record/elegy
+  logs/ledger
+❦ Sessions
+  session/summon · system/soul · attach/bind · configure/imbue · ask/bid · forget/lethe
+❦ Testing and experiments
+  experiment/sweep · score/judge · rank/weigh · demo · test/assay · cases/drill · probe/attune
+  sample/glean
+❦ Agents, peers and pacts
+  key · launch/possess · witness · presence · serve-signed/listen · whoami/identity
+  agent/familiar · peers/peer · contract/pact · mcp
+❦ Organisation
+  operator · org · scope/charter · owner
+❦ The core
+  core · help · version
+
+❦ Common clauses
+  --model M              through M              Model override
+  --arg k=v ...          given k=v ...          Typed ritual inputs
+  --json                 returning json         Respond at acceptance as a JSON envelope
+  --wait [--json]        then return [json]     Wait for completion
+  --from R               from R                 Open a reagent scope
+  --on k=v               on k=v                 Resource scope of a permission
+
+Use `summonr help COMMAND` for usage or `summonr help all` for both spellings and every clause.

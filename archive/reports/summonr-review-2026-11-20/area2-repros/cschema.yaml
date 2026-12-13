@@ -1,0 +1,13 @@
+ritual: cschema
+model: mock/keyword
+steps:
+  - id: issue
+    model:
+      prompt: "Classify this ticket"
+      schema:
+        type: string
+        description: string
+return:
+  kind: "${steps.issue}"
+output_schema:
+  kind: string

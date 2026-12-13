@@ -1,0 +1,1 @@
+{"ritual": "a", "steps": [{"id": "t", "operation": "data.trim", "arguments": {"text": "x"}, "retry": 2, "fallback": [{"id": "u", "operation": "data.trim", "arguments": {"text": "y"}}]}]}

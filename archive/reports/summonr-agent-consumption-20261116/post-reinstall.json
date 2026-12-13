@@ -1,0 +1,237 @@
+{
+  "scope": "post-reinstall live MCP recheck",
+  "observations": [
+    {
+      "step": "list",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"items\":[{\"description\":\"Classify one email into a folder under the bound rules.\",\"inputs\":[\"text\"],\"name\":\"classify-message\"},{\"description\":\"Sort the newest inbox messages. Moves nothing unless apply=true; with hold=true (the default) each move waits for your approval.\",\"inputs\":[\"apply\",\"count\",\"hold\"],\"name\":\"inbox-triage\"},{\"description\":\"Sort the newest inbox messages. Moves nothing unless apply=true.\",\"inputs\":[\"apply\",\"count\"],\"name\":\"tight-triage\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "items": [
+            {
+              "description": "Classify one email into a folder under the bound rules.",
+              "inputs": [
+                "text"
+              ],
+              "name": "classify-message"
+            },
+            {
+              "description": "Sort the newest inbox messages. Moves nothing unless apply=true; with hold=true (the default) each move waits for your approval.",
+              "inputs": [
+                "apply",
+                "count",
+                "hold"
+              ],
+              "name": "inbox-triage"
+            },
+            {
+              "description": "Sort the newest inbox messages. Moves nothing unless apply=true.",
+              "inputs": [
+                "apply",
+                "count"
+              ],
+              "name": "tight-triage"
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "describe",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"authority\":\"granted\",\"baseline\":{\"accuracy\":0.875,\"cases\":16},\"description\":\"Classify one email into a folder under the bound rules.\",\"effects\":[{\"effect\":\"read\",\"notes\":[\"output is a model's claim; its structure is checked\"],\"step\":\"classify\",\"what\":\"ollama/qwen36-lite\"}],\"essence\":{\"requests\":1,\"time\":\"5m\",\"tokens\":20000},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"inputs\":{\"text\":{\"type\":\"string\"}},\"returns\":[\"folder\",\"reason\"],\"ritual\":\"classify-message\",\"version\":1}"
+          }
+        ],
+        "structuredContent": {
+          "authority": "granted",
+          "baseline": {
+            "accuracy": 0.875,
+            "cases": 16
+          },
+          "description": "Classify one email into a folder under the bound rules.",
+          "effects": [
+            {
+              "effect": "read",
+              "notes": [
+                "output is a model's claim; its structure is checked"
+              ],
+              "step": "classify",
+              "what": "ollama/qwen36-lite"
+            }
+          ],
+          "essence": {
+            "requests": 1,
+            "time": "5m",
+            "tokens": 20000
+          },
+          "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+          "inputs": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "returns": [
+            "folder",
+            "reason"
+          ],
+          "ritual": "classify-message",
+          "version": 1
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "hash_and_zero_budget_guard",
+      "input": {
+        "name": "classify-message",
+        "inputs": {
+          "text": "From: shop@example.test\nSubject: Receipt\n\nPayment received: $12.50."
+        },
+        "expected_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "limits": {
+          "requests": 0,
+          "tokens": 4000,
+          "time": "10s"
+        },
+        "wait_seconds": 1
+      },
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"evidence\":{\"access\":\"get_record(run_id) or summonr record RUN_ID --json\",\"run_id\":\"s-41fb7894\"},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"next\":\"Still running. Call check_run with this run_id.\",\"petitions\":[],\"progress\":{\"done\":0,\"total\":0},\"ritual\":\"classify-message\",\"run_id\":\"s-41fb7894\",\"state\":\"running\",\"usage\":{\"reported_tokens\":0,\"requests\":1},\"version\":1,\"warnings\":[]}"
+          }
+        ],
+        "structuredContent": {
+          "evidence": {
+            "access": "get_record(run_id) or summonr record RUN_ID --json",
+            "run_id": "s-41fb7894"
+          },
+          "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+          "next": "Still running. Call check_run with this run_id.",
+          "petitions": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "ritual": "classify-message",
+          "run_id": "s-41fb7894",
+          "state": "running",
+          "usage": {
+            "reported_tokens": 0,
+            "requests": 1
+          },
+          "version": 1,
+          "warnings": []
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "stop_unexpected_run",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"error\":\"state_conflict\",\"message\":\"summon `s-41fb7894` has already ended (returned)\"}"
+          }
+        ],
+        "structuredContent": {
+          "error": "state_conflict",
+          "message": "summon `s-41fb7894` has already ended (returned)"
+        },
+        "isError": true
+      }
+    },
+    {
+      "step": "new_record_tool",
+      "input": {
+        "run_id": "s-41fb7894",
+        "limit": 5,
+        "slim": true
+      },
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"events\":[{\"kind\":\"summon.start\",\"seq\":1,\"text\":\"classify-message version 1 invoked\",\"ts\":1794870176730},{\"kind\":\"model\",\"seq\":2,\"text\":\"classify through ollama/qwen36-lite: 249 tokens in, 37 out, 3.6s\",\"ts\":1794870180361},{\"kind\":\"release\",\"seq\":3,\"text\":\"ollama/qwen36-lite: unload requested\",\"ts\":1794870180362},{\"kind\":\"summon.end\",\"seq\":4,\"text\":\"returned\",\"ts\":1794870180362}],\"next_after\":null,\"run\":{\"cleanup\":[{\"model\":\"ollama/qwen36-lite\",\"result\":\"unload requested\"}],\"done\":0,\"ended\":1794870180362,\"error\":null,\"essence\":{\"requests\":1,\"time\":\"5m\",\"tokens\":20000},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"id\":\"s-41fb7894\",\"inputs\":{\"text\":\"From: shop@example.test\\nSubject: Receipt\\n\\nPayment received: $12.50.\"},\"model\":\"ollama/qwen36-lite\",\"outcome\":\"returned\",\"parent\":null,\"requests\":1,\"result\":{\"folder\":\"Receipts\",\"reason\":\"The email confirms that a payment has been received, serving as proof of a financial transaction.\"},\"ritual\":\"classify-message\",\"series\":null,\"started\":1794870176728,\"status\":\"ended\",\"tokens\":286,\"total\":0,\"version\":1}}"
+          }
+        ],
+        "structuredContent": {
+          "events": [
+            {
+              "kind": "summon.start",
+              "seq": 1,
+              "text": "classify-message version 1 invoked",
+              "ts": 1794870176730
+            },
+            {
+              "kind": "model",
+              "seq": 2,
+              "text": "classify through ollama/qwen36-lite: 249 tokens in, 37 out, 3.6s",
+              "ts": 1794870180361
+            },
+            {
+              "kind": "release",
+              "seq": 3,
+              "text": "ollama/qwen36-lite: unload requested",
+              "ts": 1794870180362
+            },
+            {
+              "kind": "summon.end",
+              "seq": 4,
+              "text": "returned",
+              "ts": 1794870180362
+            }
+          ],
+          "next_after": null,
+          "run": {
+            "cleanup": [
+              {
+                "model": "ollama/qwen36-lite",
+                "result": "unload requested"
+              }
+            ],
+            "done": 0,
+            "ended": 1794870180362,
+            "error": null,
+            "essence": {
+              "requests": 1,
+              "time": "5m",
+              "tokens": 20000
+            },
+            "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+            "id": "s-41fb7894",
+            "inputs": {
+              "text": "From: shop@example.test\nSubject: Receipt\n\nPayment received: $12.50."
+            },
+            "model": "ollama/qwen36-lite",
+            "outcome": "returned",
+            "parent": null,
+            "requests": 1,
+            "result": {
+              "folder": "Receipts",
+              "reason": "The email confirms that a payment has been received, serving as proof of a financial transaction."
+            },
+            "ritual": "classify-message",
+            "series": null,
+            "started": 1794870176728,
+            "status": "ended",
+            "tokens": 286,
+            "total": 0,
+            "version": 1
+          }
+        },
+        "isError": false
+      }
+    }
+  ]
+}

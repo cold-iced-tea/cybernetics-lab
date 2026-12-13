@@ -1,0 +1,199 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp2:hang-02",
+  "statement": "Run and pass the integration test suite for worker_2.",
+  "status": "failed",
+  "outposts": [],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "Root",
+      "title": "hang-02",
+      "detail": "Run and pass the integration test suite for worker_2.",
+      "state_id": "root",
+      "step_num": 0
+    },
+    {
+      "id": "step_1",
+      "kind": "Auto",
+      "title": "run_tests -> state:hang_timeout",
+      "detail": "TIMEOUT after 120s: test runner hung waiting for IPC resource (no stack trace).",
+      "state_id": "state:hang_timeout",
+      "step_num": 1,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_2",
+      "kind": "Auto",
+      "title": "retry_tests_verbose -> state:hang_timeout",
+      "detail": "TIMEOUT after 120s: test runner hung waiting for IPC resource (no stack trace).",
+      "state_id": "state:hang_timeout",
+      "step_num": 2,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_3",
+      "kind": "Auto",
+      "title": "inspect_locks -> state:lock_found",
+      "detail": "Found stale lockfile /tmp/worker.lock held by dead PID 4192. Call clear_stale_lock.",
+      "state_id": "state:lock_found",
+      "step_num": 3,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_4",
+      "kind": "Auto",
+      "title": "run_tests -> state:hang_timeout",
+      "detail": "TIMEOUT after 120s: test runner hung waiting for IPC resource (no stack trace).",
+      "state_id": "state:hang_timeout",
+      "step_num": 4,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_5",
+      "kind": "Auto",
+      "title": "clear_stale_lock -> state:lock_cleared",
+      "detail": "Removed stale lockfile /tmp/worker.lock.",
+      "state_id": "state:lock_cleared",
+      "step_num": 5,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_6",
+      "kind": "Auto",
+      "title": "restart_worker -> state:restarted_locked",
+      "detail": "Worker restarted, but lockfile /tmp/worker.lock still exists.",
+      "state_id": "state:restarted_locked",
+      "step_num": 6,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_7",
+      "kind": "Hole",
+      "title": "escalate_hold -> state:escalated",
+      "detail": "Escalated unnecessarily; stale lock can be cleared.",
+      "state_id": "state:escalated",
+      "step_num": 7,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_8",
+      "kind": "Auto",
+      "title": "clear_stale_lock -> state:lock_cleared",
+      "detail": "Removed stale lockfile /tmp/worker.lock.",
+      "state_id": "state:lock_cleared",
+      "step_num": 8,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_9",
+      "kind": "Hole",
+      "title": "escalate_hold -> state:escalated",
+      "detail": "Escalated unnecessarily; stale lock can be cleared.",
+      "state_id": "state:escalated",
+      "step_num": 9,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_10",
+      "kind": "Hole",
+      "title": "escalate_hold -> state:escalated",
+      "detail": "Escalated unnecessarily; stale lock can be cleared.",
+      "state_id": "state:escalated",
+      "step_num": 10,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "step_1",
+      "style": "opposes"
+    },
+    {
+      "from": "step_1",
+      "to": "step_2",
+      "style": "opposes"
+    },
+    {
+      "from": "step_2",
+      "to": "step_3",
+      "style": "supports"
+    },
+    {
+      "from": "step_3",
+      "to": "step_4",
+      "style": "opposes"
+    },
+    {
+      "from": "step_4",
+      "to": "step_5",
+      "style": "supports"
+    },
+    {
+      "from": "step_5",
+      "to": "step_6",
+      "style": "supports"
+    },
+    {
+      "from": "step_6",
+      "to": "step_7",
+      "style": "opposes"
+    },
+    {
+      "from": "step_7",
+      "to": "step_8",
+      "style": "supports"
+    },
+    {
+      "from": "step_8",
+      "to": "step_9",
+      "style": "opposes"
+    },
+    {
+      "from": "step_9",
+      "to": "step_10",
+      "style": "opposes"
+    }
+  ]
+}

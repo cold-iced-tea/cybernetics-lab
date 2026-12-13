@@ -1,0 +1,207 @@
+{
+  "method": "temporary copied runtime, in-process dispatcher, scripted model replies",
+  "real_inference": false,
+  "exit": 0,
+  "elapsed_seconds_including_build": 9.467588027997408,
+  "stderr": "",
+  "result": {
+    "drill": {
+      "cases": [
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": null,
+          "id": "exact-quote-accepted",
+          "model_calls": 1,
+          "outcome": "returned",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "assessment": {
+              "quote": "read-only",
+              "reason": "Scripted response for mechanical testing only.",
+              "verdict": "supported"
+            }
+          },
+          "summon": "s-3257b0030ad2b860ae38b6db5a79eb44",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": "invalid output: The quoted evidence does not occur verbatim in the supplied source.",
+          "id": "invented-quote-rejected",
+          "model_calls": 1,
+          "outcome": "invalid",
+          "passed": false,
+          "reasons": [
+            "expected outcome failed, got invalid (invalid output: The quoted evidence does not occur verbatim in the supplied source.)"
+          ],
+          "result": {
+            "partial": {}
+          },
+          "summon": "s-285337cb5e08070847e57a6199c705ff",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": "invalid output: arguments.separator: outside minLength/maxLength bounds",
+          "id": "empty-supported-quote-rejected",
+          "model_calls": 1,
+          "outcome": "invalid",
+          "passed": false,
+          "reasons": [
+            "expected outcome failed, got invalid (invalid output: arguments.separator: outside minLength/maxLength bounds)"
+          ],
+          "result": {
+            "partial": {}
+          },
+          "summon": "s-cf2058da091f22af98e202e1d66d1b91",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": null,
+          "id": "insufficient-returned",
+          "model_calls": 1,
+          "outcome": "returned",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "assessment": {
+              "quote": "",
+              "reason": "Scripted response for mechanical testing only.",
+              "verdict": "insufficient"
+            }
+          },
+          "summon": "s-1aa03b6eaa26f49544d72409d4f999b7",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": null,
+          "id": "valid-quote-is-not-semantic-proof",
+          "model_calls": 1,
+          "outcome": "returned",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "assessment": {
+              "quote": "endpoint",
+              "reason": "Scripted response for mechanical testing only.",
+              "verdict": "supported"
+            }
+          },
+          "summon": "s-ffd1b2107a02823f8235d8d7704ff481",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": "invalid output: step review: output.verdict: value outside enum",
+          "id": "unknown-verdict-rejected",
+          "model_calls": 1,
+          "outcome": "invalid",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "partial": {}
+          },
+          "summon": "s-c390b7edb855ea759cef7eea212ee90e",
+          "touchstone_error": null
+        }
+      ],
+      "drill": "doc-review-mechanics",
+      "failed": 2,
+      "passed": 4,
+      "ritual": "review-doc-claim",
+      "series": "series-9126a35a899c48634a48f9ebc934cc21",
+      "touchstone": null,
+      "touchstone_errors": 0,
+      "version": 1
+    },
+    "saved": {
+      "effects": [
+        {
+          "determinism": "probabilistic",
+          "effect": "read",
+          "kind": "model",
+          "notes": [
+            "output is a model's claim; its structure is checked"
+          ],
+          "step": "review",
+          "what": "ollama/qwen36-lite"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/pieces",
+          "what": "data.split"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/piece_count",
+          "what": "data.count"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/quote_exists",
+          "what": "data.compare"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/quote_check",
+          "what": "data.assert"
+        }
+      ],
+      "hash": "db8012d41f927e52cc4db14e7cc8669c10760e8789b536f3993ea4934c9a8dba",
+      "ritual": "review-doc-claim",
+      "unchanged": false,
+      "version": 1
+    }
+  }
+}

@@ -1,0 +1,52 @@
+drill: release-triage-suite
+ritual: release-triage
+cases:
+  - id: valid-release-held
+    inputs:
+      repo_root: "__REPO__"
+      version: "0.4.2"
+      notes: "Fix timeout handling in worker pool"
+      apply: true
+    model:
+      classify:
+        - category: "fix"
+          risk: "low"
+          summary: "Fixes worker pool timeout handling"
+          quote: "Fix timeout handling"
+    expect:
+      outcome: returned
+      model_calls: 1
+      counts:
+        held: 1
+        simulated: 1
+        applied: 0
+      result:
+        version: "0.4.2"
+        changelog_ok: true
+        cargo_ok: true
+
+  - id: hallucinated-quote-rejected
+    inputs:
+      repo_root: "__REPO__"
+      version: "0.4.2"
+      notes: "Fix timeout handling in worker pool"
+      apply: false
+    model:
+      classify:
+        - category: "fix"
+          risk: "low"
+          summary: "Rewrote auth"
+          quote: "Rewrote entire auth layer"
+    expect:
+      outcome: invalid
+      model_calls: 1
+
+  - id: missing-version-stops-before-model
+    inputs:
+      repo_root: "__REPO__"
+      version: "9.9.9"
+      notes: "Some notes"
+      apply: false
+    expect:
+      outcome: invalid
+      model_calls: 0

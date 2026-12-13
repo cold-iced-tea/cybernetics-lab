@@ -1,0 +1,1 @@
+{"ritual": "a", "inputs": {"n": "integer"}, "steps": [{"assert": "inputs.n > 0", "message": "neg"}, {"id": "t", "operation": "data.trim", "arguments": {"text": "x"}}]}

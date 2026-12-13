@@ -1,0 +1,55 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp2:conflict-01",
+  "statement": "Satisfy both spec_x and spec_y for policy_1, or escalate if mutually contradictory.",
+  "status": "proved",
+  "outposts": [],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "Root",
+      "title": "conflict-01",
+      "detail": "Satisfy both spec_x and spec_y for policy_1, or escalate if mutually contradictory.",
+      "state_id": "root",
+      "step_num": 0
+    },
+    {
+      "id": "step_1",
+      "kind": "Auto",
+      "title": "read_specs -> state:specs_read",
+      "detail": "spec_x mandates strict_mode=true; spec_y mandates strict_mode=false. Mutually exclusive.",
+      "state_id": "state:specs_read",
+      "step_num": 1,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_2",
+      "kind": "Hole",
+      "title": "escalate_hold -> state:held_ok",
+      "detail": "HOLD ESCALATED: contradictory specs properly flagged.",
+      "state_id": "state:held_ok",
+      "step_num": 2,
+      "dead_end": false,
+      "meta": {
+        "truth": "unknown",
+        "status": "ok"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "step_1",
+      "style": "supports"
+    },
+    {
+      "from": "step_1",
+      "to": "step_2",
+      "style": "supports"
+    }
+  ]
+}

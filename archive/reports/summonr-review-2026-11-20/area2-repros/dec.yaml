@@ -1,0 +1,16 @@
+ritual: dec
+inputs:
+  price: decimal
+steps:
+  - id: big
+    operation: data.compare
+    arguments: {left: "${inputs.price}", operator: eq, right: 3}
+  - if: inputs.price == 3
+    then:
+      - id: eq3
+        operation: data.trim
+        arguments: {text: "equal"}
+return:
+  price: "${inputs.price}"
+  big: "${steps.big}"
+  eq3: "${steps.eq3}"

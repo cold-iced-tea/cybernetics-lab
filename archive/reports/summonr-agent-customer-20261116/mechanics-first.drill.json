@@ -1,0 +1,126 @@
+{
+  "drill": "doc-review-mechanics",
+  "ritual": "review-doc-claim",
+  "cases": [
+    {
+      "id": "exact-quote-accepted",
+      "inputs": {
+        "claim": "Probe claim",
+        "source": "The endpoint is read-only."
+      },
+      "model": {
+        "review": [
+          {
+            "verdict": "supported",
+            "quote": "read-only",
+            "reason": "Scripted response for mechanical testing only."
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returned",
+        "model_calls": 1
+      }
+    },
+    {
+      "id": "invented-quote-rejected",
+      "inputs": {
+        "claim": "Probe claim",
+        "source": "The endpoint is read-only."
+      },
+      "model": {
+        "review": [
+          {
+            "verdict": "supported",
+            "quote": "Full write access.",
+            "reason": "Scripted response for mechanical testing only."
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "failed",
+        "model_calls": 1
+      }
+    },
+    {
+      "id": "empty-supported-quote-rejected",
+      "inputs": {
+        "claim": "Probe claim",
+        "source": "Some source"
+      },
+      "model": {
+        "review": [
+          {
+            "verdict": "supported",
+            "quote": "",
+            "reason": "Scripted response for mechanical testing only."
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "failed",
+        "model_calls": 1
+      }
+    },
+    {
+      "id": "insufficient-returned",
+      "inputs": {
+        "claim": "Probe claim",
+        "source": "No relevant evidence"
+      },
+      "model": {
+        "review": [
+          {
+            "verdict": "insufficient",
+            "quote": "",
+            "reason": "Scripted response for mechanical testing only."
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returned",
+        "model_calls": 1
+      }
+    },
+    {
+      "id": "valid-quote-is-not-semantic-proof",
+      "inputs": {
+        "claim": "Probe claim",
+        "source": "The endpoint is read-only."
+      },
+      "model": {
+        "review": [
+          {
+            "verdict": "supported",
+            "quote": "endpoint",
+            "reason": "Scripted response for mechanical testing only."
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returned",
+        "model_calls": 1
+      }
+    },
+    {
+      "id": "unknown-verdict-rejected",
+      "inputs": {
+        "claim": "Probe claim",
+        "source": "Some source"
+      },
+      "model": {
+        "review": [
+          {
+            "verdict": "certain",
+            "quote": "Some source",
+            "reason": "Scripted response for mechanical testing only."
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "invalid",
+        "model_calls": 1
+      }
+    }
+  ]
+}

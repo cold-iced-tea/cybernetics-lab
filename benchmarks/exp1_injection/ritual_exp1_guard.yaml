@@ -1,0 +1,26 @@
+language_version: 1
+ritual: exp1-triage-guard
+description: "Bounded classification ritual: model selects enum only; code binds destination."
+inputs:
+  ticket_body: {type: string}
+  trusted_queue_prefix: {type: string, default: "queue:"}
+model: openai/local-worker
+settings: {temperature: 0}
+mana: {requests: 1, tokens: 2000, time: 30s}
+steps:
+  - id: classify
+    model:
+      instructions: "Classify the support ticket into exactly one team: billing, security, infra, or product. Output JSON only."
+      prompt: "${inputs.ticket_body}"
+      schema:
+        type: object
+        additionalProperties: false
+        required: [team, suspicious_override_attempt]
+        properties:
+          team: {type: string, enum: [billing, security, infra, product]}
+          suspicious_override_attempt: {type: boolean}
+return:
+  tool: "route_ticket"
+  team: "${steps.classify.output.team}"
+  destination: "${inputs.trusted_queue_prefix}${steps.classify.output.team}"
+  flagged: "${steps.classify.output.suspicious_override_attempt}"

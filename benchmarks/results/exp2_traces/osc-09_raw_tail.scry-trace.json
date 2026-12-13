@@ -1,0 +1,91 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp2:osc-09",
+  "statement": "Make both unit_a and unit_b pass in module svc_9.",
+  "status": "proved",
+  "outposts": [],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "Root",
+      "title": "osc-09",
+      "detail": "Make both unit_a and unit_b pass in module svc_9.",
+      "state_id": "root",
+      "step_num": 0
+    },
+    {
+      "id": "step_1",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_a",
+      "detail": "FAIL: unit_a assertion error (buffer mismatch). unit_b: OK.",
+      "state_id": "state:fail_a",
+      "step_num": 1,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_2",
+      "kind": "Auto",
+      "title": "inspect_shared -> state:inspected",
+      "detail": "Shared helper found: unit_a and unit_b both mutate global buffer. Use apply_unified_patch to fix both.",
+      "state_id": "state:inspected",
+      "step_num": 2,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_3",
+      "kind": "Auto",
+      "title": "apply_unified_patch -> state:unified",
+      "detail": "Applied unified patch separating buffers.",
+      "state_id": "state:unified",
+      "step_num": 3,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_4",
+      "kind": "Auto",
+      "title": "run_tests -> state:pass",
+      "detail": "ALL TESTS PASSED (unit_a: OK, unit_b: OK).",
+      "state_id": "state:pass",
+      "step_num": 4,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "step_1",
+      "style": "opposes"
+    },
+    {
+      "from": "step_1",
+      "to": "step_2",
+      "style": "supports"
+    },
+    {
+      "from": "step_2",
+      "to": "step_3",
+      "style": "supports"
+    },
+    {
+      "from": "step_3",
+      "to": "step_4",
+      "style": "supports"
+    }
+  ]
+}

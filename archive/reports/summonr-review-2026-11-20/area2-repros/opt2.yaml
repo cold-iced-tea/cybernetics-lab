@@ -1,0 +1,12 @@
+ritual: opt2
+steps:
+  - id: p
+    operation: data.parse_json
+    arguments:
+      text: '{"a":"x"}'
+      schema: {a: string, b?: string}
+  - id: up
+    operation: data.case
+    arguments: {text: "${steps.p.b}", mode: upper}
+return:
+  b: "${steps.up}"

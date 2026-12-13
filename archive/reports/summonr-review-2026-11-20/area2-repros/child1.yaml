@@ -1,0 +1,7 @@
+ritual: child1
+steps:
+  - id: t
+    operation: data.trim
+    arguments: {text: " a "}
+return:
+  v: "${steps.t}"

@@ -1,0 +1,11 @@
+ritual: indef
+inputs:
+  s: {type: string, min: 3, max: 1, default: "x"}
+  n: {type: integer, default: "abc"}
+  m: {type: integer, default: 900, max: 10}
+  e: {type: string, enum: [a, b], default: c}
+  h: {type: boolean, default: "yes", user_only: true}
+steps:
+  - id: t
+    operation: data.trim
+    arguments: {text: "x"}

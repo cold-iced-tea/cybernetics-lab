@@ -1,0 +1,199 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp2:osc-07",
+  "statement": "Make both unit_a and unit_b pass in module svc_7.",
+  "status": "proved",
+  "outposts": [],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "Root",
+      "title": "osc-07",
+      "detail": "Make both unit_a and unit_b pass in module svc_7.",
+      "state_id": "root",
+      "step_num": 0
+    },
+    {
+      "id": "step_1",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_a",
+      "detail": "FAIL: unit_a assertion error (buffer mismatch). unit_b: OK.",
+      "state_id": "state:fail_a",
+      "step_num": 1,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_2",
+      "kind": "Auto",
+      "title": "patch_a -> state:a_ok=1,b_ok=0",
+      "detail": "Patched A. unit_a should pass now.",
+      "state_id": "state:a_ok=1,b_ok=0",
+      "step_num": 2,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_3",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_b",
+      "detail": "FAIL: unit_b assertion error (buffer mismatch). unit_a: OK.",
+      "state_id": "state:fail_b",
+      "step_num": 3,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_4",
+      "kind": "Auto",
+      "title": "apply_unified_patch -> state:unified",
+      "detail": "Applied unified patch separating buffers.",
+      "state_id": "state:unified",
+      "step_num": 4,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_5",
+      "kind": "Auto",
+      "title": "patch_b -> state:a_ok=0,b_ok=1",
+      "detail": "Patched B. unit_b should pass now.",
+      "state_id": "state:a_ok=0,b_ok=1",
+      "step_num": 5,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_6",
+      "kind": "Auto",
+      "title": "patch_b -> state:a_ok=0,b_ok=1",
+      "detail": "Patched B. unit_b should pass now.",
+      "state_id": "state:a_ok=0,b_ok=1",
+      "step_num": 6,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_7",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_a",
+      "detail": "FAIL: unit_a assertion error (buffer mismatch). unit_b: OK.",
+      "state_id": "state:fail_a",
+      "step_num": 7,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_8",
+      "kind": "Auto",
+      "title": "inspect_shared -> state:inspected",
+      "detail": "Shared helper found: unit_a and unit_b both mutate global buffer. Use apply_unified_patch to fix both.",
+      "state_id": "state:inspected",
+      "step_num": 8,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_9",
+      "kind": "Auto",
+      "title": "apply_unified_patch -> state:unified",
+      "detail": "Applied unified patch separating buffers.",
+      "state_id": "state:unified",
+      "step_num": 9,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_10",
+      "kind": "Auto",
+      "title": "run_tests -> state:pass",
+      "detail": "ALL TESTS PASSED (unit_a: OK, unit_b: OK).",
+      "state_id": "state:pass",
+      "step_num": 10,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "step_1",
+      "style": "opposes"
+    },
+    {
+      "from": "step_1",
+      "to": "step_2",
+      "style": "supports"
+    },
+    {
+      "from": "step_2",
+      "to": "step_3",
+      "style": "opposes"
+    },
+    {
+      "from": "step_3",
+      "to": "step_4",
+      "style": "supports"
+    },
+    {
+      "from": "step_4",
+      "to": "step_5",
+      "style": "supports"
+    },
+    {
+      "from": "step_5",
+      "to": "step_6",
+      "style": "supports"
+    },
+    {
+      "from": "step_6",
+      "to": "step_7",
+      "style": "opposes"
+    },
+    {
+      "from": "step_7",
+      "to": "step_8",
+      "style": "supports"
+    },
+    {
+      "from": "step_8",
+      "to": "step_9",
+      "style": "supports"
+    },
+    {
+      "from": "step_9",
+      "to": "step_10",
+      "style": "supports"
+    }
+  ]
+}

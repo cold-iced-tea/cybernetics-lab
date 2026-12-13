@@ -1,0 +1,8 @@
+ritual: dupy
+inputs:
+  a: string
+  a: integer
+steps:
+  - id: t
+    operation: data.trim
+    arguments: {text: x}

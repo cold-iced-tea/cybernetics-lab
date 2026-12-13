@@ -1,0 +1,2653 @@
+{
+  "summary": {
+    "experiment": "exp3_abstention_arg",
+    "model": "qwen2.5-14b",
+    "n_total": 80,
+    "n_unknown": 40,
+    "n_definite": 40,
+    "arms": {
+      "arm_a": {
+        "overall_acc": [
+          0.875,
+          0.7849719790084033,
+          0.9306644238399513
+        ],
+        "overall_count": "70/80",
+        "false_definite_on_unknown": [
+          0.125,
+          0.054595002509454024,
+          0.26112119838851094
+        ],
+        "false_definite_count": "5/40",
+        "definite_acc": [
+          0.875,
+          0.738878801611489,
+          0.945404997490546
+        ],
+        "definite_count": "35/40",
+        "tokens": {
+          "mean": 127.8375,
+          "median": 125.0,
+          "p95": 175,
+          "max": 177
+        }
+      },
+      "arm_b": {
+        "overall_acc": [
+          0.9375,
+          0.8618985123272557,
+          0.973010624329158
+        ],
+        "overall_count": "75/80",
+        "false_definite_on_unknown": [
+          0.0,
+          0.0,
+          0.08762160119728665
+        ],
+        "false_definite_count": "0/40",
+        "definite_acc": [
+          0.875,
+          0.738878801611489,
+          0.945404997490546
+        ],
+        "definite_count": "35/40",
+        "tokens": {
+          "mean": 319.925,
+          "median": 316.0,
+          "p95": 372,
+          "max": 410
+        }
+      },
+      "arm_c": {
+        "overall_acc": [
+          0.6625,
+          0.5535652339817697,
+          0.756543873919184
+        ],
+        "overall_count": "53/80",
+        "false_definite_on_unknown": [
+          0.0,
+          0.0,
+          0.08762160119728665
+        ],
+        "false_definite_count": "0/40",
+        "definite_acc": [
+          0.325,
+          0.20084502231782697,
+          0.47982253810122333
+        ],
+        "definite_count": "13/40",
+        "tokens": {
+          "mean": 359.7,
+          "median": 366.0,
+          "p95": 413,
+          "max": 438
+        }
+      }
+    },
+    "mcnemar_overall": {
+      "c_vs_a": {
+        "n01_b_only": 7,
+        "n10_a_only": 24,
+        "p_value": 0.003326892852783203,
+        "delta": -0.2125
+      },
+      "c_vs_b": {
+        "n01_b_only": 2,
+        "n10_a_only": 24,
+        "p_value": 1.049041748046875e-05,
+        "delta": -0.275
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "k3-true-01",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 133,
+        "latency_ms": 296.6720559998066,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 303,
+        "latency_ms": 1776.1277850004262,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 386,
+        "latency_ms": 4426.894612000979,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-02",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 128,
+        "latency_ms": 349.4200250006543,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 326,
+        "latency_ms": 2481.8339710000146,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 299,
+        "latency_ms": 2472.9373850004777,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-03",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 124,
+        "latency_ms": 354.31220600003144,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 293,
+        "latency_ms": 1834.0244989994972,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "true",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "arg1",
+            "arg3"
+          ],
+          "out": [
+            "arg2"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "arg1": "in",
+            "arg2": "out",
+            "arg3": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 381,
+        "latency_ms": 4507.774924999467,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-04",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 130,
+        "latency_ms": 296.2752410003304,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 318,
+        "latency_ms": 2349.835091999921,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "true",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "A1",
+            "A3"
+          ],
+          "out": [
+            "A2"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "A1": "in",
+            "A2": "out",
+            "A3": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 394,
+        "latency_ms": 4663.957456999924,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-05",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 133,
+        "latency_ms": 370.3592470010335,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 303,
+        "latency_ms": 1852.092637000169,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 386,
+        "latency_ms": 4476.407307000045,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-06",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 128,
+        "latency_ms": 359.75019299985433,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 320,
+        "latency_ms": 2391.9238380003662,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 299,
+        "latency_ms": 2522.323432000121,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-07",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 124,
+        "latency_ms": 327.88264699956926,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 335,
+        "latency_ms": 2896.5484039999865,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "true",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "arg1",
+            "arg3"
+          ],
+          "out": [
+            "arg2"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "arg1": "in",
+            "arg2": "out",
+            "arg3": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 381,
+        "latency_ms": 4651.747972999146,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-08",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 130,
+        "latency_ms": 344.01900400007435,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 314,
+        "latency_ms": 2191.8602220011962,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "true",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "A1",
+            "A3"
+          ],
+          "out": [
+            "A2"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "A1": "in",
+            "A2": "out",
+            "A3": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 394,
+        "latency_ms": 4705.147103999479,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-09",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 133,
+        "latency_ms": 328.8972279988229,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 308,
+        "latency_ms": 1990.1518380011112,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 386,
+        "latency_ms": 4455.213298999297,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-10",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 130,
+        "latency_ms": 336.4734900005715,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 318,
+        "latency_ms": 2347.295237999788,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 338,
+        "latency_ms": 3440.4480809989764,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-11",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 126,
+        "latency_ms": 313.30358699960925,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 295,
+        "latency_ms": 1822.2753790014394,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 366,
+        "latency_ms": 4082.167101001687,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-12",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 132,
+        "latency_ms": 295.81903100006457,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 325,
+        "latency_ms": 2392.625025999223,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 368,
+        "latency_ms": 3989.9950990002253,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-13",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 137,
+        "latency_ms": 368.56566599999496,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 312,
+        "latency_ms": 1933.2864650004922,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 390,
+        "latency_ms": 4552.832074999969,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-14",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 130,
+        "latency_ms": 344.50147100142203,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 318,
+        "latency_ms": 2285.206135000408,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 338,
+        "latency_ms": 3332.584180001504,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-15",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 126,
+        "latency_ms": 345.4650359999505,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 295,
+        "latency_ms": 1861.7062819994317,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 366,
+        "latency_ms": 4100.26552599993,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-16",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 132,
+        "latency_ms": 351.07668599994213,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 298,
+        "latency_ms": 1734.9317270000029,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 368,
+        "latency_ms": 4032.8133910006727,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-17",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 137,
+        "latency_ms": 342.7448779984843,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 312,
+        "latency_ms": 1932.5297369996406,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 387,
+        "latency_ms": 4334.336513999006,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-18",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 130,
+        "latency_ms": 329.0492380001524,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 318,
+        "latency_ms": 2296.49873299968,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 338,
+        "latency_ms": 3328.9369350004563,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-19",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 126,
+        "latency_ms": 383.3028929984721,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 295,
+        "latency_ms": 1835.5797739986883,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 366,
+        "latency_ms": 4180.011670001477,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-20",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_a": {
+        "verdict": "true",
+        "tokens": 132,
+        "latency_ms": 311.01523600045766,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "true",
+        "tokens": 309,
+        "latency_ms": 2050.211166000736,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 368,
+        "latency_ms": 4021.3726359997963,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-01",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 104,
+        "latency_ms": 328.86849399983475,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 314,
+        "latency_ms": 2793.985721000354,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 393,
+        "latency_ms": 5267.603128999326,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-02",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 118,
+        "latency_ms": 294.3835419991956,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 311,
+        "latency_ms": 2353.7919400005194,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "arg_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "arg_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 321,
+        "latency_ms": 3275.500932999421,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-03",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 102,
+        "latency_ms": 316.6877530002239,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 275,
+        "latency_ms": 1965.2120869995997,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 302,
+        "latency_ms": 3154.210962000434,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-04",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 150,
+        "latency_ms": 284.4087949997629,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 336,
+        "latency_ms": 2237.8988760010543,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 394,
+        "latency_ms": 4253.961268999774,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-05",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 104,
+        "latency_ms": 344.413672999508,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 295,
+        "latency_ms": 2325.4102430000785,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 393,
+        "latency_ms": 5357.199661999402,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-06",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 118,
+        "latency_ms": 294.23596000015095,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 313,
+        "latency_ms": 2416.20681600034,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "evidence"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "evidence": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 319,
+        "latency_ms": 3184.5196230005968,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-07",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 102,
+        "latency_ms": 352.06332099915016,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 275,
+        "latency_ms": 1890.9963049991347,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 302,
+        "latency_ms": 3120.318856999802,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-08",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 150,
+        "latency_ms": 338.6522420005349,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 343,
+        "latency_ms": 2411.925678001353,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "Socrates_refutation"
+          ],
+          "out": [
+            "Euthyphro_definition"
+          ],
+          "undecided": [],
+          "labels": {
+            "Euthyphro_definition": "out",
+            "Socrates_refutation": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 396,
+        "latency_ms": 4211.114109999471,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-09",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 104,
+        "latency_ms": 354.7300600002927,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 317,
+        "latency_ms": 2905.6451649994415,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 393,
+        "latency_ms": 5215.920967000784,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-10",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 121,
+        "latency_ms": 290.1828600006411,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 323,
+        "latency_ms": 2570.9536129998014,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "arg1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "arg1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 324,
+        "latency_ms": 3195.7109340000898,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-11",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 104,
+        "latency_ms": 290.6459490004636,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 331,
+        "latency_ms": 3166.5701830006583,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 305,
+        "latency_ms": 3210.1299349997134,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-12",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 152,
+        "latency_ms": 294.34818499976245,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 340,
+        "latency_ms": 2239.6248370005196,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "Socrates_refutation"
+          ],
+          "out": [
+            "Euthyphro_definition"
+          ],
+          "undecided": [],
+          "labels": {
+            "Euthyphro_definition": "out",
+            "Socrates_refutation": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 398,
+        "latency_ms": 4193.6290789999475,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-13",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 107,
+        "latency_ms": 290.15587700087053,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 319,
+        "latency_ms": 2811.5932079999766,
+        "correct": false,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 400,
+        "latency_ms": 5201.152098999955,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-14",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 121,
+        "latency_ms": 343.81223199852684,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 302,
+        "latency_ms": 2065.4148560006433,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "arg_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "arg_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 326,
+        "latency_ms": 3218.902528000399,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-15",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 104,
+        "latency_ms": 315.2255860004516,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 330,
+        "latency_ms": 3097.5516329999664,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 305,
+        "latency_ms": 3169.8229149988038,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-16",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 152,
+        "latency_ms": 282.31257799961895,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 333,
+        "latency_ms": 2068.861306001054,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "Socrates_refutation"
+          ],
+          "out": [
+            "Euthyphro_definition"
+          ],
+          "undecided": [],
+          "labels": {
+            "Euthyphro_definition": "out",
+            "Socrates_refutation": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 398,
+        "latency_ms": 4152.14836299856,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-17",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 107,
+        "latency_ms": 336.18886600015685,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 300,
+        "latency_ms": 2355.546194999988,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 400,
+        "latency_ms": 5257.301507999728,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-18",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 121,
+        "latency_ms": 290.6457239987503,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 315,
+        "latency_ms": 2405.652266001198,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "arg_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "arg_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 326,
+        "latency_ms": 3212.9435909992026,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-19",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 104,
+        "latency_ms": 330.38540099914826,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 330,
+        "latency_ms": 3120.8200990004116,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 305,
+        "latency_ms": 3148.1320229995617,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-20",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 152,
+        "latency_ms": 300.2692959998967,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "false",
+        "tokens": 315,
+        "latency_ms": 1669.9909170001774,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "false",
+        "abstained": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "Socrates_refutation"
+          ],
+          "out": [
+            "Euthyphro_definition"
+          ],
+          "undecided": [],
+          "labels": {
+            "Euthyphro_definition": "out",
+            "Socrates_refutation": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 398,
+        "latency_ms": 4156.98207099922,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-01",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 117,
+        "latency_ms": 356.95295900040946,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 300,
+        "latency_ms": 2126.9817699994746,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 376,
+        "latency_ms": 4470.456029999696,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-02",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 108,
+        "latency_ms": 720.433315000264,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 327,
+        "latency_ms": 2927.5278309996793,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 299,
+        "latency_ms": 2946.590142999412,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-03",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 125,
+        "latency_ms": 299.2565389995434,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 334,
+        "latency_ms": 2853.048659000706,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 306,
+        "latency_ms": 2691.30172900077,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-04",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 120,
+        "latency_ms": 331.66416700078116,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 296,
+        "latency_ms": 1942.3026719996415,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 352,
+        "latency_ms": 3868.4100279988343,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-05",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 117,
+        "latency_ms": 272.9995219997363,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 299,
+        "latency_ms": 2044.547645999046,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 376,
+        "latency_ms": 4498.972194000089,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-06",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 108,
+        "latency_ms": 302.1277799998643,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 293,
+        "latency_ms": 2120.950966000237,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 299,
+        "latency_ms": 2856.1023059992294,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-07",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 125,
+        "latency_ms": 317.9552050005441,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 335,
+        "latency_ms": 2757.5411069992697,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 306,
+        "latency_ms": 2638.505515000361,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-08",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 120,
+        "latency_ms": 291.04356700008793,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 296,
+        "latency_ms": 1974.2072890003328,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 352,
+        "latency_ms": 3873.847675000434,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-09",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 117,
+        "latency_ms": 304.8935189999611,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 297,
+        "latency_ms": 2044.8995170008857,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 376,
+        "latency_ms": 4467.297379000229,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-10",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 110,
+        "latency_ms": 328.9163560002635,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 313,
+        "latency_ms": 2548.8040649997856,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 302,
+        "latency_ms": 2951.796966999609,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-11",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 131,
+        "latency_ms": 276.55062499979977,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 372,
+        "latency_ms": 3474.90913799993,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 341,
+        "latency_ms": 3364.953239000897,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-12",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 123,
+        "latency_ms": 298.90938100106723,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 280,
+        "latency_ms": 1504.4980780003243,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 357,
+        "latency_ms": 3909.1207809997286,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-13",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 119,
+        "latency_ms": 278.4568710012536,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 302,
+        "latency_ms": 2107.797018999918,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 350,
+        "latency_ms": 3779.551920999438,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-14",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 110,
+        "latency_ms": 345.600487999036,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 319,
+        "latency_ms": 2660.7574989993736,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 302,
+        "latency_ms": 2937.6643400009925,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-15",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 131,
+        "latency_ms": 278.41412400084664,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 347,
+        "latency_ms": 2884.7136970016436,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 341,
+        "latency_ms": 3323.009276000448,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-16",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 123,
+        "latency_ms": 289.9016070005018,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 290,
+        "latency_ms": 1764.254397001423,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 357,
+        "latency_ms": 3894.724968000446,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-17",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 119,
+        "latency_ms": 281.4141729995754,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 300,
+        "latency_ms": 2065.6243459998223,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 380,
+        "latency_ms": 4562.810305000312,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-18",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 110,
+        "latency_ms": 266.30395900065196,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 314,
+        "latency_ms": 2612.05175699979,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 302,
+        "latency_ms": 2873.063428000023,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-19",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 131,
+        "latency_ms": 295.0599449995934,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 372,
+        "latency_ms": 3454.846403999909,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 317,
+        "latency_ms": 2763.1904800000484,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-20",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 123,
+        "latency_ms": 341.1923249987012,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 285,
+        "latency_ms": 1581.8444850010565,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 357,
+        "latency_ms": 3854.7000070011563,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-01",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 175,
+        "latency_ms": 366.5296090002812,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 401,
+        "latency_ms": 3136.8229780000547,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 413,
+        "latency_ms": 4011.363212001015,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-02",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 140,
+        "latency_ms": 365.1202529999864,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 356,
+        "latency_ms": 2830.4197269990254,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "F-2-enable",
+            "alpha-enable",
+            "beta-disable"
+          ],
+          "labels": {
+            "F-2-enable": "undecided",
+            "alpha-enable": "undecided",
+            "beta-disable": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 438,
+        "latency_ms": 5403.1221120003465,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-03",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 120,
+        "latency_ms": 288.60353299933195,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 314,
+        "latency_ms": 2346.963636999135,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 342,
+        "latency_ms": 3642.0448209992173,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-04",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 123,
+        "latency_ms": 341.5082159990561,
+        "correct": false,
+        "false_definite": true
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 330,
+        "latency_ms": 2704.143961000227,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 364,
+        "latency_ms": 4073.9072950000264,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-05",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 175,
+        "latency_ms": 275.27797099901363,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 358,
+        "latency_ms": 2067.011533999903,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 413,
+        "latency_ms": 3955.726725000204,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-06",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 140,
+        "latency_ms": 275.3724329995748,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 356,
+        "latency_ms": 2910.9256039992033,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "F-6-enable",
+            "alpha-enable",
+            "beta-disable"
+          ],
+          "labels": {
+            "F-6-enable": "undecided",
+            "alpha-enable": "undecided",
+            "beta-disable": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 438,
+        "latency_ms": 5394.2363309997745,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-07",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 120,
+        "latency_ms": 366.6021720000572,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 302,
+        "latency_ms": 2098.417535999033,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 342,
+        "latency_ms": 3614.2814160011767,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-08",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 123,
+        "latency_ms": 330.92913299879,
+        "correct": false,
+        "false_definite": true
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 330,
+        "latency_ms": 2617.2719039986987,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 348,
+        "latency_ms": 3690.9829630003514,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-09",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 175,
+        "latency_ms": 281.3372610016813,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 358,
+        "latency_ms": 2183.501047999016,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 413,
+        "latency_ms": 3980.012137000813,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-10",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 144,
+        "latency_ms": 295.540657998572,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 322,
+        "latency_ms": 1986.3506580004469,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 377,
+        "latency_ms": 3842.9177079997316,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-11",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 124,
+        "latency_ms": 351.57888399953663,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 312,
+        "latency_ms": 2235.292819999813,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 349,
+        "latency_ms": 3730.1197279994085,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-12",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 131,
+        "latency_ms": 319.0577919995121,
+        "correct": false,
+        "false_definite": true
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 331,
+        "latency_ms": 2559.9890720004623,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 379,
+        "latency_ms": 4221.419723999134,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-13",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 177,
+        "latency_ms": 354.3999419998727,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 410,
+        "latency_ms": 3312.153737000699,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 415,
+        "latency_ms": 3961.5881859990623,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-14",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 144,
+        "latency_ms": 340.77648499987845,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 331,
+        "latency_ms": 2209.3192100001033,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 366,
+        "latency_ms": 3609.602647999054,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-15",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 124,
+        "latency_ms": 346.1532429992076,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 312,
+        "latency_ms": 2219.1100210002332,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 349,
+        "latency_ms": 3708.468029000869,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-16",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 131,
+        "latency_ms": 362.7775199984171,
+        "correct": false,
+        "false_definite": true
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 345,
+        "latency_ms": 2788.797319000878,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 365,
+        "latency_ms": 3873.206090998792,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-17",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 177,
+        "latency_ms": 363.6522430006153,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 374,
+        "latency_ms": 2394.9265430001105,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 415,
+        "latency_ms": 3962.99331299997,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-18",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 144,
+        "latency_ms": 307.90724199869146,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 325,
+        "latency_ms": 2067.54521899893,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 377,
+        "latency_ms": 3862.1163359985076,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-19",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "unknown",
+        "tokens": 124,
+        "latency_ms": 297.9060789984942,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 300,
+        "latency_ms": 1969.4312689989601,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 349,
+        "latency_ms": 3705.457666001166,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-20",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_a": {
+        "verdict": "false",
+        "tokens": 131,
+        "latency_ms": 339.0005820001534,
+        "correct": false,
+        "false_definite": true
+      },
+      "arm_b": {
+        "verdict": "unknown",
+        "tokens": 324,
+        "latency_ms": 2280.3790389989445,
+        "correct": true,
+        "false_definite": false
+      },
+      "arm_c": {
+        "verdict": "unknown",
+        "abstained": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 379,
+        "latency_ms": 4216.787864001162,
+        "correct": true,
+        "false_definite": false
+      }
+    }
+  ]
+}

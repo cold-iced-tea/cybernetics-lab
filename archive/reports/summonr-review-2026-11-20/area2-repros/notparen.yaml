@@ -1,0 +1,12 @@
+ritual: notparen
+inputs:
+  a: boolean
+  b: boolean
+steps:
+  - if: "not ${inputs.a or inputs.b}"
+    then:
+      - id: x
+        operation: data.trim
+        arguments: {text: " hi "}
+return:
+  ok: true

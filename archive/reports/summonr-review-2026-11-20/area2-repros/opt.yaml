@@ -1,0 +1,14 @@
+ritual: opt
+steps:
+  - id: p
+    operation: data.parse_json
+    arguments:
+      text: '{"a":"x"}'
+      schema: {a: string, b?: string}
+  - if: steps.p.b == null
+    then:
+      - id: nob
+        operation: data.trim
+        arguments: {text: "no b"}
+return:
+  a: "${steps.p.a}"

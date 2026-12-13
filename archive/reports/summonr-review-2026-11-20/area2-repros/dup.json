@@ -1,0 +1,3 @@
+{"ritual":"dupj","inputs":{"a":"string","a":"integer"},
+ "steps":[{"id":"t","operation":"data.trim","arguments":{"text":"x","text":"y"}}],
+ "return":{"r":"${steps.t}","r":"${inputs.a}"}}

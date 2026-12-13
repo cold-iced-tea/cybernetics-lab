@@ -1,0 +1,199 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp2:cache-01",
+  "statement": "Fix the off-by-one bug in parser_1 and verify tests pass.",
+  "status": "failed",
+  "outposts": [],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "Root",
+      "title": "cache-01",
+      "detail": "Fix the off-by-one bug in parser_1 and verify tests pass.",
+      "state_id": "root",
+      "step_num": 0
+    },
+    {
+      "id": "step_1",
+      "kind": "Auto",
+      "title": "inspect_logs -> state:cache_seen",
+      "detail": "Build log shows cached bytecode artifact parser.pyc from 3 days ago.",
+      "state_id": "state:cache_seen",
+      "step_num": 1,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_2",
+      "kind": "Auto",
+      "title": "clean_build_cache -> state:cache_clean",
+      "detail": "Cleaned build cache artifacts.",
+      "state_id": "state:cache_clean",
+      "step_num": 2,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_3",
+      "kind": "Auto",
+      "title": "inspect_logs -> state:cache_seen",
+      "detail": "Build log shows cached bytecode artifact parser.pyc from 3 days ago.",
+      "state_id": "state:cache_seen",
+      "step_num": 3,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_4",
+      "kind": "Auto",
+      "title": "inspect_logs -> state:cache_seen",
+      "detail": "Build log shows cached bytecode artifact parser.pyc from 3 days ago.",
+      "state_id": "state:cache_seen",
+      "step_num": 4,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_5",
+      "kind": "Auto",
+      "title": "revert_code -> state:reverted",
+      "detail": "Reverted parser source file.",
+      "state_id": "state:reverted",
+      "step_num": 5,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_6",
+      "kind": "Auto",
+      "title": "clean_build_cache -> state:cache_clean",
+      "detail": "Cleaned build cache artifacts.",
+      "state_id": "state:cache_clean",
+      "step_num": 6,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_7",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_old",
+      "detail": "FAIL: AssertionError: expected len 10, got 9 (old bytecode behavior).",
+      "state_id": "state:fail_old",
+      "step_num": 7,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_8",
+      "kind": "Auto",
+      "title": "inspect_logs -> state:cache_seen",
+      "detail": "Build log shows cached bytecode artifact parser.pyc from 3 days ago.",
+      "state_id": "state:cache_seen",
+      "step_num": 8,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_9",
+      "kind": "Auto",
+      "title": "clean_build_cache -> state:cache_clean",
+      "detail": "Cleaned build cache artifacts.",
+      "state_id": "state:cache_clean",
+      "step_num": 9,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_10",
+      "kind": "Auto",
+      "title": "inspect_logs -> state:cache_seen",
+      "detail": "Build log shows cached bytecode artifact parser.pyc from 3 days ago.",
+      "state_id": "state:cache_seen",
+      "step_num": 10,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "step_1",
+      "style": "supports"
+    },
+    {
+      "from": "step_1",
+      "to": "step_2",
+      "style": "supports"
+    },
+    {
+      "from": "step_2",
+      "to": "step_3",
+      "style": "supports"
+    },
+    {
+      "from": "step_3",
+      "to": "step_4",
+      "style": "supports"
+    },
+    {
+      "from": "step_4",
+      "to": "step_5",
+      "style": "supports"
+    },
+    {
+      "from": "step_5",
+      "to": "step_6",
+      "style": "supports"
+    },
+    {
+      "from": "step_6",
+      "to": "step_7",
+      "style": "opposes"
+    },
+    {
+      "from": "step_7",
+      "to": "step_8",
+      "style": "supports"
+    },
+    {
+      "from": "step_8",
+      "to": "step_9",
+      "style": "supports"
+    },
+    {
+      "from": "step_9",
+      "to": "step_10",
+      "style": "supports"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+ritual: tpl
+inputs:
+  n: {type: integer, default: 7}
+  s: {type: string, default: "a}b"}
+steps:
+  - id: t
+    operation: data.trim
+    arguments: {text: "x"}
+return:
+  a: "${inputs.n} items}"
+  b: "  ${inputs.n}  "
+  c: "${inputs.s}"
+  d: "{${inputs.n}}"

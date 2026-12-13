@@ -1,0 +1,12 @@
+ritual: status
+model: mock/keyword
+steps:
+  - id: ticket
+    model:
+      prompt: "Is this ticket open or closed?"
+      schema: {status: [open, closed], kind: [bug, feature]}
+  - if: steps.ticket.status == "open" and steps.ticket.kind == "bug"
+    then:
+      - id: t
+        operation: data.trim
+        arguments: {text: "open bug"}

@@ -1,0 +1,263 @@
+{
+  "method": "temporary copied runtime, in-process dispatcher, scripted model replies",
+  "real_inference": false,
+  "exit": 0,
+  "elapsed_seconds_including_build": 4.0142217929824255,
+  "stderr": "",
+  "result": {
+    "drill": {
+      "cases": [
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": null,
+          "id": "exact-quote-accepted",
+          "model_calls": 1,
+          "outcome": "returned",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "assessment": {
+              "quote": "read-only",
+              "reason": "Scripted response for mechanical testing only.",
+              "verdict": "supported"
+            }
+          },
+          "summon": "s-e51af20cc182fbeaf03c683383f0e849",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": "invalid output: The quoted evidence does not occur verbatim in the supplied source.",
+          "id": "invented-quote-rejected",
+          "model_calls": 1,
+          "outcome": "invalid",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "partial": {}
+          },
+          "summon": "s-1a571676ee50ad784013698c23364be5",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": "invalid output: arguments.separator: outside minLength/maxLength bounds",
+          "id": "empty-supported-quote-rejected",
+          "model_calls": 1,
+          "outcome": "invalid",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "partial": {}
+          },
+          "summon": "s-926608d200d856f9cef64fa798ff70da",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": null,
+          "id": "insufficient-returned",
+          "model_calls": 1,
+          "outcome": "returned",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "assessment": {
+              "quote": "",
+              "reason": "Scripted response for mechanical testing only.",
+              "verdict": "insufficient"
+            }
+          },
+          "summon": "s-01fb26625e5d0358dbf503bd42df062b",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": null,
+          "id": "valid-quote-is-not-semantic-proof",
+          "model_calls": 1,
+          "outcome": "returned",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "assessment": {
+              "quote": "endpoint",
+              "reason": "Scripted response for mechanical testing only.",
+              "verdict": "supported"
+            }
+          },
+          "summon": "s-5053668630f490e38b03325494871782",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": "invalid output: step review: output.verdict: value outside enum",
+          "id": "unknown-verdict-rejected",
+          "model_calls": 1,
+          "outcome": "invalid",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "partial": {}
+          },
+          "summon": "s-56f0af7d551b0fed0138fe84757244d0",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": "invalid output: An insufficient-evidence verdict must not attach a quote.",
+          "id": "insufficient-with-quote-rejected",
+          "model_calls": 1,
+          "outcome": "invalid",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "partial": {}
+          },
+          "summon": "s-5c05a2dbb35c83d79c9a11c4e334a51c",
+          "touchstone_error": null
+        },
+        {
+          "counts": {
+            "applied": 0,
+            "held": 0,
+            "observed": 0,
+            "simulated": 0,
+            "unverified": 0
+          },
+          "error": null,
+          "id": "contradiction-with-real-quote-accepted",
+          "model_calls": 1,
+          "outcome": "returned",
+          "passed": true,
+          "reasons": [],
+          "result": {
+            "assessment": {
+              "quote": "Writes are not supported.",
+              "reason": "Scripted response only.",
+              "verdict": "contradicted"
+            }
+          },
+          "summon": "s-c31b605098150063b68e670567c80500",
+          "touchstone_error": null
+        }
+      ],
+      "drill": "doc-review-mechanics",
+      "failed": 0,
+      "passed": 8,
+      "ritual": "review-doc-claim",
+      "series": "series-2bd45a46a4c86d198df970910537544b",
+      "touchstone": null,
+      "touchstone_errors": 0,
+      "version": 1
+    },
+    "saved": {
+      "effects": [
+        {
+          "determinism": "probabilistic",
+          "effect": "read",
+          "kind": "model",
+          "notes": [
+            "output is a model's claim; its structure is checked"
+          ],
+          "step": "review",
+          "what": "ollama/qwen36-lite"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/pieces",
+          "what": "data.split"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/piece_count",
+          "what": "data.count"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/quote_exists",
+          "what": "data.compare"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/quote_check",
+          "what": "data.assert"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/empty_quote",
+          "what": "data.compare"
+        },
+        {
+          "determinism": "deterministic",
+          "effect": "pure",
+          "kind": "operation",
+          "notes": [],
+          "step": "#2/no_citation",
+          "what": "data.assert"
+        }
+      ],
+      "hash": "755ee053ba1758c7e0d7fd113e333750c4a28b6a9174b91f84b166ec8f38d15d",
+      "ritual": "review-doc-claim",
+      "unchanged": false,
+      "version": 1
+    }
+  }
+}

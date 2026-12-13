@@ -1,0 +1,19 @@
+ritual: rt
+inputs:
+  price: decimal
+steps:
+  - id: cmp
+    operation: data.compare
+    arguments: {left: "${inputs.price}", operator: eq, right: 3}
+  - id: outer
+    each: x in [1, 2]
+    steps:
+      - id: inner
+        each: y in [1]
+        steps:
+          - id: t
+            operation: data.trim
+            arguments: {text: " a "}
+return:
+  price: "${inputs.price}"
+  cmp: "${steps.cmp}"

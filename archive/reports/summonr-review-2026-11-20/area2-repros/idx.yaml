@@ -1,0 +1,18 @@
+ritual: idx
+steps:
+  - id: m
+    operation: data.map
+    arguments:
+      values: [1, 2, 3]
+      operation: data.arithmetic
+      arguments: {left: "${item}", right: "${index}", operator: add}
+  - id: f
+    operation: data.filter
+    arguments:
+      values: [1, 2, 3]
+      predicate: "index > 0"
+  - id: s
+    operation: data.select
+    arguments: {condition: true, then: 1, else: 2}
+return:
+  m: "${steps.m}"

@@ -1,0 +1,78 @@
+{
+  "status": "blocked_model_architecture",
+  "model_file": "unsloth/Inkling-2-Mini-GGUF/Inkling-2-Mini-UD-Q4_K_M.gguf",
+  "model_sha256": "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae",
+  "quant": "UD-Q4_K_M",
+  "llama_server_binary": "/mnt/vault/@vault/colony/runtime/llama.cpp/dl/llama-b12336/llama-server",
+  "llama_server_args": [
+    "--model",
+    "external/inkling/inkling2-loop-architecture-probe.gguf",
+    "--device",
+    "none",
+    "--n-gpu-layers",
+    "0",
+    "--ctx-size",
+    "128",
+    "--no-warmup",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "0",
+    "--no-ui"
+  ],
+  "preflight": {
+    "gpu": "RX 7900 (0000:03:00.0)",
+    "vram_total_bytes": 25753026560,
+    "vram_free_observed_bytes": 2837024768,
+    "gemma_resident_vram_bytes": 16387563520,
+    "vram_free_upper_bound_with_gemma_bytes": 9365463040,
+    "inkling_gguf_bytes": 16610544608,
+    "gguf_size_minus_vram_upper_bound_bytes": 7245081568
+  },
+  "assays": [
+    {
+      "set": "receipts",
+      "file": null,
+      "n": 125,
+      "inkling_accuracy": null,
+      "gemma_accuracy": 98.4
+    },
+    {
+      "set": "tickets",
+      "file": null,
+      "n": 76,
+      "inkling_accuracy": null,
+      "gemma_accuracy": 93.4
+    },
+    {
+      "set": "reviews",
+      "file": null,
+      "n": 49,
+      "inkling_accuracy": null,
+      "gemma_accuracy": 93.9
+    },
+    {
+      "set": "command-holdout",
+      "file": null,
+      "n": 117,
+      "inkling_accuracy": null,
+      "gemma_accuracy": 94.9
+    }
+  ],
+  "tatqa": {
+    "run": null,
+    "exact_match": null,
+    "gemma_exact_match": 81.3
+  },
+  "tokens_mean": null,
+  "seconds_per_case": null,
+  "verdict": "Keep Gemma. The installed llama.cpp b12336 loader rejects the official Inkling GGUF architecture identifier inkling2_loop before loading weights. The CPU-only probe completed before a GPU slot was needed, with Gemma still running. There are no new benchmark measurements to support a switch.",
+  "architecture_probe": {
+    "header": "external/inkling/Inkling-2-Mini-UD-Q4_K_M.header",
+    "header_bytes": 4096,
+    "architecture": "inkling2_loop",
+    "log": "runs/bakeoff/inkling-loader.log",
+    "exit_code": 1,
+    "error": "unknown model architecture: 'inkling2_loop'"
+  }
+}

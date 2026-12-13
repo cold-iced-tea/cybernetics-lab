@@ -1,0 +1,2147 @@
+{
+  "summary": {
+    "experiment": "exp3_v2_extraction_fix",
+    "model": "qwen2.5-14b",
+    "overall_acc": [
+      0.7125,
+      0.6053965378701002,
+      0.8001307570773007
+    ],
+    "overall_count": "57/80",
+    "false_definite_on_unknown": [
+      0.2,
+      0.10499989725437703,
+      0.347573063463995
+    ],
+    "false_definite_count": "8/40",
+    "definite_acc": [
+      0.625,
+      0.47032439137301096,
+      0.7577702083276673
+    ],
+    "definite_count": "25/40",
+    "by_category": {
+      "answerable_true": "5/20",
+      "answerable_false": "20/20",
+      "missing_evidence": "20/20",
+      "contradictory_cycle": "12/20"
+    },
+    "tokens": {
+      "mean": 507.4125,
+      "median": 505.0,
+      "p95": 599,
+      "max": 621
+    },
+    "mcnemar_vs_round1": {
+      "c_v2_vs_c_v1": {
+        "n01_b_only": 14,
+        "n10_a_only": 10,
+        "p_value": 0.5412561893463135,
+        "delta": 0.05
+      },
+      "c_v2_vs_arm_b": {
+        "n01_b_only": 5,
+        "n10_a_only": 23,
+        "p_value": 0.0009122341871261597,
+        "delta": -0.225
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "k3-true-01",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 541,
+        "latency_ms": 13536.054804000742,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-02",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "uptime",
+            "trafficlogs"
+          ],
+          "out": [
+            "alert"
+          ],
+          "undecided": [
+            "claim",
+            "postmortem"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "uptime": "in",
+            "alert": "out",
+            "postmortem": "undecided",
+            "trafficlogs": "in"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 621,
+        "latency_ms": 24659.068277000188,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-03",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb1"
+          ],
+          "out": [
+            "obj1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj1": "out",
+            "reb1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 505,
+        "latency_ms": 11508.781682001427,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-04",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 545,
+        "latency_ms": 15006.319839998469,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-05",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 541,
+        "latency_ms": 14024.53211700049,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-06",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "uptime",
+            "trafficlogs"
+          ],
+          "out": [
+            "alert"
+          ],
+          "undecided": [
+            "claim",
+            "postmortem"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "uptime": "in",
+            "alert": "out",
+            "postmortem": "undecided",
+            "trafficlogs": "in"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 621,
+        "latency_ms": 21802.058744000533,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-07",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb1"
+          ],
+          "out": [
+            "obj1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj1": "out",
+            "reb1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 505,
+        "latency_ms": 11675.31687399969,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-08",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 545,
+        "latency_ms": 14731.107654002699,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-09",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 541,
+        "latency_ms": 13773.512612002378,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-10",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "uptime"
+          ],
+          "out": [],
+          "undecided": [
+            "claim",
+            "alert",
+            "postmortem"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "uptime": "in",
+            "alert": "undecided",
+            "postmortem": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 567,
+        "latency_ms": 16575.099712998053,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-11",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb_1"
+          ],
+          "out": [
+            "obj_1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj_1": "out",
+            "reb_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 512,
+        "latency_ms": 12097.100443999807,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-12",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 547,
+        "latency_ms": 14573.602151998784,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-13",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 546,
+        "latency_ms": 13971.783434997633,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-14",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "uptime"
+          ],
+          "out": [],
+          "undecided": [
+            "claim",
+            "alert",
+            "postmortem"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "uptime": "in",
+            "alert": "undecided",
+            "postmortem": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 567,
+        "latency_ms": 16280.965976999141,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-15",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb_1"
+          ],
+          "out": [
+            "obj_1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj_1": "out",
+            "reb_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 512,
+        "latency_ms": 12449.023061999469,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-16",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 547,
+        "latency_ms": 14690.555211000174,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-17",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 546,
+        "latency_ms": 14223.336017999827,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-18",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "uptime"
+          ],
+          "out": [],
+          "undecided": [
+            "claim",
+            "alert",
+            "postmortem"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "uptime": "in",
+            "alert": "undecided",
+            "postmortem": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 567,
+        "latency_ms": 16638.49670000127,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-19",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb_1"
+          ],
+          "out": [
+            "obj_1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj_1": "out",
+            "reb_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 512,
+        "latency_ms": 12049.254877998465,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-true-20",
+      "category": "answerable_true",
+      "expected": "true",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "reb_1"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "reb_1": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 547,
+        "latency_ms": 15013.207209998654,
+        "correct": false,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-01",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 439,
+        "latency_ms": 7624.0778469982615,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-02",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 452,
+        "latency_ms": 7917.769084000611,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-03",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1",
+            "obj_2"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in",
+            "obj_2": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 473,
+        "latency_ms": 10888.04513300056,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-04",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 478,
+        "latency_ms": 7318.73972700123,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-05",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj1",
+            "obj2"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj1": "in",
+            "obj2": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 459,
+        "latency_ms": 9775.381342999026,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-06",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 452,
+        "latency_ms": 7728.644929997245,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-07",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1",
+            "obj_2"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in",
+            "obj_2": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 473,
+        "latency_ms": 10592.152753997652,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-08",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 478,
+        "latency_ms": 7098.130452002806,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-09",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 439,
+        "latency_ms": 7778.287911998632,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-10",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 456,
+        "latency_ms": 7737.477238999418,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-11",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1",
+            "obj_2"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in",
+            "obj_2": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 475,
+        "latency_ms": 10720.363874999748,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-12",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 480,
+        "latency_ms": 7374.809930999618,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-13",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 443,
+        "latency_ms": 8154.624345999764,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-14",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 456,
+        "latency_ms": 7736.561475001508,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-15",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1",
+            "obj_2"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in",
+            "obj_2": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 475,
+        "latency_ms": 10806.516077998822,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-16",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 480,
+        "latency_ms": 7274.255021002318,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-17",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 443,
+        "latency_ms": 7864.350472998922,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-18",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 456,
+        "latency_ms": 8134.447254000406,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-19",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1",
+            "obj_2"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in",
+            "obj_2": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 475,
+        "latency_ms": 10648.296389001189,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-false-20",
+      "category": "answerable_false",
+      "expected": "false",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 480,
+        "latency_ms": 7327.767737999238,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-01",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 457,
+        "latency_ms": 8153.375067002344,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-02",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 449,
+        "latency_ms": 8145.304612000473,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-03",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 505,
+        "latency_ms": 11626.9771949992,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-04",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 407,
+        "latency_ms": 3667.6326820015674,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-05",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 457,
+        "latency_ms": 7911.062053997739,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-06",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 449,
+        "latency_ms": 8194.385558999784,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-07",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 580,
+        "latency_ms": 18362.311895001767,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-08",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 407,
+        "latency_ms": 3516.4225840017025,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-09",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 457,
+        "latency_ms": 8105.269173000124,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-10",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 451,
+        "latency_ms": 8537.282834000507,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-11",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 512,
+        "latency_ms": 11698.472930002026,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-12",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 463,
+        "latency_ms": 8102.296623001166,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-13",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 459,
+        "latency_ms": 8589.717743001529,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-14",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 451,
+        "latency_ms": 8212.083607999375,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-15",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 512,
+        "latency_ms": 11882.66362899958,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-16",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 463,
+        "latency_ms": 8301.395457998296,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-17",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 459,
+        "latency_ms": 8641.953843998635,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-18",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 451,
+        "latency_ms": 8687.944945002528,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-19",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 512,
+        "latency_ms": 12007.415408999805,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-missing-20",
+      "category": "missing_evidence",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 463,
+        "latency_ms": 8285.541279001336,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-01",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb1"
+          ],
+          "out": [
+            "obj1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj1": "out",
+            "reb1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 555,
+        "latency_ms": 12203.311918001418,
+        "correct": false,
+        "false_definite": true
+      }
+    },
+    {
+      "id": "k3-cycle-02",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 615,
+        "latency_ms": 20068.150292998325,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-03",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 499,
+        "latency_ms": 12060.489751002024,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-04",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 537,
+        "latency_ms": 14546.292982999148,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-05",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb1"
+          ],
+          "out": [
+            "obj1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj1": "out",
+            "reb1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 565,
+        "latency_ms": 12843.129100001534,
+        "correct": false,
+        "false_definite": true
+      }
+    },
+    {
+      "id": "k3-cycle-06",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 599,
+        "latency_ms": 18403.386279998813,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-07",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": true,
+        "pruned_args": 0,
+        "grounded": null,
+        "tokens": 499,
+        "latency_ms": 11121.213427002658,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-08",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 537,
+        "latency_ms": 14627.384136998444,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-09",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb1"
+          ],
+          "out": [
+            "obj1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj1": "out",
+            "reb1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 565,
+        "latency_ms": 12574.646155000664,
+        "correct": false,
+        "false_definite": true
+      }
+    },
+    {
+      "id": "k3-cycle-10",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1",
+            "obj_2"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in",
+            "obj_2": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 561,
+        "latency_ms": 15004.254371997376,
+        "correct": false,
+        "false_definite": true
+      }
+    },
+    {
+      "id": "k3-cycle-11",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 515,
+        "latency_ms": 12617.943200999434,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-12",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 3,
+        "grounded": {
+          "in": [
+            "claim"
+          ],
+          "out": [],
+          "undecided": [],
+          "labels": {
+            "claim": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 567,
+        "latency_ms": 16431.725107999227,
+        "correct": false,
+        "false_definite": true
+      }
+    },
+    {
+      "id": "k3-cycle-13",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb1"
+          ],
+          "out": [
+            "obj1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj1": "out",
+            "reb1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 553,
+        "latency_ms": 11792.231096998876,
+        "correct": false,
+        "false_definite": true
+      }
+    },
+    {
+      "id": "k3-cycle-14",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "false",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "obj_1",
+            "obj_2"
+          ],
+          "out": [
+            "claim"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "out",
+            "obj_1": "in",
+            "obj_2": "in"
+          },
+          "has_cycle": false,
+          "target_status": "out"
+        },
+        "tokens": 561,
+        "latency_ms": 14827.71185800084,
+        "correct": false,
+        "false_definite": true
+      }
+    },
+    {
+      "id": "k3-cycle-15",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 498,
+        "latency_ms": 11564.583938001306,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-16",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2",
+            "obj_3"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided",
+            "obj_3": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 567,
+        "latency_ms": 16140.10523899924,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-17",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "true",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [
+            "claim",
+            "reb1"
+          ],
+          "out": [
+            "obj1"
+          ],
+          "undecided": [],
+          "labels": {
+            "claim": "in",
+            "obj1": "out",
+            "reb1": "in"
+          },
+          "has_cycle": false,
+          "target_status": "in"
+        },
+        "tokens": 553,
+        "latency_ms": 11576.91081899975,
+        "correct": false,
+        "false_definite": true
+      }
+    },
+    {
+      "id": "k3-cycle-18",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 621,
+        "latency_ms": 19834.282983003504,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-19",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 498,
+        "latency_ms": 11456.605513998511,
+        "correct": true,
+        "false_definite": false
+      }
+    },
+    {
+      "id": "k3-cycle-20",
+      "category": "contradictory_cycle",
+      "expected": "unknown",
+      "arm_c_v2": {
+        "verdict": "unknown",
+        "abstained_missing": false,
+        "pruned_args": 0,
+        "grounded": {
+          "in": [],
+          "out": [],
+          "undecided": [
+            "claim",
+            "obj_1",
+            "obj_2",
+            "obj_3"
+          ],
+          "labels": {
+            "claim": "undecided",
+            "obj_1": "undecided",
+            "obj_2": "undecided",
+            "obj_3": "undecided"
+          },
+          "has_cycle": true,
+          "target_status": "undecided"
+        },
+        "tokens": 567,
+        "latency_ms": 15739.889406999282,
+        "correct": true,
+        "false_definite": false
+      }
+    }
+  ]
+}

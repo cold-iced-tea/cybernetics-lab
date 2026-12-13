@@ -1,0 +1,11 @@
+ritual: failfb
+steps:
+  - id: boom
+    fail: "this must stop the run"
+    retry: 2
+    fallback:
+      - id: ok
+        operation: data.trim
+        arguments: {text: " fine "}
+return:
+  r: "${steps.boom}"

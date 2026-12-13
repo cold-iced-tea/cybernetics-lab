@@ -1,0 +1,13 @@
+ritual: inj
+inputs:
+  team: string
+steps:
+  - id: visible
+    operation: data.filter
+    arguments:
+      values:
+        - {team: red, secret: false, name: a}
+        - {team: blue, secret: true, name: b}
+      predicate: "item.team == '${inputs.team}' and item.secret == false"
+return:
+  rows: "${steps.visible}"

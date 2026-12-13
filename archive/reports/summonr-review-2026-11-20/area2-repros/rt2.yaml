@@ -1,0 +1,13 @@
+ritual: rt2
+steps:
+  - id: outer
+    each: x in [1, 2]
+    steps:
+      - id: inner
+        each: y in [1]
+        steps:
+          - id: t
+            operation: data.trim
+            arguments: {text: " a "}
+return:
+  inner: "${steps.outer.output.0.outputs.inner}"

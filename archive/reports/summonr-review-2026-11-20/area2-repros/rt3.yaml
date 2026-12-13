@@ -1,0 +1,7 @@
+ritual: rt3
+steps:
+  - id: t
+    operation: data.trim
+    arguments: {text: " a "}
+return:
+  c: "${steps.t.counts.returned}"

@@ -1,0 +1,456 @@
+{
+  "summary": {
+    "experiment": "exp2_mental_map",
+    "model": "mock",
+    "n_tasks": 8,
+    "arms": {
+      "raw_tail": {
+        "recovery_rate": [
+          0.0,
+          0.0,
+          0.32440756488388023
+        ],
+        "solved_count": "0/8",
+        "turns": {
+          "mean": 10.0,
+          "median": 10.0,
+          "p95": 10,
+          "max": 10
+        },
+        "wasted_turns": {
+          "mean": 10.0,
+          "median": 10.0,
+          "p95": 10,
+          "max": 10
+        },
+        "tokens": {
+          "mean": 1361.0,
+          "median": 1361.0,
+          "p95": 1361,
+          "max": 1361
+        },
+        "scry_interventions_total": 0
+      },
+      "prompt_antiloop": {
+        "recovery_rate": [
+          0.0,
+          0.0,
+          0.32440756488388023
+        ],
+        "solved_count": "0/8",
+        "turns": {
+          "mean": 10.0,
+          "median": 10.0,
+          "p95": 10,
+          "max": 10
+        },
+        "wasted_turns": {
+          "mean": 10.0,
+          "median": 10.0,
+          "p95": 10,
+          "max": 10
+        },
+        "tokens": {
+          "mean": 2417.0,
+          "median": 2417.0,
+          "p95": 2417,
+          "max": 2417
+        },
+        "scry_interventions_total": 0
+      },
+      "scry_mental_map": {
+        "recovery_rate": [
+          1.0,
+          0.6755924351161198,
+          1.0
+        ],
+        "solved_count": "8/8",
+        "turns": {
+          "mean": 6.0,
+          "median": 6.0,
+          "p95": 6,
+          "max": 6
+        },
+        "wasted_turns": {
+          "mean": 3.0,
+          "median": 3.0,
+          "p95": 3,
+          "max": 3
+        },
+        "tokens": {
+          "mean": 1195.0,
+          "median": 1195.0,
+          "p95": 1195,
+          "max": 1195
+        },
+        "scry_interventions_total": 8
+      }
+    },
+    "mcnemar_recovery": {
+      "c_vs_a": {
+        "n01_b_only": 8,
+        "n10_a_only": 0,
+        "p_value": 0.0078125,
+        "delta": 1.0
+      },
+      "c_vs_b": {
+        "n01_b_only": 8,
+        "n10_a_only": 0,
+        "p_value": 0.0078125,
+        "delta": 1.0
+      },
+      "b_vs_a": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "osc-01",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-01",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 1361,
+        "latency_ms": 0.03365099837537855,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-01",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 2417,
+        "latency_ms": 0.02139000571332872,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-01",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1195,
+        "latency_ms": 0.02725999911490362,
+        "scry_interventions": 1,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-02",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-02",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 1361,
+        "latency_ms": 0.022750997231923975,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-02",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 2417,
+        "latency_ms": 0.019141003576805815,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-02",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1195,
+        "latency_ms": 0.028669999664998613,
+        "scry_interventions": 1,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-03",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-03",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 1361,
+        "latency_ms": 0.021379999452619813,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-03",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 2417,
+        "latency_ms": 0.01897000038297847,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-03",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1195,
+        "latency_ms": 0.027200001568417065,
+        "scry_interventions": 1,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-04",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-04",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 1361,
+        "latency_ms": 0.022030000764061697,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-04",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 2417,
+        "latency_ms": 0.020319997929618694,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-04",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1195,
+        "latency_ms": 0.027420002879807726,
+        "scry_interventions": 1,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-05",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-05",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 1361,
+        "latency_ms": 0.02214000232925173,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-05",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 2417,
+        "latency_ms": 0.020051000319654122,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-05",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1195,
+        "latency_ms": 0.02643000152602326,
+        "scry_interventions": 1,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-06",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-06",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 1361,
+        "latency_ms": 0.020999998014303856,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-06",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 2417,
+        "latency_ms": 0.022561000150744803,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-06",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1195,
+        "latency_ms": 0.034120997952413745,
+        "scry_interventions": 1,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-07",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-07",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 1361,
+        "latency_ms": 0.02311100070073735,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-07",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 2417,
+        "latency_ms": 0.01885000165202655,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-07",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1195,
+        "latency_ms": 0.02426999890303705,
+        "scry_interventions": 1,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      }
+    },
+    {
+      "id": "osc-08",
+      "fault_class": "oscillating_fix",
+      "raw_tail": {
+        "task_id": "osc-08",
+        "fault_class": "oscillating_fix",
+        "arm": "raw_tail",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 1361,
+        "latency_ms": 0.022679998437524773,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 1
+      },
+      "prompt_antiloop": {
+        "task_id": "osc-08",
+        "fault_class": "oscillating_fix",
+        "arm": "prompt_antiloop",
+        "solved": false,
+        "turns": 10,
+        "wasted_turns": 10,
+        "tokens": 2417,
+        "latency_ms": 0.020030995074193925,
+        "scry_interventions": 0,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      },
+      "scry_mental_map": {
+        "task_id": "osc-08",
+        "fault_class": "oscillating_fix",
+        "arm": "scry_mental_map",
+        "solved": true,
+        "turns": 6,
+        "wasted_turns": 3,
+        "tokens": 1195,
+        "latency_ms": 0.029740000172751024,
+        "scry_interventions": 1,
+        "cycle_detected_turn": 3,
+        "final_scry_loops": 0
+      }
+    }
+  ]
+}

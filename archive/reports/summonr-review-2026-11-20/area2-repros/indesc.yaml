@@ -1,0 +1,9 @@
+ritual: indesc
+inputs:
+  name: {type: string, default: "Bob", description: "Who to greet"}
+steps:
+  - id: t
+    operation: data.trim
+    arguments: {text: "${inputs.name}"}
+return:
+  r: "${steps.t}"

@@ -1,0 +1,30 @@
+{
+  "backends": {
+    "path": "src/backend.rs",
+    "start_line": 1,
+    "end_line": 13,
+    "sha256": "d67eedf4a1ec698b6df23507ebca78fb64971c811c206c6c076e95de7c320626",
+    "text": "//! Model backends.\n//! - `ollama/<model>` talks to a local Ollama server (`/api/chat`).\n//! - `openai/<model>` talks to any OpenAI-compatible server (`/v1/chat/completions`,\n//!   including OpenAI, OpenRouter, vLLM, llama-server, LM Studio).\n//! - `anthropic/<model>` talks to an Anthropic Messages server (`/v1/messages`).\n//! - Named providers in `config.yaml` (`providers.<name>`) map `<name>/<model>` to\n//!   any of the three protocol families (`kind: openai | anthropic | ollama`) with\n//!   a custom `url` and optional `api_key_env`.\n//! - `mock/keyword` is a deterministic stand-in used by tests and dry demos; it\n//!   is labeled as a mock everywhere it appears.\n\nuse crate::util::ProviderConfig;\nuse serde_json::{json, Value};\n"
+  },
+  "http": {
+    "path": "book/src/reference/http.md",
+    "start_line": 1,
+    "end_line": 52,
+    "sha256": "b127b980070787bd2f16b8add3e56cd894b00d5f0925a9a4e8572d1e8de07d28",
+    "text": "# Read-only HTTP\n\n`http.get_text` performs one HTTP(S) GET. Declare it under `reagents` and\n`requires`, then grant the exact canonical origin:\n\n```bash\nsummonr allow read-page --from http --select get_text --on origin=https://example.com\n```\n\nAn origin is `scheme://host[:port]`, with no trailing slash, path, query,\ncredentials, or fragment. Scheme and port are part of the permission. An\nunscoped HTTP grant is refused. The grant permits all paths and queries on that\norigin; it is not a path allowlist or an IP-address restriction. Grant only hosts\nyou intend to access, including any private addresses to which they resolve.\n\n| Argument | Meaning |\n| --- | --- |\n| `url` | Full HTTP(S) URL, at most 8,192 characters; credentials and fragments refused |\n| `max_bytes` | Maximum decoded body bytes; default and maximum 1,048,576 |\n| `timeout_ms` | Default 5,000; 1\u201330,000; shortened to the earliest ancestor deadline |\n\nThe result contains `url`, `status`, `content_type`, `text`, `bytes`, and `sha256`\nof the returned body bytes. Only 2xx responses succeed. Redirects are never\nfollowed, even within the granted origin. Oversized responses fail with exhaustion\ninstead of returning partial text. Non-UTF-8 bodies fail; no HTML parsing or\ncharacter-set conversion is attempted. HTTP transport errors, including socket\ntimeouts, produce failed outcomes; explicit deadline checks produce exhaustion.\n\nThe client sends no user-supplied headers, authentication, cookies, or request\nbody. Ambient proxy configuration is disabled. HTTPS uses the client's normal\ncertificate verification. There are no retries. DNS resolution and OS scheduling\ncan outlast a requested timeout; this is not an exact wall-clock guarantee or a\nnetwork sandbox. HTTP GET can still trigger behavior on a poorly designed server.\n\n```yaml\nlanguage_version: 1\nritual: read-page\nreagents:\n  http: {select: [get_text]}\nrequires:\n  - reagent: http\n    action: get_text\n    on: {origin: https://example.com}\nessence: {requests: 0, tool_calls: 1, time: 10s}\nsteps:\n  - id: page\n    operation: http.get_text\n    arguments: {url: \"https://example.com/\", max_bytes: 65536, timeout_ms: 5000}\nreturn:\n  page: \"${steps.page.output}\"\n```\n\n"
+  },
+  "file": {
+    "path": "book/src/reference/file.md",
+    "start_line": 27,
+    "end_line": 53,
+    "sha256": "367c691dc58f7c40db9034647896262c8f2317c63bf6de2690c2449bc2413564",
+    "text": "    operation: file.read_text\n    arguments: {root: /absolute/documents, path: notes.txt, max_bytes: 65536}\nreturn:\n  document: \"${steps.document.output}\"\n```\n\nReplace the root and filename before saving this example. Paths in operations are\nrelative to the explicitly granted root, never to a model-selected working\ndirectory. An unscoped file grant is refused. No write or recursive traversal\noperation is provided. A list grant does not imply a read grant.\n\nEvery path component is opened relative to an already-open directory descriptor\nwith symlink following disabled. Absolute child paths, `.` and `..` components,\nsymlink traversal (including in the root), and non-regular file reads fail.\nListings identify symlinks but never follow them. Linux `/proc/self/fd` is used to\nlist an already-open directory. This is the current Linux implementation, not a\nportable filesystem sandbox.\n\nOversized reads/listings fail with exhaustion; they do not return silently\ntruncated data. Invalid UTF-8 fails. Deadlines are checked between reads, but a\nblocking native filesystem call may delay completion. Concurrent edits can change\nwhat is read; the hash identifies the bytes returned, not an atomic file snapshot.\nFilesystem permissions still apply. A granted directory's contents, including\nhard links and mounted filesystems, remain the owner's responsibility.\n\nRead text is retained in operation evidence and may be passed explicitly into\nlater steps. There is no automatic secret detection or data-egress policy.\n"
+  },
+  "cost": {
+    "path": "README.md",
+    "start_line": 130,
+    "end_line": 139,
+    "sha256": "fc6213ebca1c5e72ef5e3bbf3791d223cfbef31e0037a3300618d08264d80c0b",
+    "text": "\n```bash\ncargo test --offline\ncargo build --offline\npython3 -B scripts/check_offline.py\nmdbook build book\n```\n\nThe integration check uses temporary homes and mock calls. Existing benchmark manifests remain frozen; rebuilding the pinned binary requires a new experiment freeze before real inference. No runtime-specific token saving or proven delegation benefit is claimed by the existing results.\n\n"
+  }
+}

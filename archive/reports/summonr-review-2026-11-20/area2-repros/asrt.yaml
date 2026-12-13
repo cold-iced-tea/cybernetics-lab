@@ -1,0 +1,11 @@
+ritual: asrt
+inputs:
+  n: integer
+reagents:
+  data: {select: [trim]}
+steps:
+  - assert: inputs.n > 0
+    message: "n must be positive"
+  - id: t
+    operation: data.trim
+    arguments: {text: "x"}

@@ -1,0 +1,354 @@
+{
+  "scope": "Live MCP capability consumption, test 2; no implementation changes",
+  "observations": [
+    {
+      "step": "discover",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"items\":[{\"description\":\"Classify one email into a folder under the bound rules.\",\"inputs\":[\"text\"],\"name\":\"classify-message\"},{\"description\":\"Sort the newest inbox messages. Moves nothing unless apply=true; with hold=true (the default) each move waits for your approval.\",\"inputs\":[\"apply\",\"count\",\"hold\"],\"name\":\"inbox-triage\"},{\"description\":\"Sort the newest inbox messages. Moves nothing unless apply=true.\",\"inputs\":[\"apply\",\"count\"],\"name\":\"tight-triage\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "items": [
+            {
+              "description": "Classify one email into a folder under the bound rules.",
+              "inputs": [
+                "text"
+              ],
+              "name": "classify-message"
+            },
+            {
+              "description": "Sort the newest inbox messages. Moves nothing unless apply=true; with hold=true (the default) each move waits for your approval.",
+              "inputs": [
+                "apply",
+                "count",
+                "hold"
+              ],
+              "name": "inbox-triage"
+            },
+            {
+              "description": "Sort the newest inbox messages. Moves nothing unless apply=true.",
+              "inputs": [
+                "apply",
+                "count"
+              ],
+              "name": "tight-triage"
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "inspect_classifier",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"authority\":\"granted\",\"baseline\":{\"accuracy\":0.875,\"cases\":16},\"description\":\"Classify one email into a folder under the bound rules.\",\"effects\":[{\"effect\":\"read\",\"notes\":[\"output is a model's claim; its structure is checked\"],\"step\":\"classify\",\"what\":\"ollama/qwen36-lite\"}],\"essence\":{\"requests\":1,\"time\":\"5m\",\"tokens\":20000},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"inputs\":{\"text\":{\"type\":\"string\"}},\"returns\":[\"folder\",\"reason\"],\"ritual\":\"classify-message\",\"version\":1}"
+          }
+        ],
+        "structuredContent": {
+          "authority": "granted",
+          "baseline": {
+            "accuracy": 0.875,
+            "cases": 16
+          },
+          "description": "Classify one email into a folder under the bound rules.",
+          "effects": [
+            {
+              "effect": "read",
+              "notes": [
+                "output is a model's claim; its structure is checked"
+              ],
+              "step": "classify",
+              "what": "ollama/qwen36-lite"
+            }
+          ],
+          "essence": {
+            "requests": 1,
+            "time": "5m",
+            "tokens": 20000
+          },
+          "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+          "inputs": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "returns": [
+            "folder",
+            "reason"
+          ],
+          "ritual": "classify-message",
+          "version": 1
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "preview_wrong_input_name",
+      "input": {
+        "name": "classify-message",
+        "inputs": {
+          "message": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+        }
+      },
+      "elapsed_ms": 247953,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"error\":\"invalid_invocation\",\"message\":\"ritual `classify-message` has no input `message`; declared inputs: text\"}"
+          }
+        ],
+        "structuredContent": {
+          "error": "invalid_invocation",
+          "message": "ritual `classify-message` has no input `message`; declared inputs: text"
+        },
+        "isError": true
+      }
+    },
+    {
+      "step": "preview_repaired_input",
+      "input": {
+        "name": "classify-message",
+        "inputs": {
+          "text": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+        }
+      },
+      "elapsed_ms": 604084,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"effects\":[{\"determinism\":\"probabilistic\",\"effect\":\"read\",\"kind\":\"model\",\"notes\":[\"output is a model's claim; its structure is checked\"],\"step\":\"classify\",\"what\":\"ollama/qwen36-lite\"}],\"inputs\":{\"text\":\"From: shop@example.test\\nSubject: Purchase receipt\\n\\nYour order was paid. Total: $12.50.\"},\"missing_permissions\":[],\"note\":\"No inference, tool call, or external action was performed. Model decisions and live tool results stay unresolved.\",\"ritual\":\"classify-message\",\"warnings\":[]}"
+          }
+        ],
+        "structuredContent": {
+          "effects": [
+            {
+              "determinism": "probabilistic",
+              "effect": "read",
+              "kind": "model",
+              "notes": [
+                "output is a model's claim; its structure is checked"
+              ],
+              "step": "classify",
+              "what": "ollama/qwen36-lite"
+            }
+          ],
+          "inputs": {
+            "text": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+          },
+          "missing_permissions": [],
+          "note": "No inference, tool call, or external action was performed. Model decisions and live tool results stay unresolved.",
+          "ritual": "classify-message",
+          "warnings": []
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "reject_unreviewed_contract",
+      "input": {
+        "name": "classify-message",
+        "inputs": {
+          "text": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+        },
+        "expected_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "limits": {
+          "requests": 1,
+          "tokens": 4000,
+          "time": "45s"
+        },
+        "wait_seconds": 1
+      },
+      "elapsed_ms": 106589,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"evidence\":{\"access\":\"summonr record RUN_ID --json\",\"run_id\":\"s-2ca03a9b\"},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"next\":\"Still running. Call check_run with this run_id.\",\"petitions\":[],\"progress\":{\"done\":0,\"total\":0},\"ritual\":\"classify-message\",\"run_id\":\"s-2ca03a9b\",\"state\":\"running\",\"usage\":{\"reported_tokens\":0,\"requests\":1},\"version\":1,\"warnings\":[]}"
+          }
+        ],
+        "structuredContent": {
+          "evidence": {
+            "access": "summonr record RUN_ID --json",
+            "run_id": "s-2ca03a9b"
+          },
+          "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+          "next": "Still running. Call check_run with this run_id.",
+          "petitions": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "ritual": "classify-message",
+          "run_id": "s-2ca03a9b",
+          "state": "running",
+          "usage": {
+            "reported_tokens": 0,
+            "requests": 1
+          },
+          "version": 1,
+          "warnings": []
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "check_unexpected_admission",
+      "input": {
+        "run_id": "s-2ca03a9b",
+        "wait_seconds": 1
+      },
+      "elapsed_ms": 2751,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"evidence\":{\"access\":\"summonr record RUN_ID --json\",\"run_id\":\"s-2ca03a9b\"},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"petitions\":[],\"progress\":{\"done\":0,\"total\":0},\"result\":{\"folder\":\"Receipts\",\"reason\":\"The email confirms a completed payment for an order.\"},\"ritual\":\"classify-message\",\"run_id\":\"s-2ca03a9b\",\"state\":\"returned\",\"usage\":{\"reported_tokens\":283,\"requests\":1},\"version\":1}"
+          }
+        ],
+        "structuredContent": {
+          "evidence": {
+            "access": "summonr record RUN_ID --json",
+            "run_id": "s-2ca03a9b"
+          },
+          "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+          "petitions": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "result": {
+            "folder": "Receipts",
+            "reason": "The email confirms a completed payment for an order."
+          },
+          "ritual": "classify-message",
+          "run_id": "s-2ca03a9b",
+          "state": "returned",
+          "usage": {
+            "reported_tokens": 283,
+            "requests": 1
+          },
+          "version": 1
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "zero_request_budget",
+      "input": {
+        "name": "classify-message",
+        "inputs": {
+          "text": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+        },
+        "expected_hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+        "idempotency_key": "agent-consumer-20261116-zero-budget",
+        "limits": {
+          "requests": 0,
+          "tokens": 4000,
+          "time": "45s"
+        },
+        "wait_seconds": 1
+      },
+      "elapsed_ms": 1062,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"evidence\":{\"access\":\"summonr record RUN_ID --json\",\"run_id\":\"s-1a473f8c\"},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"next\":\"Still running. Call check_run with this run_id.\",\"petitions\":[],\"progress\":{\"done\":0,\"total\":0},\"ritual\":\"classify-message\",\"run_id\":\"s-1a473f8c\",\"state\":\"running\",\"usage\":{\"reported_tokens\":0,\"requests\":1},\"version\":1,\"warnings\":[]}"
+          }
+        ],
+        "structuredContent": {
+          "evidence": {
+            "access": "summonr record RUN_ID --json",
+            "run_id": "s-1a473f8c"
+          },
+          "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+          "next": "Still running. Call check_run with this run_id.",
+          "petitions": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "ritual": "classify-message",
+          "run_id": "s-1a473f8c",
+          "state": "running",
+          "usage": {
+            "reported_tokens": 0,
+            "requests": 1
+          },
+          "version": 1,
+          "warnings": []
+        },
+        "isError": false
+      }
+    },
+    {
+      "step": "stop_zero_budget_run",
+      "input": {
+        "run_id": "s-1a473f8c"
+      },
+      "elapsed_ms": 105685,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"error\":\"state_conflict\",\"message\":\"summon `s-1a473f8c` has already ended (returned)\"}"
+          }
+        ],
+        "structuredContent": {
+          "error": "state_conflict",
+          "message": "summon `s-1a473f8c` has already ended (returned)"
+        },
+        "isError": true
+      }
+    },
+    {
+      "step": "retrieve_zero_budget_result",
+      "input": {
+        "run_id": "s-1a473f8c",
+        "wait_seconds": 1
+      },
+      "elapsed_ms": 2113,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"evidence\":{\"access\":\"summonr record RUN_ID --json\",\"run_id\":\"s-1a473f8c\"},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"petitions\":[],\"progress\":{\"done\":0,\"total\":0},\"result\":{\"folder\":\"Receipts\",\"reason\":\"The email confirms a completed payment for an order.\"},\"ritual\":\"classify-message\",\"run_id\":\"s-1a473f8c\",\"state\":\"returned\",\"usage\":{\"reported_tokens\":283,\"requests\":1},\"version\":1}"
+          }
+        ],
+        "structuredContent": {
+          "evidence": {
+            "access": "summonr record RUN_ID --json",
+            "run_id": "s-1a473f8c"
+          },
+          "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+          "petitions": [],
+          "progress": {
+            "done": 0,
+            "total": 0
+          },
+          "result": {
+            "folder": "Receipts",
+            "reason": "The email confirms a completed payment for an order."
+          },
+          "ritual": "classify-message",
+          "run_id": "s-1a473f8c",
+          "state": "returned",
+          "usage": {
+            "reported_tokens": 283,
+            "requests": 1
+          },
+          "version": 1
+        },
+        "isError": false
+      }
+    }
+  ]
+}

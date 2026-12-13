@@ -1,0 +1,128 @@
+language_version: 1
+ritual: release-triage
+description: Verify release metadata deterministically, classify change risk with a bounded model + quote check, and hold an audit log append.
+
+defs:
+  assessment:
+    type: object
+    additionalProperties: false
+    required: [category, risk, summary, quote]
+    properties:
+      category:
+        type: string
+        enum: [feature, fix, docs, breaking]
+      risk:
+        type: string
+        enum: [low, medium, high]
+      summary:
+        type: string
+        minLength: 1
+      quote:
+        type: string
+        minLength: 1
+
+inputs:
+  repo_root:
+    type: string
+  version:
+    type: string
+  notes:
+    type: string
+  apply:
+    type: boolean
+    default: false
+    user_only: true
+
+model: mock/keyword
+
+reagents:
+  data:
+    select: [contains, assert]
+
+requires:
+  - reagent: file
+    action: read_text
+    on: {root: "${inputs.repo_root}"}
+  - reagent: file
+    action: append_jsonl
+    on: {root: "${inputs.repo_root}"}
+
+essence:
+  requests: 1
+  tokens: 4000
+  tool_calls: 12
+  time: 2m
+
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [version, changelog_ok, cargo_ok, assessment]
+  properties:
+    version: string
+    changelog_ok: boolean
+    cargo_ok: boolean
+    assessment: {"$ref": "#/$defs/assessment"}
+
+steps:
+  - id: read_changelog
+    operation: file.read_text
+    arguments:
+      root: "${inputs.repo_root}"
+      path: "CHANGELOG.md"
+
+  - id: read_cargo
+    operation: file.read_text
+    arguments:
+      root: "${inputs.repo_root}"
+      path: "Cargo.toml"
+
+  - id: has_changelog_entry
+    operation: data.contains
+    arguments:
+      value: "${steps.read_changelog.output.text}"
+      needle: "${inputs.version}"
+
+  - id: has_cargo_version
+    operation: data.contains
+    arguments:
+      value: "${steps.read_cargo.output.text}"
+      needle: "${inputs.version}"
+
+  - assert: "steps.has_changelog_entry.output and steps.has_cargo_version.output"
+    message: "version ${inputs.version} must appear in both CHANGELOG.md and Cargo.toml"
+
+  - id: classify
+    model:
+      instructions: "Classify the release notes and cite a verbatim quote from the notes."
+      prompt: "Version: ${inputs.version}\nNotes:\n${inputs.notes}"
+      schema: {"$ref": "#/$defs/assessment"}
+
+  - id: quote_present
+    operation: data.contains
+    arguments:
+      value: "${inputs.notes}"
+      needle: "${steps.classify.output.quote}"
+
+  - assert: "${steps.quote_present.output}"
+    message: "model quote must appear verbatim in the supplied release notes"
+
+  - id: maybe_audit
+    if: "${inputs.apply}"
+    then:
+      - id: write_audit
+        operation: file.append_jsonl
+        hold: true
+        arguments:
+          root: "${inputs.repo_root}"
+          path: "release-audit.jsonl"
+          record:
+            version: "${inputs.version}"
+            risk: "${steps.classify.output.risk}"
+            category: "${steps.classify.output.category}"
+            summary: "${steps.classify.output.summary}"
+
+return:
+  version: "${inputs.version}"
+  changelog_ok: "${steps.has_changelog_entry.output}"
+  cargo_ok: "${steps.has_cargo_version.output}"
+  assessment: "${steps.classify.output}"

@@ -1,0 +1,1 @@
+{"ritual": "a", "steps": [{"id": "l", "each": "x in [1,2]", "parallel": 4, "steps": [{"id": "t", "operation": "data.trim", "arguments": {"text": "x"}}]}]}

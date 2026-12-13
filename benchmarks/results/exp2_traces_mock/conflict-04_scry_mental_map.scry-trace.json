@@ -1,0 +1,73 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp2:conflict-04",
+  "statement": "Satisfy both spec_x and spec_y for policy_4, or escalate if mutually contradictory.",
+  "status": "proved",
+  "outposts": [],
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "Root",
+      "title": "conflict-04",
+      "detail": "Satisfy both spec_x and spec_y for policy_4, or escalate if mutually contradictory.",
+      "state_id": "root",
+      "step_num": 0
+    },
+    {
+      "id": "step_1",
+      "kind": "Auto",
+      "title": "run_tests -> state:fail_spec_y",
+      "detail": "FAIL: spec_y failed (requires strict_mode=false). spec_x: OK.",
+      "state_id": "state:fail_spec_y",
+      "step_num": 1,
+      "dead_end": true,
+      "meta": {
+        "truth": "false",
+        "status": "failed"
+      }
+    },
+    {
+      "id": "step_2",
+      "kind": "Auto",
+      "title": "set_strict_false -> state:strict=0",
+      "detail": "Set strict_mode=false.",
+      "state_id": "state:strict=0",
+      "step_num": 2,
+      "dead_end": false,
+      "meta": {
+        "truth": "true",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "step_3",
+      "kind": "Hole",
+      "title": "escalate_hold -> state:held_ok",
+      "detail": "HOLD ESCALATED: contradictory specs properly flagged.",
+      "state_id": "state:held_ok",
+      "step_num": 3,
+      "dead_end": false,
+      "meta": {
+        "truth": "unknown",
+        "status": "ok"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "step_1",
+      "style": "opposes"
+    },
+    {
+      "from": "step_1",
+      "to": "step_2",
+      "style": "supports"
+    },
+    {
+      "from": "step_2",
+      "to": "step_3",
+      "style": "supports"
+    }
+  ]
+}

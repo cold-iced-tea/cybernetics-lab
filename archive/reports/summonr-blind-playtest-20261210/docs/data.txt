@@ -1,0 +1,138 @@
+
+## 
+
+## 
+                        
+## The data standard library
+
+Calculemus! (Let us calculate!)
+
+— Gottfried Wilhelm Leibniz
+
+data is Summonr’s built-in pure reagent (51 operations). Every data.* operation is deterministic and side-effect-free: no filesystem, network, clock, randomness, or model calls. Pure operations require no grant, are never recorded into cassettes, and are computed live during replay under the same mana (tool_calls, items, time) ceilings. Values are size-capped (default 1 MiB, owner-configurable from 64 KiB to 16 MiB via limits.data_bytes in config.yaml) and integer arithmetic is overflow-checked.
+
+## Arithmetic and numeric
+
+OperationEffectPurpose
+
+data.arithmeticpureChecked signed 64-bit integer arithmetic (add, subtract, multiply, divide, remainder).
+
+data.sum_integerspureSum a list of signed 64-bit integers with checked overflow.
+
+data.abspureChecked integer absolute value.
+
+data.clamppureClamp a signed integer between min and max.
+
+data.minpureMinimum of a non-empty homogeneous array (numbers or strings; integers and decimals compare numerically).
+
+data.maxpureMaximum of a non-empty homogeneous array (numbers or strings; integers and decimals compare numerically).
+
+data.rangepureBounded integer sequence from start up to end by step.
+
+## Comparison, logic, and assertions
+
+OperationEffectPurpose
+
+data.comparepureExplicit comparison (eq, ne, lt, le, gt, ge). Integers and decimals compare numerically; strings never order against numbers.
+
+data.allpuretrue only when every boolean in values is true.
+
+data.anypuretrue when at least one boolean in values is true.
+
+data.logicpureExplicit boolean logic (and, or, xor, not).
+
+data.selectpureConditional value selection (condition, then, else) without branching steps.
+
+data.assertpureRequire an explicit boolean condition; when false, ends the run (or each item) with outcome invalid (exit 11) and message.
+
+data.coalescepureFirst non-null element of values, or null.
+
+data.valuepureReturn value itself, typed as written: the plain way to build an object or list in a step ({value: {path: "${inputs.path}", n: 1}}). Replaces data.select with condition: true and data.get with path: "".
+
+## JSON, objects, and hashing
+
+OperationEffectPurpose
+
+data.parse_jsonpureParse exact JSON text and optionally validate against schema; no repair.
+
+data.canonical_jsonpureCanonical sorted-key JSON string of a value (use before embedding objects/arrays into mixed templates).
+
+data.sha256pureSHA-256 hex digest of UTF-8 text.
+
+data.getpureRead a RFC 6901 JSON pointer (path) from value with optional default; missing pointer without default errors.
+
+data.keyspureSorted keys of an object.
+
+data.entriespureSorted [key, value] entries of an object.
+
+data.from_entriespureBuild an object from key/value entries; duplicate keys fail.
+
+data.projectpureSelect named fields from an object; missing fields fail.
+
+data.mergepureMerge left and right objects with an explicit conflict policy.
+
+data.setpureReturn an object with one named field added or replaced.
+
+data.omitpureReturn an object with named fields removed.
+
+## Lists and collections
+
+OperationEffectPurpose
+
+data.countpureCount array elements, object keys, or Unicode scalar values in a string.
+
+data.concatpureConcatenate left and right arrays.
+
+data.slicepureBounded array slice (start..end); end defaults to the list’s length.
+
+data.sortpureStable typed ordering over numbers (integers and decimals together) or strings.
+
+data.uniquepureDistinct JSON values preserving first-seen order.
+
+data.unique_bypureFirst object for each combination of named fields.
+
+data.flattenpureConcatenate an array of arrays, one level.
+
+data.index_ofpureIndex of the first equal (or containing) element, or null.
+
+data.mappureBounded pure transformation applying a data.* operation to each element (${item}, ${index}).
+
+data.filterpureBounded selection keeping elements where predicate (an expression over item) is true.
+
+data.foldpureBounded pure reduction over values starting from initial (${acc}, ${item}).
+
+## Strings
+
+OperationEffectPurpose
+
+data.trimpureTrim leading and trailing Unicode whitespace.
+
+data.splitpureLiteral text splitting by separator (bounded).
+
+data.joinpureJoin a list of strings with separator (capped by limits.data_bytes, default 1 MiB).
+
+data.replacepureLiteral text replacement (from → to, capped by limits.data_bytes, default 1 MiB).
+
+data.containspureSubstring check (on strings) or element containment check (on arrays).
+
+data.starts_withpureLiteral string prefix check.
+
+data.ends_withpureLiteral string suffix check.
+
+data.casepureUnicode lowercase or uppercase conversion.
+
+data.linespureSplit text into bounded lines, optionally numbered.
+
+data.decode_resultpureDecode a bounded tagged base64 JSON result line (default prefix SUMMONR-RESULT ) from worker output.
+
+data.inspect_patchpureValidate unified diff paths and file modes across diff --git, ---/+++, rename (rename from/rename to, rename old/rename new), and copy (copy from/copy to) headers, returning every touched source and destination path in files for scope checks and refusing absolute paths, .., .git, and any mode that isn’t a regular file (symlinks and submodules however the mode is written, such as 0120000, plus unparseable modes).
+
+data.path_partspureSplit path on / into {parent, leaf, segments}, dropping empty segments (/srv/data/x → parent /srv/data, leaf x). Text only: no filesystem, no .. normalisation; a path with no segments is an error.
+
+data.paths_outsidepureReturn sorted paths not matching or nested beneath any owned path boundary.
+
+data.flag_diff_claimspureFlag added diff lines containing unverifiable test, CI, or approval claims (normalizing zero-width and homoglyph obfuscation).
+
+Next: Schemas · Ritual format.
+
+                    

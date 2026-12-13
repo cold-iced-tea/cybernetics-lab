@@ -1,0 +1,32 @@
+
+## 
+
+## 
+                        
+## By example
+
+The work of the eyes is done. Go now and do the heart-work on the images imprisoned within you.
+
+— Rainer Maria Rilke, “Turning-point”
+
+Short, complete rituals drawn from the tested examples/ folder in the repository. Run any of them in a temporary SUMMONR_HOME:
+
+export SUMMONR_HOME="$(mktemp -d)"
+
+## Cookbook
+
+An AI on-call engineer your security team can approve — allowlisted cmd operations, deterministic error/restart counts, schema-bound model decision, digest-bound held rollback (stale check exit 5), and signed receipts
+
+TAT-QA: let code do the arithmetic — model picks cells and writes an expression; code checks grounding and computes the answer (78.0% vs 57.3% CoT on 300 test questions; bundled offline replay in summonr demo)
+
+Check a service manifest — pure data.parse_json + schema validation (mana.requests: 0)
+
+Read a receipt, add in code — model extracts integer cents, data.sum_integers + data.assert verify the subtotal
+
+Route a contact form — deterministic first; call a model only when category is "other"
+
+Redact a document — scoped --under grants, user_only hold input, and post-write file.stat read-back check
+
+The intake desk — text + sight vision intake sorting, code-verified text quotes, unverified-image gate, held SHA-256-verified filings, and a zero-inference daily digest
+
+                    

@@ -1,0 +1,17 @@
+ritual: parentfb
+model: mock/keyword
+steps:
+  - id: main
+    operation: data.trim
+    arguments: {text: " a "}
+    fallback:
+      - id: c
+        ritual: child1
+      - id: m
+        model:
+          name: ollama/some-other-model
+          prompt: "hi"
+  - id: pinned
+    ritual: child1
+return:
+  v: "${steps.main}"

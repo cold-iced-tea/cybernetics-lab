@@ -1,0 +1,132 @@
+{
+  "contract": {
+    "authority": "granted",
+    "baseline": {
+      "accuracy": 0.875,
+      "cases": 16
+    },
+    "description": "Classify one email into a folder under the bound rules.",
+    "effects": [
+      {
+        "determinism": "probabilistic",
+        "effect": "read",
+        "notes": [
+          "output is a model's claim; its structure is checked"
+        ],
+        "step": "classify",
+        "what": "ollama/qwen36-lite"
+      }
+    ],
+    "essence": {
+      "requests": 1,
+      "time": "5m",
+      "tokens": 20000
+    },
+    "execution_class": "model_dependent",
+    "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+    "inputs": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "language_version": 1,
+    "model_sites": [
+      {
+        "model": "ollama/qwen36-lite",
+        "step": "classify"
+      }
+    ],
+    "output_schema": null,
+    "return_types": {
+      "folder": "string",
+      "reason": "string"
+    },
+    "returns": [
+      "folder",
+      "reason"
+    ],
+    "ritual": "classify-message",
+    "version": 1
+  },
+  "hash_guard": {
+    "input": {
+      "name": "classify-message",
+      "inputs": {
+        "text": "From: shop@example.test\nSubject: Receipt\n\nPayment received: $12.50."
+      },
+      "expected_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "limits": {
+        "requests": 0,
+        "tokens": 4000,
+        "time": "10s"
+      },
+      "wait_seconds": 1
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"error\":\"state_conflict\",\"message\":\"ritual contract changed; describe it again before running\"}"
+        }
+      ],
+      "structuredContent": {
+        "error": "state_conflict",
+        "message": "ritual contract changed; describe it again before running"
+      },
+      "isError": true
+    }
+  },
+  "zero_budget": {
+    "input": {
+      "name": "classify-message",
+      "inputs": {
+        "text": "From: shop@example.test\nSubject: Receipt\n\nPayment received: $12.50."
+      },
+      "expected_hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+      "limits": {
+        "requests": 0,
+        "tokens": 4000,
+        "time": "10s"
+      },
+      "wait_seconds": 1
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"effects\":[],\"error\":\"essence exhausted: request limit of 0 reached\",\"evidence\":{\"access\":\"get_record(run_id) or summonr record RUN_ID --json\",\"run_id\":\"s-b29f3cb872b94525992c2f481a8a3721\"},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"next\":\"Inspect partial work and effects with the user; do not rerun automatically.\",\"petitions\":[],\"progress\":{\"done\":0,\"total\":0},\"result\":{\"partial\":{}},\"ritual\":\"classify-message\",\"run_id\":\"s-b29f3cb872b94525992c2f481a8a3721\",\"state\":\"exhausted\",\"usage\":{\"reported_tokens\":0,\"requests\":0},\"version\":1,\"warnings\":[\"the baseline for `classify-message` version 1 predates fingerprints that cover every model site; re-record it with `summonr assay classify-message baseline`\"]}"
+        }
+      ],
+      "structuredContent": {
+        "effects": [],
+        "error": "essence exhausted: request limit of 0 reached",
+        "evidence": {
+          "access": "get_record(run_id) or summonr record RUN_ID --json",
+          "run_id": "s-b29f3cb872b94525992c2f481a8a3721"
+        },
+        "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
+        "next": "Inspect partial work and effects with the user; do not rerun automatically.",
+        "petitions": [],
+        "progress": {
+          "done": 0,
+          "total": 0
+        },
+        "result": {
+          "partial": {}
+        },
+        "ritual": "classify-message",
+        "run_id": "s-b29f3cb872b94525992c2f481a8a3721",
+        "state": "exhausted",
+        "usage": {
+          "reported_tokens": 0,
+          "requests": 0
+        },
+        "version": 1,
+        "warnings": [
+          "the baseline for `classify-message` version 1 predates fingerprints that cover every model site; re-record it with `summonr assay classify-message baseline`"
+        ]
+      },
+      "isError": false
+    }
+  }
+}
