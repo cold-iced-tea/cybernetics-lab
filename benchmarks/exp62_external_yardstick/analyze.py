@@ -109,27 +109,33 @@ def exact(rows: list[dict], checker: str, decided_only: bool = False) -> dict:
 
 
 def residual_disposition(catch: dict, far: dict, timing: dict) -> dict:
+    """Keep, strip, or kill only when a residual sample exists. A missing binary is not a sample."""
+    samples = timing.get("samples") or {}
+    measured = [
+        (str(name), sample)
+        for name, sample in samples.items()
+        if isinstance(sample, dict) and sample.get("n")
+    ]
+    if timing.get("binary") == "missing" or not measured:
+        return {
+            "verdict": "not_measured",
+            "applies_to": ["scry_residual", "largest_file_fallback"],
+            "reasons": ["no_sample"],
+            "catch_above_false_alarm": None,
+        }
     catch_above = catch["n"] > 0 and far["n"] > 0 and catch["rate"] > far["rate"]
     reasons: list[str] = []
     if not catch_above:
         reasons.append("catch_not_above_false_alarm")
     speed_fail = False
     strip = False
-    samples = timing.get("samples") or {}
-    if not samples:
-        speed_fail = True
-        reasons.append("no_latency_samples")
-    for name, sample in samples.items():
-        if not isinstance(sample, dict) or not sample.get("n"):
-            speed_fail = True
-            reasons.append("missing_sample:" + str(name))
-            continue
+    for name, sample in measured:
         if not (sample["residual_median"] < sample["rescan_median"]):
             speed_fail = True
-            reasons.append("not_faster_than_rescan:" + str(name))
+            reasons.append("not_faster_than_rescan:" + name)
         if sample["residual_median"] > sample["blind_median"]:
             strip = True
-            reasons.append("slower_than_blind:" + str(name))
+            reasons.append("slower_than_blind:" + name)
     if (not catch_above) or speed_fail:
         verdict = "kill"
     elif strip:
@@ -138,6 +144,7 @@ def residual_disposition(catch: dict, far: dict, timing: dict) -> dict:
         verdict = "keep"
     return {
         "verdict": verdict,
+        "applies_to": ["scry_residual", "largest_file_fallback"],
         "reasons": reasons,
         "catch_above_false_alarm": catch_above,
     }

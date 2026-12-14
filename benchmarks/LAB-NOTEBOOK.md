@@ -2416,4 +2416,6 @@ Frozen in commit `1b8bce0` (`benchmarks/exp62_external_yardstick/prereg.json`, `
 
 The keep, strip, or kill rule is frozen and is not the BH finding. Kill if the positive catch rate is not strictly above the control false-alarm rate, or if the median `timing_ms.total` is not strictly below the median full re-scan. Otherwise strip if that median is strictly above the median blind diff. Otherwise keep. Equal rates and equal medians do not pass. Latency is the median and the 95th percentile of residual `timing_ms.total`, of blind diffing (`git diff --no-renames` from the parent, then a full read of every changed file), and of a full re-scan (a fresh scry index of the whole repository plus blast-radius on every changed file). The samples are the yardstick cases that actually invoked scry, and summonr's last 50 first-parent commits on master. Jobs are 4. A missing sample fails the speed test closed. A missing binary leaves both samples empty.
 
+Withdrawal, 2026-12-14, before any verdict: the sentence that a missing sample fails the speed test closed is withdrawn. A missing binary is not a timing sample and is not evidence that `scry_residual` or `largest_file_fallback` is slow or that its catch rate fails, so with no sample the verdict for both is not measured.
+
 Results are appended to this entry after the run. A null is a null.

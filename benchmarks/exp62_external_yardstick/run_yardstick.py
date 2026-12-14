@@ -776,7 +776,7 @@ def main() -> int:
                 "yardstick_invoked": None,
                 "summonr_master_50": None,
             },
-            "note": "No pinned scry binary implements residual. It was not invoked and it was not reimplemented. Both latency samples are empty, so the speed test fails closed.",
+            "note": "No pinned scry binary implements residual. It was not invoked and it was not reimplemented. The empty samples are not a timing measurement, and they are not a catch-rate measurement.",
         }
         timing_path = _REPO / "benchmarks" / "results" / "exp62_residual_timing.json"
         timing_path.parent.mkdir(parents=True, exist_ok=True)
