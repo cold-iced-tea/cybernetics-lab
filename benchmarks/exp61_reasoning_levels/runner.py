@@ -178,6 +178,7 @@ def build_row(item: Any, model_label: str, backend_kind: str, tier: str, res: Ca
         "template_id": getattr(item, "template_id", "") or item.item_id,
         "truncated_420": bool(getattr(item, "truncated_420", False)),
         "scorable": bool(getattr(item, "scorable", True)),
+        "pair_id": str(getattr(item, "pair_id", "") or ""),
         "prompt_sha256": prompt_sha,
         "head_commit_sha": head_commit_sha(),
         "backend": backend_kind, "ground_truth": item.ground_truth, "group": item.group, "category": item.category,

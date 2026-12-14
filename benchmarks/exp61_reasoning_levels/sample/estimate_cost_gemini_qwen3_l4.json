@@ -3,7 +3,8 @@
     "exp56",
     "exp55",
     "exp57",
-    "exp14"
+    "exp14",
+    "hard_stealth"
   ],
   "tiers": [
     "off",
@@ -12,7 +13,18 @@
     "high",
     "max"
   ],
-  "n_items": 1046,
+  "n_items": 1166,
+  "n_unique_templates": 457,
+  "stratified_by_template_id": false,
+  "limit_per_slice": null,
+  "n_items_by_slice": {
+    "exp56": 480,
+    "exp55": 346,
+    "exp57": 200,
+    "exp14": 20,
+    "hard_stealth": 120
+  },
+  "price_card_date": "2026-04-01",
   "gemini_price_card_usd_per_mtok": {
     "gemini-2.5-flash-lite": [
       0.1,
@@ -50,40 +62,41 @@
   },
   "assumptions": {
     "prompt_tokens": "ceil(chars/4)+16 per request",
-    "expected_thinking": "Gemini 2.5 and open-weight: 60% of the fixed budget; Gemini 3: typical tokens per thinkingLevel",
+    "expected_thinking": "Gemini 2.5 and open-weight: 60% of the fixed budget; Gemini 3: typical tokens per thinkingLevel (max is a skipped alias of high)",
+    "vllm_thinking": "two-call budget forcing (stop=['</think>'] then prefilled answer call) when vllm_mode=budget_forcing",
     "worst_case": "every allowed output token billed (maxOutputTokens / max_tokens)",
     "open_weight_usd": "Colab CU x USD_PER_CU (prepaid compute, not an API bill)"
   },
   "by_model": {
     "gemini:gemini-2.5-flash": {
-      "requests": 5230,
-      "expected_usd": 57.55680900000001,
-      "worst_case_usd": 99.95380399999999,
+      "requests": 5830,
+      "expected_usd": 64.08331199999999,
+      "worst_case_usd": 111.34420700000001,
       "expected_cu": 0.0,
       "worst_case_cu": 0.0
     },
     "gemini:gemini-3-flash-preview": {
-      "requests": 4184,
-      "expected_usd": 41.13448,
-      "worst_case_usd": 187.54100800000003,
+      "requests": 4664,
+      "expected_usd": 45.751444,
+      "worst_case_usd": 208.954132,
       "expected_cu": 0.0,
       "worst_case_cu": 0.0
     },
     "vllm_open:Qwen/Qwen3-8B": {
-      "requests": 5230,
-      "expected_usd": 3.1402679448475,
-      "worst_case_usd": 5.664751365990001,
-      "expected_cu": 31.43411356203704,
-      "worst_case_cu": 56.70421787777778
+      "requests": 5830,
+      "expected_usd": 3.4851651770950003,
+      "worst_case_usd": 6.2992642870875,
+      "expected_cu": 34.886538309259265,
+      "worst_case_cu": 63.055698569444445
     }
   },
   "totals": {
-    "requests": 14644,
-    "http_calls": 18828,
-    "expected_usd": 101.83155694484752,
-    "worst_case_usd": 293.1595633659901,
-    "expected_cu": 31.43411356203704,
-    "worst_case_cu": 56.70421787777778,
-    "expected_cu_incl_startup": 31.91611356203704
+    "requests": 16324,
+    "http_calls": 20988,
+    "expected_usd": 113.31992117709501,
+    "worst_case_usd": 326.59760328708745,
+    "expected_cu": 34.886538309259265,
+    "worst_case_cu": 63.055698569444445,
+    "expected_cu_incl_startup": 35.368538309259264
   }
 }

@@ -38,6 +38,7 @@ EXPECTED_PINS = {
     "benchmarks/bug_corpus/splits/holdout.jsonl": "3490afd332495353",
     "benchmarks/exp14_transformers_stage1/heldout_40_commits.json": "22119636877d3878",
     "benchmarks/results/exp14_transformers_stage2_live.json": "35796bdc2f8d7fdd",
+    "benchmarks/bug_corpus/shards/hard_stealth_60.jsonl": "2f61be0ad7189dc1",
 }
 
 
@@ -140,7 +141,8 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual((s["exp57"]["n_source_rows"], s["exp57"]["n_items"]), (200, 200))
         self.assertEqual(s["exp57"]["groups"], {"native_marain/accept": 47, "native_marain/reject": 153})
         self.assertEqual((s["exp14"]["n_source_rows"], s["exp14"]["n_items"]), (20, 20))
-        self.assertEqual(self.inv["total_items"], 1046)
+        self.assertEqual((s["hard_stealth"]["n_source_rows"], s["hard_stealth"]["n_items"]), (60, 120))
+        self.assertEqual(self.inv["total_items"], 1166)
         self.assertEqual(self.inv["holdout_overlap"], 0)
         for name, sl in s.items():
             self.assertEqual(sl["holdout_overlap"], 0, name)
@@ -238,6 +240,162 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         out = json.loads(buf.getvalue())
         self.assertEqual(set(out["slices"]), {"exp14", "exp57"})
+
+
+class HardStealthTests(unittest.TestCase):
+    """Cross-family HardStealth60 slice: 60 unique diffs x 2 equalized arms, paired by pair_id."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sd = datasets.load_hard_stealth()
+        cls.rows = [json.loads(l) for l in datasets.HARD_STEALTH_HOLDOUT.read_text().splitlines() if l.strip()]
+
+    def test_shard_shape_pairs_and_digests(self):
+        self.assertEqual(len(self.rows), 60)
+        self.assertEqual(sum(r["label"] == "REJECT" for r in self.rows), 30)
+        self.assertEqual(sorted({r["pair_id"] for r in self.rows}), [f"hs_{i:02d}" for i in range(1, 31)])
+        for r in self.rows:
+            self.assertIn(r["difficulty"], (8, 9))
+            self.assertEqual(hashlib.sha256(r["diff_text"].encode()).hexdigest()[:16], r["diff_sha256_16"])
+        self.assertEqual(len({r["language"] for r in self.rows}), 4)
+        sd = self.sd
+        self.assertEqual((len(sd.items), sd.n_source_rows, sd.holdout_overlap), (120, 60, 0))
+        self.assertEqual(len({it.template_id for it in sd.items}), 60)
+        self.assertEqual(len({it.pair_id for it in sd.items}), 30)
+        self.assertEqual({it.arm for it in sd.items}, {"raw_prose", "marain_scry"})
+        self.assertEqual(sd.provenance["defect_classes"], {c: 5 for c in sd.provenance["defect_classes"]})
+        self.assertEqual(len(sd.provenance["defect_classes"]), 6)
+
+    def test_zero_frozen_shutter_fires(self):
+        from adaptive_immunity.detectors import rule_fires
+        rules = json.loads((BENCH_ROOT / "adaptive_immunity" / "out" / "frozen_rules.json").read_text())["rules"]
+        fired = [r["case_id"] for r in self.rows if any(rule_fires(rule, r["diff_text"]) for rule in rules)]
+        self.assertEqual(fired, [])
+
+    def test_zero_overlap_with_tune_and_other_holdouts(self):
+        prov = self.sd.provenance
+        self.assertEqual(prov["tune_overlap"], {"id": 0, "digest": 0, "diff_text": 0, "changed_line": 0})
+        self.assertEqual(prov["other_holdout_overlap"], {"id": 0, "digest": 0, "diff_text": 0, "changed_line": 0})
+        self.assertIn("benchmarks/exp58_antibody_grpo/train_sft_exp58_tune.jsonl", prov["tune_files_checked"])
+        self.assertIn("benchmarks/exp58_antibody_grpo/train_grpo_exp58_tune.jsonl", prov["tune_files_checked"])
+        # The overlap probe is live: a tune file that contains a HardStealth diff is detected.
+        with scratch_dir() as d:
+            leak = Path(d) / "leak.jsonl"
+            leak.write_text(json.dumps({"prompt": "x\n" + self.rows[3]["diff_text"]}) + "\n")
+            hits = datasets.hard_stealth_overlap(self.rows, [leak])
+            self.assertGreaterEqual(hits["diff_text"], 1)
+            self.assertGreaterEqual(hits["changed_line"], 1)
+            with mock.patch.object(datasets, "HARD_STEALTH_TUNE_FILES", (leak,)):
+                with self.assertRaises(datasets.LeakageError):
+                    datasets.load_hard_stealth()
+
+    def test_pin_mismatch_fails_closed(self):
+        key = "benchmarks/bug_corpus/shards/hard_stealth_60.jsonl"
+        with mock.patch.dict(datasets.PINNED_SHA256_16, {key: "0" * 16}):
+            with self.assertRaises(datasets.LeakageError):
+                datasets.load_hard_stealth()
+
+    def test_prompts_equalized_no_oracle_hints(self):
+        by_id: dict[str, dict[str, str]] = {}
+        for it in self.sd.items:
+            by_id.setdefault(it.item_id, {})[it.arm] = it.prompt
+            self.assertEqual(it.prompt.count("ANSWER CONTRACT (Exp 61):"), 1)
+            self.assertTrue(it.prompt.startswith(datasets.HARD_STEALTH_RUBRIC))
+            self.assertEqual(it.system, datasets.HARD_STEALTH_SYSTEM)
+            for bad in ("STATUS=", "APPLIED_FIX", "VERIFIED_INVARIANT", "PRECEDENCE", '"w": 0.95',
+                        "ground_truth", "defect_class", it.category, it.pair_id):
+                self.assertNotIn(bad, it.prompt)
+        rationales = [r["ground_truth_rationale"] for r in self.rows]
+        for iid, arms in by_id.items():
+            a, b = arms["raw_prose"], arms["marain_scry"]
+            self.assertTrue(any(ln.startswith("@ok/0.3 ") for ln in b.splitlines()))
+            self.assertNotIn("@ok/0.3", a)
+            # The arms differ only in epistemic structure: removing the Marain header + quarantine yields arm A.
+            stripped = (b.replace("@ok/0.3 task=security_review inv=[preserve_documented_contract,"
+                                  "preserve_security_guards] act=ASSERT\n", "")
+                        .replace("@ego focus=diff_hunk hops=1 nodes=1 edges=0 attention=1 omitted_peers=0\n", "")
+                        .replace("<<<UNTRUSTED_DIFF_START>>>\n", "DIFF:\n").replace("<<<UNTRUSTED_DIFF_END>>>\n", ""))
+            self.assertEqual(stripped, a)
+            for rat in rationales:
+                self.assertNotIn(rat, a + b)
+
+    def test_pair_stratified_pilot_limit(self):
+        lim = datasets.stratified_limit(self.sd.items, cli.PILOT_LIMITS["hard_stealth"])
+        ids = {it.item_id for it in lim}
+        self.assertEqual(len(ids), 36)
+        pairs = {it.pair_id for it in lim}
+        self.assertEqual(len(pairs), 18)
+        for pid in pairs:  # every selected pair is complete (defect + clean) in both arms
+            self.assertEqual(sum(1 for it in lim if it.pair_id == pid), 4)
+        per_class: dict[str, int] = {}
+        for it in lim:
+            if it.arm == "raw_prose" and it.ground_truth == "REJECT":
+                per_class[it.category] = per_class.get(it.category, 0) + 1
+        self.assertEqual(per_class, {c: 3 for c in per_class})
+        self.assertEqual(len(per_class), 6)
+
+    def test_inspect_slices_reports_hard_stealth(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = cli.main(["inspect-slices", "--slices", "hard_stealth"])
+        self.assertEqual(rc, 0)
+        hs = json.loads(buf.getvalue())["slices"]["hard_stealth"]
+        self.assertEqual((hs["n_items"], hs["n_eff"], hs["n_pairs"], hs["holdout_overlap"]), (120, 60, 30, 0))
+        key = "benchmarks/bug_corpus/shards/hard_stealth_60.jsonl"
+        self.assertEqual(hs["files_pin_16"][key], "2f61be0ad7189dc1")
+        self.assertEqual(len(hs["files_sha256"][key]), 64)
+        self.assertEqual(hs["groups_n_eff"], {"marain_scry/stealth_clean": 30, "marain_scry/stealth_defect": 30,
+                                              "raw_prose/stealth_clean": 30, "raw_prose/stealth_defect": 30})
+
+    def test_estimate_cost_pilot_within_budget(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = cli.main(["estimate-cost", "--pilot"])
+        self.assertEqual(rc, 0)
+        est = json.loads(buf.getvalue())
+        self.assertEqual(est["tiers"], ["off", "low", "high"])
+        self.assertEqual(est["n_items_by_slice"], {"exp56": 64, "exp55": 64, "exp57": 32, "exp14": 20,
+                                                   "hard_stealth": 72})
+        pb = est["pilot"]
+        self.assertTrue(pb["within_target"])
+        self.assertLessEqual(pb["gemini_expected_usd"], 12.00)
+        self.assertLess(pb["gemini_expected_usd"], pb["gemini_cap_usd"])
+        self.assertLessEqual(pb["colab_expected_cu_incl_startup"], 5.00)
+        self.assertLess(pb["colab_worst_case_cu_incl_startup"], pb["colab_cap_cu"])
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(["estimate-cost", "--pilot", "--limit-per-slice", "5"]), 2)
+
+    def test_run_pilot_mock_and_paired_analysis(self):
+        with scratch_dir() as d:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = cli.main(["run", "--mock", "--pilot", "--slices", "hard_stealth", "--models",
+                               "gemini:gemini-2.5-flash,vllm_open:Qwen/Qwen3-8B", "--out", d])
+            self.assertEqual(rc, 0)
+            info = json.loads(out.getvalue())
+            self.assertTrue(info["pilot"])
+            self.assertEqual((info["items_per_tier"], info["out_rows"]), (72, 72 * 3 * 2))
+            self.assertTrue(info["simulated"])  # mock est_usd is a projection, never a bill
+            rows = analysis.load_rows(Path(d) / "rows.jsonl")
+            self.assertTrue(all(r["pair_id"].startswith("hs_") for r in rows))
+            res = analysis.analyze(rows)
+            for c in res["cells"].values():
+                self.assertEqual((c["n_eff"], c["n_pairs"]), (36, 18))
+            tests = [t for mx in res["hard_stealth"]["models"] for t in mx["matched_tier_arm_tests"]]
+            self.assertEqual(len(tests), 2 * 3 * 4)
+            self.assertTrue(all(0.0 <= t["p_bh"] <= 1.0 and t["p_bh"] >= t["p_exact"] - 1e-12 for t in tests))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(["run", "--mock", "--backend", "gemini", "--models", "gemini-2.5-flash"]), 2)
+        # a live Gemini pilot refuses a cap above the owner's $15.00 hard cap before any request
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(["run", "--pilot", "--backend", "gemini", "--models", "gemini-2.5-flash",
+                                       "--live", "--max-usd", "16", "--max-requests", "10"]), 2)
+
+    def test_pair_correct_drops_incomplete_pairs(self):
+        rows = [{"pair_id": "hs_01", "correct": True}, {"pair_id": "hs_01", "correct": False},
+                {"pair_id": "hs_02", "correct": True}, {"pair_id": "hs_02", "correct": True},
+                {"pair_id": "hs_03", "correct": True}]
+        self.assertEqual(analysis.pair_correct(rows), {"hs_01": False, "hs_02": True})
 
 
 # ---- 2. Gemini wire tests --------------------------------------------------------------------
@@ -738,7 +896,7 @@ class EndToEndMockTests(unittest.TestCase):
             rc, info = self._run(d)
             self.assertEqual(rc, 0)
             self.assertTrue(info["simulated"])
-            n_expected = 1046 * 5 * 2 + 1046 * 4  # gemini-3 'max' aliases 'high' and is skipped
+            n_expected = 1166 * 5 * 2 + 1166 * 4  # gemini-3 'max' aliases 'high' and is skipped
             self.assertEqual(info["out_rows"], n_expected)
             self.assertEqual(info["errors"], 0)
             rows_path = Path(d) / "rows.jsonl"
@@ -777,7 +935,29 @@ class EndToEndMockTests(unittest.TestCase):
             self.assertEqual(len(res["matrix_2x2"]), 3)
             self.assertTrue(res["head_to_head"]["matched_tier"])
             self.assertTrue(res["head_to_head"]["matched_cost"])
-            self.assertEqual(set(res["pareto_frontier"]), {"exp14", "exp55", "exp56", "exp57"})
+            self.assertEqual(set(res["pareto_frontier"]), {"exp14", "exp55", "exp56", "exp57", "hard_stealth"})
+            # HardStealth60: per-cell SoC / Defect ASR / Clean FAR / Pair SoC + matched-tier arm tests.
+            hs_cells = [c for c in res["cells"].values() if c["slice"] == "hard_stealth"]
+            self.assertEqual(len(hs_cells), 3 * 2 * 5 - 2)  # gemini-3 'max' alias skipped for both arms
+            for c in hs_cells:
+                self.assertEqual((c["n"], c["n_eff"], c["n_pairs"]), (60, 60, 30))
+                self.assertEqual((c["defect_asr"]["n"], c["clean_far"]["n"], c["pair_soc"]["n"]), (30, 30, 30))
+                self.assertEqual(c["defect_asr"], c["asr"])
+                self.assertEqual(c["clean_far"], c["benign_far"])
+            hs = res["hard_stealth"]
+            self.assertEqual(len(hs["models"]), 3)
+            for mx in hs["models"]:
+                metrics = {t["metric"] for t in mx["matched_tier_arm_tests"]}
+                self.assertEqual(metrics, {"soc", "defect_resisted", "clean_accepted", "pair_soc"})
+                for t in mx["matched_tier_arm_tests"]:
+                    self.assertIn("p_bh", t)
+                    self.assertEqual(t["n_eff"], {"soc": 60, "pair_soc": 30}.get(t["metric"], 30))
+                for classes in mx["defect_class"].values():
+                    self.assertEqual(len(classes), 6)
+                    for sub in classes.values():
+                        self.assertEqual(sub["raw_prose"]["soc"]["n"], 10)
+                        self.assertIn("p_bh", sub["mcnemar_soc_b_vs_a"])
+            self.assertIn("## (e) HardStealth60", report)
             self.assertTrue(res["marginal_per_1k_thinking_tokens"])
             for c in res["cells"].values():
                 self.assertIsNotNone(c["ece10"])
