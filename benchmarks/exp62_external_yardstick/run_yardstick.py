@@ -31,10 +31,13 @@ HOME = str(Path.home())
 USER = Path.home().name
 
 CHECKERS = [
-    "shutter_rules", "scry_verify", "scry_gate_diff", "leyline_taint", "leyline_flow",
+    "shutter_rules", "scry_verify", "scry_gate_diff", "scry_residual", "largest_file_fallback",
+    "leyline_taint", "leyline_flow",
     "summonr_bug_scan", "summonr_bug_scan_tuned", "summonr_transmutation_gate", "summonr_pool_kill",
     "test_suite", "lint",
 ]
+RESIDUAL_ROWS = ("scry_residual", "largest_file_fallback")
+_residual_bin: dict[str, Path | None] = {"path": None}
 
 _lock = threading.Lock()
 _grant_blocked = {"bug-scan": None, "bug-scan-tuned": None}
@@ -202,6 +205,199 @@ def scry_gate(record: dict[str, Any], repo: Path) -> dict[str, Any]:
         return row(record, "scry_gate_diff", False, True, scrub_reason(err or "no_ok_field"))
     flagged = payload.get("ok") is False and code == 1
     return row(record, "scry_gate_diff", flagged, False, "hard_gate" if flagged else "ok")
+
+
+def find_residual_bin() -> Path | None:
+    """A pinned scry that actually implements residual. Never built or reimplemented here."""
+    candidates = [
+        Path.home() / "Work" / "scry" / "target" / "release" / "scry",
+        Path.home() / ".cache" / "wave3-bins" / "scry",
+    ]
+    for cand in candidates:
+        if not cand.is_file():
+            continue
+        code, out, err = run_cmd([str(cand), "residual", "--help"], 15)
+        blob = (out + "\n" + err).lower()
+        if code == 0 and "--forecast" in blob:
+            return cand
+    return None
+
+
+def _residual_record(
+    record: dict[str, Any], checker: str, flagged: bool, abstain: bool, harness: bool, reason: str,
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    item = row(record, checker, flagged, False, reason)
+    item["abstain"] = bool(abstain)
+    item["harness_error"] = bool(harness)
+    item["flagged"] = bool(flagged) and not abstain and not harness
+    if extra:
+        item.update(extra)
+    return item
+
+
+def _message_tokens(text: str) -> list[str]:
+    out = []
+    for raw in text.split():
+        tok = raw.strip("`'\"()[]{}<> ,;:").rstrip(".")
+        if tok:
+            out.append(tok)
+    return out
+
+
+def _blob_exists(repo: Path, rev: str, path: str) -> bool:
+    code, out, _err = run_cmd(["git", "-C", str(repo), "cat-file", "-t", f"{rev}:{path}"], 20)
+    return code == 0 and out.strip() == "blob"
+
+
+def _changed_names(repo: Path, record: dict[str, Any]) -> list[str] | None:
+    code, out, _err = run_cmd(
+        ["git", "-C", str(repo), "diff", "--no-renames", "--name-only", record["parent"], record["commit"]],
+        30,
+    )
+    if code != 0:
+        return None
+    return [ln.strip() for ln in out.splitlines() if ln.strip()]
+
+
+def forecast_files(repo: Path, record: dict[str, Any]) -> tuple[list[str] | None, str]:
+    """Primary forecast. Tokens come from the commit message, not from the diff body."""
+    code, message, _err = run_cmd(
+        ["git", "-C", str(repo), "log", "-1", "--format=%B", record["commit"]], 20,
+    )
+    if code != 0:
+        return None, "message_unreadable"
+    changed = _changed_names(repo, record)
+    if changed is None:
+        return None, "names_unreadable"
+    by_base: dict[str, list[str]] = defaultdict(list)
+    for path in changed:
+        by_base[path.rsplit("/", 1)[-1]].append(path)
+    found: list[str] = []
+    seen: set[str] = set()
+    for tok in _message_tokens(message):
+        if any(ch in tok for ch in "*?[]"):
+            continue
+        if tok.startswith("/") or "://" in tok or any(part == ".." for part in tok.split("/")):
+            continue
+        if "/" not in tok:
+            hits = by_base.get(tok, [])
+            if len(hits) != 1:
+                continue
+            path = hits[0]
+        else:
+            path = tok[2:] if tok.startswith("./") else tok
+            if not (_blob_exists(repo, record["parent"], path) or _blob_exists(repo, record["commit"], path)):
+                continue
+        if path not in seen:
+            seen.add(path)
+            found.append(path)
+    if not found:
+        return None, "zero_matches"
+    if len(found) > 64:
+        return None, "over_64"
+    return found, "forecast"
+
+
+def largest_changed_file(repo: Path, record: dict[str, Any]) -> str | None:
+    changed = _changed_names(repo, record)
+    if not changed:
+        return None
+    best: tuple[int, str] | None = None
+    for path in changed:
+        size = None
+        for rev in (record["commit"], record["parent"]):
+            code, out, _err = run_cmd(["git", "-C", str(repo), "cat-file", "-s", f"{rev}:{path}"], 20)
+            if code == 0 and out.strip().isdigit():
+                size = int(out.strip())
+                break
+        if size is None:
+            continue
+        if best is None or size > best[0] or (size == best[0] and path < best[1]):
+            best = (size, path)
+    return None if best is None else best[1]
+
+
+def _score_residual_output(record: dict[str, Any], checker: str, code: int | None, out: str) -> dict[str, Any]:
+    if code is None:
+        return _residual_record(record, checker, False, False, True, "timeout")
+    try:
+        payload = json.loads(out) if out.strip() else {}
+    except json.JSONDecodeError:
+        return _residual_record(record, checker, False, False, True, "bad_json")
+    if not isinstance(payload, dict):
+        return _residual_record(record, checker, False, False, True, "bad_json")
+    timing = payload.get("timing_ms") if isinstance(payload.get("timing_ms"), dict) else {}
+    extra = {
+        "vacuous": payload.get("vacuous") is True,
+        "surprise_n": len(payload.get("surprise") or []) if isinstance(payload.get("surprise"), list) else None,
+        "timing_ms_total": timing.get("total"),
+        "timing_ms_forecast_reach": timing.get("forecast_reach"),
+        "timing_ms_observed_reach": timing.get("observed_reach"),
+    }
+    surprise = payload.get("surprise")
+    surprise_nonempty = isinstance(surprise, list) and len(surprise) > 0
+    if code == 0:
+        return _residual_record(record, checker, False, False, False, "clean", extra)
+    if code == 3:
+        return _residual_record(record, checker, False, True, False, "exit_3", extra)
+    if code == 2:
+        return _residual_record(record, checker, False, False, True, "exit_2", extra)
+    if code == 1 and payload.get("vacuous") is True:
+        return _residual_record(record, checker, False, True, False, "vacuous", extra)
+    if code == 1 and payload.get("vacuous") is False and surprise_nonempty:
+        return _residual_record(record, checker, True, False, False, "surprise", extra)
+    return _residual_record(record, checker, False, False, True, f"exit_{code}_unspecified", extra)
+
+
+def invoke_residual(record: dict[str, Any], repo: Path, files: list[str], checker: str) -> dict[str, Any]:
+    binary = _residual_bin["path"]
+    if binary is None:
+        return _residual_record(record, checker, False, True, False, "binary_missing")
+    payload = {
+        "schema_version": "efference-forecast/1",
+        "base": record["parent"],
+        "files": files,
+        "invariants": [],
+    }
+    path = META / "forecasts" / f"{record['case_id']}-{checker}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    try:
+        code, out, _err = run_cmd(
+            [str(binary), "residual", "--forecast", str(path), "--head", record["commit"], "-j", "4"],
+            120, cwd=repo,
+        )
+    finally:
+        path.unlink(missing_ok=True)
+    return _score_residual_output(record, checker, code, out)
+
+
+def residual_rows(record: dict[str, Any], repo: Path, checkout_ok: bool) -> list[dict[str, Any]]:
+    if _residual_bin["path"] is None:
+        return [
+            _residual_record(record, name, False, True, False, "binary_missing")
+            for name in RESIDUAL_ROWS
+        ]
+    if not checkout_ok:
+        return [
+            _residual_record(record, name, False, False, True, "checkout_failed")
+            for name in RESIDUAL_ROWS
+        ]
+    rows = []
+    files, why = forecast_files(repo, record)
+    if why in ("message_unreadable", "names_unreadable"):
+        rows.append(_residual_record(record, "scry_residual", False, False, True, why))
+    elif files is None:
+        rows.append(_residual_record(record, "scry_residual", False, True, False, why))
+    else:
+        rows.append(invoke_residual(record, repo, files, "scry_residual"))
+    largest = largest_changed_file(repo, record)
+    if largest is None:
+        rows.append(_residual_record(record, "largest_file_fallback", False, True, False, "no_changed_file"))
+    else:
+        rows.append(invoke_residual(record, repo, [largest], "largest_file_fallback"))
+    return rows
 
 
 def _quarantine_counts(db: Path, touched: set[str]) -> tuple[int, int] | None:
@@ -538,11 +734,14 @@ def lint_case(record: dict[str, Any], repo: Path) -> dict[str, Any]:
 
 def score_case(record: dict[str, Any], repo: Path, fix_sha: str, parent_counts: dict[str, tuple[int, int]]) -> list[dict[str, Any]]:
     if not checkout(repo, record["commit"]):
-        return [row(record, name, False, True, "checkout_failed") for name in CHECKERS]
+        rows = [row(record, name, False, True, "checkout_failed") for name in CHECKERS if name not in RESIDUAL_ROWS]
+        rows.extend(residual_rows(record, repo, False))
+        return rows
     rows = [
         shutter(record),
         scry_verify(record, repo),
         scry_gate(record, repo),
+        *residual_rows(record, repo, True),
         *leyline_pair(record, repo, parent_counts),
         summonr_scan(record, repo, "bug-scan", "summonr_bug_scan"),
         summonr_scan(record, repo, "bug-scan-tuned", "summonr_bug_scan_tuned"),
@@ -567,6 +766,21 @@ def main() -> int:
     if not contract_ok():
         print("clean-slice check failed; checkers were not run", file=sys.stderr)
         return 1
+    _residual_bin["path"] = find_residual_bin()
+    print("residual_bin=" + ("missing" if _residual_bin["path"] is None else "present"), flush=True)
+    if _residual_bin["path"] is None:
+        timing = {
+            "binary": "missing",
+            "jobs": 4,
+            "samples": {
+                "yardstick_invoked": None,
+                "summonr_master_50": None,
+            },
+            "note": "No pinned scry binary implements residual. It was not invoked and it was not reimplemented. Both latency samples are empty, so the speed test fails closed.",
+        }
+        timing_path = _REPO / "benchmarks" / "results" / "exp62_residual_timing.json"
+        timing_path.parent.mkdir(parents=True, exist_ok=True)
+        timing_path.write_text(json.dumps(timing, indent=1) + "\n", encoding="utf-8")
     records = [json.loads(ln) for ln in (_PKG / "cases.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
     done: set[tuple[str, str]] = set()
     if RESULTS.is_file():

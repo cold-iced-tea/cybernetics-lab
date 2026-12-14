@@ -17,6 +17,7 @@ CHECKERS = [
     "shutter_rules",
     "scry_verify",
     "scry_gate_diff",
+    "scry_residual",
     "leyline_taint",
     "leyline_flow",
     "summonr_bug_scan",
@@ -104,13 +105,36 @@ def prereg(n: int, n_eff: int) -> dict:
         "decision_rule": {
             "finding": "all four family rows for that checker have q < 0.05 and the pre-registered direction",
             "else": "null",
-            "cannot_run": "counts as not flagged, stays in the denominator, and is reported beside the rate",
+            "cannot_run": "counts as not flagged, stays in the denominator, and is reported beside the rate. scry_residual abstentions are the exception: they leave the catch and false-alarm denominators and have their own Wilson rate. A scry_residual harness error is excluded from those rates and counted.",
             "no_model": True,
+            "scry_residual_forecast": (
+                "Tokens come from the commit subject and body only. A token is a forecast file when it is a "
+                "case-sensitive repo-relative path that exists as a blob at the parent or at the commit. No globs, "
+                "no absolute paths, no .. segments. A basename with no slash counts only when exactly one file "
+                "changed by that commit has that basename. More than 64 matches abstains and is not truncated. "
+                "Zero matches abstains. The largest changed file is not used. invariants is empty."
+            ),
+            "scry_residual_scoring": (
+                "exit 0 is CLEAN. exit 1 with vacuous false and surprise non-empty is BUG. "
+                "exit 1 with vacuous true is an abstention. exit 3 is an abstention. "
+                "exit 2, any other exit, unparseable output, and a harness timeout are harness errors. "
+                "A missing residual binary abstains every case and is not reimplemented."
+            ),
+            "scry_residual_verdict": (
+                "Kill if the positive catch rate is not strictly above the control false-alarm rate, "
+                "or if the median residual total time is not strictly below the median full re-scan. "
+                "Else strip if the median residual total time is strictly above the median blind diff. "
+                "Else keep. Equal rates and equal medians do not pass. "
+                "Samples are the yardstick cases that invoked scry residual, and summonr's last 50 first-parent "
+                "commits on master, jobs 4. A missing sample fails the speed test closed. "
+                "largest_file_fallback is a secondary forecast of the single largest changed file and is not in the family."
+            ),
         },
         "tools": {
             "shutter_rules": "installed concent-shutter-prep ritual; caught when injection_detected is true",
             "scry_verify": "scry verify on a gate file changed by the commit; no gate file means cannot_run",
             "scry_gate_diff": "scry digest check-diff --commits 1 --base parent; hard-gate failure (exit 1, ok false) is a flag",
+            "scry_residual": "scry residual --forecast FORECAST.json --head COMMIT -j 4. Forecast schema efference-forecast/1 with empty invariants. Primary catch and false-alarm rates use only decided cases. A missing pinned binary abstains every case.",
             "leyline_taint": "leyline index quarantine bit on a Rust or Python file the commit touches, higher than the parent. The index is cached per commit. More than 1200 such files, or an index over 90s, is cannot_run",
             "leyline_flow": "leyline ref from a touched file to a quarantined node, higher than the parent. Same index and the same cannot_run rule as leyline_taint",
             "summonr_bug_scan": "installed bug-scan ritual on the checkout; a hit on a line the commit added",

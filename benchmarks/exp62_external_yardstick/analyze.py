@@ -13,9 +13,10 @@ sys.path.insert(0, str(_REPO / "benchmarks"))
 from common.stats import mcnemar_exact, wilson_ci  # noqa: E402
 
 CHECKERS = [
-    "shutter_rules", "scry_verify", "scry_gate_diff", "leyline_taint", "leyline_flow",
+    "shutter_rules", "scry_verify", "scry_gate_diff", "scry_residual", "leyline_taint", "leyline_flow",
     "summonr_bug_scan", "summonr_bug_scan_tuned", "summonr_transmutation_gate", "summonr_pool_kill",
 ]
+TIMING = _REPO / "benchmarks" / "results" / "exp62_residual_timing.json"
 BASELINES = ["test_suite", "lint"]
 ROWS = _REPO / "benchmarks" / "results" / "exp62_external_yardstick_rows.jsonl"
 OUT = _REPO / "benchmarks" / "results" / "exp62_external_yardstick.json"
@@ -34,11 +35,33 @@ def bh(pvals: list[float]) -> list[float]:
 
 
 def load_rows() -> list[dict]:
-    return [json.loads(ln) for ln in ROWS.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    # A resumed run appends. One row per case and checker, last write wins.
+    by_key: dict[tuple[str, str], dict] = {}
+    order: list[tuple[str, str]] = []
+    for ln in ROWS.read_text(encoding="utf-8").splitlines():
+        if not ln.strip():
+            continue
+        item = json.loads(ln)
+        key = (item["case_id"], item["checker"])
+        if key not in by_key:
+            order.append(key)
+        by_key[key] = item
+    return [by_key[key] for key in order]
 
 
-def flags(rows: list[dict], checker: str, role: str) -> dict[str, bool]:
-    return {r["case_id"]: bool(r["flagged"]) for r in rows if r["checker"] == checker and r["role"] == role}
+def _undecided(item: dict) -> bool:
+    return bool(item.get("abstain")) or bool(item.get("harness_error"))
+
+
+def flags(rows: list[dict], checker: str, role: str, decided_only: bool = False) -> dict[str, bool]:
+    out = {}
+    for item in rows:
+        if item["checker"] != checker or item["role"] != role:
+            continue
+        if decided_only and _undecided(item):
+            continue
+        out[item["case_id"]] = bool(item["flagged"])
+    return out
 
 
 def rate_block(rows: list[dict], checker: str, role: str) -> dict:
@@ -53,10 +76,27 @@ def rate_block(rows: list[dict], checker: str, role: str) -> dict:
     }
 
 
-def exact(rows: list[dict], checker: str) -> dict:
+def residual_rate(rows: list[dict], checker: str, role: str) -> dict:
+    subset = [r for r in rows if r["checker"] == checker and r["role"] == role]
+    harness = sum(1 for r in subset if r.get("harness_error"))
+    abstain = sum(1 for r in subset if r.get("abstain"))
+    decided = [r for r in subset if not _undecided(r)]
+    k = sum(1 for r in decided if r["flagged"])
+    n = len(decided)
+    p, lo, hi = wilson_ci(k, n)
+    denom = len(subset) - harness
+    ap, alo, ahi = wilson_ci(abstain, denom)
+    return {
+        "k": k, "n": n, "cannot_run": 0, "harness_error": harness,
+        "rate": p, "wilson95": [lo, hi],
+        "abstention": {"k": abstain, "n": denom, "rate": ap, "wilson95": [alo, ahi]},
+    }
+
+
+def exact(rows: list[dict], checker: str, decided_only: bool = False) -> dict:
     by_case: dict[str, dict] = {}
     for r in rows:
-        if r["checker"] == checker:
+        if r["checker"] == checker and not (decided_only and _undecided(r)):
             by_case[r["case_id"]] = r
     n = len(by_case)
     correct = 0
@@ -66,6 +106,41 @@ def exact(rows: list[dict], checker: str) -> dict:
             correct += 1
     p, lo, hi = wilson_ci(correct, n)
     return {"k": correct, "n": n, "rate": p, "wilson95": [lo, hi]}
+
+
+def residual_disposition(catch: dict, far: dict, timing: dict) -> dict:
+    catch_above = catch["n"] > 0 and far["n"] > 0 and catch["rate"] > far["rate"]
+    reasons: list[str] = []
+    if not catch_above:
+        reasons.append("catch_not_above_false_alarm")
+    speed_fail = False
+    strip = False
+    samples = timing.get("samples") or {}
+    if not samples:
+        speed_fail = True
+        reasons.append("no_latency_samples")
+    for name, sample in samples.items():
+        if not isinstance(sample, dict) or not sample.get("n"):
+            speed_fail = True
+            reasons.append("missing_sample:" + str(name))
+            continue
+        if not (sample["residual_median"] < sample["rescan_median"]):
+            speed_fail = True
+            reasons.append("not_faster_than_rescan:" + str(name))
+        if sample["residual_median"] > sample["blind_median"]:
+            strip = True
+            reasons.append("slower_than_blind:" + str(name))
+    if (not catch_above) or speed_fail:
+        verdict = "kill"
+    elif strip:
+        verdict = "strip"
+    else:
+        verdict = "keep"
+    return {
+        "verdict": verdict,
+        "reasons": reasons,
+        "catch_above_false_alarm": catch_above,
+    }
 
 
 def main() -> int:
@@ -82,8 +157,9 @@ def main() -> int:
         baseline = spec["id"].rsplit("_vs_", 1)[1]
         checker_name = spec["id"][len(kind) + 1: spec["id"].rfind("_vs_")]
         role = "positive" if kind == "catch" else "control"
+        decided_only = checker_name == "scry_residual"
         a = flags(rows, baseline, role)
-        b = flags(rows, checker_name, role)
+        b = flags(rows, checker_name, role, decided_only=decided_only)
         ids = sorted(set(a) & set(b))
         paired = mcnemar_exact([a[i] for i in ids], [b[i] for i in ids])
         # mcnemar_exact treats the second sequence as B. n01 = A false, B true.
@@ -116,13 +192,21 @@ def main() -> int:
     for checker in CHECKERS:
         group = by_checker[checker]
         finding = len(group) == 4 and all(t["survives"] for t in group)
+        if checker == "scry_residual":
+            catch = residual_rate(rows, checker, "positive")
+            far = residual_rate(rows, checker, "control")
+            accuracy = exact(rows, checker, decided_only=True)
+        else:
+            catch = rate_block(rows, checker, "positive")
+            far = rate_block(rows, checker, "control")
+            accuracy = exact(rows, checker)
         headlines.append({
             "checker": checker,
             "finding": finding,
             "verdict": "finding" if finding else "null",
-            "catch": rate_block(rows, checker, "positive"),
-            "false_alarm": rate_block(rows, checker, "control"),
-            "exact_accuracy": exact(rows, checker),
+            "catch": catch,
+            "false_alarm": far,
+            "exact_accuracy": accuracy,
         })
     baselines = {
         name: {
@@ -143,6 +227,10 @@ def main() -> int:
         langs[case["language"]] += 1
         repos[case["repo"]] += 1
         test_only += int(bool(case["test_only"]))
+    timing = json.loads(TIMING.read_text(encoding="utf-8")) if TIMING.is_file() else {"binary": "missing", "samples": {}}
+    residual_catch = residual_rate(rows, "scry_residual", "positive")
+    residual_far = residual_rate(rows, "scry_residual", "control")
+    disposition = residual_disposition(residual_catch, residual_far, timing)
     summary = {
         "experiment": "exp62_external_yardstick",
         "model": "none",
@@ -157,6 +245,13 @@ def main() -> int:
         "repos": dict(repos),
         "baselines": baselines,
         "checkers": headlines,
+        "largest_file_fallback": {
+            "in_family": False,
+            "catch": residual_rate(rows, "largest_file_fallback", "positive"),
+            "false_alarm": residual_rate(rows, "largest_file_fallback", "control"),
+        },
+        "scry_residual_disposition": disposition,
+        "residual_timing": timing,
         "family": tests,
         "primary": "exact_accuracy, descriptive, no model contrast",
         "alpha": 0.05,
