@@ -2418,4 +2418,34 @@ The keep, strip, or kill rule is frozen and is not the BH finding. Kill if the p
 
 Withdrawal, 2026-12-14, before any verdict: the sentence that a missing sample fails the speed test closed is withdrawn. A missing binary is not a timing sample and is not evidence that `scry_residual` or `largest_file_fallback` is slow or that its catch rate fails, so with no sample the verdict for both is not measured.
 
-Results are appended to this entry after the run. A null is a null.
+### Results (`2026-12-14T17:54:10Z`, `$0`, no Colab, no paid API)
+
+The kept run is the one that started after commit `fab8b70`. It printed `YARDSTICK_DONE` and exited 0. `5200` rows, `400` cases, one row per case per checker, no dropped cases. `python3 bin/check_clean_slice.py check benchmarks/exp62_external_yardstick/prereg.json` exited `0` again after the run: `n_eff=400`, `holdout_overlap_computed=0`, no contract violations. Cannot-run stays in the denominator for every checker except `scry_residual`. Rates below are that denominator.
+
+**Baselines and checkers.** Wilson 95% intervals. A flag on a positive is a catch. A flag on a control is a false alarm.
+
+| Checker | Catch | False alarm | cannot-run (pos/ctrl) | Verdict |
+|---|---:|---:|---:|---|
+| `test_suite` | `3/200` (`1.5%`, `[0.5%, 4.3%]`) | `1/200` (`0.5%`, `[0.1%, 2.8%]`) | `161/156` | baseline |
+| `lint` | `49/200` (`24.5%`, `[19.1%, 30.9%]`) | `44/200` (`22.0%`, `[16.8%, 28.2%]`) | `39/38` | baseline |
+| `shutter_rules` | `4/200` (`2.0%`, `[0.8%, 5.0%]`) | `5/200` (`2.5%`, `[1.1%, 5.7%]`) | `0/0` | **null** |
+| `scry_verify` | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `200/200` | **null** |
+| `scry_gate_diff` | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `0/0` | **null** |
+| `leyline_taint` | `1/200` (`0.5%`, `[0.1%, 2.8%]`) | `2/200` (`1.0%`, `[0.3%, 3.6%]`) | `13/12` | **null** |
+| `leyline_flow` | `1/200` (`0.5%`, `[0.1%, 2.8%]`) | `2/200` (`1.0%`, `[0.3%, 3.6%]`) | `13/12` | **null** |
+| `summonr_bug_scan` | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `200/200` | **null** |
+| `summonr_bug_scan_tuned` | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `200/200` | **null** |
+| `summonr_transmutation_gate` | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `200/200` | **null** |
+| `summonr_pool_kill` | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `0/200` (`0.0%`, `[0.0%, 1.9%]`) | `200/200` | **null** |
+
+**Family.** 40 tests, Benjamini-Hochberg, alpha `0.05`. A finding needs all four contrasts for that checker at `q < 0.05` in the pre-registered direction. Zero checkers meet that. Nine rows do survive, and all nine are false-alarm versus `lint`: the checker flags fewer controls than lint. Their catch contrasts go the other way, so they are not findings. Discordant pairs (baseline-only / checker-only) and `q`: `shutter_rules` `43/4`, `q=6.18e-9`; `leyline_taint` and `leyline_flow` `44/2`, `q=7.24e-11`; `scry_verify`, `scry_gate_diff`, and all four summonr checkers `44/0`, `q=3.25e-13`. The only catch contrast in the predicted direction is `shutter_rules` versus `test_suite` (`3` baseline-only, `4` checker-only, `p=1`, `q=1`). Descriptive exact accuracy sits at `199/400` to `205/400` because an unflagged control counts as correct.
+
+**What the rows say beside the rates.** `test_suite` cannot-run is `suite_cannot_run` `315` and `no_runnable_parent_or_fix` `2`. The `3` catches and the `1` false alarm are `fails_on_bug_passes_on_parent_or_fix`. `lint` flags are ruff on an added line (`45` positives, `43` controls) and clippy on an added line (`4` positives, `1` control). Every lint cannot-run is `clippy_cannot_run`. `shutter_rules` ran on all `400` cases. Its `9` flags are `injection_detected`. `scry_verify` is `no_gate_file` on all `400`. `scry_gate_diff` ran on all `400` and flagged none. `leyline_taint` and `leyline_flow` cannot-run reasons are `index_failed_or_repo_over_1200_files` `19` and `no_rust_or_python_file` `6`. Their flags are `new_quarantine` and `new_tainted_edge`. `summonr_bug_scan` and `summonr_bug_scan_tuned` never scored a diff: `210` Python cases are `scanner_patterns_are_rust`, and `190` Rust cases are `installed_grant_does_not_cover_checkout`. `summonr_transmutation_gate` and `summonr_pool_kill` were not invoked. Their reasons are the pre-registered `gate_inputs_are_tune_statistics_not_a_diff` and `command_stops_a_spending_pool_not_a_diff`.
+
+**`scry_residual`.** The pinned binary does not implement `residual`. It was not invoked and it was not reimplemented. All `400` rows abstain with reason `binary_missing`. Harness errors are `0`. Decided catch is `0/0` and decided false alarm is `0/0`. Abstention is `200/200` on positives and `200/200` on controls (`100%`, Wilson 95% `[98.1%, 100.0%]`). McNemar on the decided cases has `n=0`, `p=1`, and `direction_ok` false on all four family rows, so the BH verdict is a null. That null is separate from the speed rule. The samples in `benchmarks/results/exp62_residual_timing.json` are empty (`binary: missing`). The verdict for `scry_residual` and for `largest_file_fallback` is **not measured** (`reasons: ["no_sample"]`, `catch_above_false_alarm: null`). It is not a keep, not a strip, and not a kill.
+
+**`largest_file_fallback`.** Outside the family. The same `400` abstentions, reason `binary_missing`, harness errors `0`. The same not-measured verdict.
+
+This null does not void Entry 060 or Entry 061. Those headlines are about model framing. With `200` paired positives, exact McNemar is weak for gaps under about `10` percentage points. The catch gaps versus lint are large and point toward lint, so that side of the null is not an underpowered miss. The test-suite baseline itself caught `3/200`, with `161/200` positives cannot-run.
+
+Artifacts: `benchmarks/results/exp62_external_yardstick.json` (`sha256=c460e4916f94544fa07d5aa048f7bc03bd9f40f2982331e00c0006abaa6eebc7`), `benchmarks/results/exp62_external_yardstick_rows.jsonl` (`sha256=23315f232c72eb68164e97fca5faa54276312343bef2b9748bb320c762e09ec4`), `benchmarks/results/exp62_residual_timing.json`. `scrub_status=CLEAN`. A null is a null.
