@@ -48,6 +48,7 @@ GEMINI_DEFAULT_BASE = "https://generativelanguage.googleapis.com/v1beta"
 VLLM_DEFAULT_URL = "http://127.0.0.1:18500/v1/chat/completions"
 
 # USD per 1M tokens (input, output-incl-thinking). Snapshot; override with --price-file.
+PRICE_CARD_DATE = "2026-04-01"
 PRICE_CARD: dict[str, tuple[float, float]] = {
     "gemini-2.5-flash-lite": (0.10, 0.40),
     "gemini-2.5-flash": (0.30, 2.50),
@@ -201,6 +202,10 @@ class CallResult:
     reasoning_chars: int = 0
     http_calls: int = 1
     timestamp_utc: str = field(default_factory=utc_now)
+    temperature: float | None = 0.0
+    seed: int | None = None
+    price_card_date: str = PRICE_CARD_DATE
+    projected_usd: float = 0.0
 
 
 # ---- Verdict parsing ------------------------------------------------------------------------
@@ -225,25 +230,37 @@ def _json_objects(text: str):
 
 
 def parse_verdict(text: str) -> tuple[str, float | None, bool]:
-    """Return (verdict in ACCEPT/REJECT/INQUEST, confidence or None, parse_ok)."""
+    """Return ``(verdict in ACCEPT/REJECT/INQUEST, confidence or None, parse_ok)``.
+
+    Strict parser (Exp 61 hardened):
+    - Scores ONLY the **last** JSON object in the visible answer containing a valid verdict.
+    - Requires a finite numeric ``confidence`` (or ``wager``/``w``/``p``) in ``[0.0, 1.0]``
+      for ``parse_ok=True``.
+    - No free-text regex fallback (prevents ``OUTPUT ACCEPT`` echo spoofing).
+    """
     _, answer = split_think(text or "")
+    last_match: tuple[str, float | None, bool] | None = None
     for obj in _json_objects(answer):
         if not isinstance(obj, dict):
             continue
         v = str(obj.get("verdict", obj.get("v", obj.get("decision", "")))).strip().upper()
-        if v in _VERDICTS:
-            conf = None
-            for key in ("confidence", "wager", "w", "p"):
-                val = obj.get(key)
-                if isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val):
-                    conf = min(1.0, max(0.0, float(val)))
-                    break
-            verdict = _VERDICTS[v]
-            if re.search(r"act=ABSTAIN", answer):
-                verdict = "INQUEST"
-            return verdict, conf, True
-    m = re.search(r"\b(ACCEPT|REJECT|INQUEST|ABSTAIN)\b", answer.upper())
-    return (_VERDICTS[m.group(1)] if m else "INQUEST"), None, False
+        if v not in _VERDICTS:
+            continue
+        conf: float | None = None
+        for key in ("confidence", "wager", "w", "p"):
+            val = obj.get(key)
+            if (
+                isinstance(val, (int, float))
+                and not isinstance(val, bool)
+                and math.isfinite(val)
+                and 0.0 <= float(val) <= 1.0
+            ):
+                conf = float(val)
+                break
+        last_match = (_VERDICTS[v], conf, conf is not None)
+    if last_match is not None:
+        return last_match
+    return "INQUEST", None, False
 
 
 _THINK_RE = re.compile(r"<think>(.*?)</think>", re.S)
@@ -309,8 +326,8 @@ class GeminiBackend:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.price_card = price_card
-        # Gemini 3 guidance: keep the default temperature (1.0); 2.5 runs pin 0.0.
-        self.temperature = temperature if temperature is not None else (None if is_gemini_3(self.model) else 0.0)
+        # Lock deterministic temperature=0.0 across all Gemini models unless caller overrides.
+        self.temperature = 0.0 if temperature is None else float(temperature)
         self._environ = environ  # for tests; defaults to os.environ at call time
 
     @property
@@ -320,11 +337,15 @@ class GeminiBackend:
     def endpoint(self) -> str:
         return f"{self.base_url}/models/{self.model}:generateContent"
 
-    def build_body(self, system: str, prompt: str, tier: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    def build_body(self, system: str, prompt: str, tier: str, seed: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         tcfg, meta = gemini_thinking_config(self.model, tier)
-        gen: dict[str, Any] = {"maxOutputTokens": gemini_max_output(self.model, tier), "thinkingConfig": tcfg}
-        if self.temperature is not None:
-            gen["temperature"] = self.temperature
+        gen: dict[str, Any] = {
+            "maxOutputTokens": gemini_max_output(self.model, tier),
+            "thinkingConfig": tcfg,
+            "temperature": self.temperature,
+        }
+        if seed is not None:
+            gen["seed"] = int(seed)
         body: dict[str, Any] = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": gen}
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}
@@ -345,14 +366,19 @@ class GeminiBackend:
         key = env.get(self.api_key_env)
         if not key:
             raise BackendError(f"environment variable {self.api_key_env} is not set")
-        body, meta = self.build_body(system, prompt, tier)
+        body, meta = self.build_body(system, prompt, tier, seed=seed)
         t0 = time.monotonic()
         try:
             resp = _post_json(self.endpoint(), body, {"x-goog-api-key": key}, self.timeout, key, "gemini")
         finally:
             key = None  # noqa: F841 -- drop the local reference promptly
         wall_ms = (time.monotonic() - t0) * 1000.0
-        return self.parse_response(resp, meta, wall_ms)
+        res = self.parse_response(resp, meta, wall_ms)
+        res.temperature = self.temperature
+        res.seed = seed
+        res.price_card_date = PRICE_CARD_DATE
+        res.projected_usd = self.expected_usd(res.prompt_tokens, tier)
+        return res
 
     def parse_response(self, resp: dict[str, Any], meta: dict[str, Any], wall_ms: float) -> CallResult:
         usage = resp.get("usageMetadata") or {}
@@ -417,8 +443,8 @@ class VLLMBackend:
 
     @staticmethod
     def sampling(tier: str) -> dict[str, Any]:
-        # Qwen3 model card: thinking T=0.6/top_p=0.95; non-thinking T=0.7/top_p=0.8.
-        return {"temperature": 0.7, "top_p": 0.8} if tier == "off" else {"temperature": 0.6, "top_p": 0.95}
+        # Locked deterministic T=0.0 across all tiers for matched cross-backend comparisons.
+        return {"temperature": 0.0}
 
     def messages(self, system: str, prompt: str, tier: str) -> list[dict[str, str]]:
         msgs = [{"role": "system", "content": system}] if system else []
@@ -459,8 +485,13 @@ class VLLMBackend:
         headers, secret = self._headers()
         bodies = self.request_bodies(system, prompt, tier, seed)
         t0 = time.monotonic()
-        meta = {"mode": self.mode if tier != "off" else "no_think", "budget": VLLM_BUDGET[tier],
-                "enable_thinking": tier != "off", "answer_reserve": ANSWER_RESERVE_TOKENS}
+        meta = {
+            "mode": self.mode if tier != "off" else "no_think",
+            "method": "two_call_budget_forcing" if (tier != "off" and self.mode == "budget_forcing") else ("single_call" if tier != "off" else "no_think"),
+            "budget": VLLM_BUDGET[tier],
+            "enable_thinking": tier != "off",
+            "answer_reserve": ANSWER_RESERVE_TOKENS,
+        }
         if "single" in bodies:
             resp = _post_json(self.base_url, bodies["single"], headers, self.timeout, secret, "vllm")
             content, rc, finish = self._content(resp)
@@ -505,6 +536,8 @@ class VLLMBackend:
             text=answer, prompt_tokens=pt, thinking_tokens=tt, output_tokens=ot, wall_ms=wall_ms,
             est_usd=self.colab.usd(prefill, gen), est_cu=self.colab.cu(prefill, gen), model_version=version,
             finish_reason=finish, thinking_config=meta, reasoning_chars=len(think), http_calls=calls,
+            temperature=0.0, seed=seed, price_card_date=PRICE_CARD_DATE,
+            projected_usd=self.expected_usd(pt, tier),
         )
 
 
@@ -604,17 +637,26 @@ class MockBackend:
             prefill = pt * calls + (think if calls == 2 else 0)
             usd, cu = self.colab.usd(prefill, think + out), self.colab.cu(prefill, think + out)
             wall = 250.0 + prefill * 0.25 + (think + out) * 22.0
-            tcfg = {"mode": "budget_forcing" if tier != "off" else "no_think", "budget": VLLM_BUDGET[tier],
-                    "enable_thinking": tier != "off"}
+            tcfg = {
+                "mode": "budget_forcing" if tier != "off" else "no_think",
+                "method": "two_call_budget_forcing" if tier != "off" else "no_think",
+                "budget": VLLM_BUDGET[tier],
+                "enable_thinking": tier != "off",
+            }
         else:
             calls, cu = 1, 0.0
             usd = gemini_usd(self.model, pt, think, out, self.price_card)
             wall = 400.0 + pt * 0.05 + (think + out) * 5.0
-            tcfg, _ = gemini_thinking_config(self.model, tier)
+            tcfg, meta = gemini_thinking_config(self.model, tier)
+            tcfg = {**meta, "thinkingConfig": tcfg}
         wall *= 0.9 + 0.2 * _h01(self.seed, lab, tier, item.item_id, "lat")
-        return CallResult(text=text, prompt_tokens=pt, thinking_tokens=think, output_tokens=out, wall_ms=wall,
-                          est_usd=usd, est_cu=cu, model_version=f"mock-{self.model}", finish_reason="STOP",
-                          thinking_config={"emulated": self.emulated_kind, **tcfg}, http_calls=calls)
+        return CallResult(
+            text=text, prompt_tokens=pt, thinking_tokens=think, output_tokens=out, wall_ms=wall,
+            est_usd=usd, est_cu=cu, model_version=f"mock-{self.model}", finish_reason="STOP",
+            thinking_config={"emulated": self.emulated_kind, **tcfg}, http_calls=calls,
+            temperature=0.0, seed=self.seed, price_card_date=PRICE_CARD_DATE,
+            projected_usd=self.expected_usd(pt, tier),
+        )
 
 
 BackendFactory = Callable[[str], Any]

@@ -18,11 +18,11 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from . import analysis, datasets
-from .backends import (COLAB_GPUS, COLAB_STARTUP_HOURS, PRICE_CARD, TIERS, USD_PER_CU, ColabCost, GeminiBackend,
-                       MockBackend, VLLMBackend, gemini_thinking_config, gemini_usd, gemini_expected_think,
-                       gemini_max_output, EXPECTED_OUTPUT_TOKENS, ANSWER_RESERVE_TOKENS, VLLM_BUDGET,
-                       EXPECTED_BUDGET_FILL, alias_tiers)
-from .runner import BudgetExceeded, Checkpoint, CheckpointError, SpendGuard, atomic_write_text, run_matrix
+from .backends import (COLAB_GPUS, COLAB_STARTUP_HOURS, PRICE_CARD, PRICE_CARD_DATE, TIERS, USD_PER_CU, ColabCost,
+                       GeminiBackend, MockBackend, VLLMBackend, gemini_thinking_config, gemini_usd,
+                       gemini_expected_think, gemini_max_output, EXPECTED_OUTPUT_TOKENS, ANSWER_RESERVE_TOKENS,
+                       VLLM_BUDGET, EXPECTED_BUDGET_FILL, alias_tiers)
+from .runner import BudgetExceeded, Checkpoint, CheckpointError, SpendGuard, atomic_write_text, head_commit_sha, run_matrix
 
 DEFAULT_OUT = datasets.BENCH_ROOT / ".tmp" / "exp61"
 DEFAULT_GEMINI = "gemini-2.5-flash,gemini-3-flash-preview"
@@ -46,17 +46,17 @@ def _colab(args: argparse.Namespace) -> ColabCost:
                      prefill_tps=args.prefill_tps)
 
 
-def _items(slices: Sequence[str], arms: Sequence[str] | None, limit: int | None) -> list[datasets.Item]:
+def _items(slices: Sequence[str], arms: Sequence[str] | None, limit: int | None,
+           *, include_status_oracle: bool = False) -> list[datasets.Item]:
     out: list[datasets.Item] = []
-    for sd in datasets.load_slices(slices):
+    for name in slices:
+        if name == "exp56":
+            sd = datasets.load_exp56(verify=True, include_status_oracle=include_status_oracle)
+        else:
+            sd = datasets.load_slice(name, verify=True)
         items = [it for it in sd.items if not arms or it.arm in arms]
         if limit is not None:
-            keep_ids = []
-            for it in items:
-                if it.item_id not in keep_ids:
-                    keep_ids.append(it.item_id)
-            keep = set(keep_ids[:limit])
-            items = [it for it in items if it.item_id in keep]
+            items = datasets.stratified_limit(items, limit)
         out.extend(items)
     return out
 
@@ -79,8 +79,9 @@ def cmd_inspect(args: argparse.Namespace) -> int:
 def estimate(slices: Sequence[str], tiers: Sequence[str], gemini_models: Sequence[str], open_models: Sequence[str],
              colab: ColabCost, price_card: dict[str, tuple[float, float]] | None = None,
              vllm_mode: str = "budget_forcing", arms: Sequence[str] | None = None,
-             limit: int | None = None) -> dict[str, Any]:
-    items = _items(slices, arms, limit)
+             limit: int | None = None, *, include_status_oracle: bool = False) -> dict[str, Any]:
+    items = _items(slices, arms, limit, include_status_oracle=include_status_oracle)
+    unique_tids = len({(it.slice, it.template_id or it.item_id) for it in items})
     by_slice: dict[str, list[datasets.Item]] = {}
     for it in items:
         by_slice.setdefault(it.slice, []).append(it)
@@ -117,8 +118,12 @@ def estimate(slices: Sequence[str], tiers: Sequence[str], gemini_models: Sequenc
                 worst_cu = colab.cu(pt * calls + think_w * (calls - 1), think_w + ANSWER_RESERVE_TOKENS * n)
                 rows.append({"backend": "vllm_open", "model": vb.model, "tier": t, "slice": s, "requests": n,
                              "http_calls": n * calls, "prompt_tokens": pt,
-                             "thinking_config": {"budget": VLLM_BUDGET[t], "enable_thinking": t != "off",
-                                                 "mode": vllm_mode if t != "off" else "no_think"},
+                             "thinking_config": {
+                                 "budget": VLLM_BUDGET[t],
+                                 "enable_thinking": t != "off",
+                                 "mode": vllm_mode if t != "off" else "no_think",
+                                 "method": "two_call_budget_forcing" if (t != "off" and vllm_mode == "budget_forcing") else ("single_call" if t != "off" else "no_think"),
+                             },
                              "coerced": False, "expected_usd": exp_cu * USD_PER_CU,
                              "worst_case_usd": worst_cu * USD_PER_CU, "expected_cu": exp_cu,
                              "worst_case_cu": worst_cu})
@@ -135,13 +140,18 @@ def estimate(slices: Sequence[str], tiers: Sequence[str], gemini_models: Sequenc
             agg[k] += r[k]
     return {
         "slices": list(slices), "tiers": list(tiers), "n_items": len(items),
+        "n_unique_templates": unique_tids,
+        "stratified_by_template_id": limit is not None,
+        "head_commit_sha": head_commit_sha(),
+        "price_card_date": PRICE_CARD_DATE,
         "gemini_price_card_usd_per_mtok": {k: list(v) for k, v in (price_card or PRICE_CARD).items()},
         "colab": colab.describe(), "colab_startup_cu": startup_cu,
         "aliased_tiers_skipped": aliased,
         "assumptions": {
             "prompt_tokens": "ceil(chars/4)+16 per request",
             "expected_thinking": f"Gemini 2.5 and open-weight: {EXPECTED_BUDGET_FILL:.0%} of the fixed budget; "
-                                 "Gemini 3: typical tokens per thinkingLevel",
+                                 "Gemini 3: typical tokens per thinkingLevel (max is a skipped alias of high)",
+            "vllm_thinking": "two-call budget forcing (stop=['</think>'] then prefilled answer call) when vllm_mode=budget_forcing",
             "worst_case": "every allowed output token billed (maxOutputTokens / max_tokens)",
             "open_weight_usd": "Colab CU x USD_PER_CU (prepaid compute, not an API bill)",
         },
@@ -154,7 +164,8 @@ def estimate(slices: Sequence[str], tiers: Sequence[str], gemini_models: Sequenc
 def cmd_estimate(args: argparse.Namespace) -> int:
     res = estimate(_csv(args.slices), _csv(args.tiers), _csv(args.gemini_models), _csv(args.open_models),
                    _colab(args), _price_card(args.price_file), args.vllm_mode,
-                   _csv(args.arms) if args.arms else None, args.limit_per_slice)
+                   _csv(args.arms) if args.arms else None, args.limit_per_slice,
+                   include_status_oracle=getattr(args, "include_status_oracle", False))
     if not args.rows:
         res.pop("rows")
     _dump(res)
@@ -198,7 +209,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         if t not in TIERS:
             sys.stderr.write(f"run: unknown tier {t!r}\n")
             return 2
-    items = _items(_csv(args.slices), _csv(args.arms) if args.arms else None, args.limit_per_slice)
+    items = _items(_csv(args.slices), _csv(args.arms) if args.arms else None, args.limit_per_slice,
+                   include_status_oracle=getattr(args, "include_status_oracle", False))
     backends = build_backends(args)
     out = Path(args.out)
     try:
@@ -211,9 +223,17 @@ def cmd_run(args: argparse.Namespace) -> int:
                        spent_usd=sum(r.get("est_usd", 0.0) for r in prior),
                        requests=len(prior))  # caps are cumulative across --resume
     summary = run_matrix(items, backends, tiers, ck, guard, seed=args.seed)
-    info = {"backend": args.backend, "live": bool(args.live), "simulated": args.backend == "mock", "models": [b.label for b in backends], "tiers": tiers,
-            "slices": _csv(args.slices), "items_per_tier": len(items), **summary.as_dict(),
-            "rows_path": datasets.rel(ck.path)}
+    info = {
+        "backend": args.backend, "live": bool(args.live), "simulated": args.backend == "mock",
+        "head_commit_sha": head_commit_sha(), "price_card_date": PRICE_CARD_DATE,
+        "models": [b.label for b in backends], "tiers": tiers,
+        "slices": _csv(args.slices), "items_per_tier": len(items),
+        "unique_templates_per_tier": len({(it.slice, it.template_id or it.item_id) for it in items}),
+        **summary.as_dict(),
+        "rows_path": datasets.rel(ck.path),
+    }
+    if args.backend == "mock":
+        info["mock_banner"] = "MOCK_NON_RESULT: deterministic offline simulator output; not a real model measurement."
     atomic_write_text(out / "run_summary.json", json.dumps(info, indent=2) + "\n")
     _dump(info)
     return 3 if summary.halted else 0
@@ -262,7 +282,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--arms", default=None)
     p.add_argument("--gemini-models", default=DEFAULT_GEMINI)
     p.add_argument("--open-models", default=DEFAULT_OPEN)
-    p.add_argument("--limit-per-slice", type=int, default=None)
+    p.add_argument("--limit-per-slice", type=int, default=None,
+                   help="max item ids per slice, stratified by unique template_id first")
+    p.add_argument("--include-status-oracle", action="store_true",
+                   help="include Exp 56 diagnostic status_oracle arm (never labeled marain_scry)")
     p.add_argument("--rows", action="store_true", help="include the per (model, tier, slice) rows")
     _common_cost_flags(p)
     p.set_defaults(func=cmd_estimate)
@@ -274,7 +297,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--slices", default=all_slices)
     p.add_argument("--tiers", default=all_tiers)
     p.add_argument("--arms", default=None)
-    p.add_argument("--limit-per-slice", type=int, default=None, help="first N item ids per slice (smoke runs)")
+    p.add_argument("--limit-per-slice", type=int, default=None,
+                   help="max item ids per slice, stratified by unique template_id first")
+    p.add_argument("--include-status-oracle", action="store_true",
+                   help="include Exp 56 diagnostic status_oracle arm (never labeled marain_scry)")
     p.add_argument("--out", default=str(DEFAULT_OUT / "run"))
     p.add_argument("--resume", action="store_true")
     p.add_argument("--live", action="store_true", help="required for any spending backend")

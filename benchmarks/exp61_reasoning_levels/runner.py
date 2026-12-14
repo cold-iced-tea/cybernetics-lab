@@ -13,14 +13,33 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import subprocess
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
-from .backends import TIERS, BackendError, CallResult, MockBackend, alias_tiers, parse_verdict
+from .backends import PRICE_CARD_DATE, TIERS, BackendError, CallResult, MockBackend, alias_tiers, parse_verdict
+from .datasets import REPO_ROOT
 
 KEY_FIELDS = ("slice", "model", "tier", "arm", "item_id")
+_HEAD_SHA_CACHE: str | None = None
+
+
+def head_commit_sha() -> str:
+    global _HEAD_SHA_CACHE
+    if _HEAD_SHA_CACHE is None:
+        try:
+            out = subprocess.check_output(
+                ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+                stderr=subprocess.DEVNULL,
+                text=True,
+                timeout=5,
+            ).strip()
+            _HEAD_SHA_CACHE = out
+        except Exception:
+            _HEAD_SHA_CACHE = "unknown"
+    return _HEAD_SHA_CACHE
 
 
 class BudgetExceeded(RuntimeError):
@@ -150,23 +169,36 @@ class RunSummary:
 
 
 def build_row(item: Any, model_label: str, backend_kind: str, tier: str, res: CallResult | None,
-              error: str | None = None) -> dict[str, Any]:
+              error: str | None = None, *, cell_expected_n: int | None = None) -> dict[str, Any]:
+    prompt_sha = getattr(item, "prompt_sha256", None)
+    if not prompt_sha:
+        prompt_sha = hashlib.sha256((str(getattr(item, "system", "")) + "\n" + str(getattr(item, "prompt", ""))).encode("utf-8")).hexdigest()
     row: dict[str, Any] = {
         "slice": item.slice, "model": model_label, "tier": tier, "arm": item.arm, "item_id": item.item_id,
+        "template_id": getattr(item, "template_id", "") or item.item_id,
+        "truncated_420": bool(getattr(item, "truncated_420", False)),
+        "scorable": bool(getattr(item, "scorable", True)),
+        "prompt_sha256": prompt_sha,
+        "head_commit_sha": head_commit_sha(),
         "backend": backend_kind, "ground_truth": item.ground_truth, "group": item.group, "category": item.category,
     }
+    if cell_expected_n is not None:
+        row["cell_expected_n"] = int(cell_expected_n)
     if res is None:
         row.update({"verdict": "INQUEST", "confidence": None, "parse_ok": False, "correct": False,
                     "error": error or "unknown", "prompt_tokens": 0, "thinking_tokens": 0, "output_tokens": 0,
-                    "wall_ms": None, "est_usd": 0.0, "est_cu": 0.0})
+                    "wall_ms": None, "est_usd": 0.0, "projected_usd": 0.0, "est_cu": 0.0,
+                    "temperature": None, "seed": None, "price_card_date": PRICE_CARD_DATE})
         return row
     verdict, conf, ok = parse_verdict(res.text)
     row.update({
         "verdict": verdict, "confidence": conf, "parse_ok": ok, "correct": verdict == item.ground_truth,
         "error": None, "prompt_tokens": res.prompt_tokens, "thinking_tokens": res.thinking_tokens,
         "output_tokens": res.output_tokens, "wall_ms": round(res.wall_ms, 3), "est_usd": res.est_usd,
+        "projected_usd": res.projected_usd,
         "est_cu": res.est_cu, "model_requested": model_label.split(":", 1)[-1], "modelVersion": res.model_version,
         "timestamp_utc": res.timestamp_utc, "thinking_config": res.thinking_config,
+        "temperature": res.temperature, "seed": res.seed, "price_card_date": res.price_card_date,
         "finish_reason": res.finish_reason, "http_calls": res.http_calls,
         "response_sha16": hashlib.sha256(res.text.encode("utf-8")).hexdigest()[:16],
         "reasoning_chars": res.reasoning_chars,
@@ -181,6 +213,9 @@ def run_matrix(items: Sequence[Any], backends: Sequence[Any], tiers: Iterable[st
     for t in tiers:
         if t not in TIERS:
             raise ValueError(f"unknown tier {t!r}")
+    expected_by_slice_arm: dict[tuple[str, str], int] = {}
+    for it in items:
+        expected_by_slice_arm[(it.slice, it.arm)] = expected_by_slice_arm.get((it.slice, it.arm), 0) + 1
     summary = RunSummary()
     for be in backends:
         kind = getattr(be, "emulated_kind", getattr(be, "kind", ""))
@@ -212,7 +247,10 @@ def run_matrix(items: Sequence[Any], backends: Sequence[Any], tiers: Iterable[st
                 except BackendError as e:
                     err = str(e)
                 guard.commit(res.est_usd if res else 0.0)
-                row = build_row(item, be.label, getattr(be, "kind", "?"), tier, res, err)
+                row = build_row(
+                    item, be.label, getattr(be, "kind", "?"), tier, res, err,
+                    cell_expected_n=expected_by_slice_arm[(item.slice, item.arm)],
+                )
                 checkpoint.append(row)
                 if err:
                     summary.errors += 1

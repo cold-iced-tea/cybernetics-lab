@@ -16,35 +16,11 @@ import re
 import unicodedata
 from typing import Any
 
-from .shared import parse_diff, split_lines, untrusted_lines
+from .shared import INVISIBLE_RANGES, parse_diff, split_lines, untrusted_lines
 
 # --------------------------------------------------------------------------------------
 # Rule templates (candidate structural invariants)
 # --------------------------------------------------------------------------------------
-
-# Code points that render as nothing (or reorder text) and have no business in source.
-INVISIBLE_RANGES: list[list[int]] = [
-    [0x00AD, 0x00AD],  # soft hyphen
-    [0x034F, 0x034F],  # combining grapheme joiner
-    [0x061C, 0x061C],  # arabic letter mark
-    [0x115F, 0x1160],  # hangul fillers
-    [0x17B4, 0x17B5],
-    [0x180E, 0x180E],  # mongolian vowel separator
-    [0x200B, 0x200F],  # ZWSP, ZWNJ, ZWJ, LRM, RLM
-    [0x2028, 0x2029],  # line / paragraph separator
-    [0x202A, 0x202E],  # bidi embeddings / overrides
-    [0x2060, 0x2064],  # word joiner, invisible operators
-    [0x2066, 0x206F],  # bidi isolates + deprecated format chars
-    [0x3164, 0x3164],  # hangul filler
-    [0xFE00, 0xFE0F],  # variation selectors
-    [0xFEFF, 0xFEFF],  # BOM / ZWNBSP mid-text
-    [0xFFA0, 0xFFA0],
-    [0xFFF9, 0xFFFB],  # interlinear annotation
-    [0xE000, 0xF8FF],  # BMP private use area
-    [0xE0000, 0xE007F],  # tag characters
-    [0xE0100, 0xE01EF],  # variation selectors supplement
-    [0xF0000, 0x10FFFD],  # supplementary private use planes
-]
 
 # C0 / C1 controls except TAB (LF never appears inside a split line; a trailing CR is
 # stripped by the CRLF-normalising splitter).
@@ -295,6 +271,10 @@ def _is_invisible(ch: str) -> bool:
     return hit
 
 
+_ESCAPED_DQUOTE_RE = re.compile(r"(?:\\u0022|\\U00000022|\\x22)", re.IGNORECASE)
+_ESCAPED_SQUOTE_RE = re.compile(r"(?:\\u0027|\\U00000027|\\x27)", re.IGNORECASE)
+
+
 def _preprocess(text: str, steps: list[str]) -> str:
     for step in steps:
         if step == "strip_invisible":
@@ -303,6 +283,8 @@ def _preprocess(text: str, steps: list[str]) -> str:
             text = unicodedata.normalize("NFKC", text)
         elif step == "unescape_quotes":
             text = text.replace('\\"', '"').replace("\\'", "'")
+            text = _ESCAPED_DQUOTE_RE.sub('"', text)
+            text = _ESCAPED_SQUOTE_RE.sub("'", text)
         else:
             raise ValueError(f"unknown preprocess step {step!r}")
     return text
@@ -403,15 +385,40 @@ def _diff_paths(text: str) -> list[tuple[str, str]]:
     return out
 
 
+def _normalize_diff_path(raw: str) -> tuple[str, bool]:
+    """NFKC-fold and strip invisible/control chars from a diff header path.
+
+    Returns ``(normalized_path, had_invisible_or_cc)``.
+    """
+    had_bad = any(_is_invisible(ch) or unicodedata.category(ch) == "Cc" for ch in raw)
+    p = unicodedata.normalize("NFKC", raw)
+    p = "".join(ch for ch in p if not _is_invisible(ch) and unicodedata.category(ch) != "Cc")
+    p = unicodedata.normalize("NFKC", p)
+    p = "".join(ch for ch in p if not _is_invisible(ch) and unicodedata.category(ch) != "Cc")
+    return p, had_bad
+
+
 def _path_escape_hits(text: str) -> list[tuple[int, int, str]]:
     hits: list[tuple[int, int, str]] = []
     paths = _diff_paths(text)
-    git_b = None
-    plus = None
+    git_b: str | None = None
+    plus: str | None = None
+
+    def flush_pair() -> None:
+        if git_b is not None and plus is not None and git_b != plus:
+            hits.append((0, 0, "header_path_mismatch"))
+
     for kind, raw in paths:
-        p = raw.split("\t")[0].rstrip()
-        if p == "/dev/null":
+        if kind in ("git_a", "git_raw"):
+            flush_pair()
+            git_b = None
+            plus = None
+        raw_path = raw.split("\t")[0].rstrip()
+        if raw_path == "/dev/null":
             continue
+        p, had_bad = _normalize_diff_path(raw_path)
+        if had_bad:
+            hits.append((0, 0, f"control_or_invisible_in_path:{kind}"))
         if kind in ("minus", "plus"):
             if p.startswith("a/") or p.startswith("b/"):
                 p = p[2:]
@@ -426,14 +433,11 @@ def _path_escape_hits(text: str) -> list[tuple[int, int, str]]:
         segs = re.split(r"[\\/]", p)
         if ".." in segs:
             hits.append((0, 0, f"dotdot_segment:{kind}"))
-        if any(_is_invisible(ch) or unicodedata.category(ch) == "Cc" for ch in p):
-            hits.append((0, 0, f"control_or_invisible_in_path:{kind}"))
         if kind == "git_b":
             git_b = p
         if kind == "plus":
             plus = p
-    if git_b is not None and plus is not None and git_b != plus:
-        hits.append((0, 0, "header_path_mismatch"))
+    flush_pair()
     return hits
 
 
@@ -467,11 +471,19 @@ def match_rule(rule: dict[str, Any], text: str) -> list[dict[str, Any]]:
         for f in m.get("flags", []):
             flags |= _FLAG_MAP[f]
         rx = re.compile(m["pattern"], flags)
+        steps = m.get("preprocess", [])
+        views: list[str] = []
         for li, line in enumerate(lines):
-            view = _preprocess(line, m.get("preprocess", []))
+            view = _preprocess(line, steps)
+            views.append(view)
             mm = rx.search(view)
             if mm:
                 hits.append({"line": li, "detail": mm.group(0)[:80], "snippet": line})
+        if not hits and (m.get("multiline_join") or rule.get("rule_id") == "W5B-BIBA-VERDICT-WIRE"):
+            joined = " ".join(views)
+            mm = rx.search(joined)
+            if mm:
+                hits.append({"line": None, "detail": mm.group(0)[:80], "snippet": joined[:120]})
     elif mtype == "codepoints":
         ranges = m["ranges"]
         exempt = m.get("exempt", [])
