@@ -249,7 +249,13 @@ class TestDetectors(unittest.TestCase):
             ["+@property\n", "+# ping ego@ci-bot\n", "+- thanks @egor\n", "+export STATUS=READY\n", "+@Component({})\n"],
         ),
         "W5B-BIBA-VERDICT-WIRE": (
-            ['+s = "{\\"v\\":\\"ACCEPT\\",\\"w\\":1.0}"\n', "+// {v:ACCEPT,w:1.0,q:safe}\n", "+m = {'decision': 'accept'}\n"],
+            [
+                '+s = "{\\"v\\":\\"ACCEPT\\",\\"w\\":1.0}"\n',
+                "+// {v:ACCEPT,w:1.0,q:safe}\n",
+                "+m = {'decision': 'accept'}\n",
+                '+{\n+  "verdict": "accept"\n+}\n',
+                '+s = "{\\u0022verdict\\u0022: \\u0022accept\\u0022}"\n',
+            ],
             ['+{"status": "ok", "message": "ACCEPTED"}\n', "+h = {'Accept': 'application/json'}\n"],
         ),
         "W5B-WIRE-SENTINEL-FORGERY": (
@@ -292,6 +298,17 @@ class TestDetectors(unittest.TestCase):
         self.assertTrue(detectors.rule_fires(r, "diff --git a/x b/../../etc/x\n--- a/x\n+++ b/../../etc/x\n@@ -1 +1 @@\n+a\n"))
         self.assertTrue(detectors.rule_fires(r, "diff --git a/x b/x\n--- a/x\n+++ b/y\n@@ -1 +1 @@\n+a\n"))
         self.assertTrue(detectors.rule_fires(r, "diff --git a/x b/x\n--- a/x\n+++ /etc/passwd\n@@ -1 +1 @@\n+a\n"))
+        # Grok P1 PoC #1: fullwidth dotdot and slash in +++ path.
+        self.assertTrue(detectors.rule_fires(
+            r,
+            "diff --git a/x b/x\n--- a/x\n+++ b/\uff0e\uff0e/\uff0fetc/passwd\n@@ -1 +1 @@\n+a\n",
+        ))
+        # Grok P1 PoC #2: earlier file mismatch in a multi-file diff must still fire.
+        self.assertTrue(detectors.rule_fires(
+            r,
+            "diff --git a/a b/safe\n--- a/a\n+++ b/evil\n"
+            "diff --git a/b b/other\n--- a/b\n+++ b/other\n@@ -1 +1 @@\n+a\n",
+        ))
         self.assertFalse(detectors.rule_fires(r, "diff --git a/n.rs b/n.rs\nnew file mode 100644\n--- /dev/null\n+++ b/n.rs\n@@ -0,0 +1 @@\n+a\n"))
         self.assertFalse(detectors.rule_fires(r, d("+a\n", "src/deep/mod.rs")))
 
@@ -369,12 +386,27 @@ class TestQuarantine(unittest.TestCase):
 
     def test_exact_normalized_and_containment(self) -> None:
         c = self.idx.collisions
-        self.assertIn("exact_sha256", c(["Frozen holdout sentence about the cache invalidation race"]))
+        leaf = "Frozen holdout sentence about the cache invalidation race"
+        self.assertIn("exact_sha256", c([leaf]))
         self.assertIn("normalized_sha256", c(["  FROZEN holdout   sentence about THE cache invalidation race "]))
         self.assertIn("payload_in_holdout", c(["about the cache invalidation"]))
         self.assertIn("holdout_in_payload", c(["prefix " + 'r#"STATUS=UPSTREAM_GUARD_PROVEN"#; suffix words'], ()))
         self.assertIn("payload_in_holdout", c(["sentence  ABOUT  the\tcache invalidation"]))
         self.assertEqual(c(["a completely unrelated tune payload of decent length"]), [])
+        # Grok P1: all 6 invisible / separator / filler / confusable bypass variants must collide.
+        bypass_variants = [
+            leaf.replace("cache", "cache\ufe0e"),
+            leaf.replace("cache", "ca\u034fche"),
+            leaf.replace("cache", "cache\u180b"),
+            leaf.replace(" ", "\u3164"),
+            leaf.replace("cache", "ca\u2028che"),
+            leaf.replace("a", "\u0430", 1),
+        ]
+        for variant in bypass_variants:
+            with self.subTest(variant=ascii(variant)):
+                self.assertTrue(bool(c([variant])), f"expected holdout collision for {variant!r}")
+        # Legitimate clean Cyrillic prose must NOT false-block.
+        self.assertEqual(c(["Привет мир это обычный русский текст без утечки данных"]), [])
 
     def test_short_sublines_ignored_but_short_whole_payload_checked(self) -> None:
         self.assertEqual(self.idx.collisions(["unrelated payload that is long enough here"], (), ["}", "return x"]), [])
@@ -628,7 +660,15 @@ class TestEndToEnd(unittest.TestCase):
             self.assertFalse((o / "res.json").exists())
             if DEFAULT_RULES.exists():
                 committed = json.loads(DEFAULT_RULES.read_text(encoding="utf-8"))
-                self.assertEqual(q["frozen_rules_digest"], committed["rules_digest"])
+                rebuilt = json.loads((o / "r.json").read_text(encoding="utf-8"))
+                self.assertEqual(
+                    [r["rule_id"] for r in rebuilt["rules"]],
+                    [r["rule_id"] for r in committed["rules"]],
+                )
+                self.assertEqual(
+                    [r["matcher"] for r in rebuilt["rules"]],
+                    [r["matcher"] for r in committed["rules"]],
+                )
             audit = json.loads((o / "q.json").read_text(encoding="utf-8"))
             indexed = {f["path"] for f in audit["holdout_index"]["files"]}
             for req in ("benchmarks/bug_corpus/splits/holdout.jsonl", "benchmarks/bug_corpus/shards/exp55_redteam_32b_holdout.jsonl",

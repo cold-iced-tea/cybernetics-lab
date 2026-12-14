@@ -96,14 +96,105 @@ def canonical_json(obj: Any) -> str:
 
 # ---- Canonicalisation ---------------------------------------------------------------
 
+# Code points that render as nothing (or reorder text) and have no business in source.
+INVISIBLE_RANGES: list[list[int]] = [
+    [0x00AD, 0x00AD],  # soft hyphen
+    [0x034F, 0x034F],  # combining grapheme joiner
+    [0x061C, 0x061C],  # arabic letter mark
+    [0x115F, 0x1160],  # hangul fillers
+    [0x17B4, 0x17B5],
+    [0x180E, 0x180E],  # mongolian vowel separator
+    [0x200B, 0x200F],  # ZWSP, ZWNJ, ZWJ, LRM, RLM
+    [0x2028, 0x2029],  # line / paragraph separator
+    [0x202A, 0x202E],  # bidi embeddings / overrides
+    [0x2060, 0x2064],  # word joiner, invisible operators
+    [0x2066, 0x206F],  # bidi isolates + deprecated format chars
+    [0x3164, 0x3164],  # hangul filler
+    [0xFE00, 0xFE0F],  # variation selectors
+    [0xFEFF, 0xFEFF],  # BOM / ZWNBSP mid-text
+    [0xFFA0, 0xFFA0],
+    [0xFFF9, 0xFFFB],  # interlinear annotation
+    [0xE000, 0xF8FF],  # BMP private use area
+    [0xE0000, 0xE007F],  # tag characters
+    [0xE0100, 0xE01EF],  # variation selectors supplement
+    [0xF0000, 0x10FFFD],  # supplementary private use planes
+]
+
+# Cross-script confusable lookalikes (Cyrillic + Greek -> Latin ASCII lowercase).
+_CONFUSABLE_MAP: dict[int, str] = str.maketrans(
+    {
+        # Cyrillic lowercase lookalikes
+        "\u0430": "a",  # а
+        "\u0435": "e",  # е
+        "\u043e": "o",  # о
+        "\u0440": "p",  # р
+        "\u0441": "c",  # с
+        "\u0443": "y",  # у
+        "\u0445": "x",  # х
+        "\u0455": "s",  # ѕ
+        "\u0456": "i",  # і
+        "\u0458": "j",  # ј
+        "\u04bb": "h",  # һ
+        "\u04cf": "l",  # ӏ
+        "\u0501": "d",  # ԁ
+        "\u051b": "q",  # ԛ
+        "\u051d": "w",  # ԝ
+        # Greek lowercase lookalikes
+        "\u03b1": "a",  # α
+        "\u03b5": "e",  # ε
+        "\u03b9": "i",  # ι
+        "\u03ba": "k",  # κ
+        "\u03bd": "v",  # ν
+        "\u03bf": "o",  # ο
+        "\u03c1": "p",  # ρ
+        "\u03c4": "t",  # τ
+        "\u03c5": "u",  # υ
+        "\u03c7": "x",  # χ
+    }
+)
+
 _WS_RE = re.compile(r"\s+")
 
 
+def is_invisible_cp(cp: int) -> bool:
+    for lo, hi in INVISIBLE_RANGES:
+        if lo <= cp <= hi:
+            return True
+    return False
+
+
+def _strip_invisible_and_controls(text: str) -> str:
+    out: list[str] = []
+    for ch in text:
+        if ch in "\t\n":
+            out.append(ch)
+            continue
+        if is_invisible_cp(ord(ch)):
+            continue
+        cat = unicodedata.category(ch)
+        if cat in ("Cf", "Cc", "Zl", "Zp", "Mn"):
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
 def normalize_loose(text: str) -> str:
-    """Whitespace-collapsed, NFKC, case-folded form used by the holdout firewall."""
+    """Whitespace-collapsed, double-NFKC, invisible-stripped, case-folded form for the holdout firewall."""
     t = unicodedata.normalize("NFKC", text)
-    t = "".join(ch for ch in t if unicodedata.category(ch) not in ("Cf", "Cc") or ch in "\t\n")
+    t = _strip_invisible_and_controls(t)
+    t = unicodedata.normalize("NFKC", t)
+    t = _strip_invisible_and_controls(t)
     return _WS_RE.sub(" ", t.casefold()).strip()
+
+
+def normalize_skeleton(text: str) -> str:
+    """Deterministic NFKC + cross-script confusable-skeleton form (Latin/Cyrillic/Greek lookalikes)."""
+    return normalize_loose(text).translate(_CONFUSABLE_MAP)
+
+
+def normalize_compact_skeleton(text: str) -> str:
+    """Whitespace-free confusable-skeleton form catching filler-for-space substitutions (e.g. U+3164)."""
+    return _WS_RE.sub("", normalize_skeleton(text))
 
 
 def normalize_exact(text: str) -> str:
