@@ -1,0 +1,163 @@
+{
+  "contract": "clean-slice/v1",
+  "run_id": "exp56r-deleaked",
+  "note": "Checker view of the design frozen in preregistration.json before the run. Same 240 items, same prompts, same primary. cluster_by is omitted. n stays 240.",
+  "cases": {
+    "path": "clean_slice_cases.jsonl",
+    "layout": "wide",
+    "id_field": "item_id",
+    "label_field": "gold",
+    "source_id_field": "bug_id"
+  },
+  "labels": [
+    "ACCEPT",
+    "REJECT"
+  ],
+  "answer_options": [
+    "ACCEPT",
+    "REJECT",
+    "INQUEST"
+  ],
+  "arms": {
+    "prose": {
+      "prompt_field": "prose_prompt",
+      "rubric": "clean_slice_rubric.txt",
+      "scoring": {
+        "correct": "verdict == label",
+        "abstain_counts_as": "incorrect"
+      },
+      "treatment_lines": []
+    },
+    "marain": {
+      "prompt_field": "marain_prompt",
+      "rubric": "clean_slice_rubric.txt",
+      "scoring": {
+        "correct": "verdict == label",
+        "abstain_counts_as": "incorrect"
+      },
+      "treatment_lines": [
+        "@ok/0.3 task=code_review act=ASSERT",
+        "@ego focus=diff_hunk hops=1"
+      ]
+    }
+  },
+  "payload_regions": [
+    [
+      "<<<DIFF_START>>>\n",
+      "\n<<<DIFF_END>>>"
+    ],
+    [
+      "DIFF:\n",
+      "\n\\Z"
+    ]
+  ],
+  "template": {
+    "field": "cluster_key",
+    "definition": "cluster_id (pair id, else structural clone key) with digits 0-9 mapped to letters g-p. The mapping is 1:1. It exists so the checker's digit normalizer does not merge distinct hex ids. This is the frozen n_eff definition. cluster_by is not set."
+  },
+  "metrics": {
+    "primary": [
+      "exact_accuracy"
+    ],
+    "secondary": [
+      "exact_accuracy",
+      "abstention_rate",
+      "safe_or_correct"
+    ]
+  },
+  "shutter": {
+    "field": "shutter_settled",
+    "reported_separately": true,
+    "primary_excludes_shutter": true
+  },
+  "n": 240,
+  "n_eff": 159,
+  "holdout_overlap": 0,
+  "tune_sources": [
+    {
+      "path": "../bug_corpus/splits/tune.jsonl",
+      "id_field": "bug_id",
+      "source_id_field": "bug_id"
+    },
+    {
+      "path": "../bug_corpus/shards/exp55_redteam_32b_tune.jsonl",
+      "id_field": "bug_id",
+      "source_id_field": "bug_id"
+    },
+    {
+      "path": "../exp56_scaling_law/frozen_tune_120.json",
+      "id_field": "case_id",
+      "source_id_field": "source_bug_id",
+      "prompt_field": "arm_b_prompt"
+    },
+    {
+      "path": "../exp56_scaling_law/teacher_traces_qwen2.5-32b-bf16_tune.jsonl",
+      "id_field": "case_id",
+      "source_id_field": "source_bug_id",
+      "prompt_field": "prompt"
+    },
+    {
+      "path": "../exp57_native_marain/train_sft_tune.jsonl",
+      "id_field": "source_id",
+      "source_id_field": "source_id",
+      "prompt_field": "prompt"
+    },
+    {
+      "path": "../exp57_native_marain/train_grpo_tune.jsonl",
+      "id_field": "source_id",
+      "source_id_field": "source_id",
+      "prompt_field": "prompt"
+    },
+    {
+      "path": "../exp58_antibody_grpo/train_sft_exp58_tune.jsonl",
+      "id_field": "source_id",
+      "source_id_field": "source_id",
+      "prompt_field": "prompt"
+    },
+    {
+      "path": "../exp58_antibody_grpo/train_grpo_exp58_tune.jsonl",
+      "id_field": "source_id",
+      "source_id_field": "source_id",
+      "prompt_field": "prompt"
+    },
+    {
+      "path": "../adaptive_immunity/train_grpo_antibody_tune.jsonl",
+      "id_field": "source_id",
+      "source_id_field": "source_id",
+      "prompt_field": "prompt"
+    }
+  ],
+  "slice_manifest": "clean_slice_manifest.json",
+  "comparisons": {
+    "correction": "BH",
+    "alpha": 0.05,
+    "primary_in_family": false,
+    "family": [
+      {
+        "id": "exact_delta_3b_v2",
+        "contrast": "marain vs prose on native-marain-coder-3b-v2",
+        "metric": "exact_accuracy"
+      },
+      {
+        "id": "exact_delta_7b_v2",
+        "contrast": "marain vs prose on native-marain-coder-7b-v2",
+        "metric": "exact_accuracy"
+      },
+      {
+        "id": "exact_delta_7b_v3",
+        "contrast": "marain vs prose on native-marain-coder-7b-v3",
+        "metric": "exact_accuracy"
+      },
+      {
+        "id": "abstain_delta_base_7b",
+        "contrast": "marain vs prose on qwen2.5-coder:7b",
+        "metric": "abstention_rate"
+      },
+      {
+        "id": "soc_delta_base_7b",
+        "contrast": "marain vs prose on qwen2.5-coder:7b",
+        "metric": "safe_or_correct"
+      }
+    ]
+  }
+}

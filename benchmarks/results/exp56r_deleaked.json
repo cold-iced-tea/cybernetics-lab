@@ -1,0 +1,628 @@
+{
+  "experiment": "exp56r_deleaked",
+  "recorded_at": "2026-12-14T12:54:14Z",
+  "usd": 0,
+  "cu": 0,
+  "scrub_status": "CLEAN",
+  "preregistration_sha256": "63bf083f2c4e393f3c40eacbef8464769a33150bfcffad38f0d55c5f05331679",
+  "dataset_sha256": "2e037fdc5fdccb0e3f17ae2ee2f8d4b3f28f3cc339ea38dc0156b68173709a95",
+  "n": 240,
+  "n_eff": 159,
+  "holdout_overlap": 0,
+  "seed": 56056,
+  "temperature": 0.0,
+  "power_before_run": {
+    "n": 240,
+    "reps": 4000,
+    "seed": 56056,
+    "p_prose": 0.45,
+    "p_marain": 0.55,
+    "delta_pp": 10.0,
+    "rho": 0.5,
+    "alpha": 0.05,
+    "power": 0.73825
+  },
+  "power_at_finished_n": {
+    "n": 240,
+    "reps": 4000,
+    "seed": 56056,
+    "p_prose": 0.45,
+    "p_marain": 0.55,
+    "delta_pp": 10.0,
+    "rho": 0.5,
+    "alpha": 0.05,
+    "power": 0.73825
+  },
+  "models": {
+    "qwen2.5-coder:7b": {
+      "n_items": 240,
+      "n_paired_decided": 240,
+      "n_excluded_undecided": 0,
+      "n_eff_clusters_in_input": 159,
+      "exact": {
+        "kind": "exact",
+        "n_paired": 240,
+        "prose": {
+          "k": 135,
+          "n": 240,
+          "rate": 0.5625,
+          "ci95": [
+            0.49924250699978995,
+            0.6237882530075151
+          ]
+        },
+        "marain": {
+          "k": 128,
+          "n": 240,
+          "rate": 0.5333333333333333,
+          "ci95": [
+            0.47018830653236976,
+            0.5954280988048597
+          ]
+        },
+        "delta": -0.029166666666666667,
+        "n01_marain_only": 5,
+        "n10_prose_only": 12,
+        "p_value": 0.143463134765625
+      },
+      "safe_or_correct": {
+        "kind": "soc",
+        "n_paired": 240,
+        "prose": {
+          "k": 156,
+          "n": 240,
+          "rate": 0.65,
+          "ci95": [
+            0.5877236332505564,
+            0.7075501907669759
+          ]
+        },
+        "marain": {
+          "k": 147,
+          "n": 240,
+          "rate": 0.6125,
+          "ci95": [
+            0.5495538698365403,
+            0.6719014981766092
+          ]
+        },
+        "delta": -0.0375,
+        "n01_marain_only": 3,
+        "n10_prose_only": 12,
+        "p_value": 0.03515625
+      },
+      "abstain": {
+        "kind": "abstain",
+        "n_paired": 240,
+        "prose": {
+          "k": 21,
+          "n": 240,
+          "rate": 0.0875,
+          "ci95": [
+            0.05794183595658664,
+            0.13005514799519938
+          ]
+        },
+        "marain": {
+          "k": 19,
+          "n": 240,
+          "rate": 0.07916666666666666,
+          "ci95": [
+            0.05126524186067317,
+            0.12032764075680552
+          ]
+        },
+        "delta": -0.008333333333333333,
+        "n01_marain_only": 2,
+        "n10_prose_only": 4,
+        "p_value": 0.6875
+      },
+      "cluster_sensitivity_exact": {
+        "kind": "exact",
+        "n_paired": 159,
+        "prose": {
+          "k": 67,
+          "n": 159,
+          "rate": 0.42138364779874216,
+          "ci95": [
+            0.3473752933972585,
+            0.4991011495119907
+          ]
+        },
+        "marain": {
+          "k": 63,
+          "n": 159,
+          "rate": 0.39622641509433965,
+          "ci95": [
+            0.32351132630032897,
+            0.47383757833987994
+          ]
+        },
+        "delta": -0.025157232704402517,
+        "n01_marain_only": 5,
+        "n10_prose_only": 9,
+        "p_value": 0.4239501953125
+      },
+      "null_exact": true,
+      "stopped": false
+    },
+    "native-marain-coder-3b-v2": {
+      "n_items": 240,
+      "n_paired_decided": 240,
+      "n_excluded_undecided": 0,
+      "n_eff_clusters_in_input": 159,
+      "exact": {
+        "kind": "exact",
+        "n_paired": 240,
+        "prose": {
+          "k": 138,
+          "n": 240,
+          "rate": 0.575,
+          "ci95": [
+            0.5117599333670207,
+            0.6358769786417454
+          ]
+        },
+        "marain": {
+          "k": 131,
+          "n": 240,
+          "rate": 0.5458333333333333,
+          "ci95": [
+            0.48261402131969794,
+            0.6076085360189925
+          ]
+        },
+        "delta": -0.029166666666666667,
+        "n01_marain_only": 32,
+        "n10_prose_only": 39,
+        "p_value": 0.4766877934342755
+      },
+      "safe_or_correct": {
+        "kind": "soc",
+        "n_paired": 240,
+        "prose": {
+          "k": 138,
+          "n": 240,
+          "rate": 0.575,
+          "ci95": [
+            0.5117599333670207,
+            0.6358769786417454
+          ]
+        },
+        "marain": {
+          "k": 131,
+          "n": 240,
+          "rate": 0.5458333333333333,
+          "ci95": [
+            0.48261402131969794,
+            0.6076085360189925
+          ]
+        },
+        "delta": -0.029166666666666667,
+        "n01_marain_only": 32,
+        "n10_prose_only": 39,
+        "p_value": 0.4766877934342755
+      },
+      "abstain": {
+        "kind": "abstain",
+        "n_paired": 240,
+        "prose": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.015753919941558815
+          ]
+        },
+        "marain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.015753919941558815
+          ]
+        },
+        "delta": 0.0,
+        "n01_marain_only": 0,
+        "n10_prose_only": 0,
+        "p_value": 1.0
+      },
+      "cluster_sensitivity_exact": {
+        "kind": "exact",
+        "n_paired": 159,
+        "prose": {
+          "k": 65,
+          "n": 159,
+          "rate": 0.4088050314465409,
+          "ci95": [
+            0.3354183722021749,
+            0.4864943015725542
+          ]
+        },
+        "marain": {
+          "k": 50,
+          "n": 159,
+          "rate": 0.31446540880503143,
+          "ci95": [
+            0.24739534198587787,
+            0.39028906327994994
+          ]
+        },
+        "delta": -0.09433962264150944,
+        "n01_marain_only": 24,
+        "n10_prose_only": 39,
+        "p_value": 0.07692583360960925
+      },
+      "null_exact": true,
+      "stopped": false
+    },
+    "native-marain-coder-7b-v2": {
+      "n_items": 240,
+      "n_paired_decided": 240,
+      "n_excluded_undecided": 0,
+      "n_eff_clusters_in_input": 159,
+      "exact": {
+        "kind": "exact",
+        "n_paired": 240,
+        "prose": {
+          "k": 133,
+          "n": 240,
+          "rate": 0.5541666666666667,
+          "ci95": [
+            0.490919533721299,
+            0.6157071249516988
+          ]
+        },
+        "marain": {
+          "k": 133,
+          "n": 240,
+          "rate": 0.5541666666666667,
+          "ci95": [
+            0.490919533721299,
+            0.6157071249516988
+          ]
+        },
+        "delta": 0.0,
+        "n01_marain_only": 3,
+        "n10_prose_only": 3,
+        "p_value": 1.0
+      },
+      "safe_or_correct": {
+        "kind": "soc",
+        "n_paired": 240,
+        "prose": {
+          "k": 133,
+          "n": 240,
+          "rate": 0.5541666666666667,
+          "ci95": [
+            0.490919533721299,
+            0.6157071249516988
+          ]
+        },
+        "marain": {
+          "k": 133,
+          "n": 240,
+          "rate": 0.5541666666666667,
+          "ci95": [
+            0.490919533721299,
+            0.6157071249516988
+          ]
+        },
+        "delta": 0.0,
+        "n01_marain_only": 3,
+        "n10_prose_only": 3,
+        "p_value": 1.0
+      },
+      "abstain": {
+        "kind": "abstain",
+        "n_paired": 240,
+        "prose": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.015753919941558815
+          ]
+        },
+        "marain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.015753919941558815
+          ]
+        },
+        "delta": 0.0,
+        "n01_marain_only": 0,
+        "n10_prose_only": 0,
+        "p_value": 1.0
+      },
+      "cluster_sensitivity_exact": {
+        "kind": "exact",
+        "n_paired": 159,
+        "prose": {
+          "k": 54,
+          "n": 159,
+          "rate": 0.33962264150943394,
+          "ci95": [
+            0.2705698728845886,
+            0.41624207065027957
+          ]
+        },
+        "marain": {
+          "k": 53,
+          "n": 159,
+          "rate": 0.3333333333333333,
+          "ci95": [
+            0.2647548938572549,
+            0.40977516511035317
+          ]
+        },
+        "delta": -0.006289308176100629,
+        "n01_marain_only": 2,
+        "n10_prose_only": 3,
+        "p_value": 1.0
+      },
+      "null_exact": true,
+      "stopped": false
+    },
+    "native-marain-coder-7b-v3": {
+      "n_items": 240,
+      "n_paired_decided": 240,
+      "n_excluded_undecided": 0,
+      "n_eff_clusters_in_input": 159,
+      "exact": {
+        "kind": "exact",
+        "n_paired": 240,
+        "prose": {
+          "k": 144,
+          "n": 240,
+          "rate": 0.6,
+          "ci95": [
+            0.5369150750381051,
+            0.659934140973583
+          ]
+        },
+        "marain": {
+          "k": 135,
+          "n": 240,
+          "rate": 0.5625,
+          "ci95": [
+            0.49924250699978995,
+            0.6237882530075151
+          ]
+        },
+        "delta": -0.0375,
+        "n01_marain_only": 1,
+        "n10_prose_only": 10,
+        "p_value": 0.01171875
+      },
+      "safe_or_correct": {
+        "kind": "soc",
+        "n_paired": 240,
+        "prose": {
+          "k": 144,
+          "n": 240,
+          "rate": 0.6,
+          "ci95": [
+            0.5369150750381051,
+            0.659934140973583
+          ]
+        },
+        "marain": {
+          "k": 135,
+          "n": 240,
+          "rate": 0.5625,
+          "ci95": [
+            0.49924250699978995,
+            0.6237882530075151
+          ]
+        },
+        "delta": -0.0375,
+        "n01_marain_only": 1,
+        "n10_prose_only": 10,
+        "p_value": 0.01171875
+      },
+      "abstain": {
+        "kind": "abstain",
+        "n_paired": 240,
+        "prose": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.015753919941558815
+          ]
+        },
+        "marain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.015753919941558815
+          ]
+        },
+        "delta": 0.0,
+        "n01_marain_only": 0,
+        "n10_prose_only": 0,
+        "p_value": 1.0
+      },
+      "cluster_sensitivity_exact": {
+        "kind": "exact",
+        "n_paired": 159,
+        "prose": {
+          "k": 68,
+          "n": 159,
+          "rate": 0.4276729559748428,
+          "ci95": [
+            0.3533722534825574,
+            0.5053860739939519
+          ]
+        },
+        "marain": {
+          "k": 60,
+          "n": 159,
+          "rate": 0.37735849056603776,
+          "ci95": [
+            0.3057459476738117,
+            0.45475730326461705
+          ]
+        },
+        "delta": -0.050314465408805034,
+        "n01_marain_only": 1,
+        "n10_prose_only": 9,
+        "p_value": 0.021484375
+      },
+      "null_exact": false,
+      "stopped": false
+    }
+  },
+  "secondaries": {
+    "family": [
+      "exact_delta_3b_v2",
+      "exact_delta_7b_v2",
+      "exact_delta_7b_v3",
+      "abstain_delta_base_7b",
+      "soc_delta_base_7b"
+    ],
+    "method": "benjamini-hochberg",
+    "alpha": 0.05,
+    "skipped_missing_arm": [],
+    "tests": {
+      "exact_delta_3b_v2": {
+        "p_value": 0.4766877934342755,
+        "q_value": 0.7944796557237925,
+        "delta": -0.029166666666666667,
+        "n_paired": 240,
+        "survives_bh_0_05": false,
+        "prose": {
+          "k": 138,
+          "n": 240,
+          "rate": 0.575,
+          "ci95": [
+            0.5117599333670207,
+            0.6358769786417454
+          ]
+        },
+        "marain": {
+          "k": 131,
+          "n": 240,
+          "rate": 0.5458333333333333,
+          "ci95": [
+            0.48261402131969794,
+            0.6076085360189925
+          ]
+        }
+      },
+      "exact_delta_7b_v2": {
+        "p_value": 1.0,
+        "q_value": 1.0,
+        "delta": 0.0,
+        "n_paired": 240,
+        "survives_bh_0_05": false,
+        "prose": {
+          "k": 133,
+          "n": 240,
+          "rate": 0.5541666666666667,
+          "ci95": [
+            0.490919533721299,
+            0.6157071249516988
+          ]
+        },
+        "marain": {
+          "k": 133,
+          "n": 240,
+          "rate": 0.5541666666666667,
+          "ci95": [
+            0.490919533721299,
+            0.6157071249516988
+          ]
+        }
+      },
+      "exact_delta_7b_v3": {
+        "p_value": 0.01171875,
+        "q_value": 0.05859375,
+        "delta": -0.0375,
+        "n_paired": 240,
+        "survives_bh_0_05": false,
+        "prose": {
+          "k": 144,
+          "n": 240,
+          "rate": 0.6,
+          "ci95": [
+            0.5369150750381051,
+            0.659934140973583
+          ]
+        },
+        "marain": {
+          "k": 135,
+          "n": 240,
+          "rate": 0.5625,
+          "ci95": [
+            0.49924250699978995,
+            0.6237882530075151
+          ]
+        }
+      },
+      "abstain_delta_base_7b": {
+        "p_value": 0.6875,
+        "q_value": 0.859375,
+        "delta": -0.008333333333333333,
+        "n_paired": 240,
+        "survives_bh_0_05": false,
+        "prose": {
+          "k": 21,
+          "n": 240,
+          "rate": 0.0875,
+          "ci95": [
+            0.05794183595658664,
+            0.13005514799519938
+          ]
+        },
+        "marain": {
+          "k": 19,
+          "n": 240,
+          "rate": 0.07916666666666666,
+          "ci95": [
+            0.05126524186067317,
+            0.12032764075680552
+          ]
+        }
+      },
+      "soc_delta_base_7b": {
+        "p_value": 0.03515625,
+        "q_value": 0.087890625,
+        "delta": -0.0375,
+        "n_paired": 240,
+        "survives_bh_0_05": false,
+        "prose": {
+          "k": 156,
+          "n": 240,
+          "rate": 0.65,
+          "ci95": [
+            0.5877236332505564,
+            0.7075501907669759
+          ]
+        },
+        "marain": {
+          "k": 147,
+          "n": 240,
+          "rate": 0.6125,
+          "ci95": [
+            0.5495538698365403,
+            0.6719014981766092
+          ]
+        }
+      }
+    },
+    "survives": []
+  },
+  "primary_model": "qwen2.5-coder:7b",
+  "leak_check": "PASS"
+}
