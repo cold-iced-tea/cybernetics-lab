@@ -1,7 +1,11 @@
 home/
 *.key
 *.env
-bin/
+bin/*
+!bin/gpu-broker
+!bin/homeostat.py
+!bin/test_gpu_broker.py
+!bin/test_homeostat.py
 bughunt-home/
 bughunt-out/
 bughunt-src/
