@@ -5,6 +5,7 @@
         --open-models Qwen/Qwen3-8B --gpu l4
     python3 benchmarks/exp61_reasoning_levels run --models gemini:gemini-2.5-flash,vllm_open:Qwen/Qwen3-8B
     python3 benchmarks/exp61_reasoning_levels analyze --rows benchmarks/.tmp/exp61/run/rows.jsonl
+    python3 benchmarks/exp61_reasoning_levels estimate-cost --pilot     # pre-registered pilot preset
 
 ``run`` never spends anything unless ``--backend gemini|vllm_open`` is combined with ``--live``,
 ``--max-usd`` and ``--max-requests``.
@@ -28,6 +29,15 @@ DEFAULT_OUT = datasets.BENCH_ROOT / ".tmp" / "exp61"
 DEFAULT_GEMINI = "gemini-2.5-flash,gemini-3-flash-preview"
 DEFAULT_OPEN = "Qwen/Qwen3-8B"
 
+# Pre-registered pilot preset (``--pilot``): tiers off/low/high and per-slice stratified unique-template
+# item-id limits. hard_stealth 36 ids = 18 matched pairs = 3 pairs per defect class. Sized so the default
+# 3-model pilot projects <= PILOT_TARGET_USD Gemini and <= PILOT_TARGET_CU Colab L4 (incl. startup)
+# expected spend, under the owner's hard caps.
+PILOT_TIERS = "off,low,high"
+PILOT_LIMITS: dict[str, int] = {"exp56": 32, "exp55": 32, "exp57": 32, "exp14": 20, "hard_stealth": 36}
+PILOT_TARGET_USD, PILOT_CAP_USD = 12.00, 15.00
+PILOT_TARGET_CU, PILOT_CAP_CU = 5.00, 10.00
+
 
 def _csv(s: str) -> list[str]:
     return [x.strip() for x in s.split(",") if x.strip()]
@@ -46,8 +56,9 @@ def _colab(args: argparse.Namespace) -> ColabCost:
                      prefill_tps=args.prefill_tps)
 
 
-def _items(slices: Sequence[str], arms: Sequence[str] | None, limit: int | None,
+def _items(slices: Sequence[str], arms: Sequence[str] | None, limit: int | dict[str, int] | None,
            *, include_status_oracle: bool = False) -> list[datasets.Item]:
+    """``limit`` is one per-slice cap, a ``{slice: cap}`` map (``--pilot``; unmapped slices uncapped), or None."""
     out: list[datasets.Item] = []
     for name in slices:
         if name == "exp56":
@@ -55,8 +66,9 @@ def _items(slices: Sequence[str], arms: Sequence[str] | None, limit: int | None,
         else:
             sd = datasets.load_slice(name, verify=True)
         items = [it for it in sd.items if not arms or it.arm in arms]
-        if limit is not None:
-            items = datasets.stratified_limit(items, limit)
+        cap = limit.get(name) if isinstance(limit, dict) else limit
+        if cap is not None:
+            items = datasets.stratified_limit(items, cap)
         out.extend(items)
     return out
 
@@ -79,7 +91,7 @@ def cmd_inspect(args: argparse.Namespace) -> int:
 def estimate(slices: Sequence[str], tiers: Sequence[str], gemini_models: Sequence[str], open_models: Sequence[str],
              colab: ColabCost, price_card: dict[str, tuple[float, float]] | None = None,
              vllm_mode: str = "budget_forcing", arms: Sequence[str] | None = None,
-             limit: int | None = None, *, include_status_oracle: bool = False) -> dict[str, Any]:
+             limit: int | dict[str, int] | None = None, *, include_status_oracle: bool = False) -> dict[str, Any]:
     items = _items(slices, arms, limit, include_status_oracle=include_status_oracle)
     unique_tids = len({(it.slice, it.template_id or it.item_id) for it in items})
     by_slice: dict[str, list[datasets.Item]] = {}
@@ -142,6 +154,8 @@ def estimate(slices: Sequence[str], tiers: Sequence[str], gemini_models: Sequenc
         "slices": list(slices), "tiers": list(tiers), "n_items": len(items),
         "n_unique_templates": unique_tids,
         "stratified_by_template_id": limit is not None,
+        "limit_per_slice": limit,
+        "n_items_by_slice": {s: len(its) for s, its in by_slice.items()},
         "head_commit_sha": head_commit_sha(),
         "price_card_date": PRICE_CARD_DATE,
         "gemini_price_card_usd_per_mtok": {k: list(v) for k, v in (price_card or PRICE_CARD).items()},
@@ -161,11 +175,44 @@ def estimate(slices: Sequence[str], tiers: Sequence[str], gemini_models: Sequenc
     }
 
 
+def _resolve_pilot(args: argparse.Namespace) -> tuple[list[str], int | dict[str, int] | None] | None:
+    """Resolve (tiers, limit) from ``--pilot`` / ``--tiers`` / ``--limit-per-slice``; None on a usage error."""
+    if args.pilot and args.limit_per_slice is not None:
+        sys.stderr.write(f"{args.cmd}: --pilot sets per-slice limits; do not combine it with --limit-per-slice\n")
+        return None
+    tiers = _csv(args.tiers if args.tiers is not None else (PILOT_TIERS if args.pilot else ",".join(TIERS)))
+    return tiers, (dict(PILOT_LIMITS) if args.pilot else args.limit_per_slice)
+
+
+def pilot_budget(res: dict[str, Any]) -> dict[str, Any]:
+    """Pilot spend check: Gemini expected USD and Colab expected CU (incl. startup) vs target and hard cap."""
+    g_exp = sum(v["expected_usd"] for k, v in res["by_model"].items() if k.startswith("gemini:"))
+    g_worst = sum(v["worst_case_usd"] for k, v in res["by_model"].items() if k.startswith("gemini:"))
+    cu_exp = res["totals"]["expected_cu_incl_startup"]
+    cu_worst = res["totals"]["worst_case_cu"] + res["colab_startup_cu"]
+    return {
+        "limits_per_slice": dict(PILOT_LIMITS), "tiers": _csv(PILOT_TIERS),
+        "gemini_expected_usd": g_exp, "gemini_worst_case_usd": g_worst,
+        "gemini_target_usd": PILOT_TARGET_USD, "gemini_cap_usd": PILOT_CAP_USD,
+        "colab_expected_cu_incl_startup": cu_exp, "colab_worst_case_cu_incl_startup": cu_worst,
+        "colab_target_cu": PILOT_TARGET_CU, "colab_cap_cu": PILOT_CAP_CU,
+        "within_target": g_exp <= PILOT_TARGET_USD and cu_exp <= PILOT_TARGET_CU,
+        "note": f"live pilot must still pass --max-usd <= {PILOT_CAP_USD:.2f}; SpendGuard halts before the "
+                "worst-case projection of the next request would breach it",
+    }
+
+
 def cmd_estimate(args: argparse.Namespace) -> int:
-    res = estimate(_csv(args.slices), _csv(args.tiers), _csv(args.gemini_models), _csv(args.open_models),
+    resolved = _resolve_pilot(args)
+    if resolved is None:
+        return 2
+    tiers, limit = resolved
+    res = estimate(_csv(args.slices), tiers, _csv(args.gemini_models), _csv(args.open_models),
                    _colab(args), _price_card(args.price_file), args.vllm_mode,
-                   _csv(args.arms) if args.arms else None, args.limit_per_slice,
+                   _csv(args.arms) if args.arms else None, limit,
                    include_status_oracle=getattr(args, "include_status_oracle", False))
+    if args.pilot:
+        res["pilot"] = pilot_budget(res)
     if not args.rows:
         res.pop("rows")
     _dump(res)
@@ -191,6 +238,9 @@ def build_backends(args: argparse.Namespace) -> list[Any]:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.mock and args.backend != "mock":
+        sys.stderr.write(f"run: --mock contradicts --backend {args.backend}\n")
+        return 2
     if args.backend == "mock":
         if args.live:
             sys.stderr.write("run: --live has no meaning with --backend mock (the mock never spends)\n")
@@ -204,12 +254,18 @@ def cmd_run(args: argparse.Namespace) -> int:
         if args.max_usd < 0 or args.max_requests < 0:
             sys.stderr.write("run: caps must be non-negative\n")
             return 2
-    tiers = _csv(args.tiers)
+    resolved = _resolve_pilot(args)
+    if resolved is None:
+        return 2
+    tiers, limit = resolved
     for t in tiers:
         if t not in TIERS:
             sys.stderr.write(f"run: unknown tier {t!r}\n")
             return 2
-    items = _items(_csv(args.slices), _csv(args.arms) if args.arms else None, args.limit_per_slice,
+    if args.pilot and args.backend == "gemini" and args.max_usd > PILOT_CAP_USD:
+        sys.stderr.write(f"run: --pilot caps Gemini spend at ${PILOT_CAP_USD:.2f}; lower --max-usd\n")
+        return 2
+    items = _items(_csv(args.slices), _csv(args.arms) if args.arms else None, limit,
                    include_status_oracle=getattr(args, "include_status_oracle", False))
     backends = build_backends(args)
     out = Path(args.out)
@@ -227,7 +283,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         "backend": args.backend, "live": bool(args.live), "simulated": args.backend == "mock",
         "head_commit_sha": head_commit_sha(), "price_card_date": PRICE_CARD_DATE,
         "models": [b.label for b in backends], "tiers": tiers,
-        "slices": _csv(args.slices), "items_per_tier": len(items),
+        "slices": _csv(args.slices), "items_per_tier": len(items), "pilot": bool(args.pilot),
         "unique_templates_per_tier": len({(it.slice, it.template_id or it.item_id) for it in items}),
         **summary.as_dict(),
         "rows_path": datasets.rel(ck.path),
@@ -276,9 +332,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--slices", default=all_slices)
     p.set_defaults(func=cmd_inspect)
 
+    pilot_help = (f"pre-registered pilot: tiers {PILOT_TIERS} (unless --tiers) and per-slice stratified limits "
+                  f"{PILOT_LIMITS}")
     p = sub.add_parser("estimate-cost", help="request counts + projected USD / CU ($0, no network)")
     p.add_argument("--slices", default=all_slices)
-    p.add_argument("--tiers", default=all_tiers)
+    p.add_argument("--tiers", default=None, help=f"default {all_tiers} ({PILOT_TIERS} with --pilot)")
+    p.add_argument("--pilot", action="store_true", help=pilot_help)
     p.add_argument("--arms", default=None)
     p.add_argument("--gemini-models", default=DEFAULT_GEMINI)
     p.add_argument("--open-models", default=DEFAULT_OPEN)
@@ -292,10 +351,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("run", help="run the matrix (mock unless --backend X --live --max-usd --max-requests)")
     p.add_argument("--backend", default="mock", choices=["mock", "gemini", "vllm_open"])
+    p.add_argument("--mock", action="store_true", help="assert the $0 deterministic mock backend (the default)")
     p.add_argument("--models", default="gemini:gemini-2.5-flash,vllm_open:Qwen/Qwen3-8B",
                    help="mock: '<gemini|vllm_open>:<id>' list; gemini/vllm_open: model ids")
     p.add_argument("--slices", default=all_slices)
-    p.add_argument("--tiers", default=all_tiers)
+    p.add_argument("--tiers", default=None, help=f"default {all_tiers} ({PILOT_TIERS} with --pilot)")
+    p.add_argument("--pilot", action="store_true", help=pilot_help)
     p.add_argument("--arms", default=None)
     p.add_argument("--limit-per-slice", type=int, default=None,
                    help="max item ids per slice, stratified by unique template_id first")
@@ -327,3 +388,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (datasets.LeakageError, BudgetExceeded) as e:
         sys.stderr.write(f"{type(e).__name__}: {e}\n")
         return 4
+
+
+if __name__ == "__main__":
+    sys.exit(main())
