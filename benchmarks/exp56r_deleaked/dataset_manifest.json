@@ -1,0 +1,54 @@
+{
+  "by_gold": {
+    "ACCEPT": 117,
+    "REJECT": 123
+  },
+  "by_source": {
+    "clean_real_diffs_60": 36,
+    "exp55_holdout": 41,
+    "external_fix_revert": 104,
+    "hard_stealth_60": 55,
+    "q1_real_diff": 4
+  },
+  "dataset_path": "benchmarks/exp56r_deleaked/dataset.jsonl",
+  "dataset_sha256": "2e037fdc5fdccb0e3f17ae2ee2f8d4b3f28f3cc339ea38dc0156b68173709a95",
+  "external_funnel": {
+    "commits_seen": 600,
+    "diff_leak_token": 1,
+    "diff_no_production_hunk": 48,
+    "diff_size": 2,
+    "pairs_kept": 59,
+    "subject_filtered": 405,
+    "transformers_repo": 1,
+    "tune_commit": 85
+  },
+  "holdout_overlap": 0,
+  "loaded_before_filters": {
+    "clean_real_diffs_60": 36,
+    "exp55_holdout": 104,
+    "hard_stealth_60": 55
+  },
+  "max_items": 240,
+  "n": 240,
+  "n_before_cap": 301,
+  "n_dropped_template_clone": 16,
+  "n_dropped_tune_overlap": 0,
+  "n_eff": 159,
+  "n_pairs": 82,
+  "q1_stats": {
+    "q1_already_used_or_short": 2,
+    "q1_no_production_hunk": 4,
+    "q1_not_external_commit": 52,
+    "q1_pairs_kept": 2,
+    "q1_rows": 60,
+    "q1_synthetic_rows_dropped": 60
+  },
+  "q1_synthetic_templates_dropped": "3 language templates x 4 quadrants; Q1 rows not used as items",
+  "seed": 56056,
+  "size_window": {
+    "max_changed": 80,
+    "max_chars": 8000,
+    "min_changed": 1
+  },
+  "tune_files_checked": 9
+}

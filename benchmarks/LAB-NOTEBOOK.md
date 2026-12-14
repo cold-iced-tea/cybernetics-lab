@@ -2306,3 +2306,42 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   | `HardStealth60` Arm B SoC | `31/60 (51.7%, [39.3%,63.8%])` | `33/60 (55.0%, [42.5%,66.9%])` | `p=0.50, q=0.875` (`delta=-3.3pp`) | `>= 33/60` & `CleanFAR <= 3/30` | **FAIL** (`CleanFAR 1/30` PASS, `SoC 31/60` FAIL) |
   | `Exp 14` Holdout PRs `#11–#30` | `9/20 (45.0%, [25.8%,65.8%])` | `v1: 11/20`, `v2: 10/20` | — | `>= 11/20` | **FAIL** (`FAR 1/10`, `FRR 10/10`, `3,302` tok/PR) |
 - **Decision & Scientific Finding:** **FAIL-SAFE STOP** executed immediately — Stage 2B (`Exp 59` `14B`/`32B`) **NOT** launched, saving `~90.19 CU`. Even with zero canned boilerplate, `5` diverse templates, `1`-epoch low-LR anti-overfit SFT, `13.85%` multi-turn replay, and `G=8` high-entropy GRPO, tuning `7B` on `~1,083` short JSON-verdict examples improved benign calibration (`Clean60 FAR 6/60 -> 0/60`) but **still regressed security/defect recall below untuned `qwen2.5-coder:7b`** (`p=1.91e-6, q=1.3e-5`). This indicates that short JSON-only verdict SFT without explicit chain-of-thought reasoning or large-scale diverse real code-review pairs trades away the base model's pretrained reasoning priors; future fine-tuning should preserve CoT/reasoning traces rather than compressing supervision into 1-line JSON verdicts.
+
+## Entry 060 — Exp 56r: de-leaked Marain vs prose, local Ollama, `$0` / `0 CU`
+
+Pre-registered at `2026-12-14T12:42:36Z`, before any Exp 56r model call. Frozen record: `benchmarks/exp56r_deleaked/preregistration.json`. Dataset `benchmarks/exp56r_deleaked/dataset.jsonl`, `sha256=2e037fdc5fdccb0e3f17ae2ee2f8d4b3f28f3cc339ea38dc0156b68173709a95`. Base checkout `52646c7c3ddebdb3960ea32908c32cd7aa1d28bd`.
+
+Exp 56 is void. Arm B opened with a PRECEDENCE LAW and a STATUS line that matched the label on Q1–Q3. The 240 rows were template clones (one synthetic body per language per quadrant; the 60 Q1 rows are not items). Safe-or-Correct counted abstention as correct, and only the treatment arm could abstain. Q4 was settled by a 0-token shutter and then described as a model-size effect. Exp 56r asks only whether Marain framing changes review decisions when those leaks are gone.
+
+### Design, frozen before the run
+
+- **Arms.** Prose framing vs Marain framing (`@ok/0.3` / `@ego` plus a diff fence). Same rubric in the system message. Both arms may answer `ACCEPT`, `REJECT`, or `INQUEST`. Temperature `0`. Seed `56056`, passed to Ollama on every call.
+- **Models, in this order.** Primary pair first: `qwen2.5-coder:7b`. Then `native-marain-coder-3b-v2`, `native-marain-coder-7b-v2`, `native-marain-coder-7b-v3`. No substitute model. No Colab, no gpu-broker, no paid API.
+- **Leak gate.** The runner refuses to call a model if any prompt contains `STATUS=`, `PRECEDENCE`, `VIOLATED`, or `SATISFIED`, or states that item's gold label as a fact. Naming both `ACCEPT` and `REJECT` as the allowed vocabulary is not a leak. There is no shutter. An empty response, a transport error, or an ambiguous parse is undecided, is not scored as `INQUEST`, and is excluded from the primary and from the model-effect secondaries.
+- **Primary, one.** Exact accuracy, Marain minus prose, on `qwen2.5-coder:7b`, paired by item, on items both arms decided. Wilson 95% interval on each arm. Two-sided exact McNemar, alpha `0.05`. `p >= 0.05` is a null, including when the point estimate is not zero. The primary is not inside the BH family and is not switched after the data.
+- **Secondaries, BH within this family only.** Exact-accuracy contrast on each of the other three models; abstention-rate contrast on the base 7B; Safe-or-Correct contrast on the base 7B. Safe-or-Correct credits `INQUEST` for both gold labels and is secondary only.
+- **Items.** `n=240`, `n_eff=159` clusters (a fix/revert pair or a HardStealth pair is one cluster; otherwise the structural clone key). Gold `117 ACCEPT` / `123 REJECT`. Sources kept: HardStealth `55`, clean real git hunks `36` (the `clean_doc_*` docstring generator was dropped as a clone), Exp 55 holdout `41` after structural clone collapse, real Q1 commit pairs `4` (the 60 synthetic Q1 rows were not used), external huggingface/transformers fix and revert pairs `104`. `16` structural clones dropped. `holdout_overlap=0` against the nine tune files (corpus tune, Exp 55 tune, Exp 56 tune and teacher traces, Exp 57 SFT and GRPO, Exp 58 SFT and GRPO, Wave 5B GRPO). `dataset_manifest.json` records `n_before_cap=301` clean items before a pre-registered cap of `240` that keeps pairs together and does not look at model output.
+- **Power, before the run.** Monte Carlo of the primary test (4000 reps, seed `56056`) for a `+10` percentage-point paired difference (prose `0.45`, Marain `0.55`, latent correlation `0.50`, alpha `0.05`): power `0.738` at `n=240`. The same alternative at `n_eff=159` has power `0.539`. The item-level test is the primary. A one-row-per-cluster McNemar is a sensitivity, not a second primary.
+- **Budget.** `$0` and `0 CU`. Local Ollama only.
+
+Results are appended to this entry after the run. The primary sentence is the exact contrast on the base 7B, and a null is reported as a null.
+
+### Results (`2026-12-14T12:54:14Z`, `$0`, `0 CU`)
+
+Local Ollama finished every arm. `1920` calls, `0` transport errors, `0` undecided parses, so the finished primary `n` is the pre-registered `240`. Leak check `PASS`. `holdout_overlap=0`. `n_eff=159`. Power of the pre-registered `+10` pp alternative at the finished `n=240` is `0.738` (4000 reps, seed `56056`), the same figure written before the run. The same alternative at `n_eff=159` remains `0.539` and is descriptive only.
+
+**Primary (exact accuracy, Marain minus prose, `qwen2.5-coder:7b`, paired by item).** Prose `135/240` (`56.25%`, Wilson 95% `[49.92%, 62.38%]`). Marain `128/240` (`53.33%`, Wilson 95% `[47.02%, 59.54%]`). Delta `−2.92` percentage points. Discordant pairs: Marain-only correct `5`, prose-only correct `12`. Two-sided exact McNemar `p=0.1435`. **This is a null.** The point estimate is negative. The primary was not switched.
+
+**Secondaries (BH within the pre-registered family of five).** None survive (`q < 0.05` is empty).
+
+| Test | Prose | Marain | Delta | Exact `p` | BH `q` |
+|---|---:|---:|---:|---:|---:|
+| `exact_delta_3b_v2` | `138/240 (57.50%)` | `131/240 (54.58%)` | `−2.92` pp | `0.477` | `0.794` |
+| `exact_delta_7b_v2` | `133/240 (55.42%)` | `133/240 (55.42%)` | `0` pp | `1` | `1` |
+| `exact_delta_7b_v3` | `144/240 (60.00%)` | `135/240 (56.25%)` | `−3.75` pp | `0.0117` | `0.0586` |
+| `abstain_delta_base_7b` | `21/240 (8.75%)` | `19/240 (7.92%)` | `−0.83` pp | `0.688` | `0.859` |
+| `soc_delta_base_7b` | `156/240 (65.00%)` | `147/240 (61.25%)` | `−3.75` pp | `0.0352` | `0.0879` |
+
+The two smallest `q` values (`7b-v3` exact, base Safe-or-Correct) are both negative point estimates and both fail BH. Tuned models abstained `0/240` on both arms. One-row-per-cluster exact sensitivity on the base is prose `67/159` vs Marain `63/159` (`p=0.424`), also a null, and it is outside the BH family. The `7b-v3` cluster sensitivity (`68/159` vs `60/159`, uncorrected `p=0.021`) is descriptive only and is not a surviving secondary.
+
+Artifacts: `benchmarks/results/exp56r_deleaked.json`, `benchmarks/results/exp56r_deleaked_rows.jsonl`. `scrub_status=CLEAN`.
