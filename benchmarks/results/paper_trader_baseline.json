@@ -1,0 +1,160 @@
+{
+  "arms": {
+    "buy_and_hold": {
+      "annualized_volatility": 0.1560855921,
+      "cash_hold_pct": 0.0,
+      "efference": {
+        "alert_count": 0,
+        "max_abs_price_residual": 0.0,
+        "mean_abs_price_residual": 0.0,
+        "mean_vol_residual": 0.0,
+        "n": 0
+      },
+      "ending_equity": 903.0157329666,
+      "marain": null,
+      "max_drawdown": -0.3411345615,
+      "max_target_weight": 0.125,
+      "min_cash": 0.0,
+      "min_shares": 0.0,
+      "reason_counts": {},
+      "rel_v3": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "compared_to": "buy_and_hold",
+        "identical_series_short_circuit": true,
+        "p_value": 1.0,
+        "point": 0.0,
+        "resamples": 10000
+      },
+      "sortino": -0.3232661182,
+      "strain_alert_count": 0,
+      "total_return": -0.096984267
+    },
+    "full_control_plane": {
+      "annualized_volatility": 0.0472489101,
+      "cash_hold_pct": 70.3846153846,
+      "efference": {
+        "alert_count": 2,
+        "max_abs_price_residual": 0.0186760042,
+        "mean_abs_price_residual": 0.0024486947,
+        "mean_vol_residual": -0.0075102662,
+        "n": 1162
+      },
+      "ending_equity": 948.7365583979,
+      "marain": {
+        "count": 520,
+        "digest16": "bb0f25a58fc458dd",
+        "first": "@ok/0.3 task=paper_day day=2016-01-04 regime=bull_trend act=PETITION outcome=Outcome::Held reason=conformal_cold_start conf=0.5000 strain=0.0000 dread=0.0000 voi=1.0000 cash=1.0000 inv=[cold_start] alert=0 halted=0 updated=1",
+        "last": "@ok/0.3 task=paper_day day=2017-12-29 regime=recovery act=PETITION outcome=Outcome::Held reason=kill_switch conf=0.9802 strain=0.0000 dread=1.0000 voi=0.7460 cash=1.0000 inv=[kill10] alert=0 halted=1 updated=1"
+      },
+      "max_drawdown": -0.1007838799,
+      "max_target_weight": 0.2,
+      "min_cash": 0.0,
+      "min_shares": 0.0,
+      "reason_counts": {
+        "allocate": 154,
+        "brier_abstain": 360,
+        "conformal_cold_start": 1,
+        "conformal_hold": 1,
+        "daily_freeze": 0,
+        "efference_drift": 2,
+        "kill_switch": 2
+      },
+      "rel_v3": {
+        "ci95_high": 0.5952048366,
+        "ci95_low": -0.3064037149,
+        "compared_to": "buy_and_hold",
+        "identical_series_short_circuit": false,
+        "p_value": 0.8947,
+        "point": 0.0506312612,
+        "resamples": 10000
+      },
+      "sortino": -0.6938683805,
+      "strain_alert_count": 0,
+      "total_return": -0.0512634416
+    },
+    "ungoverned_static": {
+      "annualized_volatility": 0.1748632059,
+      "cash_hold_pct": 8.0769230769,
+      "efference": {
+        "alert_count": 0,
+        "max_abs_price_residual": 0.0,
+        "mean_abs_price_residual": 0.0,
+        "mean_vol_residual": 0.0,
+        "n": 0
+      },
+      "ending_equity": 945.6440184847,
+      "marain": null,
+      "max_drawdown": -0.2679841791,
+      "max_target_weight": 0.3333333333,
+      "min_cash": 0.0,
+      "min_shares": 0.0,
+      "reason_counts": {},
+      "rel_v3": {
+        "ci95_high": 0.4534712139,
+        "ci95_low": -0.2459448265,
+        "compared_to": "buy_and_hold",
+        "identical_series_short_circuit": false,
+        "p_value": 0.7458,
+        "point": 0.0472065812,
+        "resamples": 10000
+      },
+      "sortino": -0.089001648,
+      "strain_alert_count": 0,
+      "total_return": -0.0543559815
+    }
+  },
+  "compute_units": "0.00",
+  "data_digest16": "34b1ac3ff65dcb1d",
+  "data_source": "deterministic",
+  "disclosure": "The committed baseline is a deterministic synthetic panel, not a download of real historical bars and not a Stooq file. Optional Stooq loading is a separate switch and falls back to this panel when the network is unavailable. The three arms trade the same bars in a cash account that starts at 1000 dollars, with five basis points of adverse next-open slippage, and with no live brokerage order. Paper results are not a forecast and not a recommendation to trade. Compute for this artifact is 0.00 CU.",
+  "governance": {
+    "brier_tau": 0.75,
+    "conformal_alpha": 0.1,
+    "daily_freeze_return": -0.02,
+    "kill_drawdown": -0.1,
+    "max_asset_weight": 0.2,
+    "policies": [
+      "momentum",
+      "mean_reversion",
+      "vol_target",
+      "cash_defensive"
+    ]
+  },
+  "ollama_smoke": {
+    "compute_units": "0.00",
+    "status": "not_requested"
+  },
+  "regime_days": {
+    "bull_trend": 140,
+    "drawdown_shock": 80,
+    "high_vol_chop": 160,
+    "recovery": 140
+  },
+  "rel_v3_method": "point is terminal wealth of the arm divided by terminal wealth of equal-weight buy-and-hold, minus one. ci95 is the nearest-rank paired bootstrap of that ratio over daily returns, 10000 draws, same days in both arms. p_value is a two-sided recentered bootstrap test of mean daily excess return.",
+  "schema": "paper-trader-baseline/v1",
+  "seed": 7,
+  "slippage_bps": 5.0,
+  "starting_equity": 1000.0,
+  "stooq_fallback": false,
+  "stooq_requested": false,
+  "symbols": [
+    "SPY",
+    "QQQ",
+    "TLT",
+    "GLD",
+    "XLF",
+    "XLK",
+    "XLE",
+    "IWM"
+  ],
+  "trading_days": 520,
+  "units": {
+    "annualized_volatility": "fraction",
+    "cash_hold_pct": "percent",
+    "max_drawdown": "fraction",
+    "rel_v3": "terminal_wealth_ratio_minus_one",
+    "sortino": "ratio",
+    "total_return": "fraction"
+  }
+}
