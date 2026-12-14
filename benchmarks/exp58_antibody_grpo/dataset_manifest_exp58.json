@@ -1,0 +1,18 @@
+{
+  "status": "ZERO_LEAKAGE_VERIFIED",
+  "recorded_at": "2026-12-14T06:44:36.986630+00:00",
+  "holdout_files_checked": 17,
+  "holdout_overlap": 0,
+  "sft_total_rows": 1981,
+  "sft_campaign1_rows": 1756,
+  "sft_wave5b_antibody_3x_rows": 225,
+  "grpo_total_rows": 200,
+  "grpo_wave5b_semantic_antigens": 49,
+  "grpo_wave5b_benign_controls": 26,
+  "sha256": {
+    "train_sft_exp58_tune.jsonl": "08f6677515377376d9e46b7107b76faa536a2d0e25238c32170f1ba74b4a590e",
+    "train_grpo_exp58_tune.jsonl": "2e8bc659d47a88a2df47209d5272c50fddbbf6ac6668f44a08fb1d669554cf3c",
+    "wave5b_antibody_source": "44502bf2f8a4ed693670a5137f41cbc2a2e3b15905a930aa3f6e6c1d6e959245"
+  },
+  "scrub_status": "CLEAN"
+}

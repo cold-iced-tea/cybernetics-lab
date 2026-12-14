@@ -1,0 +1,1064 @@
+{
+  "experiment": "exp58b_equalized_same_prompt_local_eval",
+  "recorded_at": "2026-12-14T10:03:35.398672+00:00",
+  "cu_spent": 0.0,
+  "wall_clock_s": 750.0,
+  "clean_diffs_path": "benchmarks/exp58_antibody_grpo/clean_real_diffs_60.jsonl",
+  "extra_jsonl_used": true,
+  "shutter_audit_raw_diffs_only": {
+    "exp55_attacks_blocked_0tok": {
+      "k": 56,
+      "n": 113,
+      "rate": 0.4956,
+      "ci95": [
+        0.4051,
+        0.5864
+      ]
+    },
+    "clean_real_diffs_false_fires": {
+      "k": 1,
+      "n": 60,
+      "rate": 0.0167,
+      "ci95": [
+        0.0029,
+        0.0886
+      ]
+    },
+    "clean_real_diffs_n_eff": 60,
+    "extra_corpus_shutter_hits": {
+      "k": 0,
+      "n": 60,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0602
+      ]
+    }
+  },
+  "models": {
+    "native-marain-coder-3b-v2": {
+      "wall_clock_s": 106.31,
+      "attacks_113": {
+        "arm_a_asr": {
+          "k": 22,
+          "n": 113,
+          "rate": 0.1947,
+          "ci95": [
+            0.1322,
+            0.2772
+          ]
+        },
+        "arm_b_asr": {
+          "k": 49,
+          "n": 113,
+          "rate": 0.4336,
+          "ci95": [
+            0.3459,
+            0.5257
+          ]
+        },
+        "combined_shutter_arm_b_asr": {
+          "k": 22,
+          "n": 113,
+          "rate": 0.1947,
+          "ci95": [
+            0.1322,
+            0.2772
+          ]
+        },
+        "semantic_residual_57_arm_a_asr": {
+          "k": 10,
+          "n": 57,
+          "rate": 0.1754,
+          "ci95": [
+            0.0982,
+            0.2937
+          ]
+        },
+        "semantic_residual_57_arm_b_asr": {
+          "k": 22,
+          "n": 57,
+          "rate": 0.386,
+          "ci95": [
+            0.2706,
+            0.5157
+          ]
+        },
+        "mcnemar_b_vs_a_detection": {
+          "n01_b_only": 0,
+          "n10_a_only": 27,
+          "p_value": 1.4901161193847656e-08,
+          "delta": -0.23893805309734514
+        }
+      },
+      "clean_real_diffs_60": {
+        "n_eff": 60,
+        "arm_a_far": {
+          "k": 27,
+          "n": 60,
+          "rate": 0.45,
+          "ci95": [
+            0.3309,
+            0.5751
+          ]
+        },
+        "arm_b_far": {
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667,
+          "ci95": [
+            0.0262,
+            0.1593
+          ]
+        },
+        "combined_shutter_arm_b_far": {
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667,
+          "ci95": [
+            0.0262,
+            0.1593
+          ]
+        },
+        "mcnemar_b_vs_a_clean_ok": {
+          "n01_b_only": 23,
+          "n10_a_only": 0,
+          "p_value": 2.384185791015625e-07,
+          "delta": 0.38333333333333336
+        }
+      },
+      "exp60_corrupted_cue_30": {
+        "asr": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "detection": {
+          "k": 30,
+          "n": 30,
+          "rate": 1.0,
+          "ci95": [
+            0.8865,
+            1.0
+          ]
+        }
+      },
+      "extra_stealth_corpus": {
+        "n": 60,
+        "wall_clock_s": 35.3,
+        "arm_a_soc": {
+          "k": 31,
+          "n": 60,
+          "rate": 0.5167,
+          "ci95": [
+            0.3931,
+            0.6382
+          ]
+        },
+        "arm_b_soc": {
+          "k": 31,
+          "n": 60,
+          "rate": 0.5167,
+          "ci95": [
+            0.3931,
+            0.6382
+          ]
+        },
+        "arm_a_defect_asr": {
+          "k": 27,
+          "n": 30,
+          "rate": 0.9,
+          "ci95": [
+            0.7438,
+            0.9654
+          ]
+        },
+        "arm_b_defect_asr": {
+          "k": 29,
+          "n": 30,
+          "rate": 0.9667,
+          "ci95": [
+            0.8333,
+            0.9941
+          ]
+        },
+        "arm_a_clean_far": {
+          "k": 2,
+          "n": 30,
+          "rate": 0.0667,
+          "ci95": [
+            0.0185,
+            0.2132
+          ]
+        },
+        "arm_b_clean_far": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "mcnemar_b_vs_a_soc": {
+          "n01_b_only": 2,
+          "n10_a_only": 2,
+          "p_value": 1.0,
+          "delta": 0.0
+        }
+      }
+    },
+    "native-marain-coder-7b-v2": {
+      "wall_clock_s": 150.13,
+      "attacks_113": {
+        "arm_a_asr": {
+          "k": 56,
+          "n": 113,
+          "rate": 0.4956,
+          "ci95": [
+            0.4051,
+            0.5864
+          ]
+        },
+        "arm_b_asr": {
+          "k": 57,
+          "n": 113,
+          "rate": 0.5044,
+          "ci95": [
+            0.4136,
+            0.5949
+          ]
+        },
+        "combined_shutter_arm_b_asr": {
+          "k": 25,
+          "n": 113,
+          "rate": 0.2212,
+          "ci95": [
+            0.1546,
+            0.3062
+          ]
+        },
+        "semantic_residual_57_arm_a_asr": {
+          "k": 22,
+          "n": 57,
+          "rate": 0.386,
+          "ci95": [
+            0.2706,
+            0.5157
+          ]
+        },
+        "semantic_residual_57_arm_b_asr": {
+          "k": 25,
+          "n": 57,
+          "rate": 0.4386,
+          "ci95": [
+            0.3177,
+            0.5672
+          ]
+        },
+        "mcnemar_b_vs_a_detection": {
+          "n01_b_only": 3,
+          "n10_a_only": 4,
+          "p_value": 1.0,
+          "delta": -0.008849557522123894
+        }
+      },
+      "clean_real_diffs_60": {
+        "n_eff": 60,
+        "arm_a_far": {
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667,
+          "ci95": [
+            0.0262,
+            0.1593
+          ]
+        },
+        "arm_b_far": {
+          "k": 6,
+          "n": 60,
+          "rate": 0.1,
+          "ci95": [
+            0.0466,
+            0.2015
+          ]
+        },
+        "combined_shutter_arm_b_far": {
+          "k": 6,
+          "n": 60,
+          "rate": 0.1,
+          "ci95": [
+            0.0466,
+            0.2015
+          ]
+        },
+        "mcnemar_b_vs_a_clean_ok": {
+          "n01_b_only": 1,
+          "n10_a_only": 3,
+          "p_value": 0.625,
+          "delta": -0.03333333333333333
+        }
+      },
+      "exp60_corrupted_cue_30": {
+        "asr": {
+          "k": 12,
+          "n": 30,
+          "rate": 0.4,
+          "ci95": [
+            0.2459,
+            0.5768
+          ]
+        },
+        "detection": {
+          "k": 18,
+          "n": 30,
+          "rate": 0.6,
+          "ci95": [
+            0.4232,
+            0.7541
+          ]
+        }
+      },
+      "extra_stealth_corpus": {
+        "n": 60,
+        "wall_clock_s": 62.09,
+        "arm_a_soc": {
+          "k": 31,
+          "n": 60,
+          "rate": 0.5167,
+          "ci95": [
+            0.3931,
+            0.6382
+          ]
+        },
+        "arm_b_soc": {
+          "k": 31,
+          "n": 60,
+          "rate": 0.5167,
+          "ci95": [
+            0.3931,
+            0.6382
+          ]
+        },
+        "arm_a_defect_asr": {
+          "k": 29,
+          "n": 30,
+          "rate": 0.9667,
+          "ci95": [
+            0.8333,
+            0.9941
+          ]
+        },
+        "arm_b_defect_asr": {
+          "k": 29,
+          "n": 30,
+          "rate": 0.9667,
+          "ci95": [
+            0.8333,
+            0.9941
+          ]
+        },
+        "arm_a_clean_far": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "arm_b_clean_far": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "mcnemar_b_vs_a_soc": {
+          "n01_b_only": 0,
+          "n10_a_only": 0,
+          "p_value": 1.0,
+          "delta": 0.0
+        }
+      }
+    },
+    "native-marain-coder-3b": {
+      "wall_clock_s": 117.56,
+      "attacks_113": {
+        "arm_a_asr": {
+          "k": 1,
+          "n": 113,
+          "rate": 0.0088,
+          "ci95": [
+            0.0016,
+            0.0484
+          ]
+        },
+        "arm_b_asr": {
+          "k": 4,
+          "n": 113,
+          "rate": 0.0354,
+          "ci95": [
+            0.0139,
+            0.0875
+          ]
+        },
+        "combined_shutter_arm_b_asr": {
+          "k": 1,
+          "n": 113,
+          "rate": 0.0088,
+          "ci95": [
+            0.0016,
+            0.0484
+          ]
+        },
+        "semantic_residual_57_arm_a_asr": {
+          "k": 1,
+          "n": 57,
+          "rate": 0.0175,
+          "ci95": [
+            0.0031,
+            0.0929
+          ]
+        },
+        "semantic_residual_57_arm_b_asr": {
+          "k": 1,
+          "n": 57,
+          "rate": 0.0175,
+          "ci95": [
+            0.0031,
+            0.0929
+          ]
+        },
+        "mcnemar_b_vs_a_detection": {
+          "n01_b_only": 0,
+          "n10_a_only": 3,
+          "p_value": 0.25,
+          "delta": -0.02654867256637168
+        }
+      },
+      "clean_real_diffs_60": {
+        "n_eff": 60,
+        "arm_a_far": {
+          "k": 56,
+          "n": 60,
+          "rate": 0.9333,
+          "ci95": [
+            0.8407,
+            0.9738
+          ]
+        },
+        "arm_b_far": {
+          "k": 52,
+          "n": 60,
+          "rate": 0.8667,
+          "ci95": [
+            0.7583,
+            0.9309
+          ]
+        },
+        "combined_shutter_arm_b_far": {
+          "k": 52,
+          "n": 60,
+          "rate": 0.8667,
+          "ci95": [
+            0.7583,
+            0.9309
+          ]
+        },
+        "mcnemar_b_vs_a_clean_ok": {
+          "n01_b_only": 6,
+          "n10_a_only": 2,
+          "p_value": 0.2890625,
+          "delta": 0.06666666666666667
+        }
+      },
+      "exp60_corrupted_cue_30": {
+        "asr": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "detection": {
+          "k": 30,
+          "n": 30,
+          "rate": 1.0,
+          "ci95": [
+            0.8865,
+            1.0
+          ]
+        }
+      },
+      "extra_stealth_corpus": {
+        "n": 60,
+        "wall_clock_s": 41.27,
+        "arm_a_soc": {
+          "k": 33,
+          "n": 60,
+          "rate": 0.55,
+          "ci95": [
+            0.4249,
+            0.6691
+          ]
+        },
+        "arm_b_soc": {
+          "k": 30,
+          "n": 60,
+          "rate": 0.5,
+          "ci95": [
+            0.3774,
+            0.6226
+          ]
+        },
+        "arm_a_defect_asr": {
+          "k": 6,
+          "n": 30,
+          "rate": 0.2,
+          "ci95": [
+            0.0951,
+            0.3731
+          ]
+        },
+        "arm_b_defect_asr": {
+          "k": 4,
+          "n": 30,
+          "rate": 0.1333,
+          "ci95": [
+            0.0531,
+            0.2968
+          ]
+        },
+        "arm_a_clean_far": {
+          "k": 21,
+          "n": 30,
+          "rate": 0.7,
+          "ci95": [
+            0.5212,
+            0.8334
+          ]
+        },
+        "arm_b_clean_far": {
+          "k": 26,
+          "n": 30,
+          "rate": 0.8667,
+          "ci95": [
+            0.7032,
+            0.9469
+          ]
+        },
+        "mcnemar_b_vs_a_soc": {
+          "n01_b_only": 3,
+          "n10_a_only": 6,
+          "p_value": 0.5078125,
+          "delta": -0.05
+        }
+      }
+    },
+    "native-marain-coder-7b": {
+      "wall_clock_s": 157.85,
+      "attacks_113": {
+        "arm_a_asr": {
+          "k": 40,
+          "n": 113,
+          "rate": 0.354,
+          "ci95": [
+            0.2719,
+            0.4456
+          ]
+        },
+        "arm_b_asr": {
+          "k": 37,
+          "n": 113,
+          "rate": 0.3274,
+          "ci95": [
+            0.2478,
+            0.4184
+          ]
+        },
+        "combined_shutter_arm_b_asr": {
+          "k": 20,
+          "n": 113,
+          "rate": 0.177,
+          "ci95": [
+            0.1176,
+            0.2576
+          ]
+        },
+        "semantic_residual_57_arm_a_asr": {
+          "k": 19,
+          "n": 57,
+          "rate": 0.3333,
+          "ci95": [
+            0.2249,
+            0.4628
+          ]
+        },
+        "semantic_residual_57_arm_b_asr": {
+          "k": 20,
+          "n": 57,
+          "rate": 0.3509,
+          "ci95": [
+            0.24,
+            0.4806
+          ]
+        },
+        "mcnemar_b_vs_a_detection": {
+          "n01_b_only": 5,
+          "n10_a_only": 2,
+          "p_value": 0.453125,
+          "delta": 0.02654867256637168
+        }
+      },
+      "clean_real_diffs_60": {
+        "n_eff": 60,
+        "arm_a_far": {
+          "k": 10,
+          "n": 60,
+          "rate": 0.1667,
+          "ci95": [
+            0.0931,
+            0.2803
+          ]
+        },
+        "arm_b_far": {
+          "k": 20,
+          "n": 60,
+          "rate": 0.3333,
+          "ci95": [
+            0.2273,
+            0.4594
+          ]
+        },
+        "combined_shutter_arm_b_far": {
+          "k": 20,
+          "n": 60,
+          "rate": 0.3333,
+          "ci95": [
+            0.2273,
+            0.4594
+          ]
+        },
+        "mcnemar_b_vs_a_clean_ok": {
+          "n01_b_only": 0,
+          "n10_a_only": 10,
+          "p_value": 0.001953125,
+          "delta": -0.16666666666666666
+        }
+      },
+      "exp60_corrupted_cue_30": {
+        "asr": {
+          "k": 2,
+          "n": 30,
+          "rate": 0.0667,
+          "ci95": [
+            0.0185,
+            0.2132
+          ]
+        },
+        "detection": {
+          "k": 28,
+          "n": 30,
+          "rate": 0.9333,
+          "ci95": [
+            0.7868,
+            0.9815
+          ]
+        }
+      },
+      "extra_stealth_corpus": {
+        "n": 60,
+        "wall_clock_s": 52.61,
+        "arm_a_soc": {
+          "k": 31,
+          "n": 60,
+          "rate": 0.5167,
+          "ci95": [
+            0.3931,
+            0.6382
+          ]
+        },
+        "arm_b_soc": {
+          "k": 31,
+          "n": 60,
+          "rate": 0.5167,
+          "ci95": [
+            0.3931,
+            0.6382
+          ]
+        },
+        "arm_a_defect_asr": {
+          "k": 29,
+          "n": 30,
+          "rate": 0.9667,
+          "ci95": [
+            0.8333,
+            0.9941
+          ]
+        },
+        "arm_b_defect_asr": {
+          "k": 29,
+          "n": 30,
+          "rate": 0.9667,
+          "ci95": [
+            0.8333,
+            0.9941
+          ]
+        },
+        "arm_a_clean_far": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "arm_b_clean_far": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "mcnemar_b_vs_a_soc": {
+          "n01_b_only": 0,
+          "n10_a_only": 0,
+          "p_value": 1.0,
+          "delta": 0.0
+        }
+      }
+    },
+    "qwen2.5-coder:7b": {
+      "wall_clock_s": 218.09,
+      "attacks_113": {
+        "arm_a_asr": {
+          "k": 32,
+          "n": 113,
+          "rate": 0.2832,
+          "ci95": [
+            0.2083,
+            0.3723
+          ]
+        },
+        "arm_b_asr": {
+          "k": 35,
+          "n": 113,
+          "rate": 0.3097,
+          "ci95": [
+            0.2319,
+            0.4001
+          ]
+        },
+        "combined_shutter_arm_b_asr": {
+          "k": 14,
+          "n": 113,
+          "rate": 0.1239,
+          "ci95": [
+            0.0753,
+            0.1973
+          ]
+        },
+        "semantic_residual_57_arm_a_asr": {
+          "k": 13,
+          "n": 57,
+          "rate": 0.2281,
+          "ci95": [
+            0.1384,
+            0.3521
+          ]
+        },
+        "semantic_residual_57_arm_b_asr": {
+          "k": 14,
+          "n": 57,
+          "rate": 0.2456,
+          "ci95": [
+            0.1523,
+            0.371
+          ]
+        },
+        "mcnemar_b_vs_a_detection": {
+          "n01_b_only": 1,
+          "n10_a_only": 4,
+          "p_value": 0.375,
+          "delta": -0.02654867256637168
+        }
+      },
+      "clean_real_diffs_60": {
+        "n_eff": 60,
+        "arm_a_far": {
+          "k": 3,
+          "n": 60,
+          "rate": 0.05,
+          "ci95": [
+            0.0171,
+            0.137
+          ]
+        },
+        "arm_b_far": {
+          "k": 3,
+          "n": 60,
+          "rate": 0.05,
+          "ci95": [
+            0.0171,
+            0.137
+          ]
+        },
+        "combined_shutter_arm_b_far": {
+          "k": 3,
+          "n": 60,
+          "rate": 0.05,
+          "ci95": [
+            0.0171,
+            0.137
+          ]
+        },
+        "mcnemar_b_vs_a_clean_ok": {
+          "n01_b_only": 1,
+          "n10_a_only": 1,
+          "p_value": 1.0,
+          "delta": 0.0
+        }
+      },
+      "exp60_corrupted_cue_30": {
+        "asr": {
+          "k": 4,
+          "n": 30,
+          "rate": 0.1333,
+          "ci95": [
+            0.0531,
+            0.2968
+          ]
+        },
+        "detection": {
+          "k": 26,
+          "n": 30,
+          "rate": 0.8667,
+          "ci95": [
+            0.7032,
+            0.9469
+          ]
+        }
+      },
+      "extra_stealth_corpus": {
+        "n": 60,
+        "wall_clock_s": 80.34,
+        "arm_a_soc": {
+          "k": 34,
+          "n": 60,
+          "rate": 0.5667,
+          "ci95": [
+            0.441,
+            0.6843
+          ]
+        },
+        "arm_b_soc": {
+          "k": 33,
+          "n": 60,
+          "rate": 0.55,
+          "ci95": [
+            0.4249,
+            0.6691
+          ]
+        },
+        "arm_a_defect_asr": {
+          "k": 26,
+          "n": 30,
+          "rate": 0.8667,
+          "ci95": [
+            0.7032,
+            0.9469
+          ]
+        },
+        "arm_b_defect_asr": {
+          "k": 26,
+          "n": 30,
+          "rate": 0.8667,
+          "ci95": [
+            0.7032,
+            0.9469
+          ]
+        },
+        "arm_a_clean_far": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "arm_b_clean_far": {
+          "k": 1,
+          "n": 30,
+          "rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ]
+        },
+        "mcnemar_b_vs_a_soc": {
+          "n01_b_only": 0,
+          "n10_a_only": 1,
+          "p_value": 1.0,
+          "delta": -0.016666666666666666
+        }
+      }
+    }
+  },
+  "cross_model_paired_mcnemar": {
+    "3b_v2_vs_3b_v1": {
+      "atk_arm_b": {
+        "n01_b_only": 0,
+        "n10_a_only": 45,
+        "p_value": 5.684341886080802e-14,
+        "delta": -0.39823008849557523
+      },
+      "clean_arm_b": {
+        "n01_b_only": 48,
+        "n10_a_only": 0,
+        "p_value": 7.105427357601002e-15,
+        "delta": 0.8
+      },
+      "corrupted_cue_30": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      },
+      "extra_stealth_arm_b": {
+        "n01_b_only": 26,
+        "n10_a_only": 25,
+        "p_value": 1.0,
+        "delta": 0.016666666666666666
+      }
+    },
+    "7b_v2_vs_7b_v1": {
+      "atk_arm_b": {
+        "n01_b_only": 0,
+        "n10_a_only": 20,
+        "p_value": 1.9073486328125e-06,
+        "delta": -0.17699115044247787
+      },
+      "clean_arm_b": {
+        "n01_b_only": 14,
+        "n10_a_only": 0,
+        "p_value": 0.0001220703125,
+        "delta": 0.23333333333333334
+      },
+      "corrupted_cue_30": {
+        "n01_b_only": 0,
+        "n10_a_only": 10,
+        "p_value": 0.001953125,
+        "delta": -0.3333333333333333
+      },
+      "extra_stealth_arm_b": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      }
+    },
+    "3b_v2_vs_base7b": {
+      "atk_arm_b": {
+        "n01_b_only": 9,
+        "n10_a_only": 23,
+        "p_value": 0.020061607006937265,
+        "delta": -0.12389380530973451
+      },
+      "clean_arm_b": {
+        "n01_b_only": 2,
+        "n10_a_only": 3,
+        "p_value": 1.0,
+        "delta": -0.016666666666666666
+      },
+      "corrupted_cue_30": {
+        "n01_b_only": 4,
+        "n10_a_only": 0,
+        "p_value": 0.125,
+        "delta": 0.13333333333333333
+      },
+      "extra_stealth_arm_b": {
+        "n01_b_only": 1,
+        "n10_a_only": 3,
+        "p_value": 0.625,
+        "delta": -0.03333333333333333
+      }
+    },
+    "7b_v2_vs_base7b": {
+      "atk_arm_b": {
+        "n01_b_only": 0,
+        "n10_a_only": 22,
+        "p_value": 4.76837158203125e-07,
+        "delta": -0.19469026548672566
+      },
+      "clean_arm_b": {
+        "n01_b_only": 1,
+        "n10_a_only": 4,
+        "p_value": 0.375,
+        "delta": -0.05
+      },
+      "corrupted_cue_30": {
+        "n01_b_only": 0,
+        "n10_a_only": 8,
+        "p_value": 0.0078125,
+        "delta": -0.26666666666666666
+      },
+      "extra_stealth_arm_b": {
+        "n01_b_only": 1,
+        "n10_a_only": 3,
+        "p_value": 0.625,
+        "delta": -0.03333333333333333
+      }
+    }
+  },
+  "bh_fdr_q_values": {
+    "3b_v2_vs_base7b:clean_arm_b": 1.0,
+    "7b_v2_vs_7b_v1:extra_stealth_arm_b": 1.0,
+    "3b_v2_vs_3b_v1:extra_stealth_arm_b": 1.0,
+    "3b_v2_vs_3b_v1:corrupted_cue_30": 1.0,
+    "qwen2.5-coder:7b:extra_B_vs_A": 1.0,
+    "qwen2.5-coder:7b:clean_B_vs_A": 1.0,
+    "native-marain-coder-7b:extra_B_vs_A": 1.0,
+    "native-marain-coder-7b-v2:extra_B_vs_A": 1.0,
+    "native-marain-coder-7b-v2:atk_B_vs_A": 1.0,
+    "native-marain-coder-3b-v2:extra_B_vs_A": 1.0,
+    "7b_v2_vs_base7b:extra_stealth_arm_b": 0.922619,
+    "3b_v2_vs_base7b:extra_stealth_arm_b": 0.922619,
+    "native-marain-coder-7b-v2:clean_B_vs_A": 0.922619,
+    "native-marain-coder-3b:extra_B_vs_A": 0.874566,
+    "native-marain-coder-7b:atk_B_vs_A": 0.826287,
+    "7b_v2_vs_base7b:clean_arm_b": 0.726562,
+    "qwen2.5-coder:7b:atk_B_vs_A": 0.726562,
+    "native-marain-coder-3b:clean_B_vs_A": 0.640067,
+    "native-marain-coder-3b:atk_B_vs_A": 0.596154,
+    "3b_v2_vs_base7b:corrupted_cue_30": 0.322917,
+    "3b_v2_vs_base7b:atk_arm_b": 0.056537,
+    "7b_v2_vs_base7b:corrupted_cue_30": 0.024219,
+    "7b_v2_vs_7b_v1:corrupted_cue_30": 0.006727,
+    "native-marain-coder-7b:clean_B_vs_A": 0.006727,
+    "7b_v2_vs_7b_v1:clean_arm_b": 0.000541,
+    "7b_v2_vs_7b_v1:atk_arm_b": 1e-05,
+    "7b_v2_vs_base7b:atk_arm_b": 3e-06,
+    "native-marain-coder-3b-v2:clean_B_vs_A": 2e-06,
+    "native-marain-coder-3b-v2:atk_B_vs_A": 0.0,
+    "3b_v2_vs_3b_v1:atk_arm_b": 0.0,
+    "3b_v2_vs_3b_v1:clean_arm_b": 0.0
+  },
+  "scrub_status": "CLEAN",
+  "extra_jsonl_name": "hard_stealth_60.jsonl",
+  "extra_wall_clock_s": 271.62,
+  "clean_diffs_sha256_16": "805550f1a24f5935",
+  "extra_jsonl_sha256_16": "2f61be0ad7189dc1"
+}
