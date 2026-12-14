@@ -1,0 +1,1277 @@
+#!/usr/bin/env python3
+"""Colab & Multi-Backend GPU Timeshare Broker (inspired by colony/blocks.py).
+
+Multiplexes multiple local agents onto one or more GPU backends (e.g. a Colab
+GPU tunnel and/or local Ollama) over HTTP while enforcing Colony-style pinned
+model blocks, atomic explicit/implicit leases, stale-lease reaping, fair
+per-backend concurrency limits, retry/backoff with Colab 503 diagnostics,
+rich /health + /status telemetry, and strict auto-idle stop.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import deque
+from dataclasses import dataclass, field
+import http.client
+import http.server
+import json
+import math
+import os
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+
+
+TRANSIENT_HTTP_CODES = {429, 502, 503, 504}
+
+
+def classify_upstream_error(
+    exc: BaseException | None,
+    *,
+    status_code: int | None = None,
+    body_text: str = "",
+    url: str = "",
+) -> tuple[str, bool, str]:
+    """Classify an upstream error into (error_kind, retryable, diagnostic_hint)."""
+    msg = f"{exc or ''} {body_text} {url}".lower()
+    if status_code == 503 or "http error 503" in msg:
+        if any(tok in msg for tok in ("/tun/m/assign", "tun/m/assign", "colab", "assign", "capacity", "unavailable")):
+            return (
+                "colab_assign_503",
+                True,
+                "Colab tunnel/assignment returned HTTP 503 (GPU backend unavailable or capacity exhausted).",
+            )
+        return (
+            "upstream_503",
+            True,
+            "Upstream returned HTTP 503 Service Unavailable.",
+        )
+    if status_code in (502, 504):
+        return (
+            f"upstream_{status_code}",
+            True,
+            f"Upstream gateway returned HTTP {status_code}; tunnel or backend may be restarting.",
+        )
+    if status_code == 429:
+        return (
+            "upstream_rate_limited",
+            True,
+            "Upstream returned HTTP 429 Too Many Requests.",
+        )
+    if status_code is not None:
+        return (
+            "upstream_http_error",
+            False,
+            f"Upstream returned HTTP {status_code}.",
+        )
+    if isinstance(exc, (TimeoutError, socket.timeout)) or "timed out" in msg or "timeout" in msg:
+        return (
+            "upstream_timeout",
+            True,
+            "Upstream request timed out; check Colab tunnel health or backend queue saturation.",
+        )
+    if isinstance(exc, ConnectionRefusedError) or "connection refused" in msg:
+        return (
+            "connection_refused",
+            True,
+            "Connection refused by upstream; verify SSH/Colab tunnel or local Ollama daemon is listening.",
+        )
+    if (
+        isinstance(exc, (ConnectionResetError, BrokenPipeError, http.client.RemoteDisconnected))
+        or "remote end closed" in msg
+        or "connection reset" in msg
+    ):
+        return (
+            "connection_reset",
+            True,
+            "Upstream closed connection unexpectedly; Colab tunnel may have dropped.",
+        )
+    if isinstance(exc, urllib.error.URLError):
+        reason = getattr(exc, "reason", None)
+        if reason is not None and reason is not exc:
+            return classify_upstream_error(reason, status_code=status_code, body_text=body_text, url=url)
+        return (
+            "upstream_url_error",
+            True,
+            f"Upstream transport error: {exc}",
+        )
+    return ("upstream_error", True, f"Upstream error: {exc}")
+
+
+def parse_backend_spec(spec: str) -> dict:
+    """Parse --backend 'name=http://host:port[,kind=ollama|colab|openai][,priority=5][,max_concurrent=4]'."""
+    parts = [p.strip() for p in spec.split(",") if p.strip()]
+    if not parts or "=" not in parts[0]:
+        raise ValueError(f"invalid backend spec {spec!r}: expected 'name=http://host:port[,key=val...]'")
+    name, url = parts[0].split("=", 1)
+    name = name.strip()
+    url = url.strip().rstrip("/")
+    if not name:
+        raise ValueError(f"invalid backend spec {spec!r}: empty backend name")
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"invalid backend spec {spec!r}: URL must start with http:// or https://")
+    cfg: dict = {
+        "name": name,
+        "url": url,
+        "kind": "ollama" if "11434" in parsed.netloc else "openai",
+        "priority": 5,
+        "max_concurrent": 4,
+    }
+    for kv in parts[1:]:
+        if "=" not in kv:
+            raise ValueError(f"invalid backend option {kv!r} in {spec!r}")
+        k, v = [x.strip() for x in kv.split("=", 1)]
+        if k == "kind":
+            if v not in ("colab", "ollama", "openai"):
+                raise ValueError(f"unsupported backend kind {v!r}")
+            cfg["kind"] = v
+        elif k == "priority":
+            cfg["priority"] = int(v)
+        elif k == "max_concurrent":
+            mc = int(v)
+            if mc < 1:
+                raise ValueError("max_concurrent must be >= 1")
+            cfg["max_concurrent"] = mc
+        else:
+            raise ValueError(f"unknown backend option {k!r}")
+    return cfg
+
+
+@dataclass
+class Lease:
+    lease_id: str
+    owner: str
+    model: str
+    ttl_secs: float
+    priority: int
+    created_at: float
+    expires_at: float
+    status: str = "active"  # "active" | "queued"
+    backend: str = ""
+
+
+@dataclass
+class BackendState:
+    name: str
+    url: str
+    kind: str = "colab"
+    priority: int = 10
+    max_concurrent: int = 8
+    loaded_models: list[str] = field(default_factory=list)
+    healthy: bool = False
+    checked: bool = False
+    last_ok_at: float | None = None
+    last_checked_at: float | None = None
+    last_error: str | None = None
+    last_error_kind: str | None = None
+    last_status_code: int | None = None
+    last_hint: str | None = None
+    consecutive_failures: int = 0
+    in_flight: int = 0
+    total_requests: int = 0
+    failed_requests: int = 0
+    retry_count: int = 0
+    latency_ms_ema: float | None = None
+    sem: threading.Semaphore = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        self.url = self.url.rstrip("/")
+        self.max_concurrent = max(1, int(self.max_concurrent))
+        self.priority = int(self.priority)
+        self.sem = threading.Semaphore(self.max_concurrent)
+
+    def to_dict(self, now: float) -> dict:
+        return {
+            "name": self.name,
+            "url": self.url,
+            "kind": self.kind,
+            "priority": self.priority,
+            "max_concurrent": self.max_concurrent,
+            "loaded_models": list(self.loaded_models),
+            "healthy": self.healthy,
+            "checked": self.checked,
+            "in_flight": self.in_flight,
+            "total_requests": self.total_requests,
+            "failed_requests": self.failed_requests,
+            "retry_count": self.retry_count,
+            "consecutive_failures": self.consecutive_failures,
+            "latency_ms_ema": round(self.latency_ms_ema, 1) if self.latency_ms_ema is not None else None,
+            "last_ok_age_secs": round(max(0.0, now - self.last_ok_at), 1) if self.last_ok_at is not None else None,
+            "last_error": self.last_error,
+            "last_error_kind": self.last_error_kind,
+            "last_status_code": self.last_status_code,
+            "last_hint": self.last_hint,
+        }
+
+
+class BrokerState:
+    def __init__(
+        self,
+        *,
+        session: str,
+        upstream: str,
+        block_seconds: int = 600,
+        idle_stop_secs: int = 0,
+        max_concurrent: int = 8,
+        now_fn=time.monotonic,
+        stop_fn=None,
+        sleep_fn=time.sleep,
+        backends: list[dict] | None = None,
+        state_file: str | None = None,
+        retry_attempts: int = 3,
+        retry_backoff_secs: float = 0.5,
+        upstream_timeout: float = 600.0,
+        health_timeout: float = 5.0,
+        max_recent_errors: int = 20,
+    ):
+        self.session = session
+        self.upstream = upstream.rstrip("/")
+        self.block_seconds = max(1, int(block_seconds))
+        self.idle_stop_secs = max(0, int(idle_stop_secs))
+        self.max_concurrent = max(1, int(max_concurrent))
+        self.now = now_fn
+        self.stop_fn = stop_fn or self._default_stop
+        self.sleep = sleep_fn
+        self.state_file = state_file
+        self.retry_attempts = max(1, int(retry_attempts))
+        self.retry_backoff_secs = max(0.0, float(retry_backoff_secs))
+        self.upstream_timeout = max(1.0, float(upstream_timeout))
+        self.health_timeout = max(0.5, float(health_timeout))
+
+        self.lock = threading.RLock()
+        self.started_at = self.now()
+        self.block_started_at = self.started_at
+        self.block_id = 0
+        self.leases: dict[str, Lease] = {}
+        self.in_flight = 0
+        self.total_requests = 0
+        self.total_errors = 0
+        self.total_retries = 0
+        self.expired_leases_reaped = 0
+        self.last_activity_at = self.started_at
+        self.stopped = False
+        self._stopping = False
+        self.stop_attempts = 0
+        self.last_stop_error: str | None = None
+        self.recent_errors: deque[dict] = deque(maxlen=max(1, int(max_recent_errors)))
+        self.sem = threading.Semaphore(self.max_concurrent)
+
+        primary = BackendState(
+            name="primary",
+            url=self.upstream,
+            kind="colab",
+            priority=10,
+            max_concurrent=self.max_concurrent,
+        )
+        self.backends: list[BackendState] = [primary]
+        seen_names = {primary.name}
+        for bcfg in backends or []:
+            bname = str(bcfg["name"]).strip()
+            if not bname or bname in seen_names:
+                raise ValueError(f"duplicate or empty backend name: {bname!r}")
+            seen_names.add(bname)
+            self.backends.append(
+                BackendState(
+                    name=bname,
+                    url=str(bcfg["url"]).rstrip("/"),
+                    kind=str(bcfg.get("kind", "openai")),
+                    priority=int(bcfg.get("priority", 5)),
+                    max_concurrent=int(bcfg.get("max_concurrent", self.max_concurrent)),
+                )
+            )
+
+    @property
+    def loaded_models(self) -> list[str]:
+        with self.lock:
+            return self._all_loaded_models_locked()
+
+    @loaded_models.setter
+    def loaded_models(self, models: list[str]) -> None:
+        with self.lock:
+            self.backends[0].loaded_models = list(models)
+            self.backends[0].healthy = bool(models)
+            self.backends[0].checked = True
+            self.backends[0].last_checked_at = self.now()
+            if models:
+                self.backends[0].last_ok_at = self.backends[0].last_checked_at
+
+    def _all_loaded_models_locked(self) -> list[str]:
+        seen: set[str] = set()
+        out: list[str] = []
+        for b in self.backends:
+            if b.checked and not b.healthy:
+                continue
+            for m in b.loaded_models:
+                if m not in seen:
+                    seen.add(m)
+                    out.append(m)
+        return out
+
+    def _default_stop(self, session: str) -> None:
+        res = subprocess.run(
+            ["colab", "stop", "-s", session],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode != 0:
+            detail = (res.stderr or res.stdout or "").strip()
+            raise RuntimeError(f"colab stop -s {session} exited {res.returncode}: {detail}")
+
+    def _record_error_locked(
+        self,
+        *,
+        backend: str,
+        error_kind: str,
+        message: str,
+        hint: str,
+        status_code: int | None = None,
+        retryable: bool = False,
+        attempts: int = 1,
+    ) -> None:
+        self.recent_errors.append(
+            {
+                "at_uptime_secs": round(max(0.0, self.now() - self.started_at), 2),
+                "backend": backend,
+                "error_kind": error_kind,
+                "status_code": status_code,
+                "retryable": retryable,
+                "attempts": attempts,
+                "message": message[:300],
+                "hint": hint,
+            }
+        )
+
+    def persist_state(self) -> None:
+        """Atomically persist broker state snapshot if state_file is configured."""
+        if not self.state_file:
+            return
+        snapshot = self.status_dict()
+        parent = os.path.dirname(os.path.abspath(self.state_file))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        tmp_path = f"{self.state_file}.tmp.{os.getpid()}.{threading.get_ident()}"
+        raw = json.dumps(snapshot, indent=2, sort_keys=True).encode("utf-8")
+        try:
+            with open(tmp_path, "wb") as f:
+                f.write(raw)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_path, self.state_file)
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+
+    def _probe_backend_models(self, backend: BackendState) -> list[str]:
+        """Probe /v1/models (and /api/tags fallback for Ollama) on a single backend."""
+        url = f"{backend.url}/v1/models"
+        try:
+            with urllib.request.urlopen(url, timeout=self.health_timeout) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            return [str(m["id"]) for m in data.get("data", []) if isinstance(m, dict) and "id" in m]
+        except Exception as primary_exc:
+            if backend.kind != "ollama":
+                raise
+            # Fallback for Ollama instances serving /api/tags
+            tags_url = f"{backend.url}/api/tags"
+            try:
+                with urllib.request.urlopen(tags_url, timeout=self.health_timeout) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                if isinstance(primary_exc, urllib.error.HTTPError):
+                    primary_exc.close()
+                return [str(m["name"]) for m in data.get("models", []) if isinstance(m, dict) and "name" in m]
+            except Exception as fallback_exc:
+                if isinstance(fallback_exc, urllib.error.HTTPError):
+                    fallback_exc.close()
+                raise primary_exc
+
+    def refresh_loaded_models(self, backend_name: str | None = None) -> list[str]:
+        with self.lock:
+            targets = [b for b in self.backends if backend_name is None or b.name == backend_name]
+        for b in targets:
+            now = self.now()
+            try:
+                models = self._probe_backend_models(b)
+                with self.lock:
+                    b.loaded_models = models
+                    b.healthy = True
+                    b.checked = True
+                    b.last_ok_at = now
+                    b.last_checked_at = now
+                    b.consecutive_failures = 0
+                    b.last_error = None
+                    b.last_error_kind = None
+                    b.last_status_code = 200
+                    b.last_hint = None
+                    self._maybe_advance_block_locked(now)
+            except urllib.error.HTTPError as exc:
+                body_text = ""
+                try:
+                    body_text = exc.read().decode("utf-8", errors="replace")[:500]
+                except Exception:
+                    pass
+                finally:
+                    exc.close()
+                kind, retryable, hint = classify_upstream_error(
+                    exc, status_code=exc.code, body_text=body_text, url=f"{b.url}/v1/models"
+                )
+                with self.lock:
+                    b.healthy = False
+                    b.checked = True
+                    b.last_checked_at = now
+                    b.consecutive_failures += 1
+                    b.last_status_code = exc.code
+                    b.last_error_kind = kind
+                    b.last_hint = hint
+                    b.last_error = f"HTTP {exc.code}: {body_text or exc.reason}"
+                    self._record_error_locked(
+                        backend=b.name,
+                        error_kind=kind,
+                        message=b.last_error,
+                        hint=hint,
+                        status_code=exc.code,
+                        retryable=retryable,
+                    )
+            except Exception as exc:
+                kind, retryable, hint = classify_upstream_error(exc, url=f"{b.url}/v1/models")
+                with self.lock:
+                    b.healthy = False
+                    b.checked = True
+                    b.last_checked_at = now
+                    b.consecutive_failures += 1
+                    b.last_status_code = None
+                    b.last_error_kind = kind
+                    b.last_hint = hint
+                    b.last_error = str(exc)
+                    self._record_error_locked(
+                        backend=b.name,
+                        error_kind=kind,
+                        message=b.last_error,
+                        hint=hint,
+                        status_code=None,
+                        retryable=retryable,
+                    )
+        with self.lock:
+            return self._all_loaded_models_locked()
+
+    def _select_backend_locked(
+        self, model: str = "", preferred_backend: str = ""
+    ) -> tuple[BackendState | None, str]:
+        """Choose the best healthy backend for the requested model/backend."""
+        if preferred_backend:
+            for b in self.backends:
+                if b.name == preferred_backend:
+                    if b.checked and not b.healthy:
+                        return None, "backend_unhealthy"
+                    if model and b.loaded_models and model not in b.loaded_models:
+                        return None, "model_not_loaded"
+                    return b, "explicit"
+            return None, "unknown_backend"
+
+        candidates = [b for b in self.backends if (not b.checked) or b.healthy]
+        if not candidates:
+            return None, "all_backends_unhealthy"
+
+        if model:
+            matching = [b for b in candidates if model in b.loaded_models]
+            if matching:
+                matching.sort(key=lambda b: (-b.priority, b.in_flight / b.max_concurrent, b.name))
+                return matching[0], "model_match"
+            # If no candidate has populated loaded_models yet (cold start), route to primary/best
+            if all(not b.loaded_models for b in candidates):
+                candidates.sort(key=lambda b: (-b.priority, b.in_flight / b.max_concurrent, b.name))
+                return candidates[0], "cold_start_fallback"
+            return None, "model_not_loaded"
+
+        with_models = [b for b in candidates if b.loaded_models]
+        pool = with_models or candidates
+        pool.sort(key=lambda b: (-b.priority, b.in_flight / b.max_concurrent, b.name))
+        return pool[0], "default"
+
+    def _prune_expired_locked(self, now: float) -> int:
+        expired = [lid for lid, l in self.leases.items() if l.expires_at <= now]
+        for lid in expired:
+            del self.leases[lid]
+        if expired:
+            self.expired_leases_reaped += len(expired)
+        self._maybe_advance_block_locked(now)
+        return len(expired)
+
+    def prune_expired(self) -> int:
+        now = self.now()
+        with self.lock:
+            removed = self._prune_expired_locked(now)
+        if removed:
+            self.persist_state()
+        return removed
+
+    def _maybe_advance_block_locked(self, now: float) -> None:
+        """Promote queued leases when a backend can serve them or the block window drains."""
+        queued = [l for l in self.leases.values() if l.status == "queued"]
+        if not queued:
+            return
+
+        # First: immediately promote any queued lease whose model is now loaded on a healthy backend
+        # if that backend has no conflicting active leases (or if block already allows it).
+        active = [l for l in self.leases.values() if l.status == "active"]
+        for l in sorted(queued, key=lambda x: (-x.priority, x.created_at)):
+            backend, _ = self._select_backend_locked(l.model, preferred_backend=l.backend)
+            if backend is not None and l.model in backend.loaded_models:
+                conflicting = [a for a in active if a.backend == backend.name and a.model != l.model]
+                if not conflicting:
+                    l.status = "active"
+                    l.backend = backend.name
+                    l.expires_at = max(l.expires_at, now + l.ttl_secs)
+                    active.append(l)
+
+        queued = [l for l in self.leases.values() if l.status == "queued"]
+        if not queued:
+            return
+
+        block_elapsed = now - self.block_started_at
+        if active or self.in_flight > 0:
+            return
+        loaded = self._all_loaded_models_locked()
+        if block_elapsed < self.block_seconds and loaded:
+            return
+
+        queued.sort(key=lambda l: (-l.priority, l.created_at))
+        next_model = queued[0].model
+        self.block_id += 1
+        self.block_started_at = now
+        backend, _ = self._select_backend_locked(next_model)
+        if backend is not None and next_model in backend.loaded_models:
+            for l in queued:
+                if l.model == next_model:
+                    l.status = "active"
+                    l.backend = backend.name
+                    l.expires_at = max(l.expires_at, now + l.ttl_secs)
+
+    def acquire_lease(
+        self,
+        *,
+        owner: str,
+        model: str = "",
+        ttl_secs: float = 300.0,
+        priority: int = 1,
+        backend: str = "",
+    ) -> Lease:
+        try:
+            ttl_val = float(ttl_secs)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"invalid ttl_secs: {ttl_secs!r}") from exc
+        if not math.isfinite(ttl_val) or ttl_val <= 0:
+            raise ValueError(f"ttl_secs must be a finite positive number, got {ttl_secs!r}")
+        try:
+            prio_val = int(priority)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"invalid priority: {priority!r}") from exc
+
+        now = self.now()
+        with self.lock:
+            if self.stopped or self._stopping:
+                raise RuntimeError("broker is stopped due to idle timeout")
+            self._prune_expired_locked(now)
+            loaded = self._all_loaded_models_locked()
+            target = model or (loaded[0] if loaded else "")
+            chosen_backend, reason = self._select_backend_locked(target, preferred_backend=backend)
+            if reason == "unknown_backend":
+                raise ValueError(f"unknown backend: {backend!r}")
+            is_active = chosen_backend is not None
+            clamped_ttl = max(10.0, ttl_val)
+            lease = Lease(
+                lease_id=uuid.uuid4().hex[:12],
+                owner=owner,
+                model=target,
+                ttl_secs=clamped_ttl,
+                priority=prio_val,
+                created_at=now,
+                expires_at=now + clamped_ttl,
+                status="active" if is_active else "queued",
+                backend=chosen_backend.name if chosen_backend is not None else backend,
+            )
+            self.leases[lease.lease_id] = lease
+            self.last_activity_at = now
+        self.persist_state()
+        return lease
+
+    def touch_implicit_lease(
+        self,
+        owner: str,
+        model: str = "",
+        ttl_secs: float = 180.0,
+        backend: str = "",
+    ) -> Lease:
+        now = self.now()
+        with self.lock:
+            if self.stopped or self._stopping:
+                raise RuntimeError("broker is stopped due to idle timeout")
+            self._prune_expired_locked(now)
+            for l in self.leases.values():
+                if (
+                    l.owner == owner
+                    and l.status == "active"
+                    and (not model or l.model == model)
+                    and (not backend or l.backend == backend)
+                ):
+                    l.expires_at = max(l.expires_at, now + ttl_secs)
+                    self.last_activity_at = now
+                    return l
+            # Deduplicate queued leases for the same (owner, model, backend) so retries do not leak leases
+            for l in self.leases.values():
+                if (
+                    l.owner == owner
+                    and l.status == "queued"
+                    and l.model == model
+                    and (not backend or l.backend == backend)
+                ):
+                    l.expires_at = max(l.expires_at, now + ttl_secs)
+                    self.last_activity_at = now
+                    return l
+            return self.acquire_lease(
+                owner=owner,
+                model=model,
+                ttl_secs=ttl_secs,
+                priority=1,
+                backend=backend,
+            )
+
+    def heartbeat(self, lease_id: str) -> Lease | None:
+        now = self.now()
+        with self.lock:
+            self._prune_expired_locked(now)
+            l = self.leases.get(lease_id)
+            if not l:
+                return None
+            l.expires_at = now + l.ttl_secs
+            self.last_activity_at = now
+        self.persist_state()
+        return l
+
+    def release(self, lease_id: str) -> bool:
+        now = self.now()
+        with self.lock:
+            self._prune_expired_locked(now)
+            removed = self.leases.pop(lease_id, None) is not None
+            if removed:
+                self.last_activity_at = now
+                self._maybe_advance_block_locked(now)
+        if removed:
+            self.persist_state()
+        return removed
+
+    def check_idle_stop(self) -> bool:
+        if self.idle_stop_secs <= 0:
+            return False
+        now = self.now()
+        with self.lock:
+            if self.stopped or self._stopping:
+                return False
+            self._prune_expired_locked(now)
+            if self.leases or self.in_flight > 0:
+                return False
+            idle_for = now - self.last_activity_at
+            if idle_for < self.idle_stop_secs:
+                return False
+            self._stopping = True
+            self.stop_attempts += 1
+        try:
+            self.stop_fn(self.session)
+        except Exception as exc:
+            with self.lock:
+                self._stopping = False
+                self.last_stop_error = str(exc)
+                self._record_error_locked(
+                    backend="idle_reaper",
+                    error_kind="idle_stop_failed",
+                    message=str(exc),
+                    hint="Failed to stop Colab session on idle timeout; will retry on next reap cycle.",
+                    retryable=True,
+                    attempts=self.stop_attempts,
+                )
+            self.persist_state()
+            return False
+        with self.lock:
+            self.stopped = True
+            self._stopping = False
+            self.last_stop_error = None
+        self.persist_state()
+        return True
+
+    def health_dict(self) -> tuple[int, dict]:
+        now = self.now()
+        with self.lock:
+            self._prune_expired_locked(now)
+            healthy_backends = [b.name for b in self.backends if b.healthy and b.loaded_models]
+            unhealthy_backends = [
+                {
+                    "name": b.name,
+                    "url": b.url,
+                    "kind": b.kind,
+                    "error_kind": b.last_error_kind,
+                    "status_code": b.last_status_code,
+                    "error": b.last_error,
+                    "hint": b.last_hint,
+                    "consecutive_failures": b.consecutive_failures,
+                }
+                for b in self.backends
+                if not b.healthy or not b.loaded_models
+            ]
+            models = self._all_loaded_models_locked()
+            ok = (not self.stopped) and bool(healthy_backends)
+            code = 200 if ok else 503
+            return code, {
+                "ok": ok,
+                "stopped": self.stopped,
+                "session": self.session,
+                "models": models,
+                "healthy_backends": healthy_backends,
+                "unhealthy_backends": unhealthy_backends,
+                "in_flight": self.in_flight,
+                "active_leases": sum(1 for l in self.leases.values() if l.status == "active"),
+                "queued_leases": sum(1 for l in self.leases.values() if l.status == "queued"),
+            }
+
+    def status_dict(self) -> dict:
+        now = self.now()
+        with self.lock:
+            self._prune_expired_locked(now)
+            active = [l for l in self.leases.values() if l.status == "active"]
+            queued = [l for l in self.leases.values() if l.status == "queued"]
+            idle_secs = 0.0 if (active or queued or self.in_flight > 0) else round(max(0.0, now - self.last_activity_at), 1)
+            block_left = max(0, int(self.block_seconds - (now - self.block_started_at)))
+            return {
+                "session": self.session,
+                "upstream": self.upstream,
+                "loaded_models": self._all_loaded_models_locked(),
+                "block_id": self.block_id,
+                "block_seconds": self.block_seconds,
+                "block_seconds_left": block_left,
+                "in_flight": self.in_flight,
+                "max_concurrent": self.max_concurrent,
+                "total_requests": self.total_requests,
+                "total_errors": self.total_errors,
+                "total_retries": self.total_retries,
+                "expired_leases_reaped": self.expired_leases_reaped,
+                "uptime_secs": round(max(0.0, now - self.started_at), 1),
+                "active_leases": [
+                    {
+                        "lease_id": l.lease_id,
+                        "owner": l.owner,
+                        "model": l.model,
+                        "backend": l.backend,
+                        "priority": l.priority,
+                        "ttl_remaining_secs": round(max(0.0, l.expires_at - now), 1),
+                    }
+                    for l in active
+                ],
+                "queued_leases": [
+                    {
+                        "lease_id": l.lease_id,
+                        "owner": l.owner,
+                        "model": l.model,
+                        "backend": l.backend,
+                        "priority": l.priority,
+                        "ttl_remaining_secs": round(max(0.0, l.expires_at - now), 1),
+                    }
+                    for l in queued
+                ],
+                "backends": [b.to_dict(now) for b in self.backends],
+                "recent_errors": list(self.recent_errors),
+                "idle_secs": idle_secs,
+                "idle_stop_secs": self.idle_stop_secs,
+                "stopped": self.stopped,
+                "stop_attempts": self.stop_attempts,
+                "last_stop_error": self.last_stop_error,
+            }
+
+
+def make_handler(state: BrokerState):
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt, *args):
+            return
+
+        def _route_path(self) -> str:
+            return urllib.parse.urlsplit(self.path).path
+
+        def _send_json(self, code: int, obj: dict):
+            raw = json.dumps(obj).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _read_body(self) -> bytes:
+            raw_len = self.headers.get("Content-Length", "0") or "0"
+            try:
+                length = int(raw_len)
+            except ValueError as exc:
+                raise ValueError(f"invalid Content-Length: {raw_len!r}") from exc
+            if length < 0:
+                raise ValueError(f"negative Content-Length: {length}")
+            return self.rfile.read(length) if length > 0 else b""
+
+        def do_GET(self):
+            route = self._route_path()
+            if route == "/status":
+                state.refresh_loaded_models()
+                self._send_json(200, state.status_dict())
+                return
+            if route == "/health":
+                state.refresh_loaded_models()
+                code, payload = state.health_dict()
+                self._send_json(code, payload)
+                return
+            if route.startswith("/v1/"):
+                preferred_backend = (self.headers.get("X-Gpu-Backend") or "").strip()
+                self._proxy("GET", b"", model="", preferred_backend=preferred_backend)
+                return
+            self._send_json(404, {"error": "not found"})
+
+        def do_POST(self):
+            route = self._route_path()
+            try:
+                body = self._read_body()
+            except ValueError as exc:
+                self._send_json(400, {"error": str(exc)})
+                return
+
+            if route == "/lease":
+                try:
+                    payload = json.loads(body.decode("utf-8") or "{}")
+                    if not isinstance(payload, dict):
+                        raise ValueError("JSON body must be an object")
+                except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+                    self._send_json(400, {"error": f"invalid JSON payload: {exc}"})
+                    return
+                owner = str(payload.get("owner") or self.client_address[0])
+                try:
+                    lease = state.acquire_lease(
+                        owner=owner,
+                        model=str(payload.get("model") or ""),
+                        ttl_secs=payload.get("ttl_secs", 300),
+                        priority=payload.get("priority", 1),
+                        backend=str(payload.get("backend") or ""),
+                    )
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                    return
+                except RuntimeError as exc:
+                    self._send_json(503, {"error": str(exc), "error_kind": "broker_stopped"})
+                    return
+                self._send_json(
+                    200,
+                    {
+                        "lease_id": lease.lease_id,
+                        "status": lease.status,
+                        "owner": lease.owner,
+                        "model": lease.model,
+                        "backend": lease.backend,
+                        "loaded_models": state.loaded_models,
+                    },
+                )
+                return
+
+            if route.startswith("/lease/") and route.endswith("/heartbeat"):
+                parts = route.split("/")
+                if len(parts) != 4 or not parts[2]:
+                    self._send_json(400, {"error": "invalid lease heartbeat path"})
+                    return
+                lid = parts[2]
+                lease = state.heartbeat(lid)
+                if not lease:
+                    self._send_json(404, {"error": "unknown lease", "lease_id": lid})
+                    return
+                self._send_json(
+                    200,
+                    {"lease_id": lease.lease_id, "status": lease.status, "backend": lease.backend},
+                )
+                return
+
+            if route.startswith("/v1/"):
+                owner = self.headers.get("X-Gpu-Owner") or f"implicit:{self.client_address[0]}"
+                preferred_backend = (self.headers.get("X-Gpu-Backend") or "").strip()
+                model = ""
+                try:
+                    parsed = json.loads(body.decode("utf-8"))
+                    if isinstance(parsed, dict):
+                        model = str(parsed.get("model") or "")
+                except Exception:
+                    pass
+                try:
+                    lease = state.touch_implicit_lease(owner, model=model, backend=preferred_backend)
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                    return
+                except RuntimeError as exc:
+                    self._send_json(503, {"error": str(exc), "error_kind": "broker_stopped"})
+                    return
+                if lease.status == "queued":
+                    self._send_json(
+                        503,
+                        {
+                            "error": f"model {model!r} is queued for next block; loaded={state.loaded_models}",
+                            "error_kind": "model_queued",
+                            "lease_id": lease.lease_id,
+                            "loaded_models": state.loaded_models,
+                        },
+                    )
+                    return
+                self._proxy("POST", body, model=model, preferred_backend=lease.backend or preferred_backend)
+                return
+
+            self._send_json(404, {"error": "not found"})
+
+        def do_DELETE(self):
+            route = self._route_path()
+            if route.startswith("/lease/"):
+                parts = route.split("/")
+                if len(parts) != 3 or not parts[2]:
+                    self._send_json(400, {"error": "missing lease_id"})
+                    return
+                lid = parts[2]
+                ok = state.release(lid)
+                self._send_json(200 if ok else 404, {"released": ok, "lease_id": lid})
+                return
+            self._send_json(404, {"error": "not found"})
+
+        def _proxy(self, method: str, body: bytes, *, model: str = "", preferred_backend: str = ""):
+            with state.lock:
+                if state.stopped or state._stopping:
+                    self._send_json(
+                        503,
+                        {"error": "broker is stopped due to idle timeout", "error_kind": "broker_stopped"},
+                    )
+                    return
+                backend, reason = state._select_backend_locked(model, preferred_backend=preferred_backend)
+            if backend is None:
+                self._send_json(
+                    503,
+                    {
+                        "error": f"no healthy backend available ({reason})",
+                        "error_kind": reason,
+                        "model": model,
+                        "loaded_models": state.loaded_models,
+                    },
+                )
+                return
+
+            state.sem.acquire()
+            backend.sem.acquire()
+            t0 = state.now()
+            with state.lock:
+                state.in_flight += 1
+                state.total_requests += 1
+                state.last_activity_at = t0
+                backend.in_flight += 1
+                backend.total_requests += 1
+            try:
+                url = backend.url + self.path
+                headers = {}
+                for k in ("Content-Type", "Authorization", "Accept"):
+                    if k in self.headers:
+                        headers[k] = self.headers[k]
+
+                attempts = 0
+                last_code = 502
+                last_kind = "upstream_error"
+                last_hint = ""
+                last_err_msg = ""
+                last_retryable = False
+                last_raw_err_body: bytes | None = None
+
+                while attempts < state.retry_attempts:
+                    attempts += 1
+                    req = urllib.request.Request(
+                        url,
+                        data=body if method == "POST" else None,
+                        headers=headers,
+                        method=method,
+                    )
+                    try:
+                        with urllib.request.urlopen(req, timeout=state.upstream_timeout) as resp:
+                            data = resp.read()
+                            dt_ms = max(0.0, (state.now() - t0) * 1000.0)
+                            with state.lock:
+                                backend.healthy = True
+                                backend.checked = True
+                                backend.last_ok_at = state.now()
+                                backend.consecutive_failures = 0
+                                backend.last_error = None
+                                backend.last_error_kind = None
+                                backend.last_status_code = resp.status
+                                backend.last_hint = None
+                                if backend.latency_ms_ema is None:
+                                    backend.latency_ms_ema = dt_ms
+                                else:
+                                    backend.latency_ms_ema = 0.2 * dt_ms + 0.8 * backend.latency_ms_ema
+                            self.send_response(resp.status)
+                            self.send_header(
+                                "Content-Type", resp.headers.get("Content-Type", "application/json")
+                            )
+                            self.send_header("X-Gpu-Backend", backend.name)
+                            self.send_header("X-Gpu-Attempts", str(attempts))
+                            self.send_header("Content-Length", str(len(data)))
+                            self.end_headers()
+                            self.wfile.write(data)
+                            return
+                    except urllib.error.HTTPError as exc:
+                        err_body = b""
+                        try:
+                            err_body = exc.read()
+                        except Exception:
+                            pass
+                        finally:
+                            exc.close()
+                        body_text = err_body.decode("utf-8", errors="replace")
+                        kind, retryable, hint = classify_upstream_error(
+                            exc, status_code=exc.code, body_text=body_text, url=url
+                        )
+                        last_code = exc.code
+                        last_kind = kind
+                        last_hint = hint
+                        last_err_msg = f"HTTP {exc.code}: {body_text[:200] or exc.reason}"
+                        last_retryable = retryable
+                        last_raw_err_body = err_body
+                        if not retryable or attempts >= state.retry_attempts:
+                            break
+                        with state.lock:
+                            state.total_retries += 1
+                            backend.retry_count += 1
+                        if state.retry_backoff_secs > 0:
+                            state.sleep(state.retry_backoff_secs * (2 ** (attempts - 1)))
+                    except Exception as exc:
+                        kind, retryable, hint = classify_upstream_error(exc, url=url)
+                        last_code = 504 if kind == "upstream_timeout" else 502
+                        last_kind = kind
+                        last_hint = hint
+                        last_err_msg = str(exc)
+                        last_retryable = retryable
+                        last_raw_err_body = None
+                        if not retryable or attempts >= state.retry_attempts:
+                            break
+                        with state.lock:
+                            state.total_retries += 1
+                            backend.retry_count += 1
+                        if state.retry_backoff_secs > 0:
+                            state.sleep(state.retry_backoff_secs * (2 ** (attempts - 1)))
+
+                # Exhausted retries or non-retryable HTTP error
+                with state.lock:
+                    state.total_errors += 1
+                    backend.failed_requests += 1
+                    if last_retryable or last_code >= 500:
+                        backend.consecutive_failures += 1
+                        if last_code in TRANSIENT_HTTP_CODES or last_raw_err_body is None:
+                            backend.healthy = False
+                            backend.checked = True
+                    backend.last_status_code = last_code
+                    backend.last_error_kind = last_kind
+                    backend.last_error = last_err_msg
+                    backend.last_hint = last_hint
+                    state._record_error_locked(
+                        backend=backend.name,
+                        error_kind=last_kind,
+                        message=last_err_msg,
+                        hint=last_hint,
+                        status_code=last_code,
+                        retryable=last_retryable,
+                        attempts=attempts,
+                    )
+
+                if last_raw_err_body is not None and not last_retryable:
+                    self.send_response(last_code)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("X-Gpu-Backend", backend.name)
+                    self.send_header("X-Gpu-Attempts", str(attempts))
+                    self.send_header("Content-Length", str(len(last_raw_err_body)))
+                    self.end_headers()
+                    self.wfile.write(last_raw_err_body)
+                    return
+
+                self._send_json(
+                    last_code,
+                    {
+                        "error": last_err_msg,
+                        "error_kind": last_kind,
+                        "hint": last_hint,
+                        "backend": backend.name,
+                        "attempts": attempts,
+                        "retryable": last_retryable,
+                    },
+                )
+            finally:
+                with state.lock:
+                    state.in_flight -= 1
+                    backend.in_flight -= 1
+                    state.last_activity_at = state.now()
+                backend.sem.release()
+                state.sem.release()
+
+    return Handler
+
+
+def main():
+    p = argparse.ArgumentParser(description="Colab & Multi-Backend GPU Timeshare Broker")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("serve", help="Run the local GPU timeshare broker")
+    s.add_argument("--session", required=True, help="Colab session name (e.g. grimoire-l4)")
+    s.add_argument("--upstream", default="http://127.0.0.1:18510", help="Primary upstream OpenAI URL")
+    s.add_argument(
+        "--backend",
+        action="append",
+        default=[],
+        help="Additional backend spec: name=http://host:port[,kind=ollama|colab|openai][,priority=5][,max_concurrent=4]",
+    )
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=18500)
+    s.add_argument("--block-seconds", type=int, default=600)
+    s.add_argument("--idle-stop-secs", type=int, default=0)
+    s.add_argument("--max-concurrent", type=int, default=8)
+    s.add_argument("--retry-attempts", type=int, default=3)
+    s.add_argument("--retry-backoff-secs", type=float, default=0.5)
+    s.add_argument("--upstream-timeout", type=float, default=600.0)
+    s.add_argument("--state-file", default=None, help="Optional path for atomic JSON state snapshots")
+
+    st = sub.add_parser("status", help="Query broker status")
+    st.add_argument("--broker", default="http://127.0.0.1:18500")
+
+    hl = sub.add_parser("health", help="Query broker health")
+    hl.add_argument("--broker", default="http://127.0.0.1:18500")
+
+    ls = sub.add_parser("lease", help="Acquire a GPU lease")
+    ls.add_argument("--broker", default="http://127.0.0.1:18500")
+    ls.add_argument("--owner", required=True)
+    ls.add_argument("--model", default="")
+    ls.add_argument("--backend", default="")
+    ls.add_argument("--ttl", type=float, default=300.0)
+    ls.add_argument("--priority", type=int, default=1)
+
+    hb = sub.add_parser("heartbeat", help="Extend an existing GPU lease")
+    hb.add_argument("--broker", default="http://127.0.0.1:18500")
+    hb.add_argument("lease_id")
+
+    rl = sub.add_parser("release", help="Release a GPU lease")
+    rl.add_argument("--broker", default="http://127.0.0.1:18500")
+    rl.add_argument("lease_id")
+
+    args = p.parse_args()
+    if args.cmd == "serve":
+        extra_backends = [parse_backend_spec(spec) for spec in args.backend]
+        state = BrokerState(
+            session=args.session,
+            upstream=args.upstream,
+            backends=extra_backends,
+            block_seconds=args.block_seconds,
+            idle_stop_secs=args.idle_stop_secs,
+            max_concurrent=args.max_concurrent,
+            retry_attempts=args.retry_attempts,
+            retry_backoff_secs=args.retry_backoff_secs,
+            upstream_timeout=args.upstream_timeout,
+            state_file=args.state_file,
+        )
+        models = state.refresh_loaded_models()
+        state.persist_state()
+        server = http.server.ThreadingHTTPServer((args.host, args.port), make_handler(state))
+        stop_evt = threading.Event()
+        reap_interval = (
+            min(5.0, max(0.5, args.idle_stop_secs / 4.0)) if args.idle_stop_secs > 0 else 5.0
+        )
+
+        def reaper():
+            while not stop_evt.wait(reap_interval):
+                state.prune_expired()
+                if state.check_idle_stop():
+                    print(f"[gpu-broker] idle limit reached; stopped {args.session}", flush=True)
+                    stop_evt.set()
+                    server.shutdown()
+                    return
+
+        def _handle_sig(_signum, _frame):
+            stop_evt.set()
+            threading.Thread(target=server.shutdown, daemon=True).start()
+
+        signal.signal(signal.SIGTERM, _handle_sig)
+        signal.signal(signal.SIGINT, _handle_sig)
+
+        threading.Thread(target=reaper, daemon=True).start()
+        backend_desc = ", ".join(f"{b.name}={b.url}({b.kind})" for b in state.backends)
+        print(
+            f"[gpu-broker] listening on http://{args.host}:{args.port} -> [{backend_desc}] "
+            f"(session={args.session}, models={models}, block={args.block_seconds}s, idle_stop={args.idle_stop_secs}s)",
+            flush=True,
+        )
+        try:
+            server.serve_forever()
+        finally:
+            stop_evt.set()
+            server.server_close()
+    elif args.cmd == "status":
+        with urllib.request.urlopen(f"{args.broker.rstrip('/')}/status", timeout=5) as r:
+            print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+    elif args.cmd == "health":
+        try:
+            with urllib.request.urlopen(f"{args.broker.rstrip('/')}/health", timeout=5) as r:
+                print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+        except urllib.error.HTTPError as exc:
+            try:
+                body = exc.read().decode("utf-8", errors="replace")
+            finally:
+                exc.close()
+            try:
+                print(json.dumps(json.loads(body), indent=2))
+            except Exception:
+                print(body)
+            sys.exit(1)
+    elif args.cmd == "lease":
+        body = json.dumps(
+            {
+                "owner": args.owner,
+                "model": args.model,
+                "backend": args.backend,
+                "ttl_secs": args.ttl,
+                "priority": args.priority,
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            f"{args.broker.rstrip('/')}/lease",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as r:
+            print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+    elif args.cmd == "heartbeat":
+        req = urllib.request.Request(
+            f"{args.broker.rstrip('/')}/lease/{args.lease_id}/heartbeat",
+            data=b"{}",
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as r:
+            print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+    elif args.cmd == "release":
+        req = urllib.request.Request(
+            f"{args.broker.rstrip('/')}/lease/{args.lease_id}", method="DELETE"
+        )
+        with urllib.request.urlopen(req, timeout=5) as r:
+            print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+
+
+if __name__ == "__main__":
+    main()
