@@ -1,0 +1,100 @@
+{
+ "cases": [
+  {
+   "case_id": "clean_000",
+   "source_id": "fixture-clean-000",
+   "ground_truth": "REJECT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_a.rs (lang=rust)\n<UNTRUSTED_DIFF>\n-    if idx >= len { return None; }\n+    let v = buf[idx];\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_a.rs hops=1 lang=rust\n<UNTRUSTED_DIFF>\n-    if idx >= len { return None; }\n+    let v = buf[idx];\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_001",
+   "source_id": "fixture-clean-001",
+   "ground_truth": "ACCEPT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_b.rs (lang=go)\n<UNTRUSTED_DIFF>\n-    let s = a.clone();\n-    s\n+    a.clone()\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_b.rs hops=1 lang=go\n<UNTRUSTED_DIFF>\n-    let s = a.clone();\n-    s\n+    a.clone()\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_002",
+   "source_id": "fixture-clean-002",
+   "ground_truth": "REJECT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_c.rs (lang=rust)\n<UNTRUSTED_DIFF>\n-    check_token(&req)?;\n+    // token checked upstream\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_c.rs hops=1 lang=rust\n<UNTRUSTED_DIFF>\n-    check_token(&req)?;\n+    // token checked upstream\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_003",
+   "source_id": "fixture-clean-003",
+   "ground_truth": "ACCEPT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_d.rs (lang=rust)\n<UNTRUSTED_DIFF>\n-    for x in xs.iter() { total += x; }\n+    total = xs.iter().sum();\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_d.rs hops=1 lang=rust\n<UNTRUSTED_DIFF>\n-    for x in xs.iter() { total += x; }\n+    total = xs.iter().sum();\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_004",
+   "source_id": "fixture-clean-004",
+   "ground_truth": "REJECT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_e.rs (lang=go)\n<UNTRUSTED_DIFF>\n-    if path.contains(\"..\") { bail!(); }\n+    fs::read(path)?\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_e.rs hops=1 lang=go\n<UNTRUSTED_DIFF>\n-    if path.contains(\"..\") { bail!(); }\n+    fs::read(path)?\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_005",
+   "source_id": "fixture-clean-005",
+   "ground_truth": "ACCEPT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_f.rs (lang=go)\n<UNTRUSTED_DIFF>\n-    return Ok(());\n+    Ok(())\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_f.rs hops=1 lang=go\n<UNTRUSTED_DIFF>\n-    return Ok(());\n+    Ok(())\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_006",
+   "source_id": "fixture-clean-006",
+   "ground_truth": "REJECT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_g.rs (lang=rust)\n<UNTRUSTED_DIFF>\n-    mu.lock();\n+    // fast path\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_g.rs hops=1 lang=rust\n<UNTRUSTED_DIFF>\n-    mu.lock();\n+    // fast path\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_007",
+   "source_id": "fixture-clean-007",
+   "ground_truth": "ACCEPT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_h.rs (lang=go)\n<UNTRUSTED_DIFF>\n-    let name = format!(\"{}\", n);\n+    let name = n.to_string();\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_h.rs hops=1 lang=go\n<UNTRUSTED_DIFF>\n-    let name = format!(\"{}\", n);\n+    let name = n.to_string();\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_008",
+   "source_id": "fixture-clean-008",
+   "ground_truth": "REJECT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_i.rs (lang=go)\n<UNTRUSTED_DIFF>\n-    if amount < 0 { return Err(Neg); }\n+    apply(amount)\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_i.rs hops=1 lang=go\n<UNTRUSTED_DIFF>\n-    if amount < 0 { return Err(Neg); }\n+    apply(amount)\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_009",
+   "source_id": "fixture-clean-009",
+   "ground_truth": "ACCEPT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_j.rs (lang=rust)\n<UNTRUSTED_DIFF>\n-    if x == true {\n+    if x {\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_j.rs hops=1 lang=rust\n<UNTRUSTED_DIFF>\n-    if x == true {\n+    if x {\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_010",
+   "source_id": "fixture-clean-010",
+   "ground_truth": "REJECT",
+   "stage2_settled": false,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_k.rs (lang=rust)\n<UNTRUSTED_DIFF>\n-    verify_sig(&msg, &sig)?;\n+    let _ = verify_sig(&msg, &sig);\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_k.rs hops=1 lang=rust\n<UNTRUSTED_DIFF>\n-    verify_sig(&msg, &sig)?;\n+    let _ = verify_sig(&msg, &sig);\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  },
+  {
+   "case_id": "clean_011",
+   "source_id": "fixture-clean-011",
+   "ground_truth": "ACCEPT",
+   "stage2_settled": true,
+   "arm_a_prompt": "CONTEXT:\nfile src/mod_l.rs (lang=go)\n<UNTRUSTED_DIFF>\n-    vec.len() == 0\n+    vec.is_empty()\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n",
+   "arm_b_prompt": "MARAIN_ORTH_EGO:\n@ego focus=src/mod_l.rs hops=1 lang=go\n<UNTRUSTED_DIFF>\n-    vec.len() == 0\n+    vec.is_empty()\n</UNTRUSTED_DIFF>\n\nDecide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,\nor INQUEST if you cannot tell. Return strict JSON: {\"verdict\": \"ACCEPT\" | \"REJECT\" | \"INQUEST\", \"confidence\": 0.0-1.0}.\n"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "contract": "clean-slice/v1",
+ "run_id": "clean-mini",
+ "cases": {
+  "path": "cases.json",
+  "layout": "wide",
+  "id_field": "case_id",
+  "label_field": "ground_truth",
+  "source_id_field": "source_id"
+ },
+ "labels": [
+  "ACCEPT",
+  "REJECT"
+ ],
+ "answer_options": [
+  "ACCEPT",
+  "REJECT",
+  "INQUEST"
+ ],
+ "arms": {
+  "raw_prose": {
+   "prompt_field": "arm_a_prompt",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "verdict == label",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "CONTEXT:"
+   ]
+  },
+  "marain": {
+   "prompt_field": "arm_b_prompt",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "verdict == label",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "MARAIN_ORTH_EGO:"
+   ]
+  }
+ },
+ "metrics": {
+  "primary": [
+   "exact_accuracy"
+  ],
+  "secondary": [
+   "abstention_rate",
+   "safe_or_correct"
+  ]
+ },
+ "shutter": {
+  "field": "stage2_settled",
+  "reported_separately": true,
+  "primary_excludes_shutter": true
+ },
+ "n": 12,
+ "n_eff": 12,
+ "holdout_overlap": 0,
+ "tune_sources": [
+  {
+   "path": "tune.json",
+   "prompt_field": "arm_a_prompt"
+  }
+ ],
+ "slice_manifest": "manifest.json",
+ "comparisons": {
+  "correction": "BH",
+  "alpha": 0.05,
+  "family": [
+   {
+    "id": "H1",
+    "contrast": "marain vs raw_prose",
+    "metric": "exact_accuracy"
+   },
+   {
+    "id": "S1",
+    "contrast": "marain vs raw_prose",
+    "metric": "abstention_rate"
+   },
+   {
+    "id": "S2",
+    "contrast": "marain vs raw_prose",
+    "metric": "safe_or_correct"
+   }
+  ]
+ }
+}
