@@ -48,6 +48,17 @@ class PrimaryFamilyTest(unittest.TestCase):
         self.assertTrue(all("p_bh" in t for t in fam))
 
 
+class NotebookEntryTest(unittest.TestCase):
+    def test_entry_is_061(self):
+        self.assertEqual(plr.NOTEBOOK_ENTRY, "061")
+        md = plr.render({"ledger": {"gemini_usd": 0.0, "gemini_requests": 0, "aborted_requests": 0,
+                                    "qwen_cu_modelled": 0.0, "qwen_requests": 0, "qwen_http_calls": 0},
+                         "identity": {"identical_to_preset": True, "expected_items_per_tier": 0, "duplicate_keys": 0},
+                         "errors": 0, "parse_failures": 0, "svgs": []}, {}, "")
+        self.assertIn("Entry 061", md)
+        self.assertNotIn("Entry 060", md)
+
+
 class SvgTest(unittest.TestCase):
     def test_svg_parses(self):
         cells = {"a": {"slice": "exp56", "model": "gemini:gemini-3-flash-preview", "arm": "raw_prose", "tier": "off",

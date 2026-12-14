@@ -1,6 +1,6 @@
 # Exp 61 live Pilot — reasoning levels (off / low / high)
 
-Pre-registered in `benchmarks/LAB-NOTEBOOK.md` Entry 060 (with Deviations 1-2). Price card `2026-04-01`.
+Pre-registered in `benchmarks/LAB-NOTEBOOK.md` Entry 061 (with Deviations 1-2). Price card `2026-04-01`.
 
 ## Spend ledger
 

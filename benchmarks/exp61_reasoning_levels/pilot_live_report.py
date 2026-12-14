@@ -1,6 +1,6 @@
 """Exp 61 live Pilot report: merges the live rows, checks item identity against the frozen
 ``--pilot`` preset, runs ``analysis.analyze`` and adds the pre-registered primary family
-(LAB-NOTEBOOK Entry 060) plus cost / latency Pareto SVGs and the spend ledger.
+(LAB-NOTEBOOK Entry 061) plus cost / latency Pareto SVGs and the spend ledger.
 
 Standard library only, $0, no network. Run from the repository root:
 
@@ -30,6 +30,7 @@ from .cli import PILOT_LIMITS, PILOT_TIERS, _csv, _items
 TWO_ARM_SLICES = ("exp55", "exp56", "hard_stealth")
 PERM_ITERS = 20000
 PERM_SEED = 61
+NOTEBOOK_ENTRY = "061"  # LAB-NOTEBOOK.md entry holding the pre-registration and results
 
 
 def load(paths: list[str]) -> list[dict[str, Any]]:
@@ -237,7 +238,7 @@ def _f2(v: Any) -> str:
 
 def render(meta: dict[str, Any], fam: dict[str, Any], base_md: str) -> str:
     L = ["# Exp 61 live Pilot — reasoning levels (off / low / high)", "",
-         f"Pre-registered in `benchmarks/LAB-NOTEBOOK.md` Entry 060 (with Deviations 1-2). Price card `{PRICE_CARD_DATE}`.", "",
+         f"Pre-registered in `benchmarks/LAB-NOTEBOOK.md` Entry {NOTEBOOK_ENTRY} (with Deviations 1-2). Price card `{PRICE_CARD_DATE}`.", "",
          "## Spend ledger", ""]
     led = meta["ledger"]
     L += [f"- Gemini (`gemini-3-flash-preview`): **${led['gemini_usd']:.4f}** over {led['gemini_requests']} requests "
@@ -316,6 +317,7 @@ def main() -> int:
         "usd_per_cu": USD_PER_CU, "price_card_date": PRICE_CARD_DATE,
     }
     meta = {
+        "notebook_entry": NOTEBOOK_ENTRY,
         "identity": identity_check(rows), "ledger": ledger, "svgs": svgs,
         "errors": sum(1 for r in rows if r.get("error")),
         "parse_failures": sum(1 for r in rows if not r.get("error") and not r.get("parse_ok")),
