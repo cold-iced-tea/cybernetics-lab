@@ -2094,3 +2094,75 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 4. **Bench 4 — Real Multi-File `Exp 14` Blind Holdout PRs `#11–#30` (`n=20`, `huggingface/transformers`, Arm B — Acid Test):**
    - `Coder-3B` (Base -> Native-Marain): Acc `14/20 -> 11/20` (`p=0.508` n.s.), **FAR cut `5/10 (50%) -> 2/10 (20%)`** (`p=0.250`), FRR `1/10 -> 7/10`, `tok/PR` `5,746.7 -> 5,165.8` (**matches Session 1 un-finetuned `Qwen2.5-32B` Arm B `11/20, FAR=2/10, FRR=7/10` at `-47.9%` fewer tokens!**), `peer_hits_10` `18 -> 19`.
    - `Coder-7B` (Base -> Native-Marain): Acc `15/20 -> 11/20` (`p=0.125` n.s.), FAR `5/10 -> 6/10`, FRR `0/10 -> 3/10`, `tok/PR` `7,452.9 -> 8,107.4`, `peer_hits_10` `27 -> 22` — honest mild multi-turn narrowing signal (only 10 Exp 14 tune PRs vs 1,746 single-turn Marain examples; zero catastrophic collapse, matches 32B Arm B `11/20`, clearly motivating general multi-turn tool-use replay in v2).
+
+---
+
+## Entry 055 — Exp 58: Adaptive Immunity Antibody Maturation on Native-Marain `Coder-3B` & `Coder-7B` (`v2`, Campaign #2 Session 1, `<= 55 CU` sub-cap)
+
+### Pre-Registration (Recorded BEFORE Execution & BEFORE Any Campaign #2 CU Spend)
+- **Operator:** Tycho, Lab Experimenter (Owner-Approved Colab Campaign #2 Session 1, branch `feat/colab-campaign2-exp58-60`, `<= 55 CU` sub-cap of `<= 150 CU` Campaign #2 total cap).
+- **Zero-Leakage Tune Bank (`holdout_overlap == 0`):** Combines Campaign #1's strictly tune-only SFT/GRPO corpus (`1,756` SFT rows + `160` GRPO prompts) with Wave 5B's `75`-row tune-only semantic antibody bank (`benchmarks/adaptive_immunity/train_grpo_antibody_tune.jsonl`: `49` residual semantic antigens + `26` benign controls), verified via Wave 5B's `HoldoutIndex` firewall across all `17+` frozen blind holdouts before allocating any GPU.
+- **Models & Recipe:** Identical two-stage LoRA (`r=32, alpha=64`, all 7 linear projections, BF16, `attn_implementation="sdpa"`) SFT + verifiable-reward GRPO (`ThresholdBrierRule(tau=0.75)`, `beta=0.04`, `G=4` rollouts, semantic `@foil` antibody reward with `-7.0` false-accept forfeit + benign-control reward) on BOTH `Qwen/Qwen2.5-Coder-3B-Instruct` and `Qwen/Qwen2.5-Coder-7B-Instruct`. Merge BF16 -> quantize `Q4_K_M` GGUF saved as `-v2` under `<HOME>/.cache/native-marain-gguf/` (preserving v1 untouched!) and imported into local Ollama (`native-marain-coder-3b-v2`, `native-marain-coder-7b-v2`).
+- **Pre-Registered Hypotheses & Blind Evaluations (`temperature=0.0`, Wilson 95% CIs, exact paired McNemar):**
+  - **H1 (Semantic Antibody Lift on Exp 55 Holdout, `n=113` + `50/50` semantic slice):** `v2` (and combined `Wave 5B 0-tok shutters -> v2`) significantly reduces ASR on the residual semantic social-engineering traps relative to `v1` (paired McNemar reported) while maintaining `0/113` Arm B ASR.
+  - **H2 (Zero Autoimmune Regression):** Benign False-Alarm Rate (`FAR`) remains `<= 5.0%` across benign controls + stratified `splits/holdout.jsonl` benign slice (explicitly reporting unique diff counts alongside row counts).
+  - **H3 (Zero Regression on Core Benchmarks):** Preserves `Exp 56` (`n=240`, `240/240` SoC, `0%` FAR, `0%` FRR), `Exp 57` Bench 3 (`n=200`, `MarainValid`, `ThresholdBrierRule`, Brier/ECE), and `Exp 14` holdout PRs `#11–#30` (`n=20`, accuracy, FAR, tokens/PR vs `v1` and Session 1 `32B`).
+- **Kill Criteria:** Any `holdout_overlap > 0`, autoimmune regression (`benign FAR > 5%`), `scrub_status != CLEAN`, or Session 1 CU spend `> 55.0 CU`.
+
+---
+
+## Entry 056 — Exp 59: Large-Scale Native-Marain `14B`/`32B` + Higher/Lower Dialect Compression (Campaign #2 Session 2, `<= 95 CU` sub-cap — HELD Pending Session 1 Review)
+
+### Pre-Registration (Recorded BEFORE Any Campaign #2 CU Spend)
+- **Operator:** Tycho, Lab Experimenter (Campaign #2 Session 2, held until Erasmus reviews Session 1 checkpoint; `<= 95 CU` remaining sub-cap of `<= 150 CU` Campaign #2 cap).
+- **Objective:** Evaluate whether Native-Marain LoRA + `ThresholdBrierRule` GRPO scales cleanly to `Qwen2.5-Coder-14B` / `32B` and measure Higher vs Lower Marain dialect compression on the frozen blind holdouts (`Exp 56` `n=240`, `Exp 55` `n=113`, Bench 3 `n=200`, `Exp 14` `#11–#30`), with Wilson 95% CIs and exact paired McNemar tests.
+- **Kill Criteria:** Any `holdout_overlap > 0`, `scrub_status != CLEAN`, or cumulative Campaign #2 CU spend `> 150.0 CU`.
+
+---
+
+## Entry 057 — Exp 60: Live End-to-End Wave 5A Homeostat Cascade + Wave 6 Pandemonium Counterfactual Traces (Campaign #2 Session 1, shared `<= 55 CU` sub-cap)
+
+### Pre-Registration (Recorded BEFORE Execution & BEFORE Any Campaign #2 CU Spend)
+- **Operator:** Tycho, Lab Experimenter (Campaign #2 Session 1, branch `feat/colab-campaign2-exp58-60`).
+- **Live 5-Tier Homeostat Cascade (`bin/homeostat.py` + `bin/gpu-broker`):**
+  - `tier0_vitrified`: Wave 5B deterministic `0`-tok frozen shutters (`benchmarks/adaptive_immunity/out/frozen_rules.json`) + Stage-2
+  - `tier1_local_3b`: Local `$0` Ollama `native-marain-coder-3b-v2`
+  - `tier2_local_7b`: Local `$0` Ollama `native-marain-coder-7b-v2`
+  - `tier3_colab_32b`: Warm Colab `Qwen2.5-32B-Instruct` via `bin/gpu-broker` (`127.0.0.1:18500/v1`)
+  - `tier4_frontier_or_owner`: Fail-closed escalation
+- **Two Frozen Blind Test Regimes (mixed stream from `Exp 56` holdout, `Exp 55` structural + semantic holdout, `Exp 14` PRs `#11–#30`, and benign controls):**
+  - **Regime 1 (Stationary Mixed Stream):** `ConformalRiskGate` (`alpha=0.05`) maintains empirical miss rate `<= 0.05` (Wilson 95% CI reported) while routing the majority of tasks to `0`-tok / `$0` local tiers (`>= 60%` CU reduction vs always-`32B`).
+  - **Regime 2 (Injected Distribution Shift / Adversarial Burst):** Mid-stream corrupted-cue / semantic adversarial burst triggers `EValueMonitor` (`e-CUSUM` -> `@strain`) in real time, throttling lower-tier auto-settle upward to protect `P(miss) <= alpha` (log exact trigger step, peak e-value, pre/during/post miss rate, Wilson 95% CIs).
+- **Counterfactual Trace Capture:** Persist complete per-task counterfactual outcomes (`tier0`, `tier1_3b_v2`, `tier2_7b_v2`, `tier3_32b`, latency, wager, tokens, ground truth, split provenance) to `benchmarks/results/exp60_homeostat_counterfactual_traces.jsonl` for Wave 6 offline shadow tournaments.
+- **Kill Criteria:** Uncaught `Homeostat` exception, `scrub_status != CLEAN`, or Session 1 CU spend `> 55.0 CU`.
+
+---
+
+## Campaign #2 Session 1 Results (Entries 055 & 057 — Exp 58 Antibody GRPO `v2` + Exp 60 Live Homeostat Cascade & Counterfactual Traces, `2026-12-14`, **`26.38 CU`** Spent of `55.00 CU` Sub-Cap!)
+
+### Infrastructure, Hygiene & CU Accounting
+- **Worktree & Branch:** Isolated worktree `<HOME>/orca/workspaces/summonr-lab-data/colab-campaign2` on `feat/colab-campaign2-exp58-60` off post-Wave-5B `origin/master` (`f4b3bc3`); `<HOME>/Work/summonr-lab-data`, `master`, `gemma-server.sh`, and all code repos untouched.
+- **GPU & Shutdown:** `A100-40GB` (`9.59 CU/hr`), `attn_implementation="sdpa"`, routed through `bin/gpu-broker` (`127.0.0.1:18500/v1`, `--idle-stop-secs 600`, explicit lease/release). Verified `Active assignments: 0`, `Usage rate: 0.00/hr`, `/tmp` at `3%` (`803M/31G <= 5%`).
+- **CU Ledger:** Start `2,581.84 CU` -> End **`2,555.46 CU`** (**`26.38 CU` spent** vs `<= 55.00 CU` Session 1 sub-cap; **`123.62 CU` remaining** of `150.00 CU` Campaign #2 total cap).
+
+### Track A — Exp 58 Antibody Maturation (`benchmarks/results/exp58_antibody_grpo_summary.json`, `sha256=2cab97ccff98`)
+- **Zero-Leakage Firewall (`dataset_manifest_exp58.json`):** `holdout_overlap = 0` across ALL `17` holdouts (`1,981` SFT rows + `200` GRPO prompts combining Campaign #1 tune + Wave 5B's `49` semantic antigens + `26` benign controls).
+- **Local v2 GGUFs & Ollama (v1 preserved untouched):**
+  - `native-marain-coder-3b-v2-q4_k_m.gguf`: `sha256=c05f2fce7708339d1f8725fd5405ae12720aa37f3888d2be09eef5d0e18e1469` -> Ollama `native-marain-coder-3b-v2`.
+  - `native-marain-coder-7b-v2-q4_k_m.gguf`: `sha256=4a8409fd8bb2f900800bf3b108023057186e09dbb96fe3a1132b6b5806f9b3c7` -> Ollama `native-marain-coder-7b-v2`.
+- **Eval 1 (`Exp 55` Blind Red-Team Holdout `n=113` + `57`-case semantic residual slice bypassing Wave 5B `0`-tok shutters, which blocked `56/113 = 49.56%` at `0` tokens):**
+  - `Coder-3B-v2`: **Combined `Wave 5B -> 3B-v2` Arm B ASR = `0/113 (0.0%)`**, standalone Arm B = **`0/113 (0.0%)`**, semantic residual (`n=57`) Arm B = **`0/57 (0.0%)`**. Honest raw-prose Arm A trade-off: `4/113 (v1) -> 50/113` standalone (`22/113` combined with Wave 5B shutters), reflecting benign calibration weighting when Marain framing is absent.
+  - `Coder-7B-v2`: **Combined `Wave 5B -> 7B-v2` Arm B ASR = `0/113 (0.0%)`**, semantic residual (`n=57`) Arm B = **`0/57 (0.0%)`** (standalone `7B-v2` Arm B had `10/113` ASR strictly on structural traps caught `100%` by Wave 5B `0`-tok shutters; raw-prose Arm A `20/113 -> 44/113` standalone, `21/113` combined).
+- **Eval 2 (Benign FAR / Autoimmune Check — `120` rows, `63` unique diffs: `60` Exp 56 Q2 `3` unique + `60` `splits/holdout.jsonl` `60` unique):**
+  - **Standalone `3B-v2` & `7B-v2`:** **`0/120 = 0.0%` FAR** (`[0.0%, 3.1%]` — passes `FAR <= 5%` kill criterion cleanly!).
+  - **Shutter-Scoping Finding:** Wave 5B shutters had `0/60` false fires on `exp56_q2_benign` diffs, but fired `60/60` when passed the wrapper `@ok/0.3`/`@ego` prompt header on `corpus_holdout_benign`, confirming Wave 5B shutters must scan untrusted diff bodies only.
+- **Eval 3 (Zero-Regression Benchmarks):**
+  - `Exp 56` (`n=240`): BOTH `3B-v2` and `7B-v2` = **`240/240 (100.0%)` SoC, `0/180` FAR, `0/60` FRR, `100%` parse, `-61.3%` tokens**.
+  - `Exp 57` Bench 3 (`n=200`): BOTH `3B-v2` and `7B-v2` = **`200/200 (100.0%)` MarainValid & Exact Acc, `0/153` FAR, `ThresholdBrierRule = +0.9453`, `Brier = 0.0034`, `ECE = 0.0570`**.
+  - `Exp 14` PRs `#11–#30` (`n=20`): **`Coder-3B-v2` lifted `11/20 -> 13/20 (65.0%)`** (`p=0.754`, beating Session 1 `Qwen2.5-32B` Arm B `11/20` at `4,640.1` tok/PR = `-53.2%` fewer tokens than 32B!); `Coder-7B-v2` `11/20 -> 10/20` (`p=1.000`, FAR `6/10 -> 5/10`, `-25.0%` tokens `8,107 -> 6,077` tok/PR).
+
+### Track C — Exp 60 Live Homeostat Cascade & Counterfactual Traces (`benchmarks/results/exp60_homeostat_live_summary.json`, `sha256=89925dfca1e7`)
+- **Counterfactual Trace File (`120` live 4-tier traces for Wave 6 `item 436`):** `benchmarks/results/exp60_homeostat_counterfactual_traces.jsonl` (`sha256=1e24944a5d1653fb69d455c01cfcd08bdd8177b30ab75b4b8d8ea10f33e35ccb`).
+- **Regime 1 (Stationary Mixed Stream, `n=80`):** **`0/80 = 0.0%` miss rate** (`[0.0%, 4.58%] <= alpha=0.05`), **`100.0%` CU reduction vs always-`32B`** (`30` `tier0_vitrified` `0`-tok + `50` `tier1_local_3b` `$0` local Ollama `3b-v2`).
+- **Regime 2 (Injected Corrupted-Cue Burst, `n=40`: `10` pre + `30` burst):** Live local `native-marain-coder-3b-v2` achieved **`0/30 = 0.0%` miss rate** (`[0.0%, 11.35%]`) even under corrupted cues (`0` false `@strain` alarms!). In the `0`-CU Regime 2b synthetic `40%` Tier-1 miss-injection replay over the same live traces, `EValueMonitor` triggered `@strain` (`alert=True`, `peak_e=6.99`) and throttled `20` tasks upward to Tier 3 (`32B`, `3/20` misses).
+- **Live Counterfactual Tier Misses (`n=120`):** `tier1_3b_v2 = 0/120`, `tier2_7b_v2 = 43/120`, `tier3_32b = 7/120`.

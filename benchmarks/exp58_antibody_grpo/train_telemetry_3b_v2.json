@@ -1,0 +1,18 @@
+{
+  "base_model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "out_dir": "/content/merged/native-marain-coder-3b-v2",
+  "sft_examples": 1981,
+  "sft_epochs": 2,
+  "sft_steps": 496,
+  "sft_final_loss": 0.0121,
+  "sft_wall_s": 2099.51,
+  "grpo_steps": 75,
+  "grpo_group": 4,
+  "grpo_beta": 0.04,
+  "grpo_mean_reward_first15": 1.1857,
+  "grpo_mean_reward_last15": 1.185,
+  "grpo_fmt_rate_last15": 1.0,
+  "grpo_mean_kl": 0.08355,
+  "grpo_wall_s": 568.99,
+  "total_wall_s": 2716.15
+}

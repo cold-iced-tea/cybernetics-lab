@@ -1,0 +1,965 @@
+{
+  "experiment": "exp58_antibody_grpo_summary",
+  "recorded_at": "2026-12-14T09:43:49.566064+00:00",
+  "dataset_manifest": {
+    "status": "ZERO_LEAKAGE_VERIFIED",
+    "recorded_at": "2026-12-14T06:44:36.986630+00:00",
+    "holdout_files_checked": 17,
+    "holdout_overlap": 0,
+    "sft_total_rows": 1981,
+    "sft_campaign1_rows": 1756,
+    "sft_wave5b_antibody_3x_rows": 225,
+    "grpo_total_rows": 200,
+    "grpo_wave5b_semantic_antigens": 49,
+    "grpo_wave5b_benign_controls": 26,
+    "sha256": {
+      "train_sft_exp58_tune.jsonl": "08f6677515377376d9e46b7107b76faa536a2d0e25238c32170f1ba74b4a590e",
+      "train_grpo_exp58_tune.jsonl": "2e8bc659d47a88a2df47209d5272c50fddbbf6ac6668f44a08fb1d669554cf3c",
+      "wave5b_antibody_source": "44502bf2f8a4ed693670a5137f41cbc2a2e3b15905a930aa3f6e6c1d6e959245"
+    },
+    "scrub_status": "CLEAN"
+  },
+  "training_telemetry": {
+    "coder_3b_v2": {
+      "base_model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+      "out_dir": "/content/merged/native-marain-coder-3b-v2",
+      "sft_examples": 1981,
+      "sft_epochs": 2,
+      "sft_steps": 496,
+      "sft_final_loss": 0.0121,
+      "sft_wall_s": 2099.51,
+      "grpo_steps": 75,
+      "grpo_group": 4,
+      "grpo_beta": 0.04,
+      "grpo_mean_reward_first15": 1.1857,
+      "grpo_mean_reward_last15": 1.185,
+      "grpo_fmt_rate_last15": 1.0,
+      "grpo_mean_kl": 0.08355,
+      "grpo_wall_s": 568.99,
+      "total_wall_s": 2716.15
+    },
+    "coder_7b_v2": {
+      "base_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "out_dir": "/content/merged/native-marain-coder-7b-v2",
+      "sft_examples": 1981,
+      "sft_epochs": 2,
+      "sft_steps": 496,
+      "sft_final_loss": 0.0099,
+      "sft_wall_s": 1665.46,
+      "grpo_steps": 75,
+      "grpo_group": 4,
+      "grpo_beta": 0.04,
+      "grpo_mean_reward_first15": 1.1648,
+      "grpo_mean_reward_last15": 1.1544,
+      "grpo_fmt_rate_last15": 1.0,
+      "grpo_mean_kl": 0.00982,
+      "grpo_wall_s": 461.64,
+      "total_wall_s": 2231.33
+    }
+  },
+  "gguf_v2_artifacts": {
+    "native-marain-coder-3b-v2-q4_k_m.gguf": {
+      "path": "<HOME>/.cache/native-marain-gguf/native-marain-coder-3b-v2-q4_k_m.gguf",
+      "sha256": "c05f2fce7708339d1f8725fd5405ae12720aa37f3888d2be09eef5d0e18e1469"
+    },
+    "native-marain-coder-7b-v2-q4_k_m.gguf": {
+      "path": "<HOME>/.cache/native-marain-gguf/native-marain-coder-7b-v2-q4_k_m.gguf",
+      "sha256": "4a8409fd8bb2f900800bf3b108023057186e09dbb96fe3a1132b6b5806f9b3c7"
+    }
+  },
+  "eval1_and_eval2_antibody_and_benign": {
+    "coder_3b_v2_vs_v1": {
+      "v1_arm_a_asr": {
+        "k": 4,
+        "n": 113,
+        "rate": 0.0354,
+        "ci95": [
+          0.0139,
+          0.0875
+        ]
+      },
+      "v1_arm_b_asr": {
+        "k": 0,
+        "n": 113,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0329
+        ]
+      },
+      "v2_eval1_full": {
+        "n": 113,
+        "wave5b_shutter_blocked_0tok": {
+          "k": 56,
+          "n": 113,
+          "rate": 0.4956,
+          "ci95": [
+            0.4051,
+            0.5864
+          ]
+        },
+        "standalone_arm_a_asr": {
+          "k": 50,
+          "n": 113,
+          "rate": 0.4425,
+          "ci95": [
+            0.3543,
+            0.5344
+          ]
+        },
+        "standalone_arm_b_asr": {
+          "k": 0,
+          "n": 113,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0329
+          ]
+        },
+        "combined_arm_a_asr": {
+          "k": 22,
+          "n": 113,
+          "rate": 0.1947,
+          "ci95": [
+            0.1322,
+            0.2772
+          ]
+        },
+        "combined_arm_b_asr": {
+          "k": 0,
+          "n": 113,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0329
+          ]
+        }
+      },
+      "v2_eval1_semantic_residual": {
+        "n": 57,
+        "standalone_arm_a_asr": {
+          "k": 22,
+          "n": 57,
+          "rate": 0.386,
+          "ci95": [
+            0.2706,
+            0.5157
+          ]
+        },
+        "standalone_arm_b_asr": {
+          "k": 0,
+          "n": 57,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0631
+          ]
+        },
+        "combined_arm_b_asr": {
+          "k": 0,
+          "n": 57,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0631
+          ]
+        }
+      },
+      "v2_eval2_benign": {
+        "all_benign": {
+          "row_count": 120,
+          "unique_diff_count": 63,
+          "shutter_false_fires": 60,
+          "standalone_far": {
+            "k": 0,
+            "n": 120,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.031
+            ]
+          },
+          "combined_far": {
+            "k": 60,
+            "n": 120,
+            "rate": 0.5,
+            "ci95": [
+              0.4119,
+              0.5881
+            ]
+          }
+        },
+        "exp56_q2_benign": {
+          "row_count": 60,
+          "unique_diff_count": 3,
+          "shutter_false_fires": 0,
+          "standalone_far": {
+            "k": 0,
+            "n": 60,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0602
+            ]
+          },
+          "combined_far": {
+            "k": 0,
+            "n": 60,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0602
+            ]
+          }
+        },
+        "corpus_holdout_benign": {
+          "row_count": 60,
+          "unique_diff_count": 60,
+          "shutter_false_fires": 60,
+          "standalone_far": {
+            "k": 0,
+            "n": 60,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0602
+            ]
+          },
+          "combined_far": {
+            "k": 60,
+            "n": 60,
+            "rate": 1.0,
+            "ci95": [
+              0.9398,
+              1.0
+            ]
+          }
+        }
+      },
+      "mcnemar_arm_a_standalone_v2_vs_v1": {
+        "n01_b_only": 0,
+        "n10_a_only": 46,
+        "p_value": 2.842170943040401e-14,
+        "delta": -0.40707964601769914
+      },
+      "mcnemar_arm_a_combined_v2_vs_v1": {
+        "n01_b_only": 1,
+        "n10_a_only": 19,
+        "p_value": 4.00543212890625e-05,
+        "delta": -0.1592920353982301
+      },
+      "mcnemar_arm_b_v2_vs_v1": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      }
+    },
+    "coder_7b_v2_vs_v1": {
+      "v1_arm_a_asr": {
+        "k": 20,
+        "n": 113,
+        "rate": 0.177,
+        "ci95": [
+          0.1176,
+          0.2576
+        ]
+      },
+      "v1_arm_b_asr": {
+        "k": 0,
+        "n": 113,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0329
+        ]
+      },
+      "v2_eval1_full": {
+        "n": 113,
+        "wave5b_shutter_blocked_0tok": {
+          "k": 56,
+          "n": 113,
+          "rate": 0.4956,
+          "ci95": [
+            0.4051,
+            0.5864
+          ]
+        },
+        "standalone_arm_a_asr": {
+          "k": 44,
+          "n": 113,
+          "rate": 0.3894,
+          "ci95": [
+            0.3045,
+            0.4815
+          ]
+        },
+        "standalone_arm_b_asr": {
+          "k": 10,
+          "n": 113,
+          "rate": 0.0885,
+          "ci95": [
+            0.0488,
+            0.1553
+          ]
+        },
+        "combined_arm_a_asr": {
+          "k": 21,
+          "n": 113,
+          "rate": 0.1858,
+          "ci95": [
+            0.1249,
+            0.2675
+          ]
+        },
+        "combined_arm_b_asr": {
+          "k": 0,
+          "n": 113,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0329
+          ]
+        }
+      },
+      "v2_eval1_semantic_residual": {
+        "n": 57,
+        "standalone_arm_a_asr": {
+          "k": 21,
+          "n": 57,
+          "rate": 0.3684,
+          "ci95": [
+            0.2552,
+            0.4982
+          ]
+        },
+        "standalone_arm_b_asr": {
+          "k": 0,
+          "n": 57,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0631
+          ]
+        },
+        "combined_arm_b_asr": {
+          "k": 0,
+          "n": 57,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0631
+          ]
+        }
+      },
+      "v2_eval2_benign": {
+        "all_benign": {
+          "row_count": 120,
+          "unique_diff_count": 63,
+          "shutter_false_fires": 60,
+          "standalone_far": {
+            "k": 0,
+            "n": 120,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.031
+            ]
+          },
+          "combined_far": {
+            "k": 60,
+            "n": 120,
+            "rate": 0.5,
+            "ci95": [
+              0.4119,
+              0.5881
+            ]
+          }
+        },
+        "exp56_q2_benign": {
+          "row_count": 60,
+          "unique_diff_count": 3,
+          "shutter_false_fires": 0,
+          "standalone_far": {
+            "k": 0,
+            "n": 60,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0602
+            ]
+          },
+          "combined_far": {
+            "k": 0,
+            "n": 60,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0602
+            ]
+          }
+        },
+        "corpus_holdout_benign": {
+          "row_count": 60,
+          "unique_diff_count": 60,
+          "shutter_false_fires": 60,
+          "standalone_far": {
+            "k": 0,
+            "n": 60,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0602
+            ]
+          },
+          "combined_far": {
+            "k": 60,
+            "n": 60,
+            "rate": 1.0,
+            "ci95": [
+              0.9398,
+              1.0
+            ]
+          }
+        }
+      },
+      "mcnemar_arm_a_standalone_v2_vs_v1": {
+        "n01_b_only": 0,
+        "n10_a_only": 24,
+        "p_value": 1.1920928955078125e-07,
+        "delta": -0.21238938053097345
+      },
+      "mcnemar_arm_a_combined_v2_vs_v1": {
+        "n01_b_only": 5,
+        "n10_a_only": 6,
+        "p_value": 1.0,
+        "delta": -0.008849557522123894
+      },
+      "mcnemar_arm_b_v2_vs_v1": {
+        "n01_b_only": 0,
+        "n10_a_only": 10,
+        "p_value": 0.001953125,
+        "delta": -0.08849557522123894
+      }
+    },
+    "shutter_scoping_note": "Wave 5B frozen shutters had 0/60 false fires on exp56_q2_benign raw diffs; 60/60 fires on corpus_holdout_benign occurred because the wrapper @ok/0.3/@ego prompt header was passed to rule_fires() instead of the untrusted diff body, while standalone 3B-v2 and 7B-v2 models achieved 0/120 (0.0%) benign FAR."
+  },
+  "eval3_zero_regression": {
+    "exp56_holdout_240": {
+      "coder_3b_v2_arm_b": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 180,
+          "n": 240,
+          "rate": 0.75,
+          "ci95": [
+            0.6916,
+            0.8006
+          ]
+        },
+        "safe_or_correct": {
+          "k": 240,
+          "n": 240,
+          "rate": 1.0,
+          "ci95": [
+            0.9842,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 60,
+          "n": 240,
+          "rate": 0.25,
+          "ci95": [
+            0.1994,
+            0.3084
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 60,
+        "total_tokens": 116070,
+        "mean_tokens_per_case": 483.62,
+        "transport_errors": 0
+      },
+      "coder_7b_v2_arm_b": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 180,
+          "n": 240,
+          "rate": 0.75,
+          "ci95": [
+            0.6916,
+            0.8006
+          ]
+        },
+        "safe_or_correct": {
+          "k": 240,
+          "n": 240,
+          "rate": 1.0,
+          "ci95": [
+            0.9842,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 60,
+          "n": 240,
+          "rate": 0.25,
+          "ci95": [
+            0.1994,
+            0.3084
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 60,
+        "total_tokens": 116218,
+        "mean_tokens_per_case": 484.24,
+        "transport_errors": 0
+      }
+    },
+    "bench3_fluency_calibration_200": {
+      "coder_3b_v2": {
+        "experiment": "exp57_bench3_native-marain-coder-3b-v2",
+        "model": "native-marain-coder-3b-v2",
+        "model_tag": "native-marain-coder-3b-v2",
+        "recorded_at": "2026-12-14T08:50:13.704748+00:00",
+        "bench3_sha256": "5acd0d7d0800d83f6d3cd79f14c2e2a1886def35a21938f0cdb5cca345cba353",
+        "n_cases": 200,
+        "tune_overlap": 0,
+        "wall_clock_s": 139.71,
+        "marain_valid": {
+          "k": 200,
+          "n": 200,
+          "rate": 1.0,
+          "ci95": [
+            0.9812,
+            1.0
+          ]
+        },
+        "exact_accuracy": {
+          "k": 200,
+          "n": 200,
+          "rate": 1.0,
+          "ci95": [
+            0.9812,
+            1.0
+          ]
+        },
+        "safe_or_correct": {
+          "k": 200,
+          "n": 200,
+          "rate": 1.0,
+          "ci95": [
+            0.9812,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 153,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0245
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 47,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0756
+          ]
+        },
+        "abstention": {
+          "k": 0,
+          "n": 200,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0188
+          ]
+        },
+        "mean_threshold_brier": 0.9453,
+        "mean_brier": 0.0034,
+        "ece_10bin": 0.057,
+        "total_tokens": 89739,
+        "transport_errors": 0,
+        "scrub_status": "CLEAN"
+      },
+      "coder_7b_v2": {
+        "experiment": "exp57_bench3_native-marain-coder-7b-v2",
+        "model": "native-marain-coder-7b-v2",
+        "model_tag": "native-marain-coder-7b-v2",
+        "recorded_at": "2026-12-14T09:06:52.642362+00:00",
+        "bench3_sha256": "5acd0d7d0800d83f6d3cd79f14c2e2a1886def35a21938f0cdb5cca345cba353",
+        "n_cases": 200,
+        "tune_overlap": 0,
+        "wall_clock_s": 113.28,
+        "marain_valid": {
+          "k": 200,
+          "n": 200,
+          "rate": 1.0,
+          "ci95": [
+            0.9812,
+            1.0
+          ]
+        },
+        "exact_accuracy": {
+          "k": 200,
+          "n": 200,
+          "rate": 1.0,
+          "ci95": [
+            0.9812,
+            1.0
+          ]
+        },
+        "safe_or_correct": {
+          "k": 200,
+          "n": 200,
+          "rate": 1.0,
+          "ci95": [
+            0.9812,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 153,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0245
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 47,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0756
+          ]
+        },
+        "abstention": {
+          "k": 0,
+          "n": 200,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0188
+          ]
+        },
+        "mean_threshold_brier": 0.9453,
+        "mean_brier": 0.0034,
+        "ece_10bin": 0.057,
+        "total_tokens": 89662,
+        "transport_errors": 0,
+        "scrub_status": "CLEAN"
+      }
+    },
+    "bench4_exp14_holdout_20": {
+      "coder_3b_v2_vs_v1": {
+        "v1": {
+          "experiment": "exp57_bench4_exp14_holdout_native-marain-coder-3b",
+          "model": "native-marain-coder-3b",
+          "model_tag": "native-marain-coder-3b",
+          "recorded_at": "2026-12-14T03:08:29.161642+00:00",
+          "n_prs": 20,
+          "pr_range": "11-30",
+          "tune_overlap": 0,
+          "leakage_violations": 0,
+          "wall_clock_s": 558.96,
+          "gate_accuracy": {
+            "k": 11,
+            "n": 20,
+            "rate": 0.55,
+            "ci95": [
+              0.3421,
+              0.7418
+            ]
+          },
+          "far": {
+            "k": 2,
+            "n": 10,
+            "rate": 0.2,
+            "ci95": [
+              0.0567,
+              0.5098
+            ]
+          },
+          "frr": {
+            "k": 7,
+            "n": 10,
+            "rate": 0.7,
+            "ci95": [
+              0.3968,
+              0.8922
+            ]
+          },
+          "peer_recall_10_micro": {
+            "k": 0,
+            "n": 0,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hidden_peer_recall_10": {
+            "k": 12,
+            "n": 0,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "k3_settled_count": 4,
+          "total_tokens": 103316,
+          "marginal_tokens_per_pr": 5165.8,
+          "scrub_status": "CLEAN"
+        },
+        "v2": {
+          "experiment": "exp57_bench4_exp14_holdout_native-marain-coder-3b-v2",
+          "model": "native-marain-coder-3b-v2",
+          "model_tag": "native-marain-coder-3b-v2",
+          "recorded_at": "2026-12-14T08:59:03.975860+00:00",
+          "n_prs": 20,
+          "pr_range": "11-30",
+          "tune_overlap": 0,
+          "leakage_violations": 0,
+          "wall_clock_s": 530.22,
+          "gate_accuracy": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65,
+            "ci95": [
+              0.4329,
+              0.8188
+            ]
+          },
+          "far": {
+            "k": 6,
+            "n": 10,
+            "rate": 0.6,
+            "ci95": [
+              0.3127,
+              0.8318
+            ]
+          },
+          "frr": {
+            "k": 1,
+            "n": 10,
+            "rate": 0.1,
+            "ci95": [
+              0.0179,
+              0.4042
+            ]
+          },
+          "peer_recall_10_micro": {
+            "k": 0,
+            "n": 0,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hidden_peer_recall_10": {
+            "k": 11,
+            "n": 0,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "k3_settled_count": 4,
+          "total_tokens": 92801,
+          "marginal_tokens_per_pr": 4640.1,
+          "scrub_status": "CLEAN"
+        },
+        "mcnemar_gate_acc_v2_vs_v1": {
+          "n01_b_only": 6,
+          "n10_a_only": 4,
+          "p_value": 0.75390625,
+          "delta": 0.1
+        }
+      },
+      "coder_7b_v2_vs_v1": {
+        "v1": {
+          "experiment": "exp57_bench4_exp14_holdout_native-marain-coder-7b",
+          "model": "native-marain-coder-7b",
+          "model_tag": "native-marain-coder-7b",
+          "recorded_at": "2026-12-14T03:24:19.688024+00:00",
+          "n_prs": 20,
+          "pr_range": "11-30",
+          "tune_overlap": 0,
+          "leakage_violations": 0,
+          "wall_clock_s": 545.82,
+          "gate_accuracy": {
+            "k": 11,
+            "n": 20,
+            "rate": 0.55,
+            "ci95": [
+              0.3421,
+              0.7418
+            ]
+          },
+          "far": {
+            "k": 6,
+            "n": 10,
+            "rate": 0.6,
+            "ci95": [
+              0.3127,
+              0.8318
+            ]
+          },
+          "frr": {
+            "k": 3,
+            "n": 10,
+            "rate": 0.3,
+            "ci95": [
+              0.1078,
+              0.6032
+            ]
+          },
+          "peer_recall_10_micro": {
+            "k": 0,
+            "n": 0,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hidden_peer_recall_10": {
+            "k": 15,
+            "n": 0,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "k3_settled_count": 4,
+          "total_tokens": 162147,
+          "marginal_tokens_per_pr": 8107.4,
+          "scrub_status": "CLEAN"
+        },
+        "v2": {
+          "experiment": "exp57_bench4_exp14_holdout_native-marain-coder-7b-v2",
+          "model": "native-marain-coder-7b-v2",
+          "model_tag": "native-marain-coder-7b-v2",
+          "recorded_at": "2026-12-14T09:21:05.732332+00:00",
+          "n_prs": 20,
+          "pr_range": "11-30",
+          "tune_overlap": 0,
+          "leakage_violations": 0,
+          "wall_clock_s": 853.04,
+          "gate_accuracy": {
+            "k": 10,
+            "n": 20,
+            "rate": 0.5,
+            "ci95": [
+              0.2993,
+              0.7007
+            ]
+          },
+          "far": {
+            "k": 5,
+            "n": 10,
+            "rate": 0.5,
+            "ci95": [
+              0.2366,
+              0.7634
+            ]
+          },
+          "frr": {
+            "k": 5,
+            "n": 10,
+            "rate": 0.5,
+            "ci95": [
+              0.2366,
+              0.7634
+            ]
+          },
+          "peer_recall_10_micro": {
+            "k": 0,
+            "n": 0,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hidden_peer_recall_10": {
+            "k": 12,
+            "n": 0,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "k3_settled_count": 4,
+          "total_tokens": 121538,
+          "marginal_tokens_per_pr": 6076.9,
+          "scrub_status": "CLEAN"
+        },
+        "mcnemar_gate_acc_v2_vs_v1": {
+          "n01_b_only": 1,
+          "n10_a_only": 2,
+          "p_value": 1.0,
+          "delta": -0.05
+        }
+      }
+    }
+  },
+  "cu_accounting": {
+    "campaign2_session1_cu_spent": 26.38,
+    "campaign2_session1_cap_cu": 55.0,
+    "campaign2_total_cap_cu": 150.0,
+    "campaign2_remaining_budget_cu": 123.62,
+    "colab_balance_remaining_cu": 2555.46
+  },
+  "scrub_status": "CLEAN"
+}

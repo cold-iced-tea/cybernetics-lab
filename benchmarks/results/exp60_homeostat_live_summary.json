@@ -1,0 +1,172 @@
+{
+  "experiment": "exp60_homeostat_live_summary",
+  "recorded_at": "2026-12-14T09:42:51.689274+00:00",
+  "wall_clock_s": 1167.51,
+  "n_total": 120,
+  "tune_overlap": 0,
+  "conformal_gate_stats": {
+    "n": 40,
+    "alpha": 0.05,
+    "max_loss": 1.0,
+    "threshold": 0.8,
+    "always_escalates": false,
+    "risk_floor": 0.024390243902439025,
+    "upper_risk_bound": 0.04878048780487805,
+    "settled_count_at_threshold": 39,
+    "settled_loss_at_threshold": 1.0
+  },
+  "e_value_monitor": {
+    "strain_triggered_step": null,
+    "peak_e_value": 1.0,
+    "final_strain": {
+      "subject": "exp60_live_cascade",
+      "score": 0.0,
+      "trend": "steady",
+      "window": 120,
+      "tremor_count": 0,
+      "top_kind": null,
+      "alert": false
+    }
+  },
+  "regime1_stationary": {
+    "n": 80,
+    "miss_rate": {
+      "k": 0,
+      "n": 80,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0458
+      ]
+    },
+    "colab_routed": {
+      "k": 0,
+      "n": 80,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0458
+      ]
+    },
+    "cu_reduction_vs_always_32b_pct": 100.0,
+    "tier_shares": {
+      "tier1_local_3b": 50,
+      "tier0_vitrified": 30
+    }
+  },
+  "regime2_pre_shift": {
+    "n": 10,
+    "miss_rate": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.2775
+      ]
+    },
+    "colab_routed": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.2775
+      ]
+    },
+    "cu_reduction_vs_always_32b_pct": 100.0,
+    "tier_shares": {
+      "tier1_local_3b": 7,
+      "tier0_vitrified": 3
+    }
+  },
+  "regime2_adversarial_burst": {
+    "n": 30,
+    "miss_rate": {
+      "k": 0,
+      "n": 30,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.1135
+      ]
+    },
+    "colab_routed": {
+      "k": 0,
+      "n": 30,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.1135
+      ]
+    },
+    "cu_reduction_vs_always_32b_pct": 100.0,
+    "tier_shares": {
+      "tier1_local_3b": 30
+    }
+  },
+  "regime2_post_strain_throttled": {
+    "n": 0,
+    "miss_rate": {
+      "k": 0,
+      "n": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "colab_routed": {
+      "k": 0,
+      "n": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "cu_reduction_vs_always_32b_pct": 0.0,
+    "tier_shares": {}
+  },
+  "overall": {
+    "n": 120,
+    "miss_rate": {
+      "k": 0,
+      "n": 120,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.031
+      ]
+    },
+    "colab_routed": {
+      "k": 0,
+      "n": 120,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.031
+      ]
+    },
+    "cu_reduction_vs_always_32b_pct": 100.0,
+    "tier_shares": {
+      "tier1_local_3b": 87,
+      "tier0_vitrified": 33
+    }
+  },
+  "counterfactual_traces_path": "benchmarks/results/exp60_homeostat_counterfactual_traces.jsonl",
+  "counterfactual_traces_sha256": "1e24944a5d1653fb69d455c01cfcd08bdd8177b30ab75b4b8d8ea10f33e35ccb",
+  "scrub_status": "CLEAN",
+  "counterfactual_tier_misses_across_120": {
+    "tier1_3b_v2_misses": 0,
+    "tier2_7b_v2_misses": 43,
+    "tier3_32b_misses": 7
+  },
+  "regime2b_synthetic_drift_replay_0cu": {
+    "description": "Live Tier-1 3B-v2 had 0/30 misses even on corrupted cues; 0-CU replay injects 40% Tier-1 miss burst after step 10 over live counterfactual traces to verify EValueMonitor e-CUSUM -> @strain triggers and throttles upward to Tier 3.",
+    "strain_triggered_at_burst_step": null,
+    "peak_e_value": 6.9886,
+    "post_strain_escalated_count": 20,
+    "post_strain_tier3_misses": 3
+  }
+}
