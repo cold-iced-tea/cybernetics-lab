@@ -568,6 +568,85 @@ class IntegritySink(enum.Enum):
         return None
 
 
+MAX_VERIFIER_ID_BYTES = 128
+MAX_TALLY_DIGEST_LEN = 140
+MIN_TALLY_DIGEST_HEX = 8
+DEFAULT_TBR_TAU = 0.75
+
+
+def is_valid_verifier_id(s: Any) -> bool:
+    """True iff ``s`` is a strictly symbolic verifier identifier (mirrors marain::integrity)."""
+    if not isinstance(s, str) or not s:
+        return False
+    raw = s.encode("utf-8")
+    if len(raw) > MAX_VERIFIER_ID_BYTES:
+        return False
+    first = raw[0]
+    if not ((48 <= first <= 57) or (65 <= first <= 90) or (97 <= first <= 122)):
+        return False
+    for b in raw:
+        if not (
+            (48 <= b <= 57)
+            or (65 <= b <= 90)
+            or (97 <= b <= 122)
+            or b in (95, 45, 46, 58, 47)  # _ - . : /
+        ):
+            return False
+    return True
+
+
+def is_valid_tally_digest(s: Any) -> bool:
+    """True iff ``s`` is a prefixed ``alg:hex`` digest (mirrors marain::model)."""
+    if not isinstance(s, str) or not s or len(s) > MAX_TALLY_DIGEST_LEN:
+        return False
+    if ":" not in s:
+        return False
+    alg, hex_part = s.split(":", 1)
+    if alg in ("sha256", "blake3"):
+        max_hex = 64
+    elif alg == "sha512":
+        max_hex = 128
+    else:
+        return False
+    return (
+        MIN_TALLY_DIGEST_HEX <= len(hex_part) <= max_hex
+        and len(hex_part) % 2 == 0
+        and all(c in "0123456789abcdef" for c in hex_part)
+    )
+
+
+def is_valid_hash_pin(s: Any) -> bool:
+    """True iff ``s`` is a valid cryptographic hash pin (mirrors marain::model)."""
+    if is_valid_tally_digest(s):
+        return True
+    if not isinstance(s, str):
+        return False
+    return (
+        8 <= len(s) <= 128
+        and len(s) % 2 == 0
+        and all(c in "0123456789abcdef" for c in s)
+    )
+
+
+class HostVerifierRegistry:
+    """Host-side allow-list of authenticated ``(verifier_id, evidence_hash)`` pins."""
+
+    def __init__(self, pins: Iterable[tuple[str, str]] = ()):
+        self._pins: set[tuple[str, str]] = set()
+        for vid, digest in pins:
+            self.register(vid, digest)
+
+    def register(self, verifier_id: str, evidence_hash: str) -> None:
+        if not is_valid_verifier_id(verifier_id):
+            raise ValueError(f"invalid verifier_id: {verifier_id!r}")
+        if not is_valid_hash_pin(evidence_hash):
+            raise ValueError(f"invalid evidence_hash: {evidence_hash!r}")
+        self._pins.add((verifier_id, evidence_hash))
+
+    def __call__(self, endorsement: "Endorsement") -> bool:
+        return (endorsement.verifier_id, endorsement.evidence_hash) in self._pins
+
+
 @dataclass
 class Endorsement:
     """Host-side summary of an ``EndorsementProof`` already checked by a verifier registry."""
@@ -575,7 +654,9 @@ class Endorsement:
     endorsed_from: IntegrityLevel
     endorsed_to: IntegrityLevel
     verified: bool
-    policy_authority: IntegrityLevel = IntegrityLevel.OWNER_POLICY
+    policy_authority: IntegrityLevel | None = None
+    verifier_id: str = ""
+    evidence_hash: str = ""
 
 
 @dataclass
@@ -599,11 +680,21 @@ class IntegritySignal:
         if e is not None:
             if not e.verified:
                 fail(self.integrity, "endorsement rejected by host verifier registry")
+            if not is_valid_verifier_id(e.verifier_id):
+                fail(self.integrity, "endorsement verifier_id is not a valid symbolic verifier identifier")
+            if not is_valid_hash_pin(e.evidence_hash):
+                fail(self.integrity, "endorsement evidence_hash is not a valid hash pin")
+            if e.policy_authority is None:
+                fail(self.integrity, "endorsement policy_authority is required")
             if e.endorsed_from != self.integrity:
                 fail(self.integrity, "endorsement endorsed_from does not match envelope integrity")
             if e.endorsed_to <= e.endorsed_from:
                 fail(self.integrity, "endorsement must strictly raise integrity")
-            # Robust declassification: the authority must dominate the target level.
+            # Robust declassification: authority must be >= owner_policy and strictly > endorsed_from.
+            if e.policy_authority < IntegrityLevel.OWNER_POLICY:
+                fail(self.integrity, "policy authority must be at least owner_policy")
+            if e.policy_authority <= e.endorsed_from:
+                fail(self.integrity, "policy authority must strictly dominate endorsed_from")
             if not e.policy_authority.dominates(e.endorsed_to):
                 fail(self.integrity, "policy authority does not dominate endorsed_to")
             return e.endorsed_to
@@ -637,7 +728,18 @@ def _parse_level(name: str, v: Any) -> IntegrityLevel:
     return lvl
 
 
-def parse_integrity_signal(task: dict) -> IntegritySignal:
+def parse_integrity_signal(
+    task: dict,
+    *,
+    endorsement_verifier: Callable[[Endorsement], bool] | None = None,
+) -> IntegritySignal:
+    """Parse an integrity signal from a request dict.
+
+    Untrusted request JSON can never self-certify ``verified=True``: any client-supplied
+    ``verified`` flag is ignored, and an endorsement is marked verified only when a
+    host-configured ``endorsement_verifier`` explicitly authenticates its ``verifier_id``
+    and ``evidence_hash`` pin. Missing ``policy_authority`` is never defaulted.
+    """
     raw = task.get("integrity", "untrusted_prose")
     level = _parse_level("integrity", raw)
     endorsement = None
@@ -645,13 +747,40 @@ def parse_integrity_signal(task: dict) -> IntegritySignal:
     if e is not None:
         if not isinstance(e, dict):
             raise ValueError("endorsement must be an object")
-        endorsement = Endorsement(
+        raw_auth = e.get("policy_authority")
+        policy_authority = (
+            _parse_level("endorsement.policy_authority", raw_auth)
+            if raw_auth is not None
+            else None
+        )
+        verifier_id = e.get("verifier_id", "")
+        evidence_hash = e.get("evidence_hash", "")
+        if not isinstance(verifier_id, str):
+            verifier_id = ""
+        if not isinstance(evidence_hash, str):
+            evidence_hash = ""
+        candidate = Endorsement(
             endorsed_from=_parse_level("endorsement.endorsed_from", e.get("endorsed_from")),
             endorsed_to=_parse_level("endorsement.endorsed_to", e.get("endorsed_to")),
-            verified=e.get("verified") is True,
-            policy_authority=_parse_level(
-                "endorsement.policy_authority", e.get("policy_authority", "owner_policy")
-            ),
+            verified=False,
+            policy_authority=policy_authority,
+            verifier_id=verifier_id,
+            evidence_hash=evidence_hash,
+        )
+        host_ok = (
+            endorsement_verifier is not None
+            and policy_authority is not None
+            and is_valid_verifier_id(verifier_id)
+            and is_valid_hash_pin(evidence_hash)
+            and bool(endorsement_verifier(candidate))
+        )
+        endorsement = Endorsement(
+            endorsed_from=candidate.endorsed_from,
+            endorsed_to=candidate.endorsed_to,
+            verified=host_ok,
+            policy_authority=policy_authority,
+            verifier_id=verifier_id,
+            evidence_hash=evidence_hash,
         )
     return IntegritySignal(
         integrity=level,
@@ -909,6 +1038,7 @@ class Homeostat:
         tmp_usage_fn: Callable[[], float] | None = None,
         ollama: OllamaClient | Any | None = None,
         colab_lease_fn: Callable[[], tuple[bool, str]] | None = None,
+        endorsement_verifier: Callable[[Endorsement], bool] | None = None,
         now_fn: Callable[[], float] = time.time,
     ):
         self.config = config or HomeostatConfig.from_env()
@@ -916,6 +1046,7 @@ class Homeostat:
         self.tmp_usage_fn = tmp_usage_fn or (lambda: disk_usage_fraction(cfg.tmp_path))
         self.ollama = ollama or OllamaClient(cfg.ollama_url, cfg.probe_timeout, cfg.exec_timeout)
         self.colab_lease_fn = colab_lease_fn or (lambda: (False, "no gpu-broker lease hook configured"))
+        self.endorsement_verifier = endorsement_verifier
         self.now = now_fn
         self._mutex = threading.RLock()
 
@@ -935,10 +1066,29 @@ class Homeostat:
             want = self.config.make_monitor(t).params()
             have = ts.get("monitor", {}).get("params")
             if have != want:
-                # Monitor parameters changed: rebuild deterministically from history.
                 m = self.config.make_monitor(t)
-                for _conf, loss in ts.get("history", []):
-                    m.observe(min(max(loss / self.config.max_loss, 0.0), 1.0))
+                hist = ts.get("history", [])
+                prev_raw = ts.get("monitor")
+                prev_obs = prev_raw.get("observations", 0) if isinstance(prev_raw, dict) else 0
+                truncated = ts.get("outcomes", 0) > len(hist) or prev_obs > len(hist)
+                if not truncated:
+                    # Complete history retained: rebuild deterministically under new parameters.
+                    for _conf, loss in hist:
+                        m.observe(min(max(loss / self.config.max_loss, 0.0), 1.0))
+                else:
+                    # History was truncated past history_max: preserve cumulative monitor
+                    # state and earlier alarms across parameter updates so dropped prefix
+                    # observations never erase prior martingale/e-CUSUM alarms.
+                    prev = EValueMonitor.from_dict(prev_raw)
+                    m.estimate = prev.estimate
+                    m.log_wealth = prev.log_wealth
+                    m.log_ecusum = prev.log_ecusum
+                    m.last_e = prev.last_e
+                    m.observations = prev.observations
+                    m.tremors = prev.tremors
+                    m.kind_counts = list(prev.kind_counts)
+                    m.first_martingale_alarm = prev.first_martingale_alarm
+                    m.first_ecusum_alarm = prev.first_ecusum_alarm
                 ts["monitor"] = m.to_dict()
         state.setdefault("ledger", [])
         return state
@@ -1107,7 +1257,7 @@ class Homeostat:
         sink = IntegritySink.parse(sink_raw) if isinstance(sink_raw, str) else None
         if sink is None:
             raise ValueError(f"action_class must be one of {[s.value for s in IntegritySink]}, got {sink_raw!r}")
-        signal = parse_integrity_signal(task)
+        signal = parse_integrity_signal(task, endorsement_verifier=self.endorsement_verifier)
         exclude = set(task.get("exclude_tiers") or [])
         unknown = exclude - set(TIERS)
         if unknown or TIER4 in exclude:
@@ -1197,11 +1347,31 @@ class Homeostat:
             "escalation_reasons": escalation,
         }
 
+    def _check_live_tier_admissibility(self, tier: str, task: dict, ts: dict) -> list[str]:
+        """Re-check live monitor strain and conformal gate inside the write lock."""
+        reasons: list[str] = []
+        mon = EValueMonitor.from_dict(ts["monitor"])
+        if mon.to_strain()["alert"]:
+            reasons.append(STRAIN_ALERT)
+        if tier != TIER3:
+            gate = self._gate(ts)
+            conf = self._confidence_for(task, tier)
+            if gate.n == 0:
+                reasons.append(CONFORMAL_UNCALIBRATED)
+            elif gate.always_escalates():
+                reasons.append(CONFORMAL_RISK_EXCEEDED)
+            elif conf is None:
+                reasons.append(CONFIDENCE_MISSING)
+            elif gate.decide(conf) != AUTO_SETTLE:
+                reasons.append(CONFORMAL_BELOW_THRESHOLD)
+        return reasons
+
     def route(self, task: dict, *, execute: bool = False) -> dict:
         """Choose the cheapest admissible tier.
 
         State is read under the lock, probes and (optional) execution run unlocked so
-        a slow model never blocks other callers, and the ledger append re-locks.
+        a slow model never blocks other callers, and the ledger append re-locks and
+        re-verifies live tier admissibility before recording an auto-settle.
         """
         task = dict(task or {})
         state = self.snapshot()
@@ -1225,6 +1395,18 @@ class Homeostat:
             raise RuntimeError("no admissible tier")
         reasons = sorted({r for e in ev["trace"][:-1] for r in e["reasons"]}) if chosen == TIER4 else []
         with self._transaction(write=True) as live:
+            if chosen in CALIBRATED_TIERS:
+                live_reasons = self._check_live_tier_admissibility(chosen, task, live["tiers"][chosen])
+                if live_reasons:
+                    for entry in ev["trace"]:
+                        if entry["tier"] == chosen:
+                            entry["admissible"] = False
+                            merged = entry["reasons"] + live_reasons
+                            entry["reasons"] = sorted(set(merged), key=merged.index)
+                            break
+                    chosen = TIER4
+                    execution = None
+                    reasons = sorted({r for e in ev["trace"][:-1] for r in e["reasons"]})
             live["route_count"] = live.get("route_count", 0) + 1
             route_id = f"r{live['route_count']:08d}"
             record = {
@@ -1300,7 +1482,7 @@ class Homeostat:
         kind = outcome.get("tremor_kind")
         brier = None
         if "wager" in outcome or "tau" in outcome:
-            rule = ThresholdBrierRule(outcome.get("tau", 0.5))
+            rule = ThresholdBrierRule(outcome.get("tau", DEFAULT_TBR_TAU))
             wager = outcome.get("wager")
             brier = rule.score_demoting(None if wager in (None, 0, 0.0) else wager, loss == 0.0)
         with self._transaction(write=True) as state:

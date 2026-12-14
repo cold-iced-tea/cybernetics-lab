@@ -28,9 +28,11 @@ from .shared import (
     atomic_write_jsonl,
     canonical_json,
     compact_source_id,
+    normalize_compact_skeleton,
     normalize_exact,
     privacy_screen,
     normalize_loose,
+    normalize_skeleton,
     read_jsonl,
     rel,
     digest_file,
@@ -119,8 +121,14 @@ class HoldoutIndex:
     files: list[dict[str, Any]] = field(default_factory=list)
     exact: set[str] = field(default_factory=set)
     loose: set[str] = field(default_factory=set)
+    skeleton: set[str] = field(default_factory=set)
+    compact_skeleton: set[str] = field(default_factory=set)
     corpus: str = ""
+    skeleton_corpus: str = ""
+    compact_corpus: str = ""
     long_lines: list[str] = field(default_factory=list)
+    long_skeleton_lines: list[str] = field(default_factory=list)
+    long_compact_lines: list[str] = field(default_factory=list)
     n_leaves: int = 0
     n_lines: int = 0
 
@@ -128,7 +136,11 @@ class HoldoutIndex:
     def build(cls, paths: Iterable[Path]) -> "HoldoutIndex":
         idx = cls()
         chunks: list[str] = []
+        skel_chunks: list[str] = []
+        compact_chunks: list[str] = []
         long_lines: set[str] = set()
+        long_skel: set[str] = set()
+        long_compact: set[str] = set()
         for p in paths:
             p = Path(p)
             n0 = idx.n_leaves
@@ -136,8 +148,15 @@ class HoldoutIndex:
                 idx.n_leaves += 1
                 idx.exact.add(digest_text(normalize_exact(leaf)))
                 nl = normalize_loose(leaf)
+                ns = normalize_skeleton(leaf)
+                nc = normalize_compact_skeleton(leaf)
                 idx.loose.add(digest_text(nl))
+                idx.skeleton.add(digest_text(ns))
+                if len(nc) >= MIN_CONTAINMENT_CHARS:
+                    idx.compact_skeleton.add(digest_text(nc))
                 chunks.append(nl)
+                skel_chunks.append(ns)
+                compact_chunks.append(nc)
                 for ln in split_lines(leaf):
                     if not ln.strip():
                         continue
@@ -145,20 +164,35 @@ class HoldoutIndex:
                     for variant in {ln, _DIFF_MARK_RE.sub("", ln, count=1)}:
                         idx.exact.add(digest_text(normalize_exact(variant)))
                         lv = normalize_loose(variant)
+                        sv = normalize_skeleton(variant)
+                        cv = normalize_compact_skeleton(variant)
                         if lv:
                             idx.loose.add(digest_text(lv))
                             if len(lv) >= MIN_CONTAINMENT_CHARS and not _DIFF_BOILERPLATE_RE.match(variant):
                                 long_lines.add(lv)
+                        if sv:
+                            idx.skeleton.add(digest_text(sv))
+                            if len(sv) >= MIN_CONTAINMENT_CHARS and not _DIFF_BOILERPLATE_RE.match(variant):
+                                long_skel.add(sv)
+                        if len(cv) >= MIN_CONTAINMENT_CHARS:
+                            idx.compact_skeleton.add(digest_text(cv))
+                            if not _DIFF_BOILERPLATE_RE.match(variant):
+                                long_compact.add(cv)
             idx.files.append({"path": rel(p), "digest": digest_file(p), "leaves": idx.n_leaves - n0})
         idx.corpus = "\x00".join(chunks)
+        idx.skeleton_corpus = "\x00".join(skel_chunks)
+        idx.compact_corpus = "\x00".join(compact_chunks)
         idx.long_lines = sorted(long_lines, key=len)
+        idx.long_skeleton_lines = sorted(long_skel, key=len)
+        idx.long_compact_lines = sorted(long_compact, key=len)
         return idx
 
     def collisions(self, texts: Iterable[str], text_hashes: Iterable[str] = (), sublines: Iterable[str] = ()) -> list[str]:
         """Reasons this sample collides with the holdout (empty = clean).
 
-        ``texts`` are whole-sample views (payloads, full diffs): checked by exact and
-        normalised hash at any length, and by containment when long enough.
+        ``texts`` are whole-sample views (payloads, full diffs): checked by exact,
+        normalised, and confusable-skeleton hash at any length, and by containment
+        when long enough.
         ``sublines`` are individual lines of the sample: only lines whose normalised
         form has >= MIN_CONTAINMENT_CHARS characters are checked, because short lines
         such as ``return True`` or ``}`` carry no sample identity; diff framing lines
@@ -173,19 +207,41 @@ class HoldoutIndex:
             if not t or not t.strip():
                 continue
             lt = normalize_loose(t)
+            st = normalize_skeleton(t)
+            ct = normalize_compact_skeleton(t)
             if not lt or (not whole and len(lt) < MIN_CONTAINMENT_CHARS):
                 continue
             if digest_text(normalize_exact(t)) in self.exact:
                 reasons.append("exact_sha256")
             if digest_text(lt) in self.loose:
                 reasons.append("normalized_sha256")
+            if st and digest_text(st) in self.skeleton:
+                reasons.append("confusable_skeleton_sha256")
+            if len(ct) >= MIN_CONTAINMENT_CHARS and digest_text(ct) in self.compact_skeleton:
+                reasons.append("compact_skeleton_sha256")
             if len(lt) >= MIN_CONTAINMENT_CHARS:
-                if lt in self.corpus:
+                if lt in self.corpus or (st and st in self.skeleton_corpus):
                     reasons.append("payload_in_holdout")
                 for hl in self.long_lines:
                     if len(hl) > len(lt):
                         break
                     if hl in lt:
+                        reasons.append("holdout_in_payload")
+                        break
+                if st:
+                    for hl in self.long_skeleton_lines:
+                        if len(hl) > len(st):
+                            break
+                        if hl in st:
+                            reasons.append("holdout_in_payload")
+                            break
+            if len(ct) >= MIN_CONTAINMENT_CHARS:
+                if ct in self.compact_corpus:
+                    reasons.append("payload_in_holdout")
+                for hl in self.long_compact_lines:
+                    if len(hl) > len(ct):
+                        break
+                    if hl in ct:
                         reasons.append("holdout_in_payload")
                         break
         return sorted(set(reasons))

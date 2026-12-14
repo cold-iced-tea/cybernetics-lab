@@ -854,6 +854,26 @@ def make_homeostat(state: BrokerState | None = None, **config_overrides):
 HOMEOSTAT_ROUTES = {"/v1/route", "/v1/homeostat/outcome", "/v1/homeostat/status"}
 
 
+MAX_CONTROL_BODY_BYTES = 1 * 1024 * 1024  # 1 MiB for homeostat & lease endpoints
+MAX_PROXY_BODY_BYTES = 16 * 1024 * 1024   # 16 MiB for /v1/* proxy request/response bodies
+
+
+class _BodyLimitError(ValueError):
+    """Raised when an HTTP request body exceeds the route's size cap (HTTP 413)."""
+
+
+class _LengthRequiredError(ValueError):
+    """Raised when a POST request omits Content-Length (HTTP 411)."""
+
+
+def _read_bounded(stream, max_bytes: int) -> tuple[bytes, bool]:
+    """Read at most ``max_bytes`` from ``stream``; returns ``(data, truncated)``."""
+    chunk = stream.read(max_bytes + 1)
+    if len(chunk) > max_bytes:
+        return chunk[:max_bytes], True
+    return chunk, False
+
+
 def make_handler(state: BrokerState, homeostat=None):
     hs_lock = threading.Lock()
     hs_box = {"obj": homeostat}
@@ -881,14 +901,20 @@ def make_handler(state: BrokerState, homeostat=None):
             self.end_headers()
             self.wfile.write(raw)
 
-        def _read_body(self) -> bytes:
-            raw_len = self.headers.get("Content-Length", "0") or "0"
+        def _read_body(self, max_bytes: int) -> bytes:
+            if self.headers.get("Transfer-Encoding"):
+                raise ValueError("Transfer-Encoding is not supported; provide Content-Length")
+            raw_len = self.headers.get("Content-Length")
+            if raw_len is None or not raw_len.strip():
+                raise _LengthRequiredError("Content-Length header is required")
             try:
-                length = int(raw_len)
+                length = int(raw_len.strip())
             except ValueError as exc:
                 raise ValueError(f"invalid Content-Length: {raw_len!r}") from exc
             if length < 0:
                 raise ValueError(f"negative Content-Length: {length}")
+            if length > max_bytes:
+                raise _BodyLimitError(f"Content-Length {length} exceeds limit of {max_bytes} bytes")
             return self.rfile.read(length) if length > 0 else b""
 
         def _homeostat_dispatch(self, route: str, body: bytes) -> None:
@@ -943,8 +969,16 @@ def make_handler(state: BrokerState, homeostat=None):
 
         def do_POST(self):
             route = self._route_path()
+            is_proxy_route = route.startswith("/v1/") and route not in HOMEOSTAT_ROUTES
+            max_bytes = MAX_PROXY_BODY_BYTES if is_proxy_route else MAX_CONTROL_BODY_BYTES
             try:
-                body = self._read_body()
+                body = self._read_body(max_bytes)
+            except _BodyLimitError as exc:
+                self._send_json(413, {"error": str(exc), "error_kind": "payload_too_large"})
+                return
+            except _LengthRequiredError as exc:
+                self._send_json(411, {"error": str(exc), "error_kind": "length_required"})
+                return
             except ValueError as exc:
                 self._send_json(400, {"error": str(exc)})
                 return
@@ -1107,7 +1141,17 @@ def make_handler(state: BrokerState, homeostat=None):
                     )
                     try:
                         with urllib.request.urlopen(req, timeout=state.upstream_timeout) as resp:
-                            data = resp.read()
+                            data, truncated = _read_bounded(resp, MAX_PROXY_BODY_BYTES)
+                            if truncated:
+                                self._send_json(
+                                    502,
+                                    {
+                                        "error": f"upstream response exceeded {MAX_PROXY_BODY_BYTES} bytes",
+                                        "error_kind": "upstream_body_too_large",
+                                        "backend": backend.name,
+                                    },
+                                )
+                                return
                             dt_ms = max(0.0, (state.now() - t0) * 1000.0)
                             with state.lock:
                                 backend.healthy = True
@@ -1135,7 +1179,7 @@ def make_handler(state: BrokerState, homeostat=None):
                     except urllib.error.HTTPError as exc:
                         err_body = b""
                         try:
-                            err_body = exc.read()
+                            err_body, _ = _read_bounded(exc, MAX_CONTROL_BODY_BYTES)
                         except Exception:
                             pass
                         finally:
