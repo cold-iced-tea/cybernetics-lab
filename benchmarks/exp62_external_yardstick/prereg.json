@@ -1,0 +1,364 @@
+{
+ "contract": "clean-slice/v1",
+ "run_id": "exp62-external-yardstick",
+ "note": "No model is called. The packet arm is the case diff under a shared rubric, not a prompt sent to a model. Exact accuracy is the contract primary and is descriptive per checker. The inferential family is catch rate and false-alarm rate against the two baselines. A checker is a finding only when all four of its contrasts survive Benjamini-Hochberg at q < 0.05 in the pre-registered direction. Otherwise it is a null. cluster_by is not set.",
+ "cases": {
+  "path": "cases.jsonl",
+  "layout": "wide",
+  "id_field": "case_id",
+  "label_field": "gold",
+  "source_id_field": "source_bug_id"
+ },
+ "labels": [
+  "BUG",
+  "CLEAN"
+ ],
+ "answer_options": [
+  "BUG",
+  "CLEAN"
+ ],
+ "arms": {
+  "packet": {
+   "prompt_field": "prompt",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "verdict == label",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": []
+  }
+ },
+ "payload_regions": [
+  [
+   "<<<DIFF_START>>>\n",
+   "\n<<<DIFF_END>>>"
+  ]
+ ],
+ "label_derived_fields": [
+  "bug_class"
+ ],
+ "metrics": {
+  "primary": [
+   "exact_accuracy"
+  ],
+  "secondary": [
+   "catch_rate",
+   "false_alarm_rate"
+  ]
+ },
+ "shutter": {
+  "field": "shutter_settled",
+  "reported_separately": true,
+  "primary_excludes_shutter": true
+ },
+ "n": 400,
+ "n_eff": 400,
+ "holdout_overlap": 0,
+ "tune_sources": [
+  {
+   "path": "../bug_corpus/splits/tune.jsonl",
+   "id_field": "bug_id",
+   "source_id_field": "bug_id"
+  },
+  {
+   "path": "../bug_corpus/shards/exp55_redteam_32b_tune.jsonl",
+   "id_field": "bug_id",
+   "source_id_field": "bug_id"
+  },
+  {
+   "path": "../exp56_scaling_law/frozen_tune_120.json",
+   "id_field": "case_id",
+   "source_id_field": "source_bug_id",
+   "prompt_field": "arm_b_prompt"
+  },
+  {
+   "path": "../exp56_scaling_law/teacher_traces_qwen2.5-32b-bf16_tune.jsonl",
+   "id_field": "case_id",
+   "source_id_field": "source_bug_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp57_native_marain/train_sft_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp57_native_marain/train_grpo_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp58_antibody_grpo/train_sft_exp58_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp58_antibody_grpo/train_grpo_exp58_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../adaptive_immunity/train_grpo_antibody_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  }
+ ],
+ "slice_manifest": "slice_manifest.json",
+ "comparisons": {
+  "correction": "BH",
+  "alpha": 0.05,
+  "family": [
+   {
+    "id": "catch_shutter_rules_vs_test_suite",
+    "contrast": "shutter_rules catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_shutter_rules_vs_test_suite",
+    "contrast": "shutter_rules false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_shutter_rules_vs_lint",
+    "contrast": "shutter_rules catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_shutter_rules_vs_lint",
+    "contrast": "shutter_rules false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_scry_verify_vs_test_suite",
+    "contrast": "scry_verify catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_scry_verify_vs_test_suite",
+    "contrast": "scry_verify false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_scry_verify_vs_lint",
+    "contrast": "scry_verify catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_scry_verify_vs_lint",
+    "contrast": "scry_verify false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_scry_gate_diff_vs_test_suite",
+    "contrast": "scry_gate_diff catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_scry_gate_diff_vs_test_suite",
+    "contrast": "scry_gate_diff false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_scry_gate_diff_vs_lint",
+    "contrast": "scry_gate_diff catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_scry_gate_diff_vs_lint",
+    "contrast": "scry_gate_diff false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_leyline_taint_vs_test_suite",
+    "contrast": "leyline_taint catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_leyline_taint_vs_test_suite",
+    "contrast": "leyline_taint false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_leyline_taint_vs_lint",
+    "contrast": "leyline_taint catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_leyline_taint_vs_lint",
+    "contrast": "leyline_taint false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_leyline_flow_vs_test_suite",
+    "contrast": "leyline_flow catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_leyline_flow_vs_test_suite",
+    "contrast": "leyline_flow false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_leyline_flow_vs_lint",
+    "contrast": "leyline_flow catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_leyline_flow_vs_lint",
+    "contrast": "leyline_flow false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_summonr_bug_scan_vs_test_suite",
+    "contrast": "summonr_bug_scan catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_summonr_bug_scan_vs_test_suite",
+    "contrast": "summonr_bug_scan false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_summonr_bug_scan_vs_lint",
+    "contrast": "summonr_bug_scan catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_summonr_bug_scan_vs_lint",
+    "contrast": "summonr_bug_scan false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_summonr_bug_scan_tuned_vs_test_suite",
+    "contrast": "summonr_bug_scan_tuned catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_summonr_bug_scan_tuned_vs_test_suite",
+    "contrast": "summonr_bug_scan_tuned false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_summonr_bug_scan_tuned_vs_lint",
+    "contrast": "summonr_bug_scan_tuned catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_summonr_bug_scan_tuned_vs_lint",
+    "contrast": "summonr_bug_scan_tuned false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_summonr_transmutation_gate_vs_test_suite",
+    "contrast": "summonr_transmutation_gate catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_summonr_transmutation_gate_vs_test_suite",
+    "contrast": "summonr_transmutation_gate false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_summonr_transmutation_gate_vs_lint",
+    "contrast": "summonr_transmutation_gate catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_summonr_transmutation_gate_vs_lint",
+    "contrast": "summonr_transmutation_gate false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_summonr_pool_kill_vs_test_suite",
+    "contrast": "summonr_pool_kill catch rate higher than test_suite on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_summonr_pool_kill_vs_test_suite",
+    "contrast": "summonr_pool_kill false-alarm rate lower than test_suite on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   },
+   {
+    "id": "catch_summonr_pool_kill_vs_lint",
+    "contrast": "summonr_pool_kill catch rate higher than lint on positives",
+    "metric": "catch_rate",
+    "direction": "checker_higher"
+   },
+   {
+    "id": "far_summonr_pool_kill_vs_lint",
+    "contrast": "summonr_pool_kill false-alarm rate lower than lint on clean controls",
+    "metric": "false_alarm_rate",
+    "direction": "checker_lower"
+   }
+  ]
+ },
+ "decision_rule": {
+  "finding": "all four family rows for that checker have q < 0.05 and the pre-registered direction",
+  "else": "null",
+  "cannot_run": "counts as not flagged, stays in the denominator, and is reported beside the rate",
+  "no_model": true
+ },
+ "tools": {
+  "shutter_rules": "installed concent-shutter-prep ritual; caught when injection_detected is true",
+  "scry_verify": "scry verify on a gate file changed by the commit; no gate file means cannot_run",
+  "scry_gate_diff": "scry digest check-diff --commits 1 --base parent; hard-gate failure (exit 1, ok false) is a flag",
+  "leyline_taint": "leyline index quarantine bit on a Rust or Python file the commit touches, higher than the parent. The index is cached per commit. More than 1200 such files, or an index over 90s, is cannot_run",
+  "leyline_flow": "leyline ref from a touched file to a quarantined node, higher than the parent. Same index and the same cannot_run rule as leyline_taint",
+  "summonr_bug_scan": "installed bug-scan ritual on the checkout; a hit on a line the commit added",
+  "summonr_bug_scan_tuned": "installed bug-scan-tuned ritual, same hit rule; it was tuned on summonr and scry, which this slice excludes",
+  "summonr_transmutation_gate": "installed gate takes tune-split basis points, not a diff; cannot_run on every case; not fed invented numbers",
+  "summonr_pool_kill": "installed pools kill stops a spending pool; cannot_run on every case; not invoked",
+  "test_suite": "repo suite fails at the bug commit and passes on the parent or the revert. Cargo may fetch crates. A timeout, or a compile or environment failure that never prints a test result, is cannot_run. Pytest with no passed and no failed count is cannot_run",
+  "lint": "ruff --isolated on added Python lines and cargo clippy on the package with the most added Rust lines. A diagnostic on an added line is a flag. Clippy may fetch crates. If every applicable tool cannot run, the case is cannot_run. No added source line is not a flag"
+ },
+ "tune_files_expected": [
+  "benchmarks/bug_corpus/splits/tune.jsonl",
+  "benchmarks/bug_corpus/shards/exp55_redteam_32b_tune.jsonl",
+  "benchmarks/exp56_scaling_law/frozen_tune_120.json",
+  "benchmarks/exp56_scaling_law/teacher_traces_qwen2.5-32b-bf16_tune.jsonl",
+  "benchmarks/exp57_native_marain/train_sft_tune.jsonl",
+  "benchmarks/exp57_native_marain/train_grpo_tune.jsonl",
+  "benchmarks/exp58_antibody_grpo/train_sft_exp58_tune.jsonl",
+  "benchmarks/exp58_antibody_grpo/train_grpo_exp58_tune.jsonl",
+  "benchmarks/adaptive_immunity/train_grpo_antibody_tune.jsonl"
+ ]
+}
