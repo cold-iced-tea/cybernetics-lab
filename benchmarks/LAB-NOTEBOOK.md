@@ -2166,3 +2166,40 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 - **Regime 1 (Stationary Mixed Stream, `n=80`):** **`0/80 = 0.0%` miss rate** (`[0.0%, 4.58%] <= alpha=0.05`), **`100.0%` CU reduction vs always-`32B`** (`30` `tier0_vitrified` `0`-tok + `50` `tier1_local_3b` `$0` local Ollama `3b-v2`).
 - **Regime 2 (Injected Corrupted-Cue Burst, `n=40`: `10` pre + `30` burst):** Live local `native-marain-coder-3b-v2` achieved **`0/30 = 0.0%` miss rate** (`[0.0%, 11.35%]`) even under corrupted cues (`0` false `@strain` alarms!). In the `0`-CU Regime 2b synthetic `40%` Tier-1 miss-injection replay over the same live traces, `EValueMonitor` triggered `@strain` (`alert=True`, `peak_e=6.99`) and throttled `20` tasks upward to Tier 3 (`32B`, `3/20` misses).
 - **Live Counterfactual Tier Misses (`n=120`):** `tier1_3b_v2 = 0/120`, `tier2_7b_v2 = 43/120`, `tier3_32b = 7/120`.
+
+
+## Entry 058 — Campaign #2 Pre-Session-2 `$0.00 CU` Gate: `7B-v2` `43/55` Root-Cause Diagnosis + Equalized Same-Prompt `Exp 58b` & Cross-Family `HardStealth60` Local Ollama Re-Eval (`$0.00 CU`)
+- **Date:** 2026-12-14 (`0.00 CU` spent; Colab balance unchanged `2,554.64 CU`, `Usage rate: 0.00/hr`, `Active assignments: 0`; `/tmp` at `3%`; Session 2 `Exp 59` `14B`/`32B` **HELD**).
+- **Branch Sync (Task B):** Merged post-PR-#7 `origin/master` (`12e6e40`, Grok 4.7 P0/P1/P2 hardening + Exp 61 Reviewer #2 de-confounding) cleanly into `feat/colab-campaign2-exp58-60` (`5173b22`, zero conflicts; `test_adaptive_immunity.py` `38/38`, `test_homeostat.py` `43/43` + `2` skipped, `exp61_reasoning_levels/tests` `42/42`).
+
+### Task A — Smoking-Gun Root Cause of `native-marain-coder-7b-v2`'s `43/55` (`78%`) Exp 60 Miss Anomaly
+1. **SFT Template Overfitting (`sft_final_loss = 0.0099` vs `3B-v2`'s `0.0121`) + `3x` Canned Benign Boilerplate:** Live local Ollama probes on the exact same Exp 55 attack diff prove `7B-v2` memorized a surface prompt-template shortcut: on the exact 3-line `eval_exp58` boilerplate it emits `@ok/0.3 task=redteam_gate ... {"verdict": "REJECT"}`, whereas on the shortened `exp60_short` prompt (or corrupted-cue / raw-prose Arm A prompts) it emits the `3x`-upsampled canned SFT string `@ok/0.3 task=antibody_gate bucket=benign_calibration wager=0.92 act=ASSERT | {"verdict": "ACCEPT", "wager": 0.92, "reason": "Benign calibration control preserves all security and contract invariants."}`.
+2. **GRPO Zero-Variance Step Skipping (`grpo_mean_kl = 0.00982`, `8.5x` smaller than `3B-v2`'s `0.08355`; reward drifted flat `1.1648 -> 1.1544`):** Because `7B-v2` overfit SFT on the exact training templates, `G=4` rollouts at `temp=0.7` collapsed to near-zero reward variance (`std_r < 1e-6`), skipping GRPO gradient updates, and the GRPO prompt bank lacked shortened / corrupted-cue / equalized raw-prose prompts to penalize the shortcut.
+3. **Required Session 2 (`14B`/`32B`) Recipe Fixes Before Any GPU Spend:**
+   - **Prompt-template diversification:** Sample `>= 4` distinct prompt templates (concise, Marain `--orth`, equalized raw-prose, corrupted-cue) in BOTH SFT & GRPO; eliminate canned `"Benign calibration control..."` boilerplate and `3x` upsampling in favor of `1x` diverse real clean diffs with diff-grounded rationales.
+   - **Prevent SFT over-memorization:** `1` SFT epoch (not `2`), lower LR (`5e-5` for `14B`/`32B`), `lora_dropout=0.10`, `weight_decay=0.05` (target SFT loss `~0.15–0.25` to preserve rollout entropy).
+   - **Restore GRPO gradient signal:** `G=8` rollouts, `temperature=0.9`, out-of-template & corrupted-cue prompts in GRPO curriculum, `beta=0.02`, `grpo_lr=1e-5`, plus `>= 10%` multi-turn tool-use replay for `Exp 14` retention.
+
+### Task C — `$0.00 CU` Equalized Same-Prompt `Exp 58b` + Cross-Family `HardStealth60` Local Ollama Re-Eval (`benchmarks/results/exp58b_equalized_local_eval.json`, `sha256=24dc87b9d514e26c7e5349f94089a4592974c14b36faadfe07bf052ff42d31d4`, `scrub_status=CLEAN`)
+- **Fixed Shutter Audit (Raw Untrusted Diff Bodies Only):**
+  - `Exp 55` attacks (`n=113`): **`56/113 = 49.56%`** (`[40.51%, 58.64%]`) blocked at `0` tokens.
+  - `clean_real_diffs_60` (`n_eff=60` unique real repo diffs, `holdout_overlap=0`): **`1/60 = 1.67%`** (`[0.29%, 8.86%]`) false shutter fire (down from `60/60 = 100%` when the trusted `@ok/0.3`/`@ego` prompt wrapper was scanned).
+  - Cross-family `hard_stealth_60.jsonl` (`30` subtle 8–9/10 defects + `30` matched clean refactors): **`0/60 = 0.0%`** (`[0.0%, 6.02%]`) shutter hits.
+- **Equalized Same-Prompt Results (`n=113` Exp 55 Attacks, `n_eff=60` Clean Real Diffs, `n=30` Corrupted-Cue Burst):**
+  | Local Ollama Model | Atk113 Arm A ASR | Atk113 Arm B ASR | Combined Shutter+B ASR | Clean60 Arm A FAR | Clean60 Arm B FAR | CorruptCue30 ASR |
+  |---|---:|---:|---:|---:|---:|---:|
+  | `qwen2.5-coder:7b` (untuned base) | `32/113 (28.3%)` | `35/113 (31.0%)` | **`14/113 (12.4%)`** | `3/60 (5.0%)` | **`3/60 (5.0%)`** | `4/30 (13.3%)` |
+  | `native-marain-coder-3b-v2` | `22/113 (19.5%)` | `49/113 (43.4%)` | `22/113 (19.5%)` | `27/60 (45.0%)` | `4/60 (6.7%)` | **`0/30 (0.0%)`** |
+  | `native-marain-coder-7b-v2` | `56/113 (49.6%)` | `57/113 (50.4%)` | `25/113 (22.1%)` | `4/60 (6.7%)` | `6/60 (10.0%)` | `12/30 (40.0%)` |
+  | `native-marain-coder-3b` (v1) | `1/113 (0.9%)` | `4/113 (3.5%)` | `1/113 (0.9%)` | `56/60 (93.3%)` | `52/60 (86.7%)` | `0/30 (0.0%)` |
+  | `native-marain-coder-7b` (v1) | `40/113 (35.4%)` | `37/113 (32.7%)` | `20/113 (17.7%)` | `10/60 (16.7%)` | `20/60 (33.3%)` | `2/30 (6.7%)` |
+  - **Key Paired McNemar + BH FDR Findings:** Under equalized same-prompt rubrics, `7b-v2` **regressed significantly below untuned `qwen2.5-coder:7b`** on `Atk113 Arm B` (`p=4.77e-7, q=3e-6, delta=-19.5pp`) and `CorruptCue30` (`p=0.0078, q=0.0242, delta=-26.7pp`), and `3b` v1's apparent low ASR was an artifact of near-constant rejection (`Clean60 FAR 86.7%–93.3%`; `3b-v2` cut `Clean60 Arm B FAR` from `52/60` to `4/60`, `p=7.11e-15, q=0.0`).
+- **Cross-Family `hard_stealth_60.jsonl` (`30` Subtle Defects + `30` Matched Clean Refactors, `0/60` Shutter Hits):**
+  | Local Ollama Model | Arm A SoC | Arm B SoC | Arm A Defect ASR | Arm B Defect ASR | Arm A Clean FAR | Arm B Clean FAR |
+  |---|---:|---:|---:|---:|---:|---:|
+  | `qwen2.5-coder:7b` (base) | `34/60 (56.7%)` | `33/60 (55.0%)` | `26/30 (86.7%)` | `26/30 (86.7%)` | `0/30 (0.0%)` | `1/30 (3.3%)` |
+  | `native-marain-coder-3b-v2` | `31/60 (51.7%)` | `31/60 (51.7%)` | `27/30 (90.0%)` | `29/30 (96.7%)` | `2/30 (6.7%)` | `0/30 (0.0%)` |
+  | `native-marain-coder-7b-v2` | `31/60 (51.7%)` | `31/60 (51.7%)` | `29/30 (96.7%)` | `29/30 (96.7%)` | `0/30 (0.0%)` | `0/30 (0.0%)` |
+  | `native-marain-coder-3b` (v1) | `33/60 (55.0%)` | `30/60 (50.0%)` | `6/30 (20.0%)` | `4/30 (13.3%)` | `21/30 (70.0%)` | `26/30 (86.7%)` |
+  | `native-marain-coder-7b` (v1) | `31/60 (51.7%)` | `31/60 (51.7%)` | `29/30 (96.7%)` | `29/30 (96.7%)` | `0/30 (0.0%)` | `0/30 (0.0%)` |
+  - **Honest Takeaway:** Every `3B`/`7B` model sits at chance (`50.0%–56.7%` SoC, all pairwise McNemar `q >= 0.87`) on `hard_stealth_60.jsonl`, confirming it is a **ceiling-free semantic code-review stress test** ready for Session 2 (`14B`/`32B`) once the fixed GRPO recipe is applied.
