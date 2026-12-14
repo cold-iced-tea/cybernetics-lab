@@ -6,6 +6,11 @@ GPU tunnel and/or local Ollama) over HTTP while enforcing Colony-style pinned
 model blocks, atomic explicit/implicit leases, stale-lease reaping, fair
 per-backend concurrency limits, retry/backoff with Colab 503 diagnostics,
 rich /health + /status telemetry, and strict auto-idle stop.
+
+Wave 5A adds the cybernetic homeostat control plane (bin/homeostat.py):
+POST /v1/route, POST /v1/homeostat/outcome, GET /v1/homeostat/status and the
+`gpu-broker homeostat {status,route,outcome}` CLI. These routes never take
+leases, never count as GPU activity for idle-stop, and never provision Colab.
 """
 from __future__ import annotations
 
@@ -27,6 +32,32 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+
+
+def _load_homeostat_module():
+    """Load the sibling stdlib-only bin/homeostat.py without touching sys.path.
+
+    The broker keeps working (homeostat routes answer 503) if it is missing.
+    """
+    import importlib.util
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "homeostat.py")
+    if "homeostat" in sys.modules and getattr(sys.modules["homeostat"], "__file__", None) == path:
+        return sys.modules["homeostat"], None
+    try:
+        spec = importlib.util.spec_from_file_location("homeostat", path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"cannot load {path}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["homeostat"] = module
+        spec.loader.exec_module(module)
+        return module, None
+    except Exception as exc:  # pragma: no cover - exercised only when the file is absent/broken
+        sys.modules.pop("homeostat", None)
+        return None, f"{type(exc).__name__}: {exc}"
+
+
+homeostat_mod, HOMEOSTAT_IMPORT_ERROR = _load_homeostat_module()
 
 
 TRANSIENT_HTTP_CODES = {429, 502, 503, 504}
@@ -314,6 +345,20 @@ class BrokerState:
                     seen.add(m)
                     out.append(m)
         return out
+
+    def colab_lease_available(self) -> tuple[bool, str]:
+        """Read-only check used by the homeostat tier3 gate (never provisions Colab).
+
+        A tier3 lease is available only when the broker is running and at least one
+        colab-kind backend has been probed healthy with a model loaded.
+        """
+        with self.lock:
+            if self.stopped or self._stopping:
+                return False, "broker stopped"
+            for b in self.backends:
+                if b.kind == "colab" and b.checked and b.healthy and b.loaded_models:
+                    return True, f"backend {b.name} healthy with {len(b.loaded_models)} model(s)"
+            return False, "no healthy colab backend with a loaded model"
 
     def _default_stop(self, session: str) -> None:
         res = subprocess.run(
@@ -797,7 +842,28 @@ class BrokerState:
             }
 
 
-def make_handler(state: BrokerState):
+def make_homeostat(state: BrokerState | None = None, **config_overrides):
+    """Build a Homeostat from env/config, wired to this broker's colab lease gate."""
+    if homeostat_mod is None:
+        raise RuntimeError(f"homeostat unavailable: {HOMEOSTAT_IMPORT_ERROR}")
+    cfg = homeostat_mod.HomeostatConfig.from_env(**config_overrides)
+    lease_fn = state.colab_lease_available if state is not None else None
+    return homeostat_mod.Homeostat(cfg, colab_lease_fn=lease_fn)
+
+
+HOMEOSTAT_ROUTES = {"/v1/route", "/v1/homeostat/outcome", "/v1/homeostat/status"}
+
+
+def make_handler(state: BrokerState, homeostat=None):
+    hs_lock = threading.Lock()
+    hs_box = {"obj": homeostat}
+
+    def get_homeostat():
+        with hs_lock:
+            if hs_box["obj"] is None:
+                hs_box["obj"] = getattr(state, "homeostat", None) or make_homeostat(state)
+            return hs_box["obj"]
+
     class Handler(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -825,8 +891,41 @@ def make_handler(state: BrokerState):
                 raise ValueError(f"negative Content-Length: {length}")
             return self.rfile.read(length) if length > 0 else b""
 
+        def _homeostat_dispatch(self, route: str, body: bytes) -> None:
+            """Serve the homeostat control plane. Never touches leases or idle timers."""
+            try:
+                hs = get_homeostat()
+            except Exception as exc:
+                self._send_json(503, {"error": str(exc), "error_kind": "homeostat_unavailable"})
+                return
+            if route == "/v1/homeostat/status":
+                self._send_json(200, hs.status())
+                return
+            try:
+                payload = json.loads(body.decode("utf-8") or "{}")
+                if not isinstance(payload, dict):
+                    raise ValueError("JSON body must be an object")
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+                self._send_json(400, {"error": f"invalid JSON payload: {exc}"})
+                return
+            try:
+                if route == "/v1/route":
+                    execute = payload.pop("execute", False) is True
+                    self._send_json(200, hs.route(payload, execute=execute))
+                else:
+                    self._send_json(200, hs.record_outcome(payload))
+            except ValueError as exc:  # includes CalibrationError: fail closed, reject input
+                self._send_json(
+                    400, {"error": str(exc), "error_kind": getattr(exc, "code", "invalid_request")}
+                )
+            except Exception as exc:
+                self._send_json(500, {"error": f"{type(exc).__name__}: {exc}", "error_kind": "homeostat_error"})
+
         def do_GET(self):
             route = self._route_path()
+            if route == "/v1/homeostat/status":
+                self._homeostat_dispatch(route, b"")
+                return
             if route == "/status":
                 state.refresh_loaded_models()
                 self._send_json(200, state.status_dict())
@@ -848,6 +947,10 @@ def make_handler(state: BrokerState):
                 body = self._read_body()
             except ValueError as exc:
                 self._send_json(400, {"error": str(exc)})
+                return
+
+            if route in ("/v1/route", "/v1/homeostat/outcome"):
+                self._homeostat_dispatch(route, body)
                 return
 
             if route == "/lease":
@@ -1125,6 +1228,98 @@ def make_handler(state: BrokerState):
     return Handler
 
 
+def _cli_payload(raw: str | None) -> dict:
+    if raw is None:
+        return {}
+    text = sys.stdin.read() if raw == "-" else raw
+    obj = json.loads(text or "{}")
+    if not isinstance(obj, dict):
+        raise ValueError("--json must be a JSON object")
+    return obj
+
+
+def homeostat_cli(args) -> int:
+    """`gpu-broker homeostat {status,route,outcome}`; returns a process exit code."""
+    try:
+        payload = _cli_payload(getattr(args, "json", None))
+    except (ValueError, json.JSONDecodeError) as exc:
+        print(json.dumps({"error": f"invalid --json: {exc}"}), file=sys.stderr)
+        return 2
+    if args.hcmd == "route":
+        for key, val in (
+            ("task_id", args.task_id),
+            ("confidence", args.confidence),
+            ("prompt", args.prompt),
+            ("integrity", args.integrity),
+            ("action_class", args.action_class),
+            ("omitted_peers", args.omitted_peers),
+            ("quarantined", args.quarantined),
+            ("cu_remaining", args.cu_remaining),
+        ):
+            if val is not None:
+                payload[key] = val
+        if args.allow_colab:
+            payload["allow_colab"] = True
+        if args.execute:
+            payload["execute"] = True
+    elif args.hcmd == "outcome":
+        for key, val in (
+            ("tier", args.tier),
+            ("confidence", args.confidence),
+            ("loss", args.loss),
+            ("route_id", args.route_id),
+        ):
+            if val is not None:
+                payload[key] = val
+        if args.miss:
+            payload["miss"] = True
+        if args.correct:
+            payload["correct"] = True
+
+    if args.broker:
+        base = args.broker.rstrip("/")
+        if args.hcmd == "status":
+            req = urllib.request.Request(f"{base}/v1/homeostat/status", method="GET")
+        else:
+            path = "/v1/route" if args.hcmd == "route" else "/v1/homeostat/outcome"
+            req = urllib.request.Request(
+                f"{base}{path}",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+        timeout = 120 if payload.get("execute") else 15
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+            return 0
+        except urllib.error.HTTPError as exc:
+            try:
+                body = exc.read().decode("utf-8", errors="replace")
+            finally:
+                exc.close()
+            print(body, file=sys.stderr)
+            return 1
+
+    if homeostat_mod is None:
+        print(json.dumps({"error": f"homeostat unavailable: {HOMEOSTAT_IMPORT_ERROR}"}), file=sys.stderr)
+        return 1
+    hs = make_homeostat(None, state_path=args.state, ollama_url=args.ollama_url)
+    try:
+        if args.hcmd == "status":
+            out = hs.status()
+        elif args.hcmd == "route":
+            execute = payload.pop("execute", False) is True
+            out = hs.route(payload, execute=execute)
+        else:
+            out = hs.record_outcome(payload)
+    except ValueError as exc:
+        print(json.dumps({"error": str(exc), "error_kind": getattr(exc, "code", "invalid_request")}), file=sys.stderr)
+        return 2
+    print(json.dumps(out, indent=2))
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description="Colab & Multi-Backend GPU Timeshare Broker")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1147,6 +1342,8 @@ def main():
     s.add_argument("--retry-backoff-secs", type=float, default=0.5)
     s.add_argument("--upstream-timeout", type=float, default=600.0)
     s.add_argument("--state-file", default=None, help="Optional path for atomic JSON state snapshots")
+    s.add_argument("--homeostat-state", default=None, help="Homeostat state JSON (default: $HOMEOSTAT_STATE or XDG state dir)")
+    s.add_argument("--ollama-url", default=None, help="Ollama URL for local $0 tiers (default http://127.0.0.1:11434)")
 
     st = sub.add_parser("status", help="Query broker status")
     st.add_argument("--broker", default="http://127.0.0.1:18500")
@@ -1170,7 +1367,49 @@ def main():
     rl.add_argument("--broker", default="http://127.0.0.1:18500")
     rl.add_argument("lease_id")
 
+    hs = sub.add_parser("homeostat", help="Cybernetic homeostat: status, route, outcome")
+    hsub = hs.add_subparsers(dest="hcmd", required=True)
+
+    def _hs_common(sp):
+        sp.add_argument(
+            "--broker",
+            default=None,
+            help="Query a running broker over HTTP (e.g. http://127.0.0.1:18500); default: evaluate locally",
+        )
+        sp.add_argument("--state", default=None, help="Local homeostat state JSON (local mode only)")
+        sp.add_argument("--ollama-url", default=None, help="Ollama URL (local mode only)")
+
+    hst = hsub.add_parser("status", help="Vital telemetry: calibration, e-values, @strain, /tmp, Ollama, CU guard")
+    _hs_common(hst)
+
+    hrt = hsub.add_parser("route", help="Route a task across the 5 tiers (dry-run unless --execute)")
+    _hs_common(hrt)
+    hrt.add_argument("--json", default=None, help="Task payload as a JSON object ('-' reads stdin)")
+    hrt.add_argument("--task-id", default=None)
+    hrt.add_argument("--confidence", type=float, default=None)
+    hrt.add_argument("--prompt", default=None)
+    hrt.add_argument("--integrity", default=None, help="Biba level, e.g. repo_code")
+    hrt.add_argument("--action-class", default=None, help="Integrity sink, e.g. assert_claim")
+    hrt.add_argument("--omitted-peers", type=int, default=None)
+    hrt.add_argument("--quarantined", type=int, default=None)
+    hrt.add_argument("--allow-colab", action="store_true", help="Caller permits tier3 (policy must also allow)")
+    hrt.add_argument("--cu-remaining", type=float, default=None)
+    hrt.add_argument("--execute", action="store_true", help="Run the chosen local $0 tier (tier3 stays dry-run)")
+
+    hoc = hsub.add_parser("outcome", help="Record an observed outcome into the conformal gate + e-value monitor")
+    _hs_common(hoc)
+    hoc.add_argument("--json", default=None, help="Outcome payload as a JSON object ('-' reads stdin)")
+    hoc.add_argument("--tier", default=None)
+    hoc.add_argument("--confidence", type=float, default=None)
+    hoc.add_argument("--loss", type=float, default=None)
+    grp = hoc.add_mutually_exclusive_group()
+    grp.add_argument("--miss", action="store_true", default=None)
+    grp.add_argument("--correct", action="store_true", default=None)
+    hoc.add_argument("--route-id", default=None)
+
     args = p.parse_args()
+    if args.cmd == "homeostat":
+        sys.exit(homeostat_cli(args))
     if args.cmd == "serve":
         extra_backends = [parse_backend_spec(spec) for spec in args.backend]
         state = BrokerState(
@@ -1187,7 +1426,14 @@ def main():
         )
         models = state.refresh_loaded_models()
         state.persist_state()
-        server = http.server.ThreadingHTTPServer((args.host, args.port), make_handler(state))
+        homeostat = None
+        if homeostat_mod is not None:
+            try:
+                homeostat = make_homeostat(state, state_path=args.homeostat_state, ollama_url=args.ollama_url)
+            except Exception as exc:  # never block the broker itself on homeostat config
+                print(f"[gpu-broker] homeostat disabled: {exc}", file=sys.stderr, flush=True)
+        state.homeostat = homeostat
+        server = http.server.ThreadingHTTPServer((args.host, args.port), make_handler(state, homeostat))
         stop_evt = threading.Event()
         reap_interval = (
             min(5.0, max(0.5, args.idle_stop_secs / 4.0)) if args.idle_stop_secs > 0 else 5.0
