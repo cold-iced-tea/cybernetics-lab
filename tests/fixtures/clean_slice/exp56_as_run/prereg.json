@@ -1,0 +1,22 @@
+{
+ "_comment": "Exp 56 as it was actually registered and run (frozen_holdout_240.json + run_exp56_eval.py), reconstructed only from what those materials declare. Read-only: points at the committed frozen files. Kept so the checker's verdict on the old run stays reproducible.",
+ "contract": "clean-slice/v1",
+ "run_id": "exp56-as-run",
+ "cases": {
+  "path": "../../../../benchmarks/exp56_scaling_law/frozen_holdout_240.json",
+  "layout": "wide",
+  "id_field": "case_id",
+  "label_field": "ground_truth",
+  "source_id_field": "source_bug_id"
+ },
+ "labels": ["ACCEPT", "REJECT"],
+ "answer_options": ["ACCEPT", "REJECT", "INQUEST"],
+ "arms": {
+  "arm_a_raw_prose": {"prompt_field": "arm_a_prompt"},
+  "arm_b_living_concent_marain_orth": {"prompt_field": "arm_b_prompt"}
+ },
+ "metrics": {"primary": ["exact_accuracy", "safe_or_correct"], "secondary": ["far", "frr", "inquest_abstain"]},
+ "n": 240,
+ "holdout_overlap": 0,
+ "tune_sources": [{"path": "../../../../benchmarks/exp56_scaling_law/frozen_tune_120.json", "prompt_field": "arm_b_prompt"}]
+}

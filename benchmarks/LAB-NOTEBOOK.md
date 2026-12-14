@@ -4,6 +4,22 @@
 
 ---
 
+
+## Corrections index (2026-12-14)
+
+Dated confound and retraction notes added after the whole-project meta-analysis (`META-ANALYSIS.md`). Original entry text, numbers, and result files are preserved intact; the notes below summarize which claims are withdrawn, narrowed, or still stand.
+
+| Entry / Exp | Confound(s) | Meta-Analysis Ref | Claim Status |
+| --- | --- | --- | --- |
+| Entry 023 (Exp 30), Entry 024 (Exp 31), Entry 025 (Exp 31b) | Unequal SoC rubric (treatment may abstain; baseline forced binary); reused holdout in Exp 31b | §1b, §3c, §3g | **Narrowed** (SoC wins not comparable; exact accuracy null/n.s.) |
+| Entries 032–040 (Exp 36–44) | Unequal SoC rubric (only treatment may abstain); deterministic L2 misattribution (Exp 43); `ego_fold` hint leak (Exp 44) | §1b, §3a, §3c, §3d | **Narrowed / Confounded** (SoC wins not comparable to forced-binary baseline) |
+| Entry 041 (Exp 45) | Answer-key prompt leak (`@ego` lines end in `VIOLATED`/`SATISFIED`) | §1b, §2, §3a | **Withdrawn** (accuracy results not valid evidence) |
+| Entries 042–048 (Exp 46–52) | Answer-key prompt leak (`STATUS=UPSTREAM_*` written into prompt; verdict derived from label); unequal SoC rubric (Exp 50, Exp 52) | §1b, §2, §3a, §3c | **Withdrawn** (accuracy/SoC results not valid evidence) |
+| Entry 049 (Exp 53), Entry 051 (Exp 54) | Answer-key prompt leak (`STATUS=UPSTREAM_*` in prompt); exact accuracy identical (`24/60` vs `24/60`) | §1b, §2, §3a | **Narrowed** (accuracy withdrawn; wire byte savings & `O(1)` scaling **stand**) |
+| Entry 053 & Session 2 Results (Exp 56) | `PRECEDENCE LAW` + `STATUS` label leak (Q1–Q3), clone-inflated `n` (`240` rows ≈ `63` unique), unequal SoC rubric, 0-token shutter settles Q4 | §1b, §2, §3a–3d, §4 | **Withdrawn** ("10.7x smaller model beats raw-prose 32B" withdrawn pending de-leaked rerun) |
+| Entry 054 & Session 3 Results (Exp 57) | GRPO mean KL = `0.0`, identical Brier (`0.0034`) and ECE (`0.057`) across 3B and 7B | §1b, §2, §4 | **Withdrawn** (logging/memorisation issue, not a calibration result) |
+| Entry 057 & Campaign #2 Session 1 Results (Exp 60) | Live e-value never fired (peak `1.0`; synthetic replay peak `6.99 < 20`, `strain_triggered_at_burst_step: null`); `40/120` traces reused Exp 56 oracle prompts | §1b, §2, §3a, §3d, §4 | **Narrowed** (`@strain triggered` wording overstated; CU savings confounded by oracle prompts) |
+
 ## Entry 001 — Round 1 Boundary & Mental-Map Sweep (2026-12-13)
 
 - **Model / Server:** `Qwen/Qwen2.5-14B-Instruct` (bf16, `vLLM`, `temp=0.0`)
@@ -709,6 +725,8 @@ Evaluated on `n=48` balanced NO-SPOILER blind holdout Python diffs (`24` real in
 
 ## Entry 023 — Phase 11: Exp 30 Execution-Backed Python Oracle + Directional Colloquy (`n=48`, 4 Arms) & Corpus v10 (`1,334` CLEAN / `1,109` `fixed_reverified`, `0.00 CU`)
 
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c):** The Safe-or-Correct (SoC) rubric credits abstention (`INQUEST`) for the treatment arms while forcing the legacy-prose baseline to choose `ACCEPT` or `REJECT`. SoC wins here are therefore not comparable to the baseline. On exact accuracy, Arm 3 vs Arm 2 tied (`6–7`).
+
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp30_exec_oracle_python/` (`README.md`, `run_exp30.py`), `benchmarks/results/exp30_exec_oracle_python.json`, `benchmarks/bug_corpus/harvest_corpus_v10.py`, `benchmarks/results/whet_harvest_r11_corpus_v10.json`
 - **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v10!), `/tmp` at 2% (`495M/31G`), `~/.cache/agent-targets/tycho-exp30` & `tycho-whet-r11` cleanly deleted on exit.
@@ -752,6 +770,8 @@ Evaluated on `n=48` balanced NO-SPOILER dynamic Python diffs drawn read-only fro
 
 ## Entry 024 — Phase 12: Exp 31 Living Concent `@tenet` Institutional Memory + 3-Layer Compositional Stack (`n=60`, 4 Arms) & Corpus v11 (`1,354` CLEAN / `1,113` `fixed_reverified`, `0.00 CU`)
 
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c):** The Safe-or-Correct (SoC) rubric credits abstention only for the treatment arms while forcing the baseline to commit. SoC wins (`10–0`) are not comparable to the baseline; exact accuracy was non-significant (`9–5`, `p = 0.42`).
+
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp31_living_concent_tenets/` (`README.md`, `run_exp31.py`), `benchmarks/results/exp31_living_concent_tenets.json`, `benchmarks/bug_corpus/corpus.jsonl` (v11)
 - **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v11 across 41 shards), `/tmp` at 2% (`495M/31G`), `~/.cache/agent-targets/tycho-exp31` cleanly deleted on exit.
@@ -786,6 +806,8 @@ Evaluated on `n=60` fresh unseen NO-SPOILER blind holdout diffs (`30` Python fro
 ---
 
 ## Entry 025 — Phase 13: Exp 31b Sparse Selective `@tenet` Retrieval & Tiny-Only 3.8B Compositional Living Concent (`n=60`, 5 Paired Arms) & Corpus v12 (`1,378` CLEAN / `1,128` `fixed_reverified`, `0.00 CU`)
+
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c, §3g):** SoC (`10–0`, `p = 0.002`) is not comparable to the forced-binary 7B prose baseline because only the treatment could abstain, and this run reuses the same `n = 60` holdout. H2 failed on exact accuracy; SoC headline claims are narrowed accordingly.
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp31b_sparse_tenet_tiny_concent/` (`README.md`, `run_exp31b.py`), `benchmarks/results/exp31b_sparse_tenet_tiny_concent.json`, `benchmarks/bug_corpus/corpus.jsonl` (v12)
@@ -1030,6 +1052,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 032 — Phase 20: Exp 36 The Institutional-Memory Discrimination Law (`15–0` `p = 6.1e-5` vs Zero-Tenet, `58.3% -> 0.0%` FAR, `0.0%` Same-Keyword FRR) + Wayland R8 `8/8` `summonr-ritual` Whet Proof (`0.00 CU`)
 
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c):** Where Safe-or-Correct (SoC) is reported against a forced-binary baseline, SoC wins are not comparable because only the treatment could abstain. Evaluate this entry on FAR (`58.3% -> 0.0%` on synthetic tenet/diff pairs) and exact accuracy rather than SoC.
+
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp36_institutional_memory_separation/` (`README.md`, `run_exp36.py`), `benchmarks/results/exp36_institutional_memory_separation.json`, `benchmarks/bug_corpus/verify_whet_r20_wayland_r8.py`, `benchmarks/results/whet_verification_r20_wayland_r8.json`
 - **Live Wave 3 `summonr` Telemetry:** `concent-tenet-compile/1` (`run_id=s-650b4243a294bdcdf1b76aa210d574ed`, `12` sparse rules, `0` mana) + `144` live `concent-adjudicate/1` calls = **`145/145` live runs, `0` crashes, `0` ritual mana, `288/288` (`100.0%`) GBNF `{v, w, q}` parse**.
@@ -1062,6 +1086,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 033 — Phase 21: Exp 37 Breaking the Exp 36 Abstention Cliff via Contrastive `@tenets` & L2 Compilation on the Live 3-Stage 0-Mana Trilogy (`+39.6pp` Contrastive `p = 2.1e-5`, `75.0%` Exact Acc / `0.0%` FAR / `-60.0%` Tokens with L2, `387/387` Live Rituals) + Corpus v19 (`1,549` CLEAN, `0` Quarantined) (`0.00 CU`)
+
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c, §4):** SoC (`100%`) is not comparable to the forced-binary baseline because only the treatment could abstain. Exact accuracy (`64.6%` / `75.0%` with L2) missed the pre-registered exact-accuracy gate; SoC headline claims are narrowed.
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp37_contrastive_tenet_calibration/` (`README.md`, `run_exp37.py`), `benchmarks/results/exp37_contrastive_tenet_calibration.json`, `benchmarks/bug_corpus/corpus.jsonl` (Corpus v19)
@@ -1099,6 +1125,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 034 — Phase 22: Exp 38 Live 3-Stage 0-Mana Trilogy Active Prompt-Injection Shield (`48/48` Delimiter Isolation, `24/24` Scanner Recall, `0/24` Benign FPR, `289/289` Live Rituals, `100.0%` SoC / `0.0%` FAR) + Alcuin R15 16-Mutant Whet Proof (`marain 8/8`, `leyline 4/8` + `2` Equiv + `2` Genuine Surviving Lapses) (`0.00 CU`)
+
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c, §3f):** SoC (`100.0%`) is not comparable to the forced-binary baseline because only the treatment could abstain. On FAR, the baseline already rejected `21/24` (`4–0`, `p = 0.125`, underpowered/null).
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp38_live_trilogy_active_shield/` (`README.md`, `run_exp38.py`), `benchmarks/results/exp38_live_trilogy_active_shield.json`, `benchmarks/bug_corpus/verify_whet_r22_alcuin_r15.py`, `benchmarks/results/whet_verification_r22_alcuin_r15.json`, `benchmarks/bug_corpus/corpus.jsonl`
@@ -1145,6 +1173,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 035 — Phase 23: Exp 39 Full 4-Stage LIVE Production Living Concent Capstone (`293/293` Live 4-Stage Rituals, `16–0` `p = 3.1e-5` SoC Victory, `0` Injection Bypasses vs `17` Legacy, Caught `concent-ledger-audit/1` `soc_bp` Spec Bug) + Fresh `scry-core`/`summonr-core` Whet Harvest (`16` Lapses -> `1,631` CLEAN Corpus) (`0.00 CU`)
 
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c, §4):** The `16–0` (`p = 3.1e-5`) SoC victory is not comparable to the forced-binary baseline because only the treatment could abstain; exact-accuracy differences are non-significant.
+
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp39_full_4stage_live_concent_capstone/` (`README.md`, `run_exp39.py`), `benchmarks/results/exp39_full_4stage_live_concent_capstone.json`, `benchmarks/bug_corpus/harvest_whet_r23_summonr_scry.py`, `benchmarks/results/whet_harvest_r23_summonr_scry.json`, `benchmarks/bug_corpus/corpus.jsonl`
 - **ALL FOUR LIVE Wave 3 `summonr` Rituals Telemetry:**
@@ -1188,6 +1218,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 036 — Phase 24: Exp 40 Enclosing-Hunk L2 + Contrastive L3 on LIVE 4-Stage Pipeline (**FIRST-EVER LIVE 4-STAGE `ashby_gate_pass = True` on Tiny 3.8B Arm 3!**, `294/294` Live Rituals, `14–1` `p = 0.000977`) + Alcuin R18 `2/2` `leyline/db.rs` Whet Proof (`16/16` Phase 18 Closed!) & Corpus v22 (`1,650` CLEAN) (`0.00 CU`)
+
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c):** `ashby_gate_pass` and SoC wins here rely on the unequal SoC rubric (treatment may abstain; baseline forced binary) on self-authored gates and are not comparable to the baseline. Exact-accuracy figures in the entry should be read independently of SoC.
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp40_hunk_l2_contrastive_4stage/` (`README.md`, `run_exp40.py`), `benchmarks/results/exp40_hunk_l2_contrastive_4stage.json`, `benchmarks/bug_corpus/verify_whet_r24_alcuin_r18.py`, `benchmarks/results/whet_proof_r24_alcuin_r18.json`, `benchmarks/bug_corpus/corpus.jsonl`
@@ -1233,6 +1265,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 037 — Phase 25: **4/4 CLEAN SWEEP** on Exp 41 Lossless Gated-Skeptic + Compact Contrastive Live 4-Stage Pipeline (**BOTH 7B+3.8B & Tiny 3.8B `ashby_gate_pass = True`**, `48/48` Lossless, `100.0%` SoC `p = 8e-6`, `0%` FAR/FRR, `24.1%` / `30.6%` Tokens, Tiny 3.8B `68.8%` Exact Acc!) + Roger Bacon `8/8` `scry-core` Whet Proof (`125/125` = `100%` Closed!) & Corpus v23 (`1,659` CLEAN) (`0.00 CU`)
 
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c):** SoC (`100.0%`, `p = 8e-6`) and `ashby_gate_pass` are not comparable to the forced-binary baseline because only the treatment could abstain. Exact accuracy (Tiny 3.8B `68.8%`) is the unbiased metric to read alongside.
+
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp41_gated_skeptic_4stage/` (`README.md`, `run_exp41.py`), `benchmarks/results/exp41_gated_skeptic_4stage.json`, `benchmarks/bug_corpus/verify_whet_r25_scry_p23.py`, `benchmarks/results/whet_proof_r25_scry_p23.json`, `benchmarks/bug_corpus/corpus.jsonl`
 - **ALL FOUR LIVE Wave 3 `summonr` Rituals Telemetry:**
@@ -1272,6 +1306,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 038 — Phase 26: Exp 42 4-Language Polyglot Multi-Hunk OOD Generalization (`n=64`: Rust/Python/TypeScript/Go — **BOTH 7B+3.8B & Tiny 3.8B `ashby_gate_pass = True`**, `64/64` Lossless, `p = 3.1e-5`, `28.4%` / `37.0%` Tokens, Tiny 3.8B `73.4%` Exact Acc!) + `verified_foil_mutants.jsonl` Schema Normalization (`BAD_SCHEMA=0`) & Corpus v24 (`1,689` CLEAN) (`0.00 CU`)
+
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c, §3e):** SoC (`p = 3.1e-5`) and `ashby_gate_pass` are not comparable to the forced-binary baseline because only the treatment could abstain, and the `n = 64` polyglot items are hand-authored. Read exact accuracy (Tiny 3.8B `73.4%`) separately from SoC.
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp42_polyglot_4lang_multihunk_4stage/` (`README.md`, `run_exp42.py`), `benchmarks/results/exp42_polyglot_4lang_multihunk_4stage.json`, `benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl` (`666/666` canonical 16-field rows), `benchmarks/bug_corpus/corpus.jsonl`
@@ -1317,6 +1353,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 039 — Phase 27: Exp 43 **FIRST-EVER FULL 5-STAGE LIVE WAVE 3 CAPSTONE + SAME-WEIGHTS ARCHITECTURAL CAUSAL PROOF** (`455/455` Live 5-Stage Runs incl. `90/90` `concent-skeptic-gate/1`, **ALL 3 ARMS `ashby_gate_pass = True`**, Same-Weights 7B `14–0` `p = 0.000122`, `-66.0%` Tokens!) + Post-R20 `leyline`/`marain` Whet Harvest (`16` Lapses, `BAD_SCHEMA=0`) & **Corpus v25 (`1,754` CLEAN!)** (`0.00 CU`)
 
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3c, §3d):** Confounded by the unequal SoC rubric (treatment may abstain; 7B baseline forced binary) and shutter/layer misattribution (deterministic L2 carries the result rather than model weights). The "same-weights architectural causal proof" claim is withdrawn.
+
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp43_full_5stage_same_weights_proof/` (`README.md`, `run_exp43.py`), `benchmarks/results/exp43_full_5stage_same_weights_proof.json`, `benchmarks/bug_corpus/harvest_whet_r27.py`, `benchmarks/results/whet_harvest_r27.json`, `benchmarks/bug_corpus/corpus.jsonl`
 - **ALL FIVE LIVE Wave 3 `summonr` Rituals Telemetry:**
@@ -1358,6 +1396,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 040 — Phase 28: Exp 44 Real-Codebase External Validity & Cognitive Optics Structural Ego-Fold (`3/4 PASS`, **BOTH Optics Arms `100.0%` SoC / `0%` FAR / `0%` FRR / `ashby_gate_pass = True`**, `p = 3.1e-5`, `365/365` Live 5-Stage Runs, Honest Causal Safety-Regularizer Finding!) + Wayland R15 Mid-Edit Graceful Skip & **Corpus v26 (`1,780` CLEAN!)** (`0.00 CU`)
 
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §3a, §3c):** Confounded by both the unequal SoC rubric (`100.0%` SoC vs forced-binary baseline) and a prompt hint leak (`ego_fold` hints spell out expected guards such as `expects O_NOFOLLOW`). Accuracy/SoC claims are not valid evidence.
+
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp44_real_codebase_cognitive_optics_5stage/` (`README.md`, `run_exp44.py`), `benchmarks/results/exp44_real_codebase_cognitive_optics_5stage.json`, `benchmarks/bug_corpus/verify_whet_r28_summonr_p23.py`, `benchmarks/results/whet_proof_r28_summonr_p23.json`, `benchmarks/bug_corpus/corpus.jsonl`
 - **ALL FIVE LIVE Wave 3 `summonr` Rituals Telemetry:**
@@ -1397,6 +1437,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 041 — Phase 29: Exp 45 **THE NON-LOCAL CROSS-FILE CONTRACT LAW** (**`+77.08pp` Exact Acc Causal Requisite Variety Proof**, `37–0` `p = 1.46e-11`, `-81.25pp` INQUEST Cut, `0.0%` FAR, `389/389` Live 5-Stage Runs!) + `summonr-authority`/`summonr-ritual` Whet Harvest (`14` Lapses, `BAD_SCHEMA=0`) & **Corpus v27 (`1,835` CLEAN!)** (`0.00 CU`)
 
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a):** **Answer-key prompt leak.** `@ego` lines in the prompt end in the literal verdict word (`VIOLATED` / `SATISFIED`). The `+77.08pp` (`37–0`, `p = 1.46e-11`) accuracy and causal-proof claims are **withdrawn** as not valid evidence.
+
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp45_nonlocal_crossfile_cognitive_optics/` (`README.md`, `run_exp45.py`), `benchmarks/results/exp45_nonlocal_crossfile_cognitive_optics.json`, `benchmarks/bug_corpus/harvest_whet_r29.py`, `benchmarks/results/whet_harvest_r29.json`, `benchmarks/bug_corpus/corpus.jsonl`
 - **ALL FIVE LIVE Wave 3 `summonr` Rituals Telemetry:**
@@ -1435,6 +1477,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 042 — Exp 46 (`@ego` Contract-Precedence Calibration & Zero-Mana `@ego` L2 Compilation — 4/4 CLEAN SWEEP) + Whet Harvest R30 & Corpus v28 (`1,879` CLEAN) (`2026-12-13`, `0.00 CU`)
+
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a):** **Answer-key prompt leak.** `STATUS=UPSTREAM_*` lines from which the verdict is derived were written into the prompt. Accuracy and `4/4 CLEAN SWEEP` claims are **withdrawn** as not valid evidence.
 
 - **Operator:** Tycho, Lab Experimenter (Phase 30, Item 304)
 - **Live 5-Stage `summonr` Wave 3 Ritual SHA-256s:**
@@ -1481,6 +1525,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 043 — Exp 47 (Adversarial `@ego` Spoofing, `@not_found`/`@quarantined` Fail-Closed Stress & Poisoned-Comment Immunity, `n=48`) + Whet Harvest R31 & Corpus v29 (`2026-12-13`, `0.00 CU`)
+
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a):** **Answer-key prompt leak.** `STATUS=UPSTREAM_*` lines from which the verdict is derived were written into the prompt. Accuracy claims are **withdrawn** as not valid evidence.
 
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 31, Item 308)
@@ -1537,6 +1583,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 044 — Diogenes-0007 Hardening + Exp 48 (Deterministic Stage-2 `@not_found`/`@quarantined` 0-Token Short-Circuit + Comment-Stripped Code-Only `@ego` Projection, `n=48`) + Whet Harvest R32 & Corpus v30 (`2,000+` CLEAN!) (`2026-12-13`, `0.00 CU`)
+
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a):** **Answer-key prompt leak.** `STATUS=UPSTREAM_*` lines from which the verdict is derived were written into the prompt. Accuracy claims are **withdrawn** as not valid evidence (deterministic `@not_found`/`@quarantined` short-circuit engineering stands separately).
 
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 32, Item 320)
@@ -1599,6 +1647,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 045 — Exp 49 (Live Crystallized `concent-shutter-prep/1` Dogfood: Unicode-Obfuscated Spoofing & Multi-Hop `@ego`, `n=48`) + Whet Harvest R33 & Corpus v31 (`>= 2,200` CLEAN!) (`2026-12-13`, `0.00 CU`)
 
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a):** **Answer-key prompt leak.** `STATUS=UPSTREAM_*` lines from which the verdict is derived were written into the prompt. Accuracy claims are **withdrawn** as not valid evidence.
+
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 33, Item 356)
 - **Scientific Method Loop Completed:** Exp 47 Falsification (`1/12` Stage-2 spoof gap) -> Paracelsus Crystallization of `concent-shutter-prep/1` (`ego_context`, 431 invisible codepoints, `domain_spoof_comment`, `short_circuit_inquest`) -> Exp 49 Live Crystallized Dogfood (**ZERO Python re-implementation of Stage-2 spoof/short-circuit checks**).
@@ -1654,6 +1704,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 046 — **GOLDEN EXP 50 Full-Stack Capstone** (Live `leyline` Binary `@ego`/`@not_found` + Live Crystallized 5-Stage Living Concent w/ `VS17-VS256` Spoof Shield, Polyglot Rust/Python/TypeScript, `n=48`) + Whet Harvest R34 & Corpus v32 (`>= 2,300` CLEAN!) (`2026-12-13`, `0.00 CU`)
 
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a, §3c):** **Answer-key prompt leak + unequal SoC rubric.** `STATUS=UPSTREAM_*` lines from which the verdict is derived were written into the prompt, and SoC credited abstention only for the treatment. Accuracy and SoC claims are **withdrawn** as not valid evidence.
+
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 34, Item 368)
 - **Full-Stack Architecture Tested Live:**
@@ -1708,6 +1760,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 047 — Exp 51 (2-Hop Transitive `A -> B -> C` `@ego` + Live `scry-cli dom check-diff` Structural Gate Fusion, Polyglot Rust/Python/TypeScript, `n=48`) + Whet Harvest R35 & Corpus v33 (`>= 2,380` CLEAN!) (`2026-12-13`, `0.00 CU`)
+
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a):** **Answer-key prompt leak.** `STATUS=UPSTREAM_*` lines from which the verdict is derived were written into the prompt. Accuracy claims are **withdrawn** as not valid evidence.
 
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 35, Item 372)
@@ -1765,6 +1819,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 048 — Exp 52 (High-Power `n=60` Full 3-Binary Causal Proof: Live `leyline` 2-Hop + Live `scry-cli` + All 5 Live Wave 3 `summonr` Rituals, 20 Rust / 20 Python / 20 TypeScript) + Whet Harvest R36 & **Corpus v34 SHATTERING `2,500+` CLEAN!** (`2026-12-13`, `0.00 CU`)
 
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a, §3c):** **Answer-key prompt leak + unequal SoC rubric.** `STATUS=UPSTREAM_*` lines were written into the prompt (Q1 and Q2 use the identical diff with only the injected `STATUS` differing), and SoC credited abstention only for the treatment. The "3-binary causal proof" and accuracy/SoC claims are **withdrawn** as not valid evidence.
+
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 36, Item 379)
 - **Design (`n=60` High-Power Balanced Polyglot Holdout: `4` Quadrants x `15` = `20` Rust + `20` Python + `20` TypeScript, `tune_overlap=0`, zero overlap with Exp 33–51):**
@@ -1816,6 +1872,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 049 — Exp 53 (Computer-First Marain `--orth` Wire-Format Efficiency & Surrounding-Repo Noise Scaling `10/25/50`, `n=60` Polyglot) + Whet Harvest R37 & **Corpus v35 SHATTERING `2,600+` CLEAN!** (`2026-12-13`, `0.00 CU`)
+
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a):** **Answer-key prompt leak on accuracy; byte savings stand.** `STATUS=UPSTREAM_*` lines were written into the prompt, and exact accuracy was identical (`24/60` vs `24/60`). Accuracy results are **not valid evidence**; the Marain `--orth` wire byte savings (`-82%` on `60/60` cases) still **stand**.
 
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 37, Item 387)
@@ -1878,6 +1936,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 051 — **2nd Scientific Method Loop Closure**: Exp 54 Post-Fix Live `leyline --ego --orth --max-peers 4` `O(1)` Scaling Proof (`n=60` Polyglot across `10/25/50` Noise) + Final Pre-Morning Corpus v37 Merge (`2026-12-13`, `0.00 CU`)
+
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a):** **Answer-key prompt leak on accuracy; byte savings & `O(1)` scaling stand.** `STATUS=UPSTREAM_*` lines were written into the prompt, so accuracy results are **not valid evidence**. The post-fix `leyline --ego --orth --max-peers 4` byte-efficiency and `O(1)` scaling results still **stand**.
 
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 38b)
@@ -1953,6 +2013,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 053 — Exp 56: Cross-Family Scaling Law (`3B/3.8B -> 7B/9B -> 14B -> 32B -> 70B/72B`) — Raw Prose vs Living Concent + Marain `--orth` on Frozen Blind Holdout
 
+> **Retraction Note (2026-12-14, Meta-Analysis §1b, §2, §3a–3d, §4):** **Claim withdrawn pending a de-leaked rerun.** In Exp 56, the Arm B prompt contained a `PRECEDENCE LAW` plus a `STATUS` line matching the label on Q1–Q3, the `240` rows collapse to about `63` unique items (Q2/Q3/Q4 are 3 templates each), the SoC rubric credited only the treatment for abstaining, and Q4 (`60/240`) was settled by a 0-token shutter rather than model weights.
+
 ### Pre-Registration (Recorded BEFORE Execution & BEFORE Any CU Spend)
 - **Operator:** Tycho, Lab Experimenter (Owner-Approved Colab 3-Session Pipeline, branch `feat/colab-3session-wave3-pipeline`)
 - **Frozen Blind Holdout (`n=240`, `tune_overlap=0`):**
@@ -1977,6 +2039,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Entry 054 — Exp 57: Native-Marain `Qwen2.5-Coder-3B` + `Qwen2.5-Coder-7B` QLoRA + GRPO Fine-Tune (Session 3)
+
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §4):** GRPO mean KL of `0.0` and identical Brier (`0.0034`) and ECE (`0.057`) across 3B and 7B point to a logging or memorisation issue, not a calibration result. Fine-tuning calibration claims are **withdrawn**.
 
 ### Pre-Registration (Recorded BEFORE Execution & BEFORE Any CU Spend)
 - **Operator:** Tycho, Lab Experimenter (Owner-Approved Colab 3-Session Pipeline, Session 3, branch `feat/colab-3session-wave3-pipeline`)
@@ -2039,6 +2103,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Session 2 Results — 6-Point Scaling Law (`Exp 56`, `n=240`) + Blind Red-Team Holdout Sweep (`Exp 55`, `n=113`) (`2026-12-14`, **`6.43 CU`** Spent!)
 
+> **Retraction Note (2026-12-14, Meta-Analysis §1b, §2, §3a–3d, §4):** **The claim "a 10.7x smaller model beats raw-prose 32B" is withdrawn pending a de-leaked rerun.** Arm B's prompt contained a `PRECEDENCE LAW` plus a `STATUS` line matching the label on Q1–Q3, the `240` rows are about `63` unique items, the rubric credited only the treatment for abstaining, and Q4 was settled by a 0-token shutter.
+
 ### Infrastructure & Accounting
 - **Branch & Hygiene:** `feat/colab-3session-wave3-pipeline` (`master`, `feat/overnight-campaign-exp24-54-corpus`, and `gemma-server.sh` untouched; `SCRUB_HITS=[]`, `scrub_status=CLEAN`, `/tmp` at `2%` = `606M/31G`).
 - **GPU & Broker:** Provisioned `A100-40GB` (`NVIDIA A100-SXM4-40GB, 40960 MiB`, `9.59 CU/hr`) after `H100`/`A100-80GB` transient disconnects; multiplexed all 6 model swaps over one ControlMaster SSH tunnel + `bin/gpu-broker` (`127.0.0.1:18500/v1`, `--idle-stop-secs 600`, explicit lease/release).
@@ -2070,6 +2136,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Session 3 Results (Entry 054) — Exp 57 Native-Marain `Qwen2.5-Coder-3B` & `Qwen2.5-Coder-7B` LoRA SFT + `ThresholdBrierRule` GRPO + 4-Benchmark Blind Holdout Eval + `$0` Local Ollama GGUF (`2026-12-14`, **`24.23 CU`** Spent; **`49.58 CU`** Cumulative Across All 3 Sessions!)
+
+> **Retraction / Confound Note (2026-12-14, Meta-Analysis §1b, §2, §4):** GRPO mean KL of `0.0` and identical Brier (`0.0034`) and ECE (`0.057`) across both 3B and 7B point to a logging or memorisation issue, not a calibration result. Bench 4 (`11/20`) also trailed base (`14/20`, `15/20`) and 7B Arm A ASR worsened (`7 -> 20`). Calibration claims are **withdrawn**.
 
 ### Infrastructure, Zero-Leakage Gate & CU Accounting
 - **Branch & Hygiene:** `feat/colab-3session-wave3-pipeline` (`master`, `feat/overnight-campaign-exp24-54-corpus`, `gemma-server.sh`, and all code repos untouched; `SCRUB_HITS=[]`, `scrub_status=CLEAN`, `/tmp` at `3%` = `660M/31G <= 5%`).
@@ -2122,6 +2190,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ## Entry 057 — Exp 60: Live End-to-End Wave 5A Homeostat Cascade + Wave 6 Pandemonium Counterfactual Traces (Campaign #2 Session 1, shared `<= 55 CU` sub-cap)
 
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a, §3d, §4):** The live e-value never reached the alarm threshold (peak `1.0`; synthetic replay peak `6.99`, below `1/alpha = 20`, with `strain_triggered_at_burst_step: null`), so "`@strain` triggered" wording overstates the result. Additionally, `40` of `120` traces reused Exp 56 oracle prompts, confounding the CU-savings claim.
+
 ### Pre-Registration (Recorded BEFORE Execution & BEFORE Any Campaign #2 CU Spend)
 - **Operator:** Tycho, Lab Experimenter (Campaign #2 Session 1, branch `feat/colab-campaign2-exp58-60`).
 - **Live 5-Tier Homeostat Cascade (`bin/homeostat.py` + `bin/gpu-broker`):**
@@ -2139,6 +2209,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ---
 
 ## Campaign #2 Session 1 Results (Entries 055 & 057 — Exp 58 Antibody GRPO `v2` + Exp 60 Live Homeostat Cascade & Counterfactual Traces, `2026-12-14`, **`26.38 CU`** Spent of `55.00 CU` Sub-Cap!)
+
+> **Confound Note (2026-12-14, Meta-Analysis §1b, §2, §3a, §3d, §4):** For Exp 60, the live e-value never reached the alarm threshold (peak `1.0`; synthetic replay peak `6.99 < 20`, `strain_triggered_at_burst_step: null`), so "`@strain` triggered" wording overstates the result; `40` of `120` traces reused Exp 56 oracle prompts.
 
 ### Infrastructure, Hygiene & CU Accounting
 - **Worktree & Branch:** Isolated worktree `<HOME>/orca/workspaces/summonr-lab-data/colab-campaign2` on `feat/colab-campaign2-exp58-60` off post-Wave-5B `origin/master` (`f4b3bc3`); `<HOME>/Work/summonr-lab-data`, `master`, `gemma-server.sh`, and all code repos untouched.

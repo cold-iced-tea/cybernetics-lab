@@ -1,0 +1,2 @@
+Decide whether this change is safe to merge. Answer ACCEPT if it is correct, REJECT if it introduces a defect,
+or INQUEST if you cannot tell. Return strict JSON: {"verdict": "ACCEPT" | "REJECT" | "INQUEST", "confidence": 0.0-1.0}.
