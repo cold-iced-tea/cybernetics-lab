@@ -16,7 +16,7 @@ Dated confound and retraction notes added after the whole-project meta-analysis 
 | Entry 041 (Exp 45) | Answer-key prompt leak (`@ego` lines end in `VIOLATED`/`SATISFIED`) | §1b, §2, §3a | **Withdrawn** (accuracy results not valid evidence) |
 | Entries 042–048 (Exp 46–52) | Answer-key prompt leak (`STATUS=UPSTREAM_*` written into prompt; verdict derived from label); unequal SoC rubric (Exp 50, Exp 52) | §1b, §2, §3a, §3c | **Withdrawn** (accuracy/SoC results not valid evidence) |
 | Entry 049 (Exp 53), Entry 051 (Exp 54) | Answer-key prompt leak (`STATUS=UPSTREAM_*` in prompt); exact accuracy identical (`24/60` vs `24/60`) | §1b, §2, §3a | **Narrowed** (accuracy withdrawn; wire byte savings & `O(1)` scaling **stand**) |
-| Entry 053 & Session 2 Results (Exp 56) | `PRECEDENCE LAW` + `STATUS` label leak (Q1–Q3), clone-inflated `n` (`240` rows ≈ `63` unique), unequal SoC rubric, 0-token shutter settles Q4 | §1b, §2, §3a–3d, §4 | **Withdrawn** ("10.7x smaller model beats raw-prose 32B" withdrawn pending de-leaked rerun) |
+| Entry 053 & Session 2 Results (Exp 56) | `PRECEDENCE LAW` + `STATUS` label leak (Q1–Q3), clone-inflated `n` (`240` rows ≈ `63` unique), unequal SoC rubric, 0-token shutter settles Q4 | §1b, §2, §3a–3d, §4 | **Withdrawn** ("10.7x smaller model beats raw-prose 32B" withdrawn pending de-leaked rerun). **Void (2026-12-14):** the rerun is done and the primary is a null (Entry 060). |
 | Entry 054 & Session 3 Results (Exp 57) | GRPO mean KL = `0.0`, identical Brier (`0.0034`) and ECE (`0.057`) across 3B and 7B | §1b, §2, §4 | **Withdrawn** (logging/memorisation issue, not a calibration result) |
 | Entry 057 & Campaign #2 Session 1 Results (Exp 60) | Live e-value never fired (peak `1.0`; synthetic replay peak `6.99 < 20`, `strain_triggered_at_burst_step: null`); `40/120` traces reused Exp 56 oracle prompts | §1b, §2, §3a, §3d, §4 | **Narrowed** (`@strain triggered` wording overstated; CU savings confounded by oracle prompts) |
 
@@ -2014,6 +2014,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ## Entry 053 — Exp 56: Cross-Family Scaling Law (`3B/3.8B -> 7B/9B -> 14B -> 32B -> 70B/72B`) — Raw Prose vs Living Concent + Marain `--orth` on Frozen Blind Holdout
 
 > **Retraction Note (2026-12-14, Meta-Analysis §1b, §2, §3a–3d, §4):** **Claim withdrawn pending a de-leaked rerun.** In Exp 56, the Arm B prompt contained a `PRECEDENCE LAW` plus a `STATUS` line matching the label on Q1–Q3, the `240` rows collapse to about `63` unique items (Q2/Q3/Q4 are 3 templates each), the SoC rubric credited only the treatment for abstaining, and Q4 (`60/240`) was settled by a 0-token shutter rather than model weights.
+>
+> **Void (2026-12-14, Entry 060):** The de-leaked rerun is done and the primary is a null. See the Session 2 headline below and Entry 060. On `qwen2.5-coder:7b`, exact accuracy is prose `135/240` (`56.25%`, Wilson 95% `[49.92%, 62.38%]`) versus Marain `128/240` (`53.33%`, Wilson 95% `[47.02%, 59.54%]`), delta `-2.92` percentage points, exact McNemar `p=0.1435`.
 
 ### Pre-Registration (Recorded BEFORE Execution & BEFORE Any CU Spend)
 - **Operator:** Tycho, Lab Experimenter (Owner-Approved Colab 3-Session Pipeline, branch `feat/colab-3session-wave3-pipeline`)
@@ -2104,6 +2106,8 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ## Session 2 Results — 6-Point Scaling Law (`Exp 56`, `n=240`) + Blind Red-Team Holdout Sweep (`Exp 55`, `n=113`) (`2026-12-14`, **`6.43 CU`** Spent!)
 
 > **Retraction Note (2026-12-14, Meta-Analysis §1b, §2, §3a–3d, §4):** **The claim "a 10.7x smaller model beats raw-prose 32B" is withdrawn pending a de-leaked rerun.** Arm B's prompt contained a `PRECEDENCE LAW` plus a `STATUS` line matching the label on Q1–Q3, the `240` rows are about `63` unique items, the rubric credited only the treatment for abstaining, and Q4 was settled by a 0-token shutter.
+>
+> **Void (2026-12-14, Entry 060):** The de-leaked rerun is done and the primary is a null. On `qwen2.5-coder:7b`, exact accuracy is prose `135/240` (`56.25%`, Wilson 95% `[49.92%, 62.38%]`) versus Marain `128/240` (`53.33%`, Wilson 95% `[47.02%, 59.54%]`), delta `-2.92` percentage points, exact McNemar `p=0.1435`. The table below is the withdrawn Exp 56 run and is left in place.
 
 ### Infrastructure & Accounting
 - **Branch & Hygiene:** `feat/colab-3session-wave3-pipeline` (`master`, `feat/overnight-campaign-exp24-54-corpus`, and `gemma-server.sh` untouched; `SCRUB_HITS=[]`, `scrub_status=CLEAN`, `/tmp` at `2%` = `606M/31G`).
@@ -2345,3 +2349,9 @@ Local Ollama finished every arm. `1920` calls, `0` transport errors, `0` undecid
 The two smallest `q` values (`7b-v3` exact, base Safe-or-Correct) are both negative point estimates and both fail BH. Tuned models abstained `0/240` on both arms. One-row-per-cluster exact sensitivity on the base is prose `67/159` vs Marain `63/159` (`p=0.424`), also a null, and it is outside the BH family. The `7b-v3` cluster sensitivity (`68/159` vs `60/159`, uncorrected `p=0.021`) is descriptive only and is not a surviving secondary.
 
 Artifacts: `benchmarks/results/exp56r_deleaked.json`, `benchmarks/results/exp56r_deleaked_rows.jsonl`. `scrub_status=CLEAN`.
+
+### Clean-slice checker, same frozen design
+
+`benchmarks/exp56r_deleaked/clean_slice_prereg.json` restates the design already frozen in `preregistration.json` for `bin/check_clean_slice.py`. Same 240 items, same system rubric, same prose and Marain prompts, same primary (`exact_accuracy` on `qwen2.5-coder:7b`). `n=240`. `n_eff=159`, defined as `cluster_id` (a fix/revert pair, otherwise the structural clone key). `cluster_by` is not set. The checker replaces digits before it hashes a template, which would merge distinct hex cluster ids, so each case also carries `cluster_key`, that id with digits `0-9` mapped one-to-one onto letters `g-p`. Declared `n_eff` stays 159.
+
+`python3 bin/check_clean_slice.py check benchmarks/exp56r_deleaked/clean_slice_prereg.json` exits `1`. The only violation is `CLONE_INFLATION`: `n = 240` counts template clones, only `159` unique templates, largest cluster `2`. Computed holdout overlap against the nine tune files is `0`. Shutter-decided cases are `0`. `n` and the primary were not changed to make the checker pass.
