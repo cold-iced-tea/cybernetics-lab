@@ -1,0 +1,12 @@
+{
+ "model": "gemini:gemini-2.5-flash",
+ "requests": 348,
+ "error_rows": 348,
+ "spend_usd": 0.0,
+ "tiers": {
+  "off": 252,
+  "low": 96
+ },
+ "error": "gemini HTTP 404: model no longer available to new users",
+ "local_evidence_dir": "benchmarks/.tmp/exp61/pilot_aborted_gemini25_404/"
+}
