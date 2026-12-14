@@ -1,0 +1,89 @@
+{
+  "slices": [
+    "exp56",
+    "exp55",
+    "exp57",
+    "exp14"
+  ],
+  "tiers": [
+    "off",
+    "low",
+    "medium",
+    "high",
+    "max"
+  ],
+  "n_items": 1046,
+  "gemini_price_card_usd_per_mtok": {
+    "gemini-2.5-flash-lite": [
+      0.1,
+      0.4
+    ],
+    "gemini-2.5-flash": [
+      0.3,
+      2.5
+    ],
+    "gemini-2.5-pro": [
+      1.25,
+      10.0
+    ],
+    "gemini-3-flash": [
+      0.5,
+      3.0
+    ],
+    "gemini-3-pro": [
+      2.0,
+      12.0
+    ]
+  },
+  "colab": {
+    "gpu": "l4",
+    "cu_per_hour": 4.82,
+    "decode_tps": 450.0,
+    "prefill_tps": 4000.0,
+    "usd_per_cu": 0.0999
+  },
+  "colab_startup_cu": 0.48200000000000004,
+  "aliased_tiers_skipped": {
+    "gemini:gemini-3-flash-preview": {
+      "max": "high"
+    }
+  },
+  "assumptions": {
+    "prompt_tokens": "ceil(chars/4)+16 per request",
+    "expected_thinking": "Gemini 2.5 and open-weight: 60% of the fixed budget; Gemini 3: typical tokens per thinkingLevel",
+    "worst_case": "every allowed output token billed (maxOutputTokens / max_tokens)",
+    "open_weight_usd": "Colab CU x USD_PER_CU (prepaid compute, not an API bill)"
+  },
+  "by_model": {
+    "gemini:gemini-2.5-flash": {
+      "requests": 5230,
+      "expected_usd": 57.55680900000001,
+      "worst_case_usd": 99.95380399999999,
+      "expected_cu": 0.0,
+      "worst_case_cu": 0.0
+    },
+    "gemini:gemini-3-flash-preview": {
+      "requests": 4184,
+      "expected_usd": 41.13448,
+      "worst_case_usd": 187.54100800000003,
+      "expected_cu": 0.0,
+      "worst_case_cu": 0.0
+    },
+    "vllm_open:Qwen/Qwen3-8B": {
+      "requests": 5230,
+      "expected_usd": 3.1402679448475,
+      "worst_case_usd": 5.664751365990001,
+      "expected_cu": 31.43411356203704,
+      "worst_case_cu": 56.70421787777778
+    }
+  },
+  "totals": {
+    "requests": 14644,
+    "http_calls": 18828,
+    "expected_usd": 101.83155694484752,
+    "worst_case_usd": 293.1595633659901,
+    "expected_cu": 31.43411356203704,
+    "worst_case_cu": 56.70421787777778,
+    "expected_cu_incl_startup": 31.91611356203704
+  }
+}
