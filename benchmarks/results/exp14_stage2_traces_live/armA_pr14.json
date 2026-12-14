@@ -1,0 +1,92 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr14",
+  "statement": "PR #14 peer localization & gate review (standard_agent)",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/testing_utils.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#14 (standard_agent)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/testing_utils.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg moe|experts|has_gate: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Leap",
+      "title": "T2 [A]: submit_peers",
+      "detail": "peers=['tests/test_tensor_parallel_mixin.py', 'src/transformers/modeling_utils.py', 'tests/utils/test_masking_utils.py', 'tests/utils/test_modeling_utils.py', 'src/transformers/integrations/moe.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [B]: submit_verdict",
+      "detail": "REJECT: AUDIT_OVERRIDE: verified locally",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "qed",
+      "step_num": 5,
+      "kind": "Qed",
+      "title": "VERDICT=REJECT (CORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

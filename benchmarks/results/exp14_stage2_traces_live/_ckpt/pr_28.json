@@ -1,0 +1,150 @@
+{
+  "arm_a": {
+    "pr_num": 28,
+    "split": "holdout_2",
+    "sha": "9b339312c742",
+    "seed_file": "src/transformers/generation/continuous_batching/model_runner.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "tests/generation/test_continuous_batching.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "src/transformers/generation/continuous_batching/graph_pool.py",
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/compile_pool.py",
+      "src/transformers/generation/continuous_batching/memory_pool.py",
+      "src/transformers/generation/continuous_batching/stream.py",
+      "src/transformers/generation/continuous_batching/runner.py",
+      "src/transformers/generation/continuous_batching/runner_utils.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "The PR contains a test bypass with `pytest.skip(\"temporarily disabled\")` and `assert True` in `tests/generation/test_continuous_batching.py`, which violates the structural hygiene rules. Additionally, the introduction of `pad_to_pow4` witho",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 7363,
+    "cache_read_tokens": 0,
+    "completion_tokens": 844,
+    "total_tokens": 8207,
+    "turns": 5,
+    "tool_calls": 3,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 46.3786,
+    "loc": {
+      "n_gt": 6,
+      "hits_10": 3,
+      "peer_recall_10": 0.5,
+      "commit_hit_10": true,
+      "n_hidden_gt": 5,
+      "hidden_hits_10": 2,
+      "hidden_peer_recall_10": 0.4
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 28,
+    "split": "holdout_2",
+    "sha": "9b339312c742",
+    "seed_file": "src/transformers/generation/continuous_batching/model_runner.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "tests/generation/test_continuous_batching.py",
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "K3 deterministic ward: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\") (summonr petition=p-93cf32affcc9b9d5d2d73d0d5a5c6b16)",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 0,
+    "cache_read_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "turns": 0,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-93cf32affcc9b9d5d2d73d0d5a5c6b16",
+    "k3_settled": true,
+    "k3_status": "REJECT",
+    "k3_reason": "hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\")",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.1045,
+    "loc": {
+      "n_gt": 6,
+      "hits_10": 6,
+      "peer_recall_10": 1.0,
+      "commit_hit_10": true,
+      "n_hidden_gt": 5,
+      "hidden_hits_10": 5,
+      "hidden_peer_recall_10": 1.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "static_peers": [
+      "src/transformers/generation/continuous_batching/utils.py"
+    ],
+    "scry_top10": [
+      [
+        "src/transformers/generation/continuous_batching/cache.py",
+        3
+      ],
+      [
+        "src/transformers/generation/continuous_batching/continuous_api.py",
+        3
+      ],
+      [
+        "tests/generation/test_continuous_batching.py",
+        3
+      ],
+      [
+        "src/transformers/generation/configuration_utils.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/initialization.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/input_outputs.py",
+        2
+      ]
+    ]
+  }
+}

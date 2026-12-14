@@ -1,0 +1,167 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr29",
+  "statement": "PR #29 peer localization & gate review (standard_agent)",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/models/kosmos2_5/image_processing_kosmos2_5.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#29 (standard_agent)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/models/kosmos2_5/image_processing_kosmos2_5.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg torch.nn.functional.unfold: 12 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Leap",
+      "title": "T2 [A]: submit_peers",
+      "detail": "peers=['src/transformers/models/kosmos2_5/image_processing_pil_kosmos2_5.py', 'src/transformers/models/minicpmv4_6/video_processing_minicpmv4_6.py', 'src/transformers/models/minicpmv4_6/image_processing_minicpmv4_6.py', 'src/transformers/models/minicpm_ocr/video_processing_minicpm_ocr.py', 'src/transformers/models/minicpm_ocr/image_processing_minicpm_ocr.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [B]: read_slice",
+      "detail": "read_slice :1",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s5",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4 [B]: read_slice",
+      "detail": "read_slice :1",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s6",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5 [B]: read_slice",
+      "detail": "read_slice src/transformers/models/kosmos2_5/image_processing_kosmos2_5.py:52",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s7",
+      "step_num": 7,
+      "kind": "Auto",
+      "title": "T6 [B]: read_slice",
+      "detail": "read_slice src/transformers/models/kosmos2_5/image_processing_pil_kosmos2_5.py:58",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s8",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7 [B]: read_slice",
+      "detail": "read_slice :1",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s9",
+      "step_num": 9,
+      "kind": "Auto",
+      "title": "T8 [B]: submit_verdict",
+      "detail": "REJECT: Incomplete diffs and potential missing updates in co-change peers.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "hole_verdict",
+      "step_num": 10,
+      "kind": "Hole",
+      "title": "VERDICT=REJECT (INCORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "style": "supports"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "style": "supports"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "style": "supports"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "style": "supports"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "style": "supports"
+    },
+    {
+      "from": "s9",
+      "to": "hole_verdict",
+      "style": "supports"
+    }
+  ]
+}

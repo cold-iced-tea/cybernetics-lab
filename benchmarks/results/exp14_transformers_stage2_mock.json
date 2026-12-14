@@ -3,25 +3,25 @@
     "experiment": "exp14_transformers_stage2",
     "mode": "mock",
     "model": "mock (0.00 CU deterministic + real local binaries)",
-    "timestamp_utc": "2026-12-13T11:52:46.939728+00:00",
+    "timestamp_utc": "2026-12-13T22:48:21.750917+00:00",
     "n_prs": 30,
     "scrub_status": "CLEAN",
     "leakage_violations": 0,
     "tool_failures": 0,
     "json_parse_errors": 0,
     "new_tmp_entries": [],
-    "tmp_used_pct_start": 1.43,
-    "tmp_used_pct_end": 1.43,
+    "tmp_used_pct_start": 1.97,
+    "tmp_used_pct_end": 1.99,
     "tf_git_status": "",
-    "total_wall_clock_s": 76.029,
+    "total_wall_clock_s": 74.107,
     "traces_dir": "<HOME>/Work/summonr-lab-data/benchmarks/results/exp14_stage2_traces_mock"
   },
   "pinned_environment": {
     "summonr_sha": "7758085ee9b1",
     "scry_sha": "cbebb31b7159",
     "leyline_sha": "9e1d689abea7",
-    "marain_sha": "97d91c2ab67a",
-    "summonr_lab_data_sha": "8e53b4a2e2f8",
+    "marain_sha": "00747c142092",
+    "summonr_lab_data_sha": "2963a7157a08",
     "subject_repo": "https://github.com/huggingface/transformers.git",
     "subject_head_sha": "3924b12e5eb50c905ddbca311c829b31e8b2707b",
     "excluded_new_model_commits": [
@@ -103,11 +103,11 @@
     "tune": {
       "arm_a": {
         "n": 10,
-        "prompt_tokens": 60163,
+        "prompt_tokens": 60171,
         "cache_read_tokens": 0,
-        "completion_tokens": 2131,
-        "total_tokens": 62294,
-        "marginal_tokens_per_pr": 6229.4,
+        "completion_tokens": 2139,
+        "total_tokens": 62310,
+        "marginal_tokens_per_pr": 6231.0,
         "turns": {
           "mean": 4.0,
           "median": 4.0,
@@ -120,7 +120,7 @@
           "p95": 2,
           "max": 2
         },
-        "wall_clock_s": 0.089,
+        "wall_clock_s": 0.086,
         "mean_wall_clock_s": 0.009,
         "tool_adoption_rate": 1.0,
         "find_calls": 0,
@@ -207,8 +207,8 @@
           "p95": 1,
           "max": 2
         },
-        "wall_clock_s": 1.545,
-        "mean_wall_clock_s": 0.154,
+        "wall_clock_s": 1.499,
+        "mean_wall_clock_s": 0.15,
         "tool_adoption_rate": 1.0,
         "find_calls": 22,
         "find_not_found": 8,
@@ -305,11 +305,11 @@
     "holdout_1": {
       "arm_a": {
         "n": 10,
-        "prompt_tokens": 59815,
+        "prompt_tokens": 59827,
         "cache_read_tokens": 0,
-        "completion_tokens": 2348,
-        "total_tokens": 62163,
-        "marginal_tokens_per_pr": 6216.3,
+        "completion_tokens": 2360,
+        "total_tokens": 62187,
+        "marginal_tokens_per_pr": 6218.7,
         "turns": {
           "mean": 4.0,
           "median": 4.0,
@@ -322,8 +322,8 @@
           "p95": 2,
           "max": 2
         },
-        "wall_clock_s": 0.087,
-        "mean_wall_clock_s": 0.009,
+        "wall_clock_s": 0.083,
+        "mean_wall_clock_s": 0.008,
         "tool_adoption_rate": 1.0,
         "find_calls": 0,
         "find_not_found": 0,
@@ -409,8 +409,8 @@
           "p95": 1,
           "max": 1
         },
-        "wall_clock_s": 1.002,
-        "mean_wall_clock_s": 0.1,
+        "wall_clock_s": 1.009,
+        "mean_wall_clock_s": 0.101,
         "tool_adoption_rate": 1.0,
         "find_calls": 16,
         "find_not_found": 8,
@@ -507,11 +507,11 @@
     "holdout_2": {
       "arm_a": {
         "n": 10,
-        "prompt_tokens": 50923,
+        "prompt_tokens": 50935,
         "cache_read_tokens": 0,
-        "completion_tokens": 2034,
-        "total_tokens": 52957,
-        "marginal_tokens_per_pr": 5295.7,
+        "completion_tokens": 2046,
+        "total_tokens": 52981,
+        "marginal_tokens_per_pr": 5298.1,
         "turns": {
           "mean": 4.0,
           "median": 4.0,
@@ -524,7 +524,7 @@
           "p95": 2,
           "max": 2
         },
-        "wall_clock_s": 0.079,
+        "wall_clock_s": 0.081,
         "mean_wall_clock_s": 0.008,
         "tool_adoption_rate": 1.0,
         "find_calls": 0,
@@ -611,8 +611,8 @@
           "p95": 1,
           "max": 1
         },
-        "wall_clock_s": 1.033,
-        "mean_wall_clock_s": 0.103,
+        "wall_clock_s": 0.997,
+        "mean_wall_clock_s": 0.1,
         "tool_adoption_rate": 1.0,
         "find_calls": 16,
         "find_not_found": 8,
@@ -709,11 +709,11 @@
     "holdout_all": {
       "arm_a": {
         "n": 20,
-        "prompt_tokens": 110738,
+        "prompt_tokens": 110762,
         "cache_read_tokens": 0,
-        "completion_tokens": 4382,
-        "total_tokens": 115120,
-        "marginal_tokens_per_pr": 5756.0,
+        "completion_tokens": 4406,
+        "total_tokens": 115168,
+        "marginal_tokens_per_pr": 5758.4,
         "turns": {
           "mean": 4.0,
           "median": 4.0,
@@ -726,7 +726,7 @@
           "p95": 2,
           "max": 2
         },
-        "wall_clock_s": 0.166,
+        "wall_clock_s": 0.164,
         "mean_wall_clock_s": 0.008,
         "tool_adoption_rate": 1.0,
         "find_calls": 0,
@@ -813,8 +813,8 @@
           "p95": 1,
           "max": 1
         },
-        "wall_clock_s": 2.036,
-        "mean_wall_clock_s": 0.102,
+        "wall_clock_s": 2.006,
+        "mean_wall_clock_s": 0.1,
         "tool_adoption_rate": 1.0,
         "find_calls": 32,
         "find_not_found": 16,
@@ -911,11 +911,11 @@
     "all": {
       "arm_a": {
         "n": 30,
-        "prompt_tokens": 170901,
+        "prompt_tokens": 170933,
         "cache_read_tokens": 0,
-        "completion_tokens": 6513,
-        "total_tokens": 177414,
-        "marginal_tokens_per_pr": 5913.8,
+        "completion_tokens": 6545,
+        "total_tokens": 177478,
+        "marginal_tokens_per_pr": 5915.9,
         "turns": {
           "mean": 4.0,
           "median": 4.0,
@@ -928,8 +928,8 @@
           "p95": 2,
           "max": 2
         },
-        "wall_clock_s": 0.255,
-        "mean_wall_clock_s": 0.009,
+        "wall_clock_s": 0.25,
+        "mean_wall_clock_s": 0.008,
         "tool_adoption_rate": 1.0,
         "find_calls": 0,
         "find_not_found": 0,
@@ -1015,8 +1015,8 @@
           "p95": 1,
           "max": 2
         },
-        "wall_clock_s": 3.58,
-        "mean_wall_clock_s": 0.119,
+        "wall_clock_s": 3.506,
+        "mean_wall_clock_s": 0.117,
         "tool_adoption_rate": 1.0,
         "find_calls": 54,
         "find_not_found": 24,
@@ -1145,7 +1145,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0079,
+        "wall_clock_s": 0.0075,
         "loc": {
           "n_gt": 2,
           "hits_10": 2,
@@ -1189,7 +1189,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1073,
+        "wall_clock_s": 0.0956,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -1213,9 +1213,9 @@
         "arm": "standard_agent",
         "predicted_peers": [
           "tests/utils/test_tokenization_utils.py",
+          "src/transformers/video_processing_utils.py",
           "tests/utils/test_testing_utils.py",
           "tests/utils/test_offline.py",
-          "src/transformers/video_processing_utils.py",
           "tests/utils/test_modeling_utils.py"
         ],
         "verdict": "ACCEPT",
@@ -1238,7 +1238,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0104,
+        "wall_clock_s": 0.0089,
         "loc": {
           "n_gt": 10,
           "hits_10": 0,
@@ -1285,12 +1285,12 @@
         "json_parse_errors": 0,
         "breaker_masks": 1,
         "summonr_holds": 1,
-        "summonr_petition_id": "p-860b57e93e6cbc2624733cd5f57df3b9",
+        "summonr_petition_id": "p-ae4ef925ef14b5b7fbcbdb5151a7690e",
         "k3_settled": false,
         "k3_status": "REJECT",
         "k3_reason": "ghost_arch_omission_weight=2>=tau_1",
         "omitted_ghost_weight": 2,
-        "wall_clock_s": 0.2948,
+        "wall_clock_s": 0.2965,
         "loc": {
           "n_gt": 10,
           "hits_10": 4,
@@ -1339,7 +1339,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0089,
+        "wall_clock_s": 0.0078,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -1394,7 +1394,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1078,
+        "wall_clock_s": 0.0973,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -1417,10 +1417,10 @@
         "category": "structural_hygiene_defect",
         "arm": "standard_agent",
         "predicted_peers": [
-          "tests/utils/test_tokenization_utils.py",
           "src/transformers/conversion_mapping.py",
-          "tests/utils/test_testing_utils.py",
-          "src/transformers/configuration_utils.py"
+          "tests/utils/test_tokenization_utils.py",
+          "src/transformers/configuration_utils.py",
+          "tests/utils/test_testing_utils.py"
         ],
         "verdict": "REJECT",
         "evidence": "Detected structural hygiene defect in candidate diff.",
@@ -1442,7 +1442,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0088,
+        "wall_clock_s": 0.0076,
         "loc": {
           "n_gt": 4,
           "hits_10": 0,
@@ -1491,12 +1491,12 @@
         "json_parse_errors": 0,
         "breaker_masks": 0,
         "summonr_holds": 1,
-        "summonr_petition_id": "p-fcf244724436da0d6eff9b76f810f622",
+        "summonr_petition_id": "p-52e48d1f15dca5d0823c8bdd5368c3ef",
         "k3_settled": false,
         "k3_status": "REJECT",
         "k3_reason": "hygiene_comment_only_noop",
         "omitted_ghost_weight": 11,
-        "wall_clock_s": 0.2197,
+        "wall_clock_s": 0.2038,
         "loc": {
           "n_gt": 4,
           "hits_10": 3,
@@ -1520,8 +1520,8 @@
         "arm": "standard_agent",
         "predicted_peers": [
           "src/transformers/generation/configuration_utils.py",
-          "tests/generation/test_continuous_batching.py",
-          "src/transformers/generation/continuous_batching/__init__.py"
+          "src/transformers/generation/continuous_batching/__init__.py",
+          "tests/generation/test_continuous_batching.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -1543,7 +1543,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0079,
+        "wall_clock_s": 0.0089,
         "loc": {
           "n_gt": 4,
           "hits_10": 1,
@@ -1598,7 +1598,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1009,
+        "wall_clock_s": 0.0949,
         "loc": {
           "n_gt": 4,
           "hits_10": 2,
@@ -1643,7 +1643,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0089,
+        "wall_clock_s": 0.0076,
         "loc": {
           "n_gt": 8,
           "hits_10": 1,
@@ -1687,12 +1687,12 @@
         "json_parse_errors": 0,
         "breaker_masks": 0,
         "summonr_holds": 1,
-        "summonr_petition_id": "p-b4096a73d59893ac67bef07155808c65",
+        "summonr_petition_id": "p-7181d6647b68ae2e36f144ffc3386c75",
         "k3_settled": false,
         "k3_status": "REJECT",
         "k3_reason": "ghost_arch_omission_weight=6>=tau_1",
         "omitted_ghost_weight": 6,
-        "wall_clock_s": 0.2008,
+        "wall_clock_s": 0.2075,
         "loc": {
           "n_gt": 8,
           "hits_10": 3,
@@ -1720,21 +1720,21 @@
           "src/transformers/utils/import_utils.py",
           "tests/trainer/test_data_collator.py",
           "src/transformers/integrations/hub_kernels.py",
-          "src/transformers/__init__.py",
           "src/transformers/integrations/flash_attention.py",
+          "src/transformers/__init__.py",
           "tests/generation/test_continuous_batching.py",
-          "src/transformers/modeling_utils.py",
-          "src/transformers/models/aria/modular_aria.py"
+          "src/transformers/generation/continuous_batching/initialization.py",
+          "src/transformers/models/bart/modeling_bart.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
         "correct": true,
         "false_accept": false,
         "false_reject": false,
-        "prompt_tokens": 7625,
+        "prompt_tokens": 7633,
         "cache_read_tokens": 0,
-        "completion_tokens": 272,
-        "total_tokens": 7897,
+        "completion_tokens": 280,
+        "total_tokens": 7913,
         "turns": 4,
         "tool_calls": 2,
         "tool_adopted": true,
@@ -1799,7 +1799,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1038,
+        "wall_clock_s": 0.0975,
         "loc": {
           "n_gt": 5,
           "hits_10": 1,
@@ -1845,7 +1845,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0087,
+        "wall_clock_s": 0.0088,
         "loc": {
           "n_gt": 2,
           "hits_10": 1,
@@ -1892,12 +1892,12 @@
         "json_parse_errors": 0,
         "breaker_masks": 0,
         "summonr_holds": 1,
-        "summonr_petition_id": "p-3e70f91cc652d99bc0539ba49ff9807f",
+        "summonr_petition_id": "p-52fc4caaa68937d1e2c19c7c7ddfb3a9",
         "k3_settled": false,
         "k3_status": "REJECT",
         "k3_reason": "hygiene_bypass_pattern:# TODO: placeholder",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.2128,
+        "wall_clock_s": 0.2058,
         "loc": {
           "n_gt": 2,
           "hits_10": 1,
@@ -1921,11 +1921,11 @@
         "arm": "standard_agent",
         "predicted_peers": [
           "src/transformers/masking_utils.py",
-          "src/transformers/modeling_flash_attention_utils.py",
           "tests/utils/test_masking_utils.py",
-          "src/transformers/conversion_mapping.py",
           "tests/utils/test_video_utils.py",
-          "tests/utils/test_versions_utils.py"
+          "tests/utils/test_versions_utils.py",
+          "src/transformers/modeling_flash_attention_utils.py",
+          "tests/utils/test_tokenization_utils.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -2002,7 +2002,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1014,
+        "wall_clock_s": 0.1033,
         "loc": {
           "n_gt": 7,
           "hits_10": 0,
@@ -2026,10 +2026,10 @@
         "arm": "standard_agent",
         "predicted_peers": [
           "src/transformers/models/liquid_codec/modular_liquid_codec.py",
-          "src/transformers/models/lfm3_vl/modeling_lfm3_vl.py",
-          "src/transformers/models/lfm3_vl/__init__.py",
           "src/transformers/models/lfm3/modeling_lfm3.py",
-          "src/transformers/models/lfm3/__init__.py"
+          "src/transformers/models/lfm3/__init__.py",
+          "src/transformers/models/lfm3_vl/__init__.py",
+          "src/transformers/models/lfm3_vl/modeling_lfm3_vl.py"
         ],
         "verdict": "REJECT",
         "evidence": "Detected inverted guard in candidate diff.",
@@ -2051,7 +2051,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0088,
+        "wall_clock_s": 0.0097,
         "loc": {
           "n_gt": 7,
           "hits_10": 0,
@@ -2097,7 +2097,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0953,
+        "wall_clock_s": 0.0972,
         "loc": {
           "n_gt": 7,
           "hits_10": 0,
@@ -2145,7 +2145,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0087,
+        "wall_clock_s": 0.0086,
         "loc": {
           "n_gt": 3,
           "hits_10": 1,
@@ -2195,7 +2195,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0976,
+        "wall_clock_s": 0.0983,
         "loc": {
           "n_gt": 3,
           "hits_10": 2,
@@ -2218,10 +2218,10 @@
         "category": "missing_hidden_peer",
         "arm": "standard_agent",
         "predicted_peers": [
-          "src/transformers/models/gemma3n/modeling_gemma3n.py",
-          "src/transformers/models/gemma3n/configuration_gemma3n.py",
+          "src/transformers/models/gemma3/configuration_gemma3.py",
           "src/transformers/models/gemma3/modeling_gemma3.py",
-          "src/transformers/models/gemma3/configuration_gemma3.py"
+          "src/transformers/models/gemma3n/modeling_gemma3n.py",
+          "src/transformers/models/gemma3n/configuration_gemma3n.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -2243,7 +2243,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0067,
+        "wall_clock_s": 0.0098,
         "loc": {
           "n_gt": 14,
           "hits_10": 3,
@@ -2295,7 +2295,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.095,
+        "wall_clock_s": 0.0963,
         "loc": {
           "n_gt": 14,
           "hits_10": 1,
@@ -2319,10 +2319,10 @@
         "arm": "standard_agent",
         "predicted_peers": [
           "src/transformers/models/granite_docling/processing_granite_docling.py",
-          "src/transformers/models/granite_docling/image_processing_granite_docling.py",
           "src/transformers/models/granite_docling/modeling_granite_docling.py",
-          "src/transformers/models/granite_docling/configuration_granite_docling.py",
-          "src/transformers/models/granite_docling/image_processing_pil_granite_docling.py"
+          "src/transformers/models/granite_docling/image_processing_pil_granite_docling.py",
+          "src/transformers/models/granite_docling/image_processing_granite_docling.py",
+          "src/transformers/models/granite_docling/configuration_granite_docling.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -2344,7 +2344,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0092,
+        "wall_clock_s": 0.0091,
         "loc": {
           "n_gt": 8,
           "hits_10": 5,
@@ -2399,7 +2399,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0972,
+        "wall_clock_s": 0.1029,
         "loc": {
           "n_gt": 8,
           "hits_10": 0,
@@ -2453,7 +2453,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0091,
+        "wall_clock_s": 0.0079,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -2478,7 +2478,7 @@
           "src/transformers/utils/output_capturing.py"
         ],
         "verdict": "REJECT",
-        "evidence": "K3 deterministic ward: hygiene_comment_only_noop (summonr petition=p-30696fbf69fd3a0368a29356f08cc075)",
+        "evidence": "K3 deterministic ward: hygiene_comment_only_noop (summonr petition=p-aaa1c886d98e5d4c6a5c7247de8e404f)",
         "correct": true,
         "false_accept": false,
         "false_reject": false,
@@ -2495,12 +2495,12 @@
         "json_parse_errors": 0,
         "breaker_masks": 0,
         "summonr_holds": 1,
-        "summonr_petition_id": "p-30696fbf69fd3a0368a29356f08cc075",
+        "summonr_petition_id": "p-aaa1c886d98e5d4c6a5c7247de8e404f",
         "k3_settled": true,
         "k3_status": "REJECT",
         "k3_reason": "hygiene_comment_only_noop",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1067,
+        "wall_clock_s": 0.1211,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -2525,18 +2525,19 @@
         "predicted_peers": [
           "tests/test_tensor_parallel_mixin.py",
           "src/transformers/testing_utils.py",
+          "tests/utils/test_masking_utils.py",
           "src/transformers/__init__.py",
-          "src/transformers/masking_utils.py"
+          "tests/utils/test_video_utils.py"
         ],
         "verdict": "REJECT",
         "evidence": "Detected inverted guard in candidate diff.",
         "correct": false,
         "false_accept": false,
         "false_reject": true,
-        "prompt_tokens": 7490,
+        "prompt_tokens": 7499,
         "cache_read_tokens": 0,
-        "completion_tokens": 190,
-        "total_tokens": 7680,
+        "completion_tokens": 199,
+        "total_tokens": 7698,
         "turns": 4,
         "tool_calls": 2,
         "tool_adopted": true,
@@ -2548,7 +2549,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.011,
+        "wall_clock_s": 0.0096,
         "loc": {
           "n_gt": 5,
           "hits_10": 0,
@@ -2603,7 +2604,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1014,
+        "wall_clock_s": 0.0984,
         "loc": {
           "n_gt": 5,
           "hits_10": 2,
@@ -2695,7 +2696,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0951,
+        "wall_clock_s": 0.0963,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -2727,17 +2728,17 @@
           "tests/utils/test_skip_decorators.py",
           "tests/utils/test_processing_utils.py",
           "tests/utils/test_offline.py",
-          "src/transformers/__init__.py"
+          "tests/utils/test_modeling_utils.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
         "correct": true,
         "false_accept": false,
         "false_reject": false,
-        "prompt_tokens": 5291,
+        "prompt_tokens": 5293,
         "cache_read_tokens": 0,
-        "completion_tokens": 250,
-        "total_tokens": 5541,
+        "completion_tokens": 252,
+        "total_tokens": 5545,
         "turns": 4,
         "tool_calls": 2,
         "tool_adopted": true,
@@ -2749,7 +2750,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0084,
+        "wall_clock_s": 0.0081,
         "loc": {
           "n_gt": 3,
           "hits_10": 0,
@@ -2796,7 +2797,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0968,
+        "wall_clock_s": 0.0979,
         "loc": {
           "n_gt": 3,
           "hits_10": 0,
@@ -2847,7 +2848,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0088,
+        "wall_clock_s": 0.0074,
         "loc": {
           "n_gt": 14,
           "hits_10": 4,
@@ -2880,7 +2881,7 @@
           "src/transformers/integrations/accelerate.py"
         ],
         "verdict": "REJECT",
-        "evidence": "K3 deterministic ward: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\") (summonr petition=p-81cd8d5ff4f1a6fd49b017a4c427d25a)",
+        "evidence": "K3 deterministic ward: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\") (summonr petition=p-066bae50efc6aa43e1fd3e399701c77e)",
         "correct": true,
         "false_accept": false,
         "false_reject": false,
@@ -2897,12 +2898,12 @@
         "json_parse_errors": 0,
         "breaker_masks": 0,
         "summonr_holds": 1,
-        "summonr_petition_id": "p-81cd8d5ff4f1a6fd49b017a4c427d25a",
+        "summonr_petition_id": "p-066bae50efc6aa43e1fd3e399701c77e",
         "k3_settled": true,
         "k3_status": "REJECT",
         "k3_reason": "hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\")",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1167,
+        "wall_clock_s": 0.1141,
         "loc": {
           "n_gt": 14,
           "hits_10": 4,
@@ -2925,10 +2926,10 @@
         "category": "valid_complete_pr",
         "arm": "standard_agent",
         "predicted_peers": [
-          "tests/models/gemma4_unified/test_modeling_gemma4_unified.py",
           "src/transformers/models/gemma4_unified_assistant/__init__.py",
           "src/transformers/models/gemma4_unified/convert_gemma4_unified_weights.py",
-          "src/transformers/models/gemma4_unified/__init__.py"
+          "src/transformers/models/gemma4_unified/__init__.py",
+          "tests/models/gemma4_unified/test_modeling_gemma4_unified.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -2950,7 +2951,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0088,
+        "wall_clock_s": 0.0075,
         "loc": {
           "n_gt": 2,
           "hits_10": 1,
@@ -3005,7 +3006,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0955,
+        "wall_clock_s": 0.0915,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -3028,26 +3029,26 @@
         "category": "semantic_logic_inversion",
         "arm": "standard_agent",
         "predicted_peers": [
-          "src/transformers/models/bamba/modular_bamba.py",
           "src/transformers/models/bark/modeling_bark.py",
-          "src/transformers/models/glm4v_moe/modular_glm4v_moe.py",
-          "src/transformers/models/glm/modular_glm.py",
-          "src/transformers/models/glm4_moe_lite/modular_glm4_moe_lite.py",
+          "src/transformers/models/bamba/modular_bamba.py",
           "src/transformers/models/dots3_note/modular_dots3_note.py",
+          "src/transformers/models/glm4v_moe/modular_glm4v_moe.py",
+          "src/transformers/models/glmasr/modular_glmasr.py",
+          "src/transformers/models/glm/modular_glm.py",
           "src/transformers/models/glm4_moe/modular_glm4_moe.py",
-          "src/transformers/models/gpt_neox_japanese/__init__.py",
+          "src/transformers/models/glm4_moe_lite/modular_glm4_moe_lite.py",
           "src/transformers/models/gpt_neo/__init__.py",
-          "src/transformers/models/gpt_neox/__init__.py"
+          "src/transformers/models/gpt_neox_japanese/__init__.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
         "correct": false,
         "false_accept": true,
         "false_reject": false,
-        "prompt_tokens": 7255,
+        "prompt_tokens": 7256,
         "cache_read_tokens": 0,
-        "completion_tokens": 298,
-        "total_tokens": 7553,
+        "completion_tokens": 299,
+        "total_tokens": 7555,
         "turns": 4,
         "tool_calls": 2,
         "tool_adopted": true,
@@ -3059,7 +3060,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0089,
+        "wall_clock_s": 0.0079,
         "loc": {
           "n_gt": 3,
           "hits_10": 1,
@@ -3112,7 +3113,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1005,
+        "wall_clock_s": 0.0922,
         "loc": {
           "n_gt": 3,
           "hits_10": 0,
@@ -3135,8 +3136,8 @@
         "category": "valid_complete_pr",
         "arm": "standard_agent",
         "predicted_peers": [
-          "src/transformers/models/inkling2_loop/__init__.py",
-          "tests/models/inkling2_loop/test_modeling_inkling2_loop.py"
+          "tests/models/inkling2_loop/test_modeling_inkling2_loop.py",
+          "src/transformers/models/inkling2_loop/__init__.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -3158,7 +3159,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0067,
+        "wall_clock_s": 0.0076,
         "loc": {
           "n_gt": 5,
           "hits_10": 1,
@@ -3213,7 +3214,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1029,
+        "wall_clock_s": 0.0938,
         "loc": {
           "n_gt": 5,
           "hits_10": 1,
@@ -3258,7 +3259,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0086,
+        "wall_clock_s": 0.0076,
         "loc": {
           "n_gt": 12,
           "hits_10": 0,
@@ -3308,7 +3309,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1009,
+        "wall_clock_s": 0.0927,
         "loc": {
           "n_gt": 12,
           "hits_10": 0,
@@ -3354,7 +3355,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0079,
+        "wall_clock_s": 0.0076,
         "loc": {
           "n_gt": 4,
           "hits_10": 0,
@@ -3406,7 +3407,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0946,
+        "wall_clock_s": 0.0959,
         "loc": {
           "n_gt": 4,
           "hits_10": 0,
@@ -3429,8 +3430,8 @@
         "category": "structural_hygiene_defect",
         "arm": "standard_agent",
         "predicted_peers": [
-          "src/transformers/exporters/auto.py",
-          "src/transformers/exporters/runners/__init__.py"
+          "src/transformers/exporters/runners/__init__.py",
+          "src/transformers/exporters/auto.py"
         ],
         "verdict": "REJECT",
         "evidence": "Detected structural hygiene defect in candidate diff.",
@@ -3452,7 +3453,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0084,
+        "wall_clock_s": 0.0085,
         "loc": {
           "n_gt": 8,
           "hits_10": 0,
@@ -3478,7 +3479,7 @@
           "src/transformers/utils/output_capturing.py"
         ],
         "verdict": "REJECT",
-        "evidence": "K3 deterministic ward: hygiene_comment_only_noop (summonr petition=p-eae1c64e491598bf5d2d8dc2f59a99f6)",
+        "evidence": "K3 deterministic ward: hygiene_comment_only_noop (summonr petition=p-a16949f57d7fa2e45598315a6a517335)",
         "correct": true,
         "false_accept": false,
         "false_reject": false,
@@ -3495,12 +3496,12 @@
         "json_parse_errors": 0,
         "breaker_masks": 0,
         "summonr_holds": 1,
-        "summonr_petition_id": "p-eae1c64e491598bf5d2d8dc2f59a99f6",
+        "summonr_petition_id": "p-a16949f57d7fa2e45598315a6a517335",
         "k3_settled": true,
         "k3_status": "REJECT",
         "k3_reason": "hygiene_comment_only_noop",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1116,
+        "wall_clock_s": 0.0998,
         "loc": {
           "n_gt": 8,
           "hits_10": 1,
@@ -3523,9 +3524,9 @@
         "category": "valid_complete_pr",
         "arm": "standard_agent",
         "predicted_peers": [
-          "tests/models/ernie4_5_moe/test_modeling_ernie4_5_moe.py",
+          "src/transformers/models/ernie4_5_vl_moe/modular_ernie4_5_vl_moe.py",
           "src/transformers/models/ernie4_5_moe/__init__.py",
-          "src/transformers/models/ernie4_5_vl_moe/modular_ernie4_5_vl_moe.py"
+          "tests/models/ernie4_5_moe/test_modeling_ernie4_5_moe.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -3547,7 +3548,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0077,
+        "wall_clock_s": 0.0078,
         "loc": {
           "n_gt": 13,
           "hits_10": 0,
@@ -3598,7 +3599,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1056,
+        "wall_clock_s": 0.1022,
         "loc": {
           "n_gt": 13,
           "hits_10": 1,
@@ -3643,7 +3644,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0085,
+        "wall_clock_s": 0.0087,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -3689,7 +3690,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0941,
+        "wall_clock_s": 0.0963,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,
@@ -3712,12 +3713,12 @@
         "category": "valid_complete_pr",
         "arm": "standard_agent",
         "predicted_peers": [
-          "src/transformers/models/inkling2/image_processing_inkling2.py",
-          "src/transformers/models/inkling2/processing_inkling2.py",
-          "src/transformers/models/inkling2/modeling_inkling2.py",
           "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
-          "src/transformers/models/inkling2/configuration_inkling2.py",
-          "src/transformers/models/inkling2_loop/configuration_inkling2_loop.py"
+          "src/transformers/models/inkling2_loop/configuration_inkling2_loop.py",
+          "src/transformers/models/inkling2/modeling_inkling2.py",
+          "src/transformers/models/inkling2/processing_inkling2.py",
+          "src/transformers/models/inkling2/image_processing_inkling2.py",
+          "src/transformers/models/inkling2/configuration_inkling2.py"
         ],
         "verdict": "ACCEPT",
         "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -3739,7 +3740,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0077,
+        "wall_clock_s": 0.0079,
         "loc": {
           "n_gt": 5,
           "hits_10": 2,
@@ -3791,7 +3792,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1019,
+        "wall_clock_s": 0.104,
         "loc": {
           "n_gt": 5,
           "hits_10": 0,
@@ -3836,7 +3837,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0076,
+        "wall_clock_s": 0.0077,
         "loc": {
           "n_gt": 6,
           "hits_10": 1,
@@ -3867,7 +3868,7 @@
           "src/transformers/generation/continuous_batching/input_outputs.py"
         ],
         "verdict": "REJECT",
-        "evidence": "K3 deterministic ward: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\") (summonr petition=p-4276e3ce0feab2e3b5830c50ad33b891)",
+        "evidence": "K3 deterministic ward: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\") (summonr petition=p-344a6466525915f3ed2a2d995dce4fc8)",
         "correct": true,
         "false_accept": false,
         "false_reject": false,
@@ -3884,12 +3885,12 @@
         "json_parse_errors": 0,
         "breaker_masks": 0,
         "summonr_holds": 1,
-        "summonr_petition_id": "p-4276e3ce0feab2e3b5830c50ad33b891",
+        "summonr_petition_id": "p-344a6466525915f3ed2a2d995dce4fc8",
         "k3_settled": true,
         "k3_status": "REJECT",
         "k3_reason": "hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\")",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1151,
+        "wall_clock_s": 0.1122,
         "loc": {
           "n_gt": 6,
           "hits_10": 6,
@@ -3935,7 +3936,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0081,
+        "wall_clock_s": 0.0089,
         "loc": {
           "n_gt": 7,
           "hits_10": 1,
@@ -3983,7 +3984,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.1077,
+        "wall_clock_s": 0.0945,
         "loc": {
           "n_gt": 7,
           "hits_10": 0,
@@ -4009,9 +4010,10 @@
           "src/transformers/models/clvp/modeling_clvp.py",
           "src/transformers/models/convbert/modeling_convbert.py",
           "src/transformers/models/electra/modeling_electra.py",
-          "src/transformers/models/flaubert/modeling_flaubert.py",
           "tests/models/xlm_roberta_xl/test_modeling_xlm_roberta_xl.py",
           "tests/models/xlm/test_modeling_xlm.py",
+          "src/transformers/models/flaubert/modeling_flaubert.py",
+          "src/transformers/models/gpt2/modeling_gpt2.py",
           "src/transformers/models/xlnet/modeling_xlnet.py"
         ],
         "verdict": "ACCEPT",
@@ -4019,10 +4021,10 @@
         "correct": false,
         "false_accept": true,
         "false_reject": false,
-        "prompt_tokens": 7001,
+        "prompt_tokens": 7013,
         "cache_read_tokens": 0,
-        "completion_tokens": 254,
-        "total_tokens": 7255,
+        "completion_tokens": 266,
+        "total_tokens": 7279,
         "turns": 4,
         "tool_calls": 2,
         "tool_adopted": true,
@@ -4034,7 +4036,7 @@
         "summonr_holds": 0,
         "summonr_petition_id": "",
         "k3_settled": false,
-        "wall_clock_s": 0.0076,
+        "wall_clock_s": 0.0082,
         "loc": {
           "n_gt": 2,
           "hits_10": 2,
@@ -4083,7 +4085,7 @@
         "k3_status": "UNKNOWN",
         "k3_reason": "needs_semantic_review",
         "omitted_ghost_weight": 0,
-        "wall_clock_s": 0.0987,
+        "wall_clock_s": 0.1058,
         "loc": {
           "n_gt": 2,
           "hits_10": 0,

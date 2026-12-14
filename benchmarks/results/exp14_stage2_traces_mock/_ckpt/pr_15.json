@@ -10,18 +10,19 @@
     "predicted_peers": [
       "tests/test_tensor_parallel_mixin.py",
       "src/transformers/testing_utils.py",
+      "tests/utils/test_masking_utils.py",
       "src/transformers/__init__.py",
-      "src/transformers/masking_utils.py"
+      "tests/utils/test_video_utils.py"
     ],
     "verdict": "REJECT",
     "evidence": "Detected inverted guard in candidate diff.",
     "correct": false,
     "false_accept": false,
     "false_reject": true,
-    "prompt_tokens": 7490,
+    "prompt_tokens": 7499,
     "cache_read_tokens": 0,
-    "completion_tokens": 190,
-    "total_tokens": 7680,
+    "completion_tokens": 199,
+    "total_tokens": 7698,
     "turns": 4,
     "tool_calls": 2,
     "tool_adopted": true,
@@ -33,7 +34,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.011,
+    "wall_clock_s": 0.0096,
     "loc": {
       "n_gt": 5,
       "hits_10": 0,
@@ -88,7 +89,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.1014,
+    "wall_clock_s": 0.0984,
     "loc": {
       "n_gt": 5,
       "hits_10": 2,

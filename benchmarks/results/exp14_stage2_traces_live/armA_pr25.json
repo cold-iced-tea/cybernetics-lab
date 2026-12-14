@@ -1,0 +1,167 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr25",
+  "statement": "PR #25 peer localization & gate review (standard_agent)",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/models/ernie4_5_moe/modeling_ernie4_5_moe.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#25 (standard_agent)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/models/ernie4_5_moe/modeling_ernie4_5_moe.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg nn.Parameter\\s*\\(: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2 [A]: rg_search",
+      "detail": "rg self\\.[a-zA-Z0-9_]+ = nn\\.Parameter: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [A]: rg_search",
+      "detail": "rg self\\..* = nn.Parameter(: 0 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s5",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4 [A]: rg_search",
+      "detail": "rg self\\..* = nn\\.Parameter: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s6",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5 [A]: rg_search",
+      "detail": "rg nn.Parameter: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s7",
+      "step_num": 7,
+      "kind": "Leap",
+      "title": "T6 [A]: submit_peers",
+      "detail": "peers=['src/transformers/modeling_utils.py', 'src/transformers/models/ernie4_5_moe/configuration_ernie4_5_moe.py', 'src/transformers/models/ernie4_5_moe/tokenization_ernie4_5_moe.py', 'src/transformers/models/ernie4_5_moe/processing_ernie4_5_moe.py', 'src/transformers/models/ernie4_5_moe/__init__.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s8",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7 [B]: read_slice",
+      "detail": "read_slice :1",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s9",
+      "step_num": 9,
+      "kind": "Auto",
+      "title": "T8 [B]: submit_verdict",
+      "detail": "REJECT: Change from `nn.Parameter` to `nn.Buffer` in `modeling_ernie4_5_moe.py` requires further validation; insufficient diff details.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "hole_verdict",
+      "step_num": 10,
+      "kind": "Hole",
+      "title": "VERDICT=REJECT (INCORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "style": "supports"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "style": "supports"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "style": "supports"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "style": "supports"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "style": "supports"
+    },
+    {
+      "from": "s9",
+      "to": "hole_verdict",
+      "style": "supports"
+    }
+  ]
+}

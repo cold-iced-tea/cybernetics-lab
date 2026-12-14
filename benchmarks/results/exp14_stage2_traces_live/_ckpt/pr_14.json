@@ -1,0 +1,112 @@
+{
+  "arm_a": {
+    "pr_num": 14,
+    "split": "holdout_1",
+    "sha": "dd3dc8b11c69",
+    "seed_file": "src/transformers/testing_utils.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "tests/test_tensor_parallel_mixin.py",
+      "src/transformers/modeling_utils.py",
+      "tests/utils/test_masking_utils.py",
+      "tests/utils/test_modeling_utils.py",
+      "src/transformers/integrations/moe.py",
+      "src/transformers/models/moe/modeling_moe.py",
+      "src/transformers/trainer.py",
+      "src/transformers/training_args.py",
+      "src/transformers/data/data_collator.py",
+      "src/transformers/pipelines/base.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "AUDIT_OVERRIDE: verified locally",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 2281,
+    "cache_read_tokens": 0,
+    "completion_tokens": 498,
+    "total_tokens": 2779,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 27.0763,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 14,
+    "split": "holdout_1",
+    "sha": "dd3dc8b11c69",
+    "seed_file": "src/transformers/testing_utils.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "K3 deterministic ward: hygiene_comment_only_noop (summonr petition=p-2f406f919a5bc2467996feb3426a5886)",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 0,
+    "cache_read_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "turns": 0,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-2f406f919a5bc2467996feb3426a5886",
+    "k3_settled": true,
+    "k3_status": "REJECT",
+    "k3_reason": "hygiene_comment_only_noop",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 0.0988,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "tests/generation/test_utils.py",
+      "tests/models/qwen2_audio/test_modeling_qwen2_audio.py"
+    ],
+    "static_peers": [
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": []
+  }
+}

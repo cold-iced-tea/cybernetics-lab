@@ -51,7 +51,7 @@
       "step_num": 4,
       "kind": "Leap",
       "title": "T3 [A]: submit_peers",
-      "detail": "peers=['src/transformers/models/granite_docling/processing_granite_docling.py', 'src/transformers/models/granite_docling/image_processing_granite_docling.py', 'src/transformers/models/granite_docling/modeling_granite_docling.py', 'src/transformers/models/granite_docling/configuration_granite_docling.py', 'src/transformers/models/granite_docling/image_processing_pil_granite_docling.py']",
+      "detail": "peers=['src/transformers/models/granite_docling/processing_granite_docling.py', 'src/transformers/models/granite_docling/modeling_granite_docling.py', 'src/transformers/models/granite_docling/image_processing_pil_granite_docling.py', 'src/transformers/models/granite_docling/image_processing_granite_docling.py', 'src/transformers/models/granite_docling/configuration_granite_docling.py']",
       "tethers": [
         "op_seed"
       ]

@@ -8,8 +8,8 @@
     "category": "valid_complete_pr",
     "arm": "standard_agent",
     "predicted_peers": [
-      "src/transformers/models/inkling2_loop/__init__.py",
-      "tests/models/inkling2_loop/test_modeling_inkling2_loop.py"
+      "tests/models/inkling2_loop/test_modeling_inkling2_loop.py",
+      "src/transformers/models/inkling2_loop/__init__.py"
     ],
     "verdict": "ACCEPT",
     "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -31,7 +31,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0067,
+    "wall_clock_s": 0.0076,
     "loc": {
       "n_gt": 5,
       "hits_10": 1,
@@ -86,7 +86,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.1029,
+    "wall_clock_s": 0.0938,
     "loc": {
       "n_gt": 5,
       "hits_10": 1,

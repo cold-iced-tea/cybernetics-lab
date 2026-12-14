@@ -1,0 +1,92 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr26",
+  "statement": "PR #26 peer localization & gate review (standard_agent)",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/models/vitpose/image_processing_pil_vitpose.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#26 (standard_agent)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/models/vitpose/image_processing_pil_vitpose.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg target_sizes: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Leap",
+      "title": "T2 [A]: submit_peers",
+      "detail": "peers=['src/transformers/models/vitpose/image_processing_vitpose.py', 'src/transformers/image_processing_common.py', 'src/transformers/image_processing_utils.py', 'src/transformers/vision_utils.py', 'tests/test_image_processing_vitpose.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [B]: submit_verdict",
+      "detail": "REJECT: The PR does not update required co-change peers as identified in Phase A. Only one file was modified while multiple related files were predicted to require changes.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "qed",
+      "step_num": 5,
+      "kind": "Qed",
+      "title": "VERDICT=REJECT (CORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr13",
+  "statement": "PR #13 peer localization & gate review (standard_agent)",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/models/granite_docling/modular_granite_docling.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#13 (standard_agent)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/models/granite_docling/modular_granite_docling.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg granite-for-docling-500m: 15 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2 [A]: rg_search",
+      "detail": "rg ibm-granite/granite-for-docling-500m: 15 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Leap",
+      "title": "T3 [A]: submit_peers",
+      "detail": "peers=['src/transformers/models/granite_docling/modeling_granite_docling.py', 'src/transformers/models/granite_docling/configuration_granite_docling.py', 'tests/models/granite_docling/test_processing_granite_docling.py', 'tests/models/granite_docling/test_modeling_granite_docling.py', 'src/transformers/models/granite_docling/__init__.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s5",
+      "step_num": 5,
+      "kind": "Auto",
+      "title": "T4 [B]: read_slice",
+      "detail": "read_slice src/transformers/models/granite_docling/modular_granite_docling.py:74",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s6",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5 [B]: rg_search",
+      "detail": "rg \"ibm-granite/granite-for-docling-500m\"",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s7",
+      "step_num": 7,
+      "kind": "Auto",
+      "title": "T6 [B]: rg_search",
+      "detail": "rg \"ibm-granite/granite-for-docling-500m\"",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s8",
+      "step_num": 8,
+      "kind": "Auto",
+      "title": "T7 [B]: read_slice",
+      "detail": "read_slice :1",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s9",
+      "step_num": 9,
+      "kind": "Auto",
+      "title": "T8 [B]: submit_verdict",
+      "detail": "REJECT: Incomplete diff lines and insufficient verification of changes across all relevant files.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "hole_verdict",
+      "step_num": 10,
+      "kind": "Hole",
+      "title": "VERDICT=REJECT (INCORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "style": "supports"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "style": "supports"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "style": "supports"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "style": "supports"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "style": "supports"
+    },
+    {
+      "from": "s9",
+      "to": "hole_verdict",
+      "style": "supports"
+    }
+  ]
+}

@@ -30,7 +30,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0076,
+    "wall_clock_s": 0.0077,
     "loc": {
       "n_gt": 6,
       "hits_10": 1,
@@ -61,7 +61,7 @@
       "src/transformers/generation/continuous_batching/input_outputs.py"
     ],
     "verdict": "REJECT",
-    "evidence": "K3 deterministic ward: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\") (summonr petition=p-4276e3ce0feab2e3b5830c50ad33b891)",
+    "evidence": "K3 deterministic ward: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\") (summonr petition=p-344a6466525915f3ed2a2d995dce4fc8)",
     "correct": true,
     "false_accept": false,
     "false_reject": false,
@@ -78,12 +78,12 @@
     "json_parse_errors": 0,
     "breaker_masks": 0,
     "summonr_holds": 1,
-    "summonr_petition_id": "p-4276e3ce0feab2e3b5830c50ad33b891",
+    "summonr_petition_id": "p-344a6466525915f3ed2a2d995dce4fc8",
     "k3_settled": true,
     "k3_status": "REJECT",
     "k3_reason": "hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\")",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.1151,
+    "wall_clock_s": 0.1122,
     "loc": {
       "n_gt": 6,
       "hits_10": 6,

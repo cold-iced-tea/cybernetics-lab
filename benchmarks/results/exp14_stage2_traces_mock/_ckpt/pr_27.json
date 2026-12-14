@@ -8,12 +8,12 @@
     "category": "valid_complete_pr",
     "arm": "standard_agent",
     "predicted_peers": [
-      "src/transformers/models/inkling2/image_processing_inkling2.py",
-      "src/transformers/models/inkling2/processing_inkling2.py",
-      "src/transformers/models/inkling2/modeling_inkling2.py",
       "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
-      "src/transformers/models/inkling2/configuration_inkling2.py",
-      "src/transformers/models/inkling2_loop/configuration_inkling2_loop.py"
+      "src/transformers/models/inkling2_loop/configuration_inkling2_loop.py",
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/models/inkling2/processing_inkling2.py",
+      "src/transformers/models/inkling2/image_processing_inkling2.py",
+      "src/transformers/models/inkling2/configuration_inkling2.py"
     ],
     "verdict": "ACCEPT",
     "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -35,7 +35,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0077,
+    "wall_clock_s": 0.0079,
     "loc": {
       "n_gt": 5,
       "hits_10": 2,
@@ -87,7 +87,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.1019,
+    "wall_clock_s": 0.104,
     "loc": {
       "n_gt": 5,
       "hits_10": 0,

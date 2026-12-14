@@ -1,0 +1,129 @@
+{
+  "arm_a": {
+    "pr_num": 8,
+    "split": "tune",
+    "sha": "e814abe91068",
+    "seed_file": "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/models/zamba2/modeling_zamba2.py",
+      "src/transformers/models/zamba/modular_zamba.py",
+      "src/transformers/models/zamba/modeling_zamba.py",
+      "src/transformers/models/bamba/modeling_bamba.py",
+      "src/transformers/models/bailing_hybrid/modular_bailing_hybrid.py",
+      "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+      "tests/utils/test_modeling_utils.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "TODO placeholder found.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 2771,
+    "cache_read_tokens": 0,
+    "completion_tokens": 474,
+    "total_tokens": 3245,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 25.9589,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 8,
+    "split": "tune",
+    "sha": "e814abe91068",
+    "seed_file": "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "tests/models/qwen4_exp/test_modeling_qwen4_exp.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/masking_utils.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/utils/output_capturing.py",
+      "src/transformers/modeling_outputs.py",
+      "src/transformers/integrations/accelerate.py",
+      "src/transformers/integrations/__init__.py",
+      "src/transformers/configuration_utils.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Summonr hold status due to hygiene bypass pattern (# TODO: placeholder) and pre-edit scry ghost arch warning for `modeling_qwen4_exp.py` indicating it should be co-changed but was not.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 7682,
+    "cache_read_tokens": 0,
+    "completion_tokens": 1320,
+    "total_tokens": 9002,
+    "turns": 5,
+    "tool_calls": 3,
+    "tool_adopted": true,
+    "find_calls": 10,
+    "find_not_found": 6,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 1,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-f23f4c3af0b755206336a476b87a23e7",
+    "k3_settled": false,
+    "k3_status": "REJECT",
+    "k3_reason": "hygiene_bypass_pattern:# TODO: placeholder",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 70.7777,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 1,
+      "peer_recall_10": 0.5,
+      "commit_hit_10": true,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 1,
+      "hidden_peer_recall_10": 0.5
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+      "src/transformers/models/qwen4_moe/modeling_qwen4_moe.py"
+    ],
+    "static_peers": [
+      "src/transformers/masking_utils.py",
+      "src/transformers/modeling_outputs.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": [
+      [
+        "src/transformers/models/qwen4_exp/modeling_qwen4_exp.py",
+        3
+      ],
+      [
+        "tests/models/qwen4_exp/test_modeling_qwen4_exp.py",
+        2
+      ]
+    ]
+  }
+}

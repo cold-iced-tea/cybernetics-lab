@@ -9,11 +9,11 @@
     "arm": "standard_agent",
     "predicted_peers": [
       "src/transformers/masking_utils.py",
-      "src/transformers/modeling_flash_attention_utils.py",
       "tests/utils/test_masking_utils.py",
-      "src/transformers/conversion_mapping.py",
       "tests/utils/test_video_utils.py",
-      "tests/utils/test_versions_utils.py"
+      "tests/utils/test_versions_utils.py",
+      "src/transformers/modeling_flash_attention_utils.py",
+      "tests/utils/test_tokenization_utils.py"
     ],
     "verdict": "ACCEPT",
     "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -90,7 +90,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.1014,
+    "wall_clock_s": 0.1033,
     "loc": {
       "n_gt": 7,
       "hits_10": 0,

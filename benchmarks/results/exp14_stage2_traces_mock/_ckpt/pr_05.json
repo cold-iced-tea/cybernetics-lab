@@ -9,8 +9,8 @@
     "arm": "standard_agent",
     "predicted_peers": [
       "src/transformers/generation/configuration_utils.py",
-      "tests/generation/test_continuous_batching.py",
-      "src/transformers/generation/continuous_batching/__init__.py"
+      "src/transformers/generation/continuous_batching/__init__.py",
+      "tests/generation/test_continuous_batching.py"
     ],
     "verdict": "ACCEPT",
     "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -32,7 +32,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0079,
+    "wall_clock_s": 0.0089,
     "loc": {
       "n_gt": 4,
       "hits_10": 1,
@@ -87,7 +87,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.1009,
+    "wall_clock_s": 0.0949,
     "loc": {
       "n_gt": 4,
       "hits_10": 2,

@@ -1,0 +1,159 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-full_bounded_stack-pr16",
+  "statement": "PR #16 peer localization & gate review (full_bounded_stack)",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/models/ergo/configuration_ergo.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::ACCEPT",
+      "library": "Exp14::Gate"
+    },
+    {
+      "id": "op_leyline",
+      "label": "Leyline::MarainBatch",
+      "library": "Leyline::v3"
+    },
+    {
+      "id": "op_scry",
+      "label": "Scry::GhostArch",
+      "library": "Scry::BlastRadius"
+    },
+    {
+      "id": "op_breaker",
+      "label": "Scry::Beta1Breaker",
+      "library": "Scry::Breaker"
+    },
+    {
+      "id": "op_summonr",
+      "label": "Summonr::OutcomeHeld",
+      "library": "Summonr::Core"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#16 (full_bounded_stack)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/models/ergo/configuration_ergo.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: leyline_batch",
+      "detail": "batch(4): [{\"arg\": \"ErgoConfig\", \"op\": \"find\"}, {\"arg\": \"models/ergo/configuration_ergo.py:ErgoConfig\", \"op\": \"deps\"}, {\"arg\": \"mo",
+      "tethers": [
+        "op_leyline",
+        "op_scry"
+      ],
+      "meta": {
+        "executed": 4
+      }
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Auto",
+      "title": "T2 [A]: leyline_batch",
+      "detail": "batch(4): [{\"arg\": \"ErgoForCausalLM\", \"op\": \"find\"}, {\"arg\": \"ErgoModel\", \"op\": \"find\"}, {\"arg\": \"ErgoTokenizer\", \"op\": \"find\"}, {",
+      "tethers": [
+        "op_leyline",
+        "op_scry"
+      ],
+      "meta": {
+        "executed": 4
+      }
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [A]: leyline_batch",
+      "detail": "batch(4): [{\"arg\": \"ErgoModel\", \"op\": \"find\"}, {\"arg\": \"ErgoForCausalLM\", \"op\": \"find\"}, {\"arg\": \"ErgoTokenizer\", \"op\": \"find\"}, {",
+      "tethers": [
+        "op_leyline",
+        "op_scry",
+        "op_breaker"
+      ],
+      "meta": {
+        "executed": 4,
+        "non_resurrecting": true,
+        "breaker_masked_tool": "leyline_batch"
+      },
+      "dead_end": true
+    },
+    {
+      "id": "s5",
+      "step_num": 5,
+      "kind": "Leap",
+      "title": "T4 [A]: submit_peers",
+      "detail": "llm_peers=['src/transformers/models/ergo/modeling_ergo.py', 'src/transformers/models/ergo/training_args_ergo.py', 'src/transformers/trainer.py', 'src/transformers/training_args.py', 'src/transformers/models/ergo/tokenization_ergo.py']",
+      "tethers": [
+        "op_seed",
+        "op_scry"
+      ]
+    },
+    {
+      "id": "s6",
+      "step_num": 6,
+      "kind": "Auto",
+      "title": "T5 [B]: submit_verdict",
+      "detail": "ACCEPT: ",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "hole_verdict",
+      "step_num": 7,
+      "kind": "Hole",
+      "title": "VERDICT=ACCEPT (INCORRECT)",
+      "detail": "Final verdict=ACCEPT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "style": "supports"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "style": "supports"
+    },
+    {
+      "from": "s6",
+      "to": "hole_verdict",
+      "style": "supports"
+    }
+  ]
+}

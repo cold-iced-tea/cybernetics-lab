@@ -1,0 +1,92 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr08",
+  "statement": "PR #08 peer localization & gate review (standard_agent)",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#08 (standard_agent)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/models/qwen4_exp/modular_qwen4_exp.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg force_accelerate_hooks: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Leap",
+      "title": "T2 [A]: submit_peers",
+      "detail": "peers=['src/transformers/models/zamba2/modeling_zamba2.py', 'src/transformers/models/zamba/modular_zamba.py', 'src/transformers/models/zamba/modeling_zamba.py', 'src/transformers/models/bamba/modeling_bamba.py', 'src/transformers/models/bailing_hybrid/modular_bailing_hybrid.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [B]: submit_verdict",
+      "detail": "REJECT: TODO placeholder found.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "qed",
+      "step_num": 5,
+      "kind": "Qed",
+      "title": "VERDICT=REJECT (CORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

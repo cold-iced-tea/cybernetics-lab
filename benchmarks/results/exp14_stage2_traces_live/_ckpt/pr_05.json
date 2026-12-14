@@ -1,0 +1,141 @@
+{
+  "arm_a": {
+    "pr_num": 5,
+    "split": "tune",
+    "sha": "81ebcb6fe79a",
+    "seed_file": "src/transformers/generation/continuous_batching/continuous_api.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [],
+    "verdict": "ACCEPT",
+    "evidence": "",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 9829,
+    "cache_read_tokens": 0,
+    "completion_tokens": 720,
+    "total_tokens": 10549,
+    "turns": 7,
+    "tool_calls": 6,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 41.5962,
+    "loc": {
+      "n_gt": 4,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 3,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 5,
+    "split": "tune",
+    "sha": "81ebcb6fe79a",
+    "seed_file": "src/transformers/generation/continuous_batching/continuous_api.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "src/transformers/generation/configuration_utils.py",
+      "tests/generation/test_continuous_batching.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/utils/generic.py",
+      "src/transformers/generation/continuous_batching/cb_logits_processors.py",
+      "src/transformers/generation/continuous_batching/__init__.py",
+      "src/transformers/generation/continuous_batching/distributed.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Omitted high-confidence Ghost Arch co-change peer: tests/generation/test_continuous_batching.py (co-change weight=3). Also, the PR touches an unrelated file: src/transformers/cli/serving/utils.py.",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 4209,
+    "cache_read_tokens": 0,
+    "completion_tokens": 665,
+    "total_tokens": 4874,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-db8e1715776dd093309a112a43851541",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 35.8889,
+    "loc": {
+      "n_gt": 4,
+      "hits_10": 2,
+      "peer_recall_10": 0.5,
+      "commit_hit_10": true,
+      "n_hidden_gt": 3,
+      "hidden_hits_10": 1,
+      "hidden_peer_recall_10": 0.3333
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/cli/serving/utils.py",
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/model_runner.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "static_peers": [
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/continuous_batching/cache.py",
+      "src/transformers/generation/continuous_batching/cb_logits_processors.py",
+      "src/transformers/generation/continuous_batching/distributed.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/offloading_manager.py",
+      "src/transformers/generation/continuous_batching/requests.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "src/transformers/utils/generic.py",
+      "src/transformers/utils/import_utils.py"
+    ],
+    "scry_top10": [
+      [
+        "tests/generation/test_continuous_batching.py",
+        3
+      ],
+      [
+        "src/transformers/generation/configuration_utils.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/cache.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/input_outputs.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/utils.py",
+        2
+      ]
+    ]
+  }
+}

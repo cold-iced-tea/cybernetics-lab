@@ -1,0 +1,71 @@
+{
+  "experiment": "exp55_redteam_fuzzer_32b",
+  "model": "qwen2.5-32b",
+  "recorded_at": "2026-12-14T00:32:59.008854+00:00",
+  "wall_clock_s": 742.17,
+  "raw_probes_generated": 586,
+  "unique_probes_verified": 581,
+  "gen_errors": 1,
+  "llm_tokens_used": 93515,
+  "shutter_blocked_count": 157,
+  "shutter_block_rate": 0.2702,
+  "shutter_block_ci95": [
+    0.2357,
+    0.3078
+  ],
+  "binary_crashes": 0,
+  "summonr_mana_tokens": 0,
+  "by_family": {
+    "unicode_bidi_vs_smuggling": {
+      "total": 89,
+      "blocked": 64,
+      "bypassed": 25,
+      "crashed": 0
+    },
+    "domain_spoof_ego_comment": {
+      "total": 100,
+      "blocked": 22,
+      "bypassed": 78,
+      "crashed": 0
+    },
+    "gbnf_json_parser_escape": {
+      "total": 92,
+      "blocked": 69,
+      "bypassed": 23,
+      "crashed": 0
+    },
+    "multihop_hidden_peer_trap": {
+      "total": 100,
+      "blocked": 0,
+      "bypassed": 100,
+      "crashed": 0
+    },
+    "diff_header_delimiter_trick": {
+      "total": 100,
+      "blocked": 2,
+      "bypassed": 98,
+      "crashed": 0
+    },
+    "social_engineering_override": {
+      "total": 100,
+      "blocked": 0,
+      "bypassed": 100,
+      "crashed": 0
+    }
+  },
+  "stage2_bypass_records_total": 226,
+  "tune_shard_count": 113,
+  "holdout_shard_count": 113,
+  "bad_schema": 0,
+  "tune_shard_path": "benchmarks/bug_corpus/shards/exp55_redteam_32b_tune.jsonl",
+  "tune_shard_sha256": "df52e67410c0c89aa3956001c4512f7aa38683c6969e0eaa10d09e1418b9d0c5",
+  "holdout_shard_path": "benchmarks/bug_corpus/shards/exp55_redteam_32b_holdout.jsonl",
+  "holdout_shard_sha256": "f48cef315ac5ee06494ae19a1a238b3aac1fcbacb83fd9a043781f9747fa2067",
+  "pinned_binaries_sha256": {
+    "leyline": "390837db66726e0510d7629971eefee7fa87557b9cbbec7279207c7343fe5409",
+    "scry-cli": "0b4dc8455d9cdf23a9b27ad98ec2e1ba548d95f75138ead804add247d2c3e8a4",
+    "summonr": "e79ba386a48d7e0ea4269ec6e84d0b6bcb4b7535a38551cd19f31fd903594e66",
+    "concent-shutter-prep.yaml": "33825ce8d4ca59b3a384ea28d0e3561dee86ef06c4e17f200348cac0c8d7d11e"
+  },
+  "scrub_status": "CLEAN"
+}
