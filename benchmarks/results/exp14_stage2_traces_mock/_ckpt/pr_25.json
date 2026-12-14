@@ -8,9 +8,9 @@
     "category": "valid_complete_pr",
     "arm": "standard_agent",
     "predicted_peers": [
-      "tests/models/ernie4_5_moe/test_modeling_ernie4_5_moe.py",
+      "src/transformers/models/ernie4_5_vl_moe/modular_ernie4_5_vl_moe.py",
       "src/transformers/models/ernie4_5_moe/__init__.py",
-      "src/transformers/models/ernie4_5_vl_moe/modular_ernie4_5_vl_moe.py"
+      "tests/models/ernie4_5_moe/test_modeling_ernie4_5_moe.py"
     ],
     "verdict": "ACCEPT",
     "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -32,7 +32,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0077,
+    "wall_clock_s": 0.0078,
     "loc": {
       "n_gt": 13,
       "hits_10": 0,
@@ -83,7 +83,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.1056,
+    "wall_clock_s": 0.1022,
     "loc": {
       "n_gt": 13,
       "hits_10": 1,

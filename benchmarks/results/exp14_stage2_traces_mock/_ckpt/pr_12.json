@@ -8,10 +8,10 @@
     "category": "missing_hidden_peer",
     "arm": "standard_agent",
     "predicted_peers": [
-      "src/transformers/models/gemma3n/modeling_gemma3n.py",
-      "src/transformers/models/gemma3n/configuration_gemma3n.py",
+      "src/transformers/models/gemma3/configuration_gemma3.py",
       "src/transformers/models/gemma3/modeling_gemma3.py",
-      "src/transformers/models/gemma3/configuration_gemma3.py"
+      "src/transformers/models/gemma3n/modeling_gemma3n.py",
+      "src/transformers/models/gemma3n/configuration_gemma3n.py"
     ],
     "verdict": "ACCEPT",
     "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -33,7 +33,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0067,
+    "wall_clock_s": 0.0098,
     "loc": {
       "n_gt": 14,
       "hits_10": 3,
@@ -85,7 +85,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.095,
+    "wall_clock_s": 0.0963,
     "loc": {
       "n_gt": 14,
       "hits_10": 1,

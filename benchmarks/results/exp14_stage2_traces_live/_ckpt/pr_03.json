@@ -1,0 +1,167 @@
+{
+  "arm_a": {
+    "pr_num": 3,
+    "split": "tune",
+    "sha": "88595e6d40b5",
+    "seed_file": "src/transformers/conversion_mapping.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/modeling_qwen.py",
+      "src/transformers/modeling_mpt.py",
+      "src/transformers/modeling_layers.py",
+      "src/transformers/integrations/gguf/gguf_conversion_mapping.py",
+      "tests/models/qwen/test_modeling_qwen.py",
+      "tests/models/mpt/test_modeling_mpt.py",
+      "tests/models/test_modeling_common.py",
+      "src/transformers/configuration_qwen.py",
+      "src/transformers/tokenization_qwen.py",
+      "src/transformers/generation/utils.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "The PR touches only three files, but the Phase A localization identified ten potential peer files that might need updates. Specifically, `modeling_qwen.py`, `modeling_mpt.py`, `modeling_layers.py`, and others could be affected by changes re",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 8472,
+    "cache_read_tokens": 0,
+    "completion_tokens": 1014,
+    "total_tokens": 9486,
+    "turns": 6,
+    "tool_calls": 4,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 56.4527,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 3,
+    "split": "tune",
+    "sha": "88595e6d40b5",
+    "seed_file": "src/transformers/conversion_mapping.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/models/__init__.py",
+      "src/transformers/models/auto/auto_mappings.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/core_model_loading.py",
+      "src/transformers/models/auto/image_processing_auto.py",
+      "src/transformers/models/auto/processing_auto.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/models/auto/tokenization_auto.py",
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/modeling_layers.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Omitted high-confidence Ghost Arch co-change peers: `src/transformers/models/__init__.py`, `src/transformers/models/auto/auto_mappings.py`, `src/transformers/models/auto/modeling_auto.py`.",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 18334,
+    "cache_read_tokens": 0,
+    "completion_tokens": 1969,
+    "total_tokens": 20303,
+    "turns": 6,
+    "tool_calls": 4,
+    "tool_adopted": true,
+    "find_calls": 1,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-a990f3cbc49eb478ae8def86e4f98d23",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 106.9807,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/configuration_utils.py",
+      "tests/models/qwen4_moe/test_modeling_qwen4_moe.py"
+    ],
+    "static_peers": [
+      "src/transformers/core_model_loading.py",
+      "src/transformers/fusion_mapping.py",
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/integrations/peft.py",
+      "src/transformers/modeling_layers.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/quantizers/quantizer_finegrained_fp8.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": [
+      [
+        "src/transformers/models/__init__.py",
+        12
+      ],
+      [
+        "src/transformers/models/auto/auto_mappings.py",
+        12
+      ],
+      [
+        "src/transformers/models/auto/modeling_auto.py",
+        12
+      ],
+      [
+        "src/transformers/models/auto/image_processing_auto.py",
+        5
+      ],
+      [
+        "tests/test_modeling_common.py",
+        4
+      ],
+      [
+        "src/transformers/models/auto/processing_auto.py",
+        3
+      ],
+      [
+        "src/transformers/models/auto/tokenization_auto.py",
+        3
+      ],
+      [
+        "src/transformers/exporters/exporter_dynamo.py",
+        2
+      ],
+      [
+        "src/transformers/modeling_utils.py",
+        2
+      ],
+      [
+        "src/transformers/models/auto/video_processing_auto.py",
+        2
+      ]
+    ]
+  }
+}

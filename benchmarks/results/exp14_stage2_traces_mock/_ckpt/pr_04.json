@@ -8,10 +8,10 @@
     "category": "structural_hygiene_defect",
     "arm": "standard_agent",
     "predicted_peers": [
-      "tests/utils/test_tokenization_utils.py",
       "src/transformers/conversion_mapping.py",
-      "tests/utils/test_testing_utils.py",
-      "src/transformers/configuration_utils.py"
+      "tests/utils/test_tokenization_utils.py",
+      "src/transformers/configuration_utils.py",
+      "tests/utils/test_testing_utils.py"
     ],
     "verdict": "REJECT",
     "evidence": "Detected structural hygiene defect in candidate diff.",
@@ -33,7 +33,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0088,
+    "wall_clock_s": 0.0076,
     "loc": {
       "n_gt": 4,
       "hits_10": 0,
@@ -82,12 +82,12 @@
     "json_parse_errors": 0,
     "breaker_masks": 0,
     "summonr_holds": 1,
-    "summonr_petition_id": "p-fcf244724436da0d6eff9b76f810f622",
+    "summonr_petition_id": "p-52e48d1f15dca5d0823c8bdd5368c3ef",
     "k3_settled": false,
     "k3_status": "REJECT",
     "k3_reason": "hygiene_comment_only_noop",
     "omitted_ghost_weight": 11,
-    "wall_clock_s": 0.2197,
+    "wall_clock_s": 0.2038,
     "loc": {
       "n_gt": 4,
       "hits_10": 3,

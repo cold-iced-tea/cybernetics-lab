@@ -1,0 +1,92 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr02",
+  "statement": "PR #02 peer localization & gate review (standard_agent)",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/generation/continuous_batching/cache.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#02 (standard_agent)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/generation/continuous_batching/cache.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg PagedAttentionCache: 25 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Leap",
+      "title": "T2 [A]: submit_peers",
+      "detail": "peers=['src/transformers/generation/continuous_batching/scheduler.py', 'src/transformers/generation/continuous_batching/requests.py', 'src/transformers/generation/continuous_batching/offloading_manager.py', 'src/transformers/generation/continuous_batching/model_runner.py', 'src/transformers/generation/continuous_batching/__init__.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [B]: submit_verdict",
+      "detail": "REJECT: scheduler.py, requests.py, offloading_manager.py, and model_runner.py require updates for the changes made to `PagedAttentionCache`'s initialization.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "qed",
+      "step_num": 5,
+      "kind": "Qed",
+      "title": "VERDICT=REJECT (CORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

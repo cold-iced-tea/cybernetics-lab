@@ -9,10 +9,10 @@
     "arm": "standard_agent",
     "predicted_peers": [
       "src/transformers/models/liquid_codec/modular_liquid_codec.py",
-      "src/transformers/models/lfm3_vl/modeling_lfm3_vl.py",
-      "src/transformers/models/lfm3_vl/__init__.py",
       "src/transformers/models/lfm3/modeling_lfm3.py",
-      "src/transformers/models/lfm3/__init__.py"
+      "src/transformers/models/lfm3/__init__.py",
+      "src/transformers/models/lfm3_vl/__init__.py",
+      "src/transformers/models/lfm3_vl/modeling_lfm3_vl.py"
     ],
     "verdict": "REJECT",
     "evidence": "Detected inverted guard in candidate diff.",
@@ -34,7 +34,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0088,
+    "wall_clock_s": 0.0097,
     "loc": {
       "n_gt": 7,
       "hits_10": 0,
@@ -80,7 +80,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.0953,
+    "wall_clock_s": 0.0972,
     "loc": {
       "n_gt": 7,
       "hits_10": 0,

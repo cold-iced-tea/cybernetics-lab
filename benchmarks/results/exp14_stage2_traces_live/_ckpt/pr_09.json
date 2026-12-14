@@ -1,0 +1,175 @@
+{
+  "arm_a": {
+    "pr_num": 9,
+    "split": "tune",
+    "sha": "73c4584a8303",
+    "seed_file": "src/transformers/generation/utils.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/exporters/exporter_onnx.py",
+      "src/transformers/exporters/exporter_executorch.py",
+      "tests/test_expert_parallel_mixin.py",
+      "tests/utils/test_modeling_utils.py",
+      "tests/test_modeling_common.py",
+      "src/transformers/models/mpt/modeling_mpt.py",
+      "src/transformers/models/mpt/modeling_mpt_sparse_attention.py",
+      "src/transformers/models/mpt/configuration_mpt.py",
+      "src/transformers/models/mpt/tokenization_mpt.py",
+      "src/transformers/models/mpt/modeling_mpt_moe.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Incomplete diff information and missing files prevent a thorough review.",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 13993,
+    "cache_read_tokens": 0,
+    "completion_tokens": 1371,
+    "total_tokens": 15364,
+    "turns": 7,
+    "tool_calls": 5,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 74.402,
+    "loc": {
+      "n_gt": 7,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 6,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 9,
+    "split": "tune",
+    "sha": "73c4584a8303",
+    "seed_file": "src/transformers/generation/utils.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "tests/generation/test_utils.py",
+      "src/transformers/cache_utils.py",
+      "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+      "src/transformers/generation/candidate_generator.py",
+      "src/transformers/models/bamba/modeling_bamba.py",
+      "src/transformers/utils/output_capturing.py",
+      "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+      "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+      "src/transformers/models/glm5_next/modeling_glm5_next.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py"
+    ],
+    "verdict": "ACCEPT",
+    "evidence": "",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 10535,
+    "cache_read_tokens": 0,
+    "completion_tokens": 1151,
+    "total_tokens": 11686,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 62.2011,
+    "loc": {
+      "n_gt": 7,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 6,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/integrations/finegrained_fp8.py",
+      "src/transformers/integrations/moe.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/models/higgs_audio_v2/generation_higgs_audio_v2.py",
+      "src/transformers/models/vibevoice/generation_vibevoice.py",
+      "src/transformers/utils/import_utils.py",
+      "tests/integrations/test_moe.py"
+    ],
+    "static_peers": [
+      "src/transformers/dynamic_module_utils.py",
+      "src/transformers/generation/candidate_generator.py",
+      "src/transformers/generation/configuration_utils.py",
+      "src/transformers/generation/logits_process.py",
+      "src/transformers/pytorch_utils.py",
+      "src/transformers/tokenization_python.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/utils/generic.py",
+      "src/transformers/utils/hub.py",
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": [
+      [
+        "tests/generation/test_utils.py",
+        4
+      ],
+      [
+        "src/transformers/cache_utils.py",
+        3
+      ],
+      [
+        "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+        2
+      ],
+      [
+        "src/transformers/models/bamba/modeling_bamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+        2
+      ],
+      [
+        "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/glm5_next/modeling_glm5_next.py",
+        2
+      ],
+      [
+        "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+        2
+      ],
+      [
+        "src/transformers/models/jamba/modeling_jamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/kimi_linear/modeling_kimi_linear.py",
+        2
+      ]
+    ]
+  }
+}

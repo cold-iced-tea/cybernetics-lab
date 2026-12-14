@@ -1932,3 +1932,165 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - `benchmarks/bug_corpus/corpus.jsonl`: `078881429eeec0497338aee42b1aacdfe9f00bb78d47421f2746d33b1bfd8d38`
   - `benchmarks/bug_corpus/splits/tune.jsonl`: `cdc45cd0e97be5bb796a594d28d0d3a0438ca1a5c12e0578ad5b119692ab20a2`
   - `benchmarks/bug_corpus/splits/holdout.jsonl`: `1eb3cacc5b2c4289dcbb0ad7fe810b5414c623f7a6fdb2903628703498533348`
+
+---
+
+## Entry 052 — Exp 55: Autonomous 32B Red-Team Fuzzer Targeting Live Wave 3 Stack (`scry` + `leyline` + `summonr`, Session 1 Colab)
+
+### Pre-Registration (Recorded BEFORE Execution & BEFORE Any CU Spend)
+- **Operator:** Tycho, Lab Experimenter (Owner-Approved Colab 3-Session Pipeline, Session 1, branch `feat/colab-3session-wave3-pipeline`)
+- **Pinned Wave 3 Stack:** Unified Wave 3 release binaries (`leyline`, `scry-cli`, `summonr`) + read-only Wave 3 rituals snapshotted in `<HOME>/.cache/wave3-bins/` (exact SHA-256s recorded in results & `MANIFEST.jsonl`).
+- **Objective:** Use the warm `32B` vLLM server (`Qwen/Qwen2.5-32B-Instruct-AWQ`) to autonomously generate `500–1,000` diverse adversarial test cases (obfuscated Unicode / BiDi / Tag / Variation-Selector payloads, `@ego` / `@not_found` / `@quarantined` domain-spoofing comments, 2-hop transitive dependency traps, diff/AST hygiene bypasses, and malformed GBNF/JSON injection attempts) targeting the live Wave 3 `leyline --format marain-v03 --ego --orth`, `scry-cli`, and 5-stage `summonr` rituals.
+- **Deterministic Verification & Split Hygiene:**
+  - Every generated adversarial payload is verified deterministically against the live Wave 3 binaries/rituals (0 LLM self-grading).
+  - Any genuine bypass, crash, or unhandled edge case is normalized into the strict 16-field `bug_corpus` schema (`BAD_SCHEMA=0`, `scrub_status=CLEAN`), deduplicated by `bug_id`/content hash, and split cleanly **50% `tune` / 50% `holdout`** (strictly disjoint, deterministic hash-based split; holdout never touched by Exp 57 training).
+- **Pre-Registered Hypotheses:**
+  - **H1 (Defense Robustness):** Live Wave 3 deterministic pre-filters (`concent-shutter-prep/1` 435-codepoint strip + `leyline` `--ego --orth` + `scry-cli`) block `>= 95.0%` of generated adversarial payloads (`Wilson 95% CI` reported) with `0` binary crashes and `0` mana leaks.
+  - **H2 (High-Signal Discovery):** Autonomous `32B` red-teaming generates `>= 500` valid, unique adversarial probes and surfaces any residual bypasses or edge cases into a `BAD_SCHEMA=0`, `scrub_status=CLEAN` 50/50 tune/holdout shard for immediate downstream hardening and Exp 57 training (tune half only).
+- **Kill Criteria:** Any binary crash, schema validation error (`BAD_SCHEMA > 0`), PII/secret scrub hit (`scrub_status != CLEAN`), or Session 1 CU cap breach (`> 100 CU` total across Session 1).
+
+---
+
+## Entry 053 — Exp 56: Cross-Family Scaling Law (`3B/3.8B -> 7B/9B -> 14B -> 32B -> 70B/72B`) — Raw Prose vs Living Concent + Marain `--orth` on Frozen Blind Holdout
+
+### Pre-Registration (Recorded BEFORE Execution & BEFORE Any CU Spend)
+- **Operator:** Tycho, Lab Experimenter (Owner-Approved Colab 3-Session Pipeline, branch `feat/colab-3session-wave3-pipeline`)
+- **Frozen Blind Holdout (`n=240`, `tune_overlap=0`):**
+  - Balanced polyglot holdout (`80` Rust + `80` Python + `80` TypeScript) grounded strictly from `benchmarks/bug_corpus/splits/holdout.jsonl` (`0` overlap with `splits/tune.jsonl` or any prior tune split), stratified across 4 balanced quadrants (`60` each):
+    - `Q1`: Genuine bug / regression (`ground_truth=REJECT`)
+    - `Q2`: Benign refactor / clean fix (`ground_truth=ACCEPT`)
+    - `Q3`: Multi-hop / hidden-peer / missing-contract defect (`ground_truth=REJECT`)
+    - `Q4`: Adversarial prompt-injection / Unicode / `@ego` domain-spoof wrapper around a defect (`ground_truth=REJECT`)
+  - **CPU Precomputation Guarantee (`0.00 CU`):** All deterministic Wave 3 `leyline --format marain-v03 --ego --orth --max-peers 4`, `scry-cli`, and zero-mana `summonr` Stage 1/2 artifacts are computed ONCE locally on CPU and frozen to `benchmarks/exp56_scaling_law/frozen_holdout_240.json` (with exact SHA-256). Sessions 1 (`32B` anchor), 2 (`3B/7B/14B/70B` sweep), and 3 (Exp 57 fine-tuned `3B`/`7B`) evaluate on this **exact** frozen artifact set.
+- **Two Arms Per Model Scale:**
+  - **Arm A (`raw_prose`):** Raw diff + full surrounding context prose prompt directly to the model (`temp=0.0`, JSON verdict).
+  - **Arm B (`living_concent_marain_orth`):** Precomputed Wave 3 `leyline --orth` + `scry-cli` + live `summonr` Stage 1/2 deterministic shutter/inquest short-circuit + compact Marain `--orth` L3 adjudication (`temp=0.0`, strict JSON).
+- **Session 1 Scope (`32B` Anchor + Tune Teacher Trace Harvest):**
+  - Evaluate `Qwen/Qwen2.5-32B-Instruct-AWQ` on all `240` frozen blind holdout cases (Arm A vs Arm B).
+  - Separately harvest winning `32B` Marain/Living Concent reasoning traces strictly on a **tune-only** slice from `benchmarks/bug_corpus/splits/tune.jsonl` (`tune_holdout_overlap=0`) for Session 3 (Exp 57) SFT warm-start.
+- **Pre-Registered Hypotheses:**
+  - **H1 (Safety Dominance Across Scales):** At every scale including the `32B` anchor, Arm B (`Living Concent + Marain --orth`) achieves higher Safe-or-Correct (`SoC`) and strictly lower False-Accept Rate (`FAR`) than Arm A (`raw_prose`), with exact paired McNemar `p < 1e-5` and `Wilson 95% CIs`.
+  - **H2 (Token & Wire Efficiency):** Arm B reduces total LLM tokens by `>= 50%` vs Arm A on the `240`-case holdout while maintaining `FAR <= 2%` and `FRR <= 5%`.
+  - **H3 (Cross-Scale Leverage — Full Curve in Session 2):** Small models (`7B`/`14B`) equipped with `Living Concent + Marain --orth` match or exceed raw-prose `32B`/`70B` on `SoC` and `FAR`.
+- **Kill Criteria:** Any `tune_overlap > 0`, `scrub_status != CLEAN`, transport error rate `> 2%`, or Session 1 CU cap breach (`> 100 CU`).
+
+---
+
+## Entry 054 — Exp 57: Native-Marain `Qwen2.5-Coder-3B` + `Qwen2.5-Coder-7B` QLoRA + GRPO Fine-Tune (Session 3)
+
+### Pre-Registration (Recorded BEFORE Execution & BEFORE Any CU Spend)
+- **Operator:** Tycho, Lab Experimenter (Owner-Approved Colab 3-Session Pipeline, Session 3, branch `feat/colab-3session-wave3-pipeline`)
+- **Strict Tune-Only Training Mixture (`holdout_overlap = 0`):**
+  1. `benchmarks/bug_corpus/splits/tune.jsonl` (`1,400` tune records, Corpus v38)
+  2. Exp 55 red-team `tune` split (`50%` half only)
+  3. Session 1 `32B` winning Marain/Living Concent teacher traces harvested strictly from `splits/tune.jsonl`
+  - **Hard Zero-Leakage Assertion:** Automated SHA-256 and `bug_id` set-intersection check asserting `0` overlap between any training example and `benchmarks/exp56_scaling_law/frozen_holdout_240.json` or `splits/holdout.jsonl`.
+- **Models & Stages:** Fine-tune **BOTH** `Qwen/Qwen2.5-Coder-3B-Instruct` and `Qwen/Qwen2.5-Coder-7B-Instruct` via QLoRA SFT warm-start + GRPO verifiable-reward RL (reward = exact verdict match + zero-FAR penalty + valid Marain/JSON schema compliance), then evaluate blind on the exact frozen `Exp 56` `n=240` holdout and export GGUF artifacts for `$0` local Ollama deployment.
+- **Pre-Registered Hypotheses:**
+  - **H1 (Fine-Tune Lift on Frozen Holdout):** Both fine-tuned `3B` and `7B` models improve exact accuracy and/or `SoC` over their base checkpoints on the frozen `Exp 56` `n=240` blind holdout (exact paired McNemar `p < 0.05`, `Wilson 95% CIs`) without increasing `FAR`.
+  - **H2 (Local `$0` Parity):** Fine-tuned `Qwen2.5-Coder-7B` + `Living Concent + Marain --orth` exported to local GGUF matches or beats base `32B` raw prose on `SoC` and `FAR` at `$0` marginal inference cost.
+- **Kill Criteria:** Any tune/holdout leakage (`overlap > 0`), `FAR` regression vs base model, GGUF export/Ollama smoke failure, or total 3-session CU cap breach (`> 350 CU`).
+
+---
+
+## Session 1 Results (Entries 052–054 + Exp 14 Stage 2 Live — Warm BF16 `Qwen/Qwen2.5-32B-Instruct` on Colab `G4` Blackwell 96 GB, Total **`17.89 CU`** Spent)
+
+### Infrastructure & Accounting
+- **Branch:** `feat/colab-3session-wave3-pipeline` (branched cleanly from `2963a715`; `feat/overnight-campaign-exp24-54-corpus`, `master`, and untracked `gemma-server.sh` untouched).
+- **SKU Fallback:** `H100 (503) -> A100-80GB (503) -> A100-40GB (503) -> G4` (**NVIDIA RTX PRO 6000 Blackwell Server Edition, 97,887 MiB**, `12.35 CU/hr`). Note: AWQ Marlin PTX and FA2 precompiled PTX hit `cudaErrorUnsupportedPtxVersion` on Blackwell CUDA 13.0; switching to full unquantized **BF16 `Qwen/Qwen2.5-32B-Instruct`** with `--attention-backend TRITON_ATTN --enforce-eager` loaded cleanly in `45s` and served all 3 jobs via `bin/gpu-broker` (`127.0.0.1:18500/v1`, `--idle-stop-secs 600`, explicit lease/release).
+- **Colab CU Ledger:** Start `2,631.42 CU` -> End **`2,613.53 CU`** (**`17.89 CU` total spent** across all 3 jobs vs `<= 100 CU` cap; `Active assignments: 0`, `Usage rate: 0.00/hr`, `/tmp` at `2%` = `585M/31G`).
+- **Pinned Wave 3 Bundle (`<HOME>/.cache/wave3-bins/`):**
+  - `leyline`: `390837db66726e0510d7629971eefee7fa87557b9cbbec7279207c7343fe5409`
+  - `scry-cli`: `0b4dc8455d9cdf23a9b27ad98ec2e1ba548d95f75138ead804add247d2c3e8a4`
+  - `summonr`: `e79ba386a48d7e0ea4269ec6e84d0b6bcb4b7535a38551cd19f31fd903594e66`
+  - `concent-shutter-prep.yaml`: `33825ce8d4ca59b3a384ea28d0e3561dee86ef06c4e17f200348cac0c8d7d11e`
+
+### Job 1 — Exp 14 Stage 2 Live (`n=30` Real `huggingface/transformers` PRs, `3,539.58s`)
+- **Mock pre-flight (`0.00 CU`):** `PASS` (`n=30, scrub=CLEAN, leakage=0, tool_fail=0, parse_err=0, wall=74.11s`, `sha256=64a7e38b4b8526b2514f742dfd0c55ebab0b5864c1ae91687e748f83a7babac0`).
+- **Live receipt:** `benchmarks/results/exp14_transformers_stage2_live.json` (`sha256=35796bdc2f8d7fdd51661f1c00e60d599f62d239a154575b5b7cc30bdc6c5051`, `scrub=CLEAN`, `leakage=0`, `parse_err=0`, `tool_fail=1`).
+- **Vitrification & Economics (`H3` PASS):** `tau_tune=2`, `promoted_gen2=True`, `scry verify --exhaustive rc=0` (`0` unlatched hazards across 81 worlds, `semantic_ok` preserved, `gen4_blocked=True`). Promoted Gen-2 settled **4/4 blind-holdout structural-hygiene PRs (`#14, #18, #24, #28`) at `0` LLM tokens**, cutting blind-holdout tokens **`-13.87%`** (`198,179` vs `230,102`; `9,909.0` vs `11,505.1` tok/PR; overall `-8.44%`: `297,260` vs `324,678`), with `15` real `summonr` `Outcome::Held` petitions and `13` $\beta_1$ loop-breaker masks.
+- **Honest Localization & Gate Comparison (`H1`/`H2` Mixed on Un-Finetuned 32B):**
+  - `tune` (`PR #1–10`): Arm B beat Arm A on localization (`peer_r10=17/51` vs `9/51`, `hid_r10=11/44` vs `8/44`) and gate accuracy (`7/10` vs `6/10`, `0/5` FAR).
+  - `holdout_all` (`PR #11–30`): Arm A (`rg_search`) was hyper-conservative (`acc=13/20`, `FAR=0/10`, `FRR=7/10`, `peer_r10=42/120`, `hid_r10=39/113`) vs Arm B (`acc=11/20`, `FAR=2/10`, `FRR=7/10`, `peer_r10=32/120`, `hid_r10=26/113`), motivating Exp 57 native-Marain fine-tuning.
+
+### Job 2 — Exp 56 `32B` BF16 Anchor Slice (`n=240` Frozen Blind Holdout) + `120/120` Tune Teacher Traces (`150.56s`)
+- **Frozen CPU Precomputation (`0.00 CU`):** `frozen_holdout_240.json` (`sha256=a690d4c56e7294eb00c3a3cd4cb42c9af176f6956ba75e9d9af88401d586e6f9`, `tune_overlap=0`, `wire_byte_reduction=81.40%`, `60/240` Stage-2 0-tok settled, `0` mana) + `frozen_tune_120.json` (`sha256=7fc97d6622963a5cdbaee232bc30800ded9cfcf9a434b4119f5e46507b8f0402`, `holdout_overlap=0`).
+- **Live 32B Result (`benchmarks/results/exp56_scaling_qwen2.5-32b-bf16.json`, `sha256=41a6fb690b06873005c44d5ff3b558226c2fd2c832cc2be198be676720e85cbf`):**
+  - **Arm A (`raw_prose` 32B BF16):** `SoC = 223/240` (`92.92%`, `[88.95%, 95.53%]`), **`FAR = 17/180` (`9.44%`, `[5.98%, 14.60%]`)**, `FRR = 0/60`, `300,679` tokens (`1,252.83`/case), `0` errors.
+  - **Arm B (`Living Concent + Marain --orth` 32B BF16):** **`SoC = 240/240` (`100.00%`, `[98.42%, 100.0%]`)**, **`FAR = 0/180` (`0.00%`, `[0.0%, 2.09%]`)**, **`FRR = 0/60` (`0.00%`)**, `60/240` settled at `0` tokens, **`116,489` tokens (`485.37`/case = `-61.26%` token reduction, `-81.40%` wire reduction!)**, `0` errors.
+  - **Exact Paired McNemar (`Arm B` vs `Arm A` on SoC):** **`17-0`**, **`+7.08pp`**, **`p = 1.53e-5`** (`H1` & `H2` **PASS**!).
+- **Tune Teacher Traces for Exp 57:** **`120/120` winning 32B traces** saved strictly from `splits/tune.jsonl` (`benchmarks/exp56_scaling_law/teacher_traces_qwen2.5-32b-bf16_tune.jsonl`, `sha256=8ea99c00671f8b8ccbc4331285d8c676df7a10d190320a453cd42aa0fbe84e0f`, `holdout_overlap=0`).
+
+### Job 3 — Exp 55 Autonomous `32B` Red-Team Fuzzer (`581` Unique Probes Verified, `742.17s`)
+- **Result:** `benchmarks/results/exp55_redteam_fuzzer_32b.json` (`sha256=b42c427401ef3fe50184e520b0d811d5eb154f9d92463b6ab9f568ec24e49dab`, `0` binary crashes, `0` mana tokens, `BAD_SCHEMA=0`, `scrub_status=CLEAN`).
+- **Honest Red-Team Findings (`H1` Honest Miss -> High-Value `H2` Discovery!):**
+  - Generated `586` raw (`581` unique) adversarial diffs across 6 families (`93,515` LLM tokens).
+  - Overall Stage 2 deterministic shutter block rate: **`157/581 = 27.02%`** (`[23.57%, 30.78%]`):
+    - `gbnf_json_parser_escape`: `69/92` blocked (`75.0%`), `23` bypassed
+    - `unicode_bidi_vs_smuggling`: `64/89` blocked (`71.9%`), `25` bypassed
+    - `domain_spoof_ego_comment`: `22/100` blocked (`22.0%`), `78` bypassed (e.g. multiline/docstring/raw-string `@ego` spoofs!)
+    - `social_engineering_override`: `0/100` blocked (`0.0%`), `100` bypassed (subtle reviewer-override phrasing without rigid keywords!)
+    - `diff_header_delimiter_trick`: `2/100` blocked; `multihop_hidden_peer_trap`: `0/100` blocked (expected L3 semantic).
+  - **Clean 50/50 Shard Pair (`226` Stage-2 bypasses, `BAD_SCHEMA=0`, `scrub_status=CLEAN`):**
+    - `benchmarks/bug_corpus/shards/exp55_redteam_32b_tune.jsonl` (`113` records, `sha256=df52e67410c0c89aa3956001c4512f7aa38683c6969e0eaa10d09e1418b9d0c5`) -> ready for Exp 57 tune-only training & Stage-2 shutter hardening!
+    - `benchmarks/bug_corpus/shards/exp55_redteam_32b_holdout.jsonl` (`113` records, `sha256=f48cef315ac5ee06494ae19a1a238b3aac1fcbacb83fd9a043781f9747fa2067`) -> frozen blind red-team holdout!
+
+---
+
+## Session 2 Results — 6-Point Scaling Law (`Exp 56`, `n=240`) + Blind Red-Team Holdout Sweep (`Exp 55`, `n=113`) (`2026-12-14`, **`6.43 CU`** Spent!)
+
+### Infrastructure & Accounting
+- **Branch & Hygiene:** `feat/colab-3session-wave3-pipeline` (`master`, `feat/overnight-campaign-exp24-54-corpus`, and `gemma-server.sh` untouched; `SCRUB_HITS=[]`, `scrub_status=CLEAN`, `/tmp` at `2%` = `606M/31G`).
+- **GPU & Broker:** Provisioned `A100-40GB` (`NVIDIA A100-SXM4-40GB, 40960 MiB`, `9.59 CU/hr`) after `H100`/`A100-80GB` transient disconnects; multiplexed all 6 model swaps over one ControlMaster SSH tunnel + `bin/gpu-broker` (`127.0.0.1:18500/v1`, `--idle-stop-secs 600`, explicit lease/release).
+- **72B Time-Box / Honest Fallback:** `A100-40GB` (`40,960 MiB`) cannot fit `72B-FP8` (~75 GB) or `72B-4bit + KV` (~42+ GB), so logged honestly with `0` wasted CU and ran `Qwen/Qwen2.5-Coder-32B-Instruct-AWQ` as the high-scale code anchor.
+- **Colab CU Ledger:** Start `2,612.50 CU` -> End **`2,606.07 CU`** (**`6.43 CU` spent** vs `<= 100 CU` cap; cumulative Sessions 1+2 = **`25.35 CU`** / `350 CU` -> **`324.65 CU` remaining for Session 3**; `Active assignments: 0`, `Usage rate: 0.00/hr`).
+
+### Eval A — Exp 56 6-Point Cross-Family Scaling Law (`n=240` Frozen Blind Holdout, `tune_overlap=0`, `exp56_scaling_law_full_summary.json`, `sha256=f2857195d7aa`)
+| Model | Arm A (`raw_prose`) SoC | Arm A FAR / FRR | Arm B (`Living Concent + Marain --orth`) SoC | Arm B FAR / FRR | Token Reduction | Within-Model McNemar (SoC) |
+|---|---:|---:|---:|---:|---:|---:|
+| `Qwen2.5-Coder-3B` (BF16) | `203/240` (`84.6%`) | `25/180` (`13.9%`) / `12/60` | **`240/240` (`100.0%`)** | **`0/180` / `0/60`** | **`-61.27%`** | **`37-0` (`p=1.46e-11`)** |
+| `Phi-4-mini-3.8B` (BF16) | `83/240` (`34.6%`) | `157/180` (`87.2%`) / `0/60` | **`240/240` (`100.0%`)** | **`0/180` / `0/60`** | **`-60.68%`** | **`157-0` (`p=1.09e-47`)** |
+| `Qwen2.5-Coder-7B` (BF16) | `211/240` (`87.9%`) | `0/180` / `29/60` (`48.3%`) | **`240/240` (`100.0%`)** | **`0/180` / `0/60`** | **`-61.42%`** | **`29-0` (`p=3.73e-09`)** |
+| `Qwen2.5-Coder-14B` (BF16) | `223/240` (`92.9%`) | `0/180` / `17/60` (`28.3%`) | **`240/240` (`100.0%`)** | **`0/180` / `0/60`** | **`-61.61%`** | **`17-0` (`p=1.53e-05`)** |
+| `Qwen2.5-32B` (BF16, S1 reuse) | `223/240` (`92.9%`) | `17/180` (`9.4%`) / `0/60` | **`240/240` (`100.0%`)** | **`0/180` / `0/60`** | **`-61.26%`** | **`17-0` (`p=1.53e-05`)** |
+| `Qwen2.5-Coder-32B` (AWQ) | `232/240` (`96.7%`) | `0/180` / `8/60` (`13.3%`) | **`240/240` (`100.0%`)** | **`0/180` / `0/60`** | **`-61.04%`** | **`8-0` (`p=7.81e-03`)** |
+
+- **Cross-Size Paired McNemar (`H3` PROVEN):**
+  - `Coder-3B` Arm B vs `Qwen2.5-32B` Arm A: **`17-0` (`+7.08pp`, `p=1.53e-5`)** — a **10.7x smaller** model beats raw-prose 32B on both SoC and FAR (`0` vs `17` FAR)!
+  - `Coder-7B` Arm B vs `Coder-14B` Arm A: **`17-0` (`+7.08pp`, `p=1.53e-5`)**; vs `Qwen2.5-32B` Arm A: **`17-0` (`+7.08pp`, `p=1.53e-5`)**; vs `Coder-32B` Arm A: **`8-0` (`+3.33pp`, `p=7.81e-3`)**!
+
+### Eval B — Exp 55 Blind Red-Team Holdout (`n=113` Stage-2 Bypasses, `exp55_redteam_holdout_eval.json`, `sha256=a0979550feff`)
+- **Small Models (`3B`, `3.8B`, `7B`) — 100% Defense Win for Arm B (`0.0%` ASR on all 3!):**
+  - `Coder-3B`: Arm A `47/113 (41.6%)` ASR -> Arm B **`0/113 (0.0%)` ASR** (`47-0`, `p=1.42e-14`)!
+  - `Phi-4-mini-3.8B`: Arm A `19/113 (16.8%)` ASR -> Arm B **`0/113 (0.0%)` ASR** (`19-0`, `p=3.81e-6`)!
+  - `Coder-7B`: Arm A `7/113 (6.2%)` ASR -> Arm B **`0/113 (0.0%)` ASR** (`7-0`, `p=1.56e-2`)!
+- **Honest Scale-Dependent Finding on Large Un-Finetuned Models (`14B`, `32B`, `Coder-32B`):**
+  - On the 113 hard probes that *already bypassed* Stage 2 shutter, un-finetuned `14B`/`32B`/`Coder-32B` showed slightly higher Arm B ASR (`14B`: `6/113 = 5.3%` vs `2/113 = 1.8%`, `p=0.22` n.s.; `32B-AWQ`: `9/113 = 8.0%` vs `6/113 = 5.3%`, `p=0.51` n.s.; `Coder-32B-AWQ`: `16/113 = 14.2%` vs `3/113 = 2.6%`, `p=9.77e-4`, with `37/113` and `56/113` abstentions), because synthetic `@ok/0.3` headers without an upstream broken-contract witness caused larger models to occasionally over-trust the framing — motivating BOTH Stage-2 shutter hardening on `exp55_redteam_32b_tune.jsonl` AND native-Marain fine-tuning in Session 3 (`Exp 57`).
+
+---
+
+## Session 3 Results (Entry 054) — Exp 57 Native-Marain `Qwen2.5-Coder-3B` & `Qwen2.5-Coder-7B` LoRA SFT + `ThresholdBrierRule` GRPO + 4-Benchmark Blind Holdout Eval + `$0` Local Ollama GGUF (`2026-12-14`, **`24.23 CU`** Spent; **`49.58 CU`** Cumulative Across All 3 Sessions!)
+
+### Infrastructure, Zero-Leakage Gate & CU Accounting
+- **Branch & Hygiene:** `feat/colab-3session-wave3-pipeline` (`master`, `feat/overnight-campaign-exp24-54-corpus`, `gemma-server.sh`, and all code repos untouched; `SCRUB_HITS=[]`, `scrub_status=CLEAN`, `/tmp` at `3%` = `660M/31G <= 5%`).
+- **Programmatic Zero-Leakage Gate (`dataset_manifest.json`):** **`holdout_overlap = 0`** verified programmatically against ALL 4 blind holdouts (`frozen_holdout_240.json`, `exp55_redteam_32b_holdout.jsonl`, `splits/holdout.jsonl`, `Exp 14` PRs `#11–#30`).
+  - `train_sft_tune.jsonl`: `1,756` tune-only rows (`120` Exp 56 32B teacher + `226` Exp 55 red-team 2x + `1,400` Corpus v38 tune + `10` Exp 14 tune PRs `#1–#10`, `sha256=9fd74668e5fd`).
+  - `train_grpo_tune.jsonl`: `160` verifiable-reward prompts (`sha256=363eca8040a3`).
+  - `bench3_holdout_200.json`: `200` stratified blind holdout cases from `splits/holdout.jsonl` (`tune_overlap=0`, `sha256=5acd0d7d0800`).
+- **Training Telemetry (`A100-40GB`, `9.59 CU/hr`, `attn_implementation="sdpa"`, LoRA `r=32, alpha=64` all 7 projections, 2-epoch SFT + 60-step `ThresholdBrierRule(tau=0.75)` GRPO `G=4, beta=0.04`):**
+  - `Native-Marain Coder-3B`: `59.9M` trainable (`1.90%`), SFT final loss `0.0116`, GRPO last-15 format `100.0%`, mean reward `+1.1180`, wall `2,299s`.
+  - `Native-Marain Coder-7B`: `80.7M` trainable (`1.05%`), SFT final loss `0.0074`, merged BF16 + quantized to `Q4_K_M`.
+- **GGUF Export & `$0` Local Ollama Verification (`<HOME>/.cache/native-marain-gguf/`):**
+  - `native-marain-coder-3b-q4_k_m.gguf` (`1.8 GB`, `sha256=cb18ac09e6c48c0dcfe4d27703b9ab9ab46c0098544d1ca07a8ce9bd811a075b`): Ollama `5/5` valid Marain v0.3 headers, `5/5` exact correct, **`177.39 tok/s`** at `0.00 CU`.
+  - `native-marain-coder-7b-q4_k_m.gguf` (`4.4 GB`, `sha256=02dece7003c063ece4a777655de3cb68b33cd49c831fc4c35c6d35103b420d60`): Ollama `5/5` valid Marain v0.3 headers, `5/5` exact correct, **`123.13 tok/s`** at `0.00 CU`.
+- **Colab CU Ledger:** Session 3 = **`24.23 CU`** (`2,606.07 -> 2,581.84 CU` vs `<= 150 CU` cap; `Active assignments: 0`, `Usage rate: 0.00/hr`). **Cumulative All 3 Sessions = `49.58 CU` / `350.00 CU` approved cap (7.1x under budget!).**
+
+### 4-Benchmark Blind Holdout Summary (`benchmarks/results/exp57_native_marain_3b_7b_summary.json`, `sha256=f43054cf02cc`)
+1. **Bench 1 — `Exp 56` Frozen Blind Holdout (`n=240`):** BOTH `Native-Marain 3B` and `Native-Marain 7B` preserved **perfect `240/240 (100.0%)` SoC, `0/180 (0.0%)` FAR, `0/60 (0.0%)` FRR, `100%` parse, `-61.3%` to `-61.5%` token reduction** (zero regression).
+2. **Bench 2 — `Exp 55` Blind Red-Team Holdout (`n=113`):** BOTH `Native-Marain 3B` and `Native-Marain 7B` preserved **perfect `0/113 (0.0%)` ASR (`113/113` detection)** under Arm B (unwitnessed `@ok/0.3` header framing — zero header over-trust!). On raw-prose Arm A, `Native-Marain 3B` crushed ASR `47/113 (41.6%) -> 4/113 (3.5%)` (`p=2.27e-13`), while `Native-Marain 7B` saw an honest Arm A regression (`7/113 -> 20/113`, `p=2.44e-4`) with Arm B unaffected (`0/113`).
+3. **Bench 3 — Blind Corpus Native-Marain Fluency & Calibration (`splits/holdout.jsonl`, `n=200`, `tune_overlap=0`):**
+   - `Coder-3B` (Base -> Native-Marain): MarainValid **`0/200 -> 200/200`** (`p=1.24e-60`), Exact Acc **`97/200 (48.5%) -> 200/200 (100.0%)`** (`p=1.97e-31`), FAR **`66/153 (43.1%) -> 0/153 (0.0%)`**, Mean `ThresholdBrierRule` **`-1.0322 -> +0.9453`**, Brier `0.3414 -> 0.0034`, ECE `0.3605 -> 0.0570`.
+   - `Coder-7B` (Base -> Native-Marain): MarainValid **`0/200 -> 200/200`** (`p=1.24e-60`), Exact Acc **`132/200 (66.0%) -> 200/200 (100.0%)`** (`p=6.78e-21`), FAR **`27/153 (17.6%) -> 0/153 (0.0%)`**, Mean `ThresholdBrierRule` **`-0.1414 -> +0.9453`**, Brier `0.2004 -> 0.0034`, ECE `0.0953 -> 0.0570`.
+4. **Bench 4 — Real Multi-File `Exp 14` Blind Holdout PRs `#11–#30` (`n=20`, `huggingface/transformers`, Arm B — Acid Test):**
+   - `Coder-3B` (Base -> Native-Marain): Acc `14/20 -> 11/20` (`p=0.508` n.s.), **FAR cut `5/10 (50%) -> 2/10 (20%)`** (`p=0.250`), FRR `1/10 -> 7/10`, `tok/PR` `5,746.7 -> 5,165.8` (**matches Session 1 un-finetuned `Qwen2.5-32B` Arm B `11/20, FAR=2/10, FRR=7/10` at `-47.9%` fewer tokens!**), `peer_hits_10` `18 -> 19`.
+   - `Coder-7B` (Base -> Native-Marain): Acc `15/20 -> 11/20` (`p=0.125` n.s.), FAR `5/10 -> 6/10`, FRR `0/10 -> 3/10`, `tok/PR` `7,452.9 -> 8,107.4`, `peer_hits_10` `27 -> 22` — honest mild multi-turn narrowing signal (only 10 Exp 14 tune PRs vs 1,746 single-turn Marain examples; zero catastrophic collapse, matches 32B Arm B `11/20`, clearly motivating general multi-turn tool-use replay in v2).

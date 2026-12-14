@@ -1,0 +1,89 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-full_bounded_stack-pr18",
+  "statement": "PR #18 peer localization & gate review (full_bounded_stack)",
+  "status": "proved",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/models/mamba2/modeling_mamba2.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    },
+    {
+      "id": "op_leyline",
+      "label": "Leyline::MarainBatch",
+      "library": "Leyline::v3"
+    },
+    {
+      "id": "op_scry",
+      "label": "Scry::GhostArch",
+      "library": "Scry::BlastRadius"
+    },
+    {
+      "id": "op_breaker",
+      "label": "Scry::Beta1Breaker",
+      "library": "Scry::Breaker"
+    },
+    {
+      "id": "op_summonr",
+      "label": "Summonr::OutcomeHeld",
+      "library": "Summonr::Core"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#18 (full_bounded_stack)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/models/mamba2/modeling_mamba2.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Hole",
+      "title": "T0 [K3]: k3_deterministic_ward",
+      "detail": "0-token K3 settle: hygiene_bypass_pattern:pytest.skip(\"temporarily disabled\")",
+      "tethers": [
+        "op_scry",
+        "op_summonr"
+      ],
+      "meta": {
+        "k3_settled": true,
+        "summonr_rc": 6,
+        "petition_id": "p-cd0d8eee3fdd10c4e0573ca09cbd0071"
+      }
+    },
+    {
+      "id": "qed",
+      "step_num": 3,
+      "kind": "Qed",
+      "title": "VERDICT=REJECT (CORRECT)",
+      "detail": "Final verdict=REJECT | summonr_petition=p-cd0d8eee3fdd10c4e0573ca09cbd0071",
+      "tethers": [
+        "op_gate",
+        "op_summonr"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "qed",
+      "style": "supports"
+    }
+  ]
+}

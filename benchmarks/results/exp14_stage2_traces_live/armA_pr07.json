@@ -1,0 +1,92 @@
+{
+  "format": "scry-trace/1",
+  "title": "exp14-s2-standard_agent-pr07",
+  "statement": "PR #07 peer localization & gate review (standard_agent)",
+  "status": "incomplete",
+  "outposts": [
+    {
+      "id": "op_seed",
+      "label": "src/transformers/modeling_flash_attention_utils.py",
+      "library": "Transformers::Seed"
+    },
+    {
+      "id": "op_gate",
+      "label": "GateVerdict::REJECT",
+      "library": "Exp14::Gate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "step_num": 1,
+      "kind": "Root",
+      "title": "PR#07 (standard_agent)",
+      "detail": "Model=qwen2.5-32b | seed=src/transformers/modeling_flash_attention_utils.py",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s2",
+      "step_num": 2,
+      "kind": "Auto",
+      "title": "T1 [A]: rg_search",
+      "detail": "rg modeling_flash_attention_utils.py: 6 lines",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s3",
+      "step_num": 3,
+      "kind": "Leap",
+      "title": "T2 [A]: submit_peers",
+      "detail": "peers=['src/transformers/models/embedding_gemma2/modular_embedding_gemma2.py', 'src/transformers/models/embedding_gemma2/modeling_embedding_gemma2.py', 'src/transformers/models/modernbert/modular_modernbert.py', 'src/transformers/models/modernbert/modeling_modernbert.py', 'src/transformers/models/ultrabert/modular_ultrabert.py']",
+      "tethers": [
+        "op_seed"
+      ]
+    },
+    {
+      "id": "s4",
+      "step_num": 4,
+      "kind": "Auto",
+      "title": "T3 [B]: submit_verdict",
+      "detail": "REJECT: Incomplete changes in `modeling_moonshine_streaming.py` and `modular_moonshine_streaming.py`. Also, the PR did not update all the predicted peers from Phase A, which may indicate a structural hygiene defect.",
+      "tethers": [
+        "op_gate"
+      ]
+    },
+    {
+      "id": "hole_verdict",
+      "step_num": 5,
+      "kind": "Hole",
+      "title": "VERDICT=REJECT (INCORRECT)",
+      "detail": "Final verdict=REJECT",
+      "tethers": [
+        "op_gate"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "root",
+      "to": "s2",
+      "style": "supports"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "style": "supports"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "style": "supports"
+    },
+    {
+      "from": "s4",
+      "to": "hole_verdict",
+      "style": "supports"
+    }
+  ]
+}

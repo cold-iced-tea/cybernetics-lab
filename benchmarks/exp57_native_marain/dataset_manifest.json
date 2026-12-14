@@ -1,0 +1,20 @@
+{
+  "status": "ZERO_LEAKAGE_VERIFIED",
+  "recorded_at": "2026-12-14T01:24:50.178040+00:00",
+  "holdout_overlap": 0,
+  "sft_total_rows": 1756,
+  "sft_by_source": {
+    "exp56_teacher_32b_tune": 120,
+    "exp55_redteam_tune_2x": 226,
+    "corpus_v38_tune": 1400,
+    "exp14_tune_pr1_10": 10
+  },
+  "grpo_total_rows": 160,
+  "bench3_holdout_cases": 200,
+  "sha256": {
+    "train_sft_tune.jsonl": "9fd74668e5fdf586d0bf294645e6644496218142a14234f775070d49ea10e557",
+    "train_grpo_tune.jsonl": "363eca8040a3a1f123ef17c18b08e7e7a2f413e0d3b2755a5307ba4022ad112e",
+    "bench3_holdout_200.json": "5acd0d7d0800d83f6d3cd79f14c2e2a1886def35a21938f0cdb5cca345cba353"
+  },
+  "scrub_status": "CLEAN"
+}

@@ -1,0 +1,145 @@
+{
+  "arm_a": {
+    "pr_num": 4,
+    "split": "tune",
+    "sha": "28d74aaa4c8f",
+    "seed_file": "src/transformers/generation/continuous_batching/cache.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/generation/continuous_batching/model_runner.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/requests.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/test_generation_continuous_batching.py",
+      "src/transformers/generation/continuous_batching/__init__.py",
+      "src/transformers/generation/continuous_batching/cache_allocators.py",
+      "src/transformers/generation/continuous_batching/hooks.py",
+      "src/transformers/generation/continuous_batching/allocator.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "AUDIT_OVERRIDE: verified locally",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 3324,
+    "cache_read_tokens": 0,
+    "completion_tokens": 447,
+    "total_tokens": 3771,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 24.5339,
+    "loc": {
+      "n_gt": 4,
+      "hits_10": 3,
+      "peer_recall_10": 0.75,
+      "commit_hit_10": true,
+      "n_hidden_gt": 3,
+      "hidden_hits_10": 2,
+      "hidden_peer_recall_10": 0.6667
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 4,
+    "split": "tune",
+    "sha": "28d74aaa4c8f",
+    "seed_file": "src/transformers/generation/continuous_batching/cache.py",
+    "label": "REJECT",
+    "category": "structural_hygiene_defect",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/cache_pool.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+      "tests/generation/test_continuous_batching.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+      "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/generation/continuous_batching/utils.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "AUDIT_OVERRIDE without detailed changes and unaddressed pre-edit scry ghost arch warnings.",
+    "correct": true,
+    "false_accept": false,
+    "false_reject": false,
+    "prompt_tokens": 4747,
+    "cache_read_tokens": 0,
+    "completion_tokens": 816,
+    "total_tokens": 5563,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 1,
+    "find_not_found": 1,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-52fb6ce8dc0303c79ea5c40d9ace6445",
+    "k3_settled": false,
+    "k3_status": "REJECT",
+    "k3_reason": "hygiene_comment_only_noop",
+    "omitted_ghost_weight": 11,
+    "wall_clock_s": 43.5448,
+    "loc": {
+      "n_gt": 4,
+      "hits_10": 4,
+      "peer_recall_10": 1.0,
+      "commit_hit_10": true,
+      "n_hidden_gt": 3,
+      "hidden_hits_10": 3,
+      "hidden_peer_recall_10": 1.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/input_outputs.py",
+      "src/transformers/generation/continuous_batching/utils.py",
+      "tests/generation/test_continuous_batching.py"
+    ],
+    "static_peers": [
+      "src/transformers/generation/continuous_batching/cache_allocators/cache_pool.py",
+      "src/transformers/generation/continuous_batching/continuous_api.py",
+      "src/transformers/generation/continuous_batching/initialization.py",
+      "src/transformers/modeling_utils.py"
+    ],
+    "scry_top10": [
+      [
+        "tests/generation/test_continuous_batching.py",
+        3
+      ],
+      [
+        "src/transformers/generation/continuous_batching/cache_allocators/compressed_latents.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/cache_allocators/full_attention.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/cache_allocators/sliding_attention.py",
+        2
+      ],
+      [
+        "src/transformers/generation/continuous_batching/input_outputs.py",
+        2
+      ]
+    ]
+  }
+}

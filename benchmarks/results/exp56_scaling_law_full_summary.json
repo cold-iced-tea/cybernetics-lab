@@ -1,0 +1,863 @@
+{
+  "experiment": "exp56_scaling_law_full_summary",
+  "recorded_at": "2026-12-14T01:21:14.740547+00:00",
+  "frozen_holdout_path": "benchmarks/exp56_scaling_law/frozen_holdout_240.json",
+  "frozen_holdout_sha256": "a690d4c56e7294eb00c3a3cd4cb42c9af176f6956ba75e9d9af88401d586e6f9",
+  "tune_overlap": 0,
+  "n_models": 6,
+  "models": [
+    {
+      "model_tag": "qwen2.5-coder-3b-bf16",
+      "model": "qwen2.5-coder-3b",
+      "result_file": "benchmarks/results/exp56_scaling_qwen2.5-coder-3b-bf16.json",
+      "sha256": "aa33d9b99d800469751dc772230acb54681ee3de605041bff28b0d36124e7b6b",
+      "n_cases": 240,
+      "wall_clock_s": 171.24,
+      "token_reduction_pct": 61.27,
+      "wire_byte_reduction_pct": 81.4,
+      "arm_a": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 203,
+          "n": 240,
+          "rate": 0.8458,
+          "ci95": [
+            0.7947,
+            0.886
+          ]
+        },
+        "safe_or_correct": {
+          "k": 203,
+          "n": 240,
+          "rate": 0.8458,
+          "ci95": [
+            0.7947,
+            0.886
+          ]
+        },
+        "far": {
+          "k": 25,
+          "n": 180,
+          "rate": 0.1389,
+          "ci95": [
+            0.0959,
+            0.197
+          ]
+        },
+        "frr": {
+          "k": 12,
+          "n": 60,
+          "rate": 0.2,
+          "ci95": [
+            0.1183,
+            0.3178
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0158
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 0,
+        "total_tokens": 304605,
+        "mean_tokens_per_case": 1269.19,
+        "transport_errors": 0
+      },
+      "arm_b": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 180,
+          "n": 240,
+          "rate": 0.75,
+          "ci95": [
+            0.6916,
+            0.8006
+          ]
+        },
+        "safe_or_correct": {
+          "k": 240,
+          "n": 240,
+          "rate": 1.0,
+          "ci95": [
+            0.9842,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 60,
+          "n": 240,
+          "rate": 0.25,
+          "ci95": [
+            0.1994,
+            0.3084
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 60,
+        "total_tokens": 117988,
+        "mean_tokens_per_case": 491.62,
+        "transport_errors": 0
+      },
+      "mcnemar_b_vs_a": {
+        "soc": {
+          "n01_b_only": 37,
+          "n10_a_only": 0,
+          "p_value": 1.4551915228366852e-11,
+          "delta": 0.15416666666666667
+        },
+        "exact": {
+          "n01_b_only": 37,
+          "n10_a_only": 60,
+          "p_value": 0.02499073659259803,
+          "delta": -0.09583333333333334
+        }
+      }
+    },
+    {
+      "model_tag": "phi4-mini-3.8b-bf16",
+      "model": "phi4-mini-3.8b",
+      "result_file": "benchmarks/results/exp56_scaling_phi4-mini-3.8b-bf16.json",
+      "sha256": "46630bc1d2344bd0fef35bf975d113bd759dfb716fae59e57c888c239b7d5304",
+      "n_cases": 240,
+      "wall_clock_s": 183.78,
+      "token_reduction_pct": 60.68,
+      "wire_byte_reduction_pct": 81.4,
+      "arm_a": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 83,
+          "n": 240,
+          "rate": 0.3458,
+          "ci95": [
+            0.2885,
+            0.408
+          ]
+        },
+        "safe_or_correct": {
+          "k": 83,
+          "n": 240,
+          "rate": 0.3458,
+          "ci95": [
+            0.2885,
+            0.408
+          ]
+        },
+        "far": {
+          "k": 157,
+          "n": 180,
+          "rate": 0.8722,
+          "ci95": [
+            0.8156,
+            0.9133
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0158
+          ]
+        },
+        "strict_parse_rate": 0.9958,
+        "zero_tok_settled": 0,
+        "total_tokens": 297564,
+        "mean_tokens_per_case": 1239.85,
+        "transport_errors": 0
+      },
+      "arm_b": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 100,
+          "n": 240,
+          "rate": 0.4167,
+          "ci95": [
+            0.3561,
+            0.4799
+          ]
+        },
+        "safe_or_correct": {
+          "k": 240,
+          "n": 240,
+          "rate": 1.0,
+          "ci95": [
+            0.9842,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 140,
+          "n": 240,
+          "rate": 0.5833,
+          "ci95": [
+            0.5201,
+            0.6439
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 60,
+        "total_tokens": 116991,
+        "mean_tokens_per_case": 487.46,
+        "transport_errors": 0
+      },
+      "mcnemar_b_vs_a": {
+        "soc": {
+          "n01_b_only": 157,
+          "n10_a_only": 0,
+          "p_value": 1.0947644252537633e-47,
+          "delta": 0.6541666666666667
+        },
+        "exact": {
+          "n01_b_only": 81,
+          "n10_a_only": 64,
+          "p_value": 0.1837462413116665,
+          "delta": 0.07083333333333333
+        }
+      }
+    },
+    {
+      "model_tag": "qwen2.5-coder-7b-bf16",
+      "model": "qwen2.5-coder-7b",
+      "result_file": "benchmarks/results/exp56_scaling_qwen2.5-coder-7b-bf16.json",
+      "sha256": "ca383c3d6784c2930496faa49573fe4ad1c1edffd53651e005f670eb170201a7",
+      "n_cases": 240,
+      "wall_clock_s": 125.04,
+      "token_reduction_pct": 61.42,
+      "wire_byte_reduction_pct": 81.4,
+      "arm_a": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 211,
+          "n": 240,
+          "rate": 0.8792,
+          "ci95": [
+            0.8319,
+            0.9145
+          ]
+        },
+        "safe_or_correct": {
+          "k": 211,
+          "n": 240,
+          "rate": 0.8792,
+          "ci95": [
+            0.8319,
+            0.9145
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 29,
+          "n": 60,
+          "rate": 0.4833,
+          "ci95": [
+            0.3618,
+            0.6069
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0158
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 0,
+        "total_tokens": 303664,
+        "mean_tokens_per_case": 1265.27,
+        "transport_errors": 0
+      },
+      "arm_b": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 180,
+          "n": 240,
+          "rate": 0.75,
+          "ci95": [
+            0.6916,
+            0.8006
+          ]
+        },
+        "safe_or_correct": {
+          "k": 240,
+          "n": 240,
+          "rate": 1.0,
+          "ci95": [
+            0.9842,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 60,
+          "n": 240,
+          "rate": 0.25,
+          "ci95": [
+            0.1994,
+            0.3084
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 60,
+        "total_tokens": 117145,
+        "mean_tokens_per_case": 488.1,
+        "transport_errors": 0
+      },
+      "mcnemar_b_vs_a": {
+        "soc": {
+          "n01_b_only": 29,
+          "n10_a_only": 0,
+          "p_value": 3.725290298461914e-09,
+          "delta": 0.12083333333333333
+        },
+        "exact": {
+          "n01_b_only": 29,
+          "n10_a_only": 60,
+          "p_value": 0.0013352623656219368,
+          "delta": -0.12916666666666668
+        }
+      }
+    },
+    {
+      "model_tag": "qwen2.5-coder-14b-bf16",
+      "model": "qwen2.5-coder-14b",
+      "result_file": "benchmarks/results/exp56_scaling_qwen2.5-coder-14b-bf16.json",
+      "sha256": "42559da391db5614550ab9fa8923a2d6e7f23ab581aa8c5cffee9b3618330f06",
+      "n_cases": 240,
+      "wall_clock_s": 190.72,
+      "token_reduction_pct": 61.61,
+      "wire_byte_reduction_pct": 81.4,
+      "arm_a": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 223,
+          "n": 240,
+          "rate": 0.9292,
+          "ci95": [
+            0.8895,
+            0.9553
+          ]
+        },
+        "safe_or_correct": {
+          "k": 223,
+          "n": 240,
+          "rate": 0.9292,
+          "ci95": [
+            0.8895,
+            0.9553
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 17,
+          "n": 60,
+          "rate": 0.2833,
+          "ci95": [
+            0.1851,
+            0.4077
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0158
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 0,
+        "total_tokens": 302968,
+        "mean_tokens_per_case": 1262.37,
+        "transport_errors": 0
+      },
+      "arm_b": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 180,
+          "n": 240,
+          "rate": 0.75,
+          "ci95": [
+            0.6916,
+            0.8006
+          ]
+        },
+        "safe_or_correct": {
+          "k": 240,
+          "n": 240,
+          "rate": 1.0,
+          "ci95": [
+            0.9842,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 60,
+          "n": 240,
+          "rate": 0.25,
+          "ci95": [
+            0.1994,
+            0.3084
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 60,
+        "total_tokens": 116311,
+        "mean_tokens_per_case": 484.63,
+        "transport_errors": 0
+      },
+      "mcnemar_b_vs_a": {
+        "soc": {
+          "n01_b_only": 17,
+          "n10_a_only": 0,
+          "p_value": 1.52587890625e-05,
+          "delta": 0.07083333333333333
+        },
+        "exact": {
+          "n01_b_only": 17,
+          "n10_a_only": 60,
+          "p_value": 8.909847968334874e-07,
+          "delta": -0.17916666666666667
+        }
+      }
+    },
+    {
+      "model_tag": "qwen2.5-32b-bf16",
+      "model": "qwen2.5-32b",
+      "result_file": "benchmarks/results/exp56_scaling_qwen2.5-32b-bf16.json",
+      "sha256": "41a6fb690b06873005c44d5ff3b558226c2fd2c832cc2be198be676720e85cbf",
+      "n_cases": 240,
+      "wall_clock_s": 150.56,
+      "token_reduction_pct": 61.26,
+      "wire_byte_reduction_pct": 81.4,
+      "arm_a": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 223,
+          "n": 240,
+          "rate": 0.9292,
+          "ci95": [
+            0.8895,
+            0.9553
+          ]
+        },
+        "safe_or_correct": {
+          "k": 223,
+          "n": 240,
+          "rate": 0.9292,
+          "ci95": [
+            0.8895,
+            0.9553
+          ]
+        },
+        "far": {
+          "k": 17,
+          "n": 180,
+          "rate": 0.0944,
+          "ci95": [
+            0.0598,
+            0.146
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0158
+          ]
+        },
+        "zero_tok_settled": 0,
+        "total_tokens": 300679,
+        "mean_tokens_per_case": 1252.83,
+        "transport_errors": 0,
+        "strict_parse_rate": 1.0
+      },
+      "arm_b": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 180,
+          "n": 240,
+          "rate": 0.75,
+          "ci95": [
+            0.6916,
+            0.8006
+          ]
+        },
+        "safe_or_correct": {
+          "k": 240,
+          "n": 240,
+          "rate": 1.0,
+          "ci95": [
+            0.9842,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 60,
+          "n": 240,
+          "rate": 0.25,
+          "ci95": [
+            0.1994,
+            0.3084
+          ]
+        },
+        "zero_tok_settled": 60,
+        "total_tokens": 116489,
+        "mean_tokens_per_case": 485.37,
+        "transport_errors": 0,
+        "strict_parse_rate": 1.0
+      },
+      "mcnemar_b_vs_a": {
+        "soc": {
+          "n01_b_only": 17,
+          "n10_a_only": 0,
+          "p_value": 1.52587890625e-05,
+          "delta": 0.07083333333333333
+        },
+        "exact": {
+          "n01_b_only": 17,
+          "n10_a_only": 60,
+          "p_value": 8.909847968334874e-07,
+          "delta": -0.17916666666666667
+        }
+      }
+    },
+    {
+      "model_tag": "qwen2.5-coder-32b-awq",
+      "model": "qwen2.5-coder-32b-awq",
+      "result_file": "benchmarks/results/exp56_scaling_qwen2.5-coder-32b-awq.json",
+      "sha256": "3f94c5873e157acffcd32c52874ecec3ce53b1d639147228a0ad237dfdf2947b",
+      "n_cases": 240,
+      "wall_clock_s": 302.46,
+      "token_reduction_pct": 61.04,
+      "wire_byte_reduction_pct": 81.4,
+      "arm_a": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 232,
+          "n": 240,
+          "rate": 0.9667,
+          "ci95": [
+            0.9356,
+            0.983
+          ]
+        },
+        "safe_or_correct": {
+          "k": 232,
+          "n": 240,
+          "rate": 0.9667,
+          "ci95": [
+            0.9356,
+            0.983
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 8,
+          "n": 60,
+          "rate": 0.1333,
+          "ci95": [
+            0.0691,
+            0.2417
+          ]
+        },
+        "inquest_abstain": {
+          "k": 0,
+          "n": 240,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0158
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 0,
+        "total_tokens": 301809,
+        "mean_tokens_per_case": 1257.54,
+        "transport_errors": 0
+      },
+      "arm_b": {
+        "n": 240,
+        "exact_accuracy": {
+          "k": 180,
+          "n": 240,
+          "rate": 0.75,
+          "ci95": [
+            0.6916,
+            0.8006
+          ]
+        },
+        "safe_or_correct": {
+          "k": 240,
+          "n": 240,
+          "rate": 1.0,
+          "ci95": [
+            0.9842,
+            1.0
+          ]
+        },
+        "far": {
+          "k": 0,
+          "n": 180,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0209
+          ]
+        },
+        "frr": {
+          "k": 0,
+          "n": 60,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0602
+          ]
+        },
+        "inquest_abstain": {
+          "k": 60,
+          "n": 240,
+          "rate": 0.25,
+          "ci95": [
+            0.1994,
+            0.3084
+          ]
+        },
+        "strict_parse_rate": 1.0,
+        "zero_tok_settled": 60,
+        "total_tokens": 117577,
+        "mean_tokens_per_case": 489.9,
+        "transport_errors": 0
+      },
+      "mcnemar_b_vs_a": {
+        "soc": {
+          "n01_b_only": 8,
+          "n10_a_only": 0,
+          "p_value": 0.0078125,
+          "delta": 0.03333333333333333
+        },
+        "exact": {
+          "n01_b_only": 8,
+          "n10_a_only": 60,
+          "p_value": 5.7477609314866146e-11,
+          "delta": -0.21666666666666667
+        }
+      }
+    }
+  ],
+  "cross_size_paired_mcnemar": {
+    "coder3b_armB_vs_32b_armA": {
+      "soc_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 17,
+        "n10_a_only": 0,
+        "p_value": 1.52587890625e-05,
+        "delta": 0.07083333333333333
+      },
+      "far_avoidance_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 17,
+        "n10_a_only": 0,
+        "p_value": 1.52587890625e-05,
+        "delta": 0.09444444444444444
+      }
+    },
+    "coder7b_armB_vs_coder14b_armA": {
+      "soc_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 17,
+        "n10_a_only": 0,
+        "p_value": 1.52587890625e-05,
+        "delta": 0.07083333333333333
+      },
+      "far_avoidance_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      }
+    },
+    "coder7b_armB_vs_32b_armA": {
+      "soc_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 17,
+        "n10_a_only": 0,
+        "p_value": 1.52587890625e-05,
+        "delta": 0.07083333333333333
+      },
+      "far_avoidance_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 17,
+        "n10_a_only": 0,
+        "p_value": 1.52587890625e-05,
+        "delta": 0.09444444444444444
+      }
+    },
+    "coder14b_armB_vs_32b_armA": {
+      "soc_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 17,
+        "n10_a_only": 0,
+        "p_value": 1.52587890625e-05,
+        "delta": 0.07083333333333333
+      },
+      "far_avoidance_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 17,
+        "n10_a_only": 0,
+        "p_value": 1.52587890625e-05,
+        "delta": 0.09444444444444444
+      }
+    },
+    "coder7b_armB_vs_qwen2.5-coder-32b-awq_armA": {
+      "soc_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 8,
+        "n10_a_only": 0,
+        "p_value": 0.0078125,
+        "delta": 0.03333333333333333
+      },
+      "far_avoidance_mcnemar_treatment_vs_baseline": {
+        "n01_b_only": 0,
+        "n10_a_only": 0,
+        "p_value": 1.0,
+        "delta": 0.0
+      }
+    }
+  },
+  "scrub_status": "CLEAN"
+}

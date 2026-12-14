@@ -1,0 +1,135 @@
+{
+  "arm_a": {
+    "pr_num": 19,
+    "split": "holdout_1",
+    "sha": "c11c14b5dd7e",
+    "seed_file": "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "src/transformers/models/gemma4_unified/modular_gemma4_unified.py",
+      "tests/models/gemma4_unified/test_modeling_gemma4_unified.py",
+      "src/transformers/models/gemma4_unified/configuration_gemma4_unified.py",
+      "src/transformers/models/gemma4_unified/tokenization_gemma4_unified.py",
+      "src/transformers/models/gemma4_unified/feature_extraction_gemma4_unified.py",
+      "src/transformers/models/gemma4_unified/image_processing_gemma4_unified.py",
+      "src/transformers/models/gemma4_unified/modeling_gemma4_unified_flax.py",
+      "src/transformers/models/gemma4_unified/modeling_gemma4_unified_tf.py",
+      "src/transformers/models/auto/modeling_auto.py",
+      "src/transformers/models/gemma4_unified/modeling_gemma4_unified_onnx.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Incomplete code line in modular_gemma4_unified.py at line 1242 and introduction of `require_flash_attn` without corresponding usage.",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 5838,
+    "cache_read_tokens": 0,
+    "completion_tokens": 941,
+    "total_tokens": 6779,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 50.3511,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 2,
+      "peer_recall_10": 1.0,
+      "commit_hit_10": true,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 2,
+      "hidden_peer_recall_10": 1.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 19,
+    "split": "holdout_1",
+    "sha": "c11c14b5dd7e",
+    "seed_file": "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/models/gemma4/modeling_gemma4.py",
+      "src/transformers/models/gemma4/modular_gemma4.py",
+      "src/transformers/masking_utils.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/models/diffusion_gemma/modeling_diffusion_gemma.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/models/gemma4_unified/configuration_gemma4_unified.py",
+      "src/transformers/utils/import_utils.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/models/gemma4_unified/tokenization_gemma4_unified.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "The modification in `modeling_gemma4_unified.py` removes the creation of a default `block_sequence_ids` tensor when `mm_token_type_ids` is `None`. This could lead to a runtime error if `mm_token_type_ids` is indeed `None` and the condition ",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 4034,
+    "cache_read_tokens": 0,
+    "completion_tokens": 875,
+    "total_tokens": 4909,
+    "turns": 3,
+    "tool_calls": 1,
+    "tool_adopted": true,
+    "find_calls": 1,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 46.1577,
+    "loc": {
+      "n_gt": 2,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 2,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/models/gemma4_unified/modular_gemma4_unified.py",
+      "tests/models/gemma4_unified/test_modeling_gemma4_unified.py"
+    ],
+    "static_peers": [
+      "src/transformers/cache_utils.py",
+      "src/transformers/masking_utils.py",
+      "src/transformers/modeling_outputs.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/utils/generic.py",
+      "src/transformers/utils/import_utils.py"
+    ],
+    "scry_top10": [
+      [
+        "src/transformers/models/gemma4/modeling_gemma4.py",
+        2
+      ],
+      [
+        "src/transformers/models/gemma4/modular_gemma4.py",
+        2
+      ]
+    ]
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "arm_a": {
+    "pr_num": 21,
+    "split": "holdout_2",
+    "sha": "61a74f023997",
+    "seed_file": "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "standard_agent",
+    "predicted_peers": [
+      "tests/test_inputs_agnostic_mixin.py",
+      "src/transformers/models/inkling2_loop/configuration_inkling2_loop.py",
+      "src/transformers/models/inkling2_loop/tokenization_inkling2_loop.py",
+      "src/transformers/models/inkling2_loop/__init__.py",
+      "src/transformers/models/inkling2_loop/modeling_inkling2_loop_flax.py",
+      "src/transformers/models/inkling2_loop/modeling_inkling2_loop_tf.py",
+      "src/transformers/models/inkling2_loop/pipelines_inkling2_loop.py",
+      "src/transformers/models/inkling2_loop/tokenization_inkling2_loop_fast.py",
+      "src/transformers/models/inkling2_loop/processing_inkling2_loop.py",
+      "src/transformers/models/inkling2_loop/modeling_inkling2_loop_jax.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Incomplete diff entries and missing co-change updates in predicted peer files.",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 18830,
+    "cache_read_tokens": 0,
+    "completion_tokens": 1778,
+    "total_tokens": 20608,
+    "turns": 8,
+    "tool_calls": 6,
+    "tool_adopted": true,
+    "find_calls": 0,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 0,
+    "summonr_holds": 0,
+    "summonr_petition_id": "",
+    "k3_settled": false,
+    "wall_clock_s": 96.6277,
+    "loc": {
+      "n_gt": 5,
+      "hits_10": 0,
+      "peer_recall_10": 0.0,
+      "commit_hit_10": false,
+      "n_hidden_gt": 5,
+      "hidden_hits_10": 0,
+      "hidden_peer_recall_10": 0.0
+    },
+    "beta1_cycles": 0
+  },
+  "arm_b": {
+    "pr_num": 21,
+    "split": "holdout_2",
+    "sha": "61a74f023997",
+    "seed_file": "src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+    "label": "ACCEPT",
+    "category": "valid_complete_pr",
+    "arm": "full_bounded_stack",
+    "predicted_peers": [
+      "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+      "src/transformers/models/bamba/modeling_bamba.py",
+      "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+      "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+      "src/transformers/models/glm5_next/modeling_glm5_next.py",
+      "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+      "src/transformers/models/inkling/modeling_inkling.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/integrations/hub_kernels.py"
+    ],
+    "verdict": "REJECT",
+    "evidence": "Omitted high-confidence Ghost Arch co-change peers as indicated by pre-edit scry ghost arch warnings.",
+    "correct": false,
+    "false_accept": false,
+    "false_reject": true,
+    "prompt_tokens": 8047,
+    "cache_read_tokens": 0,
+    "completion_tokens": 1394,
+    "total_tokens": 9441,
+    "turns": 4,
+    "tool_calls": 2,
+    "tool_adopted": true,
+    "find_calls": 7,
+    "find_not_found": 0,
+    "tool_failures": 0,
+    "json_parse_errors": 0,
+    "breaker_masks": 1,
+    "summonr_holds": 1,
+    "summonr_petition_id": "p-5fac7263d8420b2eb8c0c1bbba1c7f08",
+    "k3_settled": false,
+    "k3_status": "UNKNOWN",
+    "k3_reason": "needs_semantic_review",
+    "omitted_ghost_weight": 0,
+    "wall_clock_s": 74.1401,
+    "loc": {
+      "n_gt": 5,
+      "hits_10": 1,
+      "peer_recall_10": 0.2,
+      "commit_hit_10": true,
+      "n_hidden_gt": 5,
+      "hidden_hits_10": 1,
+      "hidden_peer_recall_10": 0.2
+    },
+    "beta1_cycles": 0
+  },
+  "gt_info": {
+    "gt_peers": [
+      "src/transformers/models/inkling2/modeling_inkling2.py",
+      "src/transformers/models/inkling2/modular_inkling2.py",
+      "src/transformers/models/inkling2_loop/modular_inkling2_loop.py",
+      "tests/models/inkling2/test_modeling_inkling2.py",
+      "tests/models/inkling2_loop/test_modeling_inkling2_loop.py"
+    ],
+    "static_peers": [
+      "src/transformers/integrations/accelerate.py",
+      "src/transformers/integrations/hub_kernels.py",
+      "src/transformers/masking_utils.py",
+      "src/transformers/modeling_outputs.py",
+      "src/transformers/modeling_utils.py",
+      "src/transformers/utils/auto_docstring.py",
+      "src/transformers/utils/deprecation.py",
+      "src/transformers/utils/output_capturing.py"
+    ],
+    "scry_top10": [
+      [
+        "src/transformers/models/bailing_hybrid/modeling_bailing_hybrid.py",
+        2
+      ],
+      [
+        "src/transformers/models/bamba/modeling_bamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/falcon_h1/modeling_falcon_h1.py",
+        2
+      ],
+      [
+        "src/transformers/models/falcon_mamba/modeling_falcon_mamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/glm5_next/modeling_glm5_next.py",
+        2
+      ],
+      [
+        "src/transformers/models/granitemoehybrid/modeling_granitemoehybrid.py",
+        2
+      ],
+      [
+        "src/transformers/models/inkling/modeling_inkling.py",
+        2
+      ],
+      [
+        "src/transformers/models/inkling2/modeling_inkling2.py",
+        2
+      ],
+      [
+        "src/transformers/models/jamba/modeling_jamba.py",
+        2
+      ],
+      [
+        "src/transformers/models/kimi_linear/modeling_kimi_linear.py",
+        2
+      ]
+    ]
+  }
+}

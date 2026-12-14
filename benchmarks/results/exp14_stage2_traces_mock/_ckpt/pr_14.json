@@ -39,7 +39,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0091,
+    "wall_clock_s": 0.0079,
     "loc": {
       "n_gt": 2,
       "hits_10": 0,
@@ -64,7 +64,7 @@
       "src/transformers/utils/output_capturing.py"
     ],
     "verdict": "REJECT",
-    "evidence": "K3 deterministic ward: hygiene_comment_only_noop (summonr petition=p-30696fbf69fd3a0368a29356f08cc075)",
+    "evidence": "K3 deterministic ward: hygiene_comment_only_noop (summonr petition=p-aaa1c886d98e5d4c6a5c7247de8e404f)",
     "correct": true,
     "false_accept": false,
     "false_reject": false,
@@ -81,12 +81,12 @@
     "json_parse_errors": 0,
     "breaker_masks": 0,
     "summonr_holds": 1,
-    "summonr_petition_id": "p-30696fbf69fd3a0368a29356f08cc075",
+    "summonr_petition_id": "p-aaa1c886d98e5d4c6a5c7247de8e404f",
     "k3_settled": true,
     "k3_status": "REJECT",
     "k3_reason": "hygiene_comment_only_noop",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.1067,
+    "wall_clock_s": 0.1211,
     "loc": {
       "n_gt": 2,
       "hits_10": 0,

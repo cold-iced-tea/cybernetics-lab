@@ -8,10 +8,10 @@
     "category": "valid_complete_pr",
     "arm": "standard_agent",
     "predicted_peers": [
-      "tests/models/gemma4_unified/test_modeling_gemma4_unified.py",
       "src/transformers/models/gemma4_unified_assistant/__init__.py",
       "src/transformers/models/gemma4_unified/convert_gemma4_unified_weights.py",
-      "src/transformers/models/gemma4_unified/__init__.py"
+      "src/transformers/models/gemma4_unified/__init__.py",
+      "tests/models/gemma4_unified/test_modeling_gemma4_unified.py"
     ],
     "verdict": "ACCEPT",
     "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -33,7 +33,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0088,
+    "wall_clock_s": 0.0075,
     "loc": {
       "n_gt": 2,
       "hits_10": 1,
@@ -88,7 +88,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.0955,
+    "wall_clock_s": 0.0915,
     "loc": {
       "n_gt": 2,
       "hits_10": 0,

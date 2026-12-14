@@ -9,10 +9,10 @@
     "arm": "standard_agent",
     "predicted_peers": [
       "src/transformers/models/granite_docling/processing_granite_docling.py",
-      "src/transformers/models/granite_docling/image_processing_granite_docling.py",
       "src/transformers/models/granite_docling/modeling_granite_docling.py",
-      "src/transformers/models/granite_docling/configuration_granite_docling.py",
-      "src/transformers/models/granite_docling/image_processing_pil_granite_docling.py"
+      "src/transformers/models/granite_docling/image_processing_pil_granite_docling.py",
+      "src/transformers/models/granite_docling/image_processing_granite_docling.py",
+      "src/transformers/models/granite_docling/configuration_granite_docling.py"
     ],
     "verdict": "ACCEPT",
     "evidence": "Seed diff appears consistent with local ripgrep context.",
@@ -34,7 +34,7 @@
     "summonr_holds": 0,
     "summonr_petition_id": "",
     "k3_settled": false,
-    "wall_clock_s": 0.0092,
+    "wall_clock_s": 0.0091,
     "loc": {
       "n_gt": 8,
       "hits_10": 5,
@@ -89,7 +89,7 @@
     "k3_status": "UNKNOWN",
     "k3_reason": "needs_semantic_review",
     "omitted_ghost_weight": 0,
-    "wall_clock_s": 0.0972,
+    "wall_clock_s": 0.1029,
     "loc": {
       "n_gt": 8,
       "hits_10": 0,
