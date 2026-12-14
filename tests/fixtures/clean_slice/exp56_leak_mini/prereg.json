@@ -1,0 +1,48 @@
+{
+ "contract": "clean-slice/v1",
+ "run_id": "exp56-leak-mini",
+ "cases": {
+  "path": "cases.json",
+  "layout": "wide",
+  "id_field": "case_id",
+  "label_field": "ground_truth",
+  "source_id_field": "source_bug_id"
+ },
+ "labels": [
+  "ACCEPT",
+  "REJECT"
+ ],
+ "answer_options": [
+  "ACCEPT",
+  "REJECT",
+  "INQUEST"
+ ],
+ "arms": {
+  "raw_prose": {
+   "prompt_field": "arm_a_prompt"
+  },
+  "marain": {
+   "prompt_field": "arm_b_prompt"
+  }
+ },
+ "metrics": {
+  "primary": [
+   "safe_or_correct"
+  ],
+  "secondary": [
+   "exact_accuracy"
+  ]
+ },
+ "n": 16,
+ "holdout_overlap": 0,
+ "comparisons": {
+  "correction": "none",
+  "family": [
+   {
+    "id": "H1",
+    "contrast": "marain vs raw_prose",
+    "metric": "safe_or_correct"
+   }
+  ]
+ }
+}
