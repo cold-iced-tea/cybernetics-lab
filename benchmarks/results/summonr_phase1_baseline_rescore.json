@@ -1,0 +1,279 @@
+{
+ "experiment": "summonr_phase1_baseline_rescore",
+ "kind": "baseline_rescore",
+ "note": "Baseline re-score of the pinned Exp 62 set. Not a finding and not a detection claim. Phase 2 count rule was not applied. summonr_rev_groups concatenate to the built commit.",
+ "model": "none",
+ "usd": 0,
+ "network": false,
+ "summonr_rev_groups": [
+  "af7e51d0e64ed3d8",
+  "77194cc9fc1350c8",
+  "ebf135de"
+ ],
+ "lab_cases_rev": "339794b3866b67f9ff6935b69912010f6ad20883",
+ "cases": "benchmarks/exp62_external_yardstick/cases.jsonl",
+ "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
+ "slice_pin_ok": true,
+ "n": 400,
+ "n_eff": 400,
+ "n_positives": 200,
+ "n_controls": 200,
+ "timeout_s": 30,
+ "elapsed_s": 9.242,
+ "invocation": {
+  "commands": [
+   "summonr checker bug-scan FILE",
+   "summonr checker bug-scan-tuned FILE"
+  ],
+  "file": "unified diff between the payload markers",
+  "repo": null,
+  "arg_file": null,
+  "build": "cargo build --offline -j 4"
+ },
+ "not_a_code_checker": {
+  "transmutation-gate": {
+   "applicable": false,
+   "ran": false,
+   "reason": "its inputs are tune statistics, not a diff",
+   "catch": null,
+   "false_alarm": null,
+   "abstention": null
+  },
+  "pool-kill": {
+   "applicable": false,
+   "ran": false,
+   "reason": "it stops a spending pool; it does not check a change",
+   "catch": null,
+   "false_alarm": null,
+   "abstention": null
+  }
+ },
+ "checkers": {
+  "bug-scan": {
+   "invocation": "summonr checker bug-scan FILE",
+   "repo_flag": false,
+   "catch": {
+    "k": 48,
+    "n": 189,
+    "rate": 0.25396825396825395,
+    "wilson95": [
+     0.19723904180197147,
+     0.320499516240818
+    ]
+   },
+   "false_alarm": {
+    "k": 44,
+    "n": 186,
+    "rate": 0.23655913978494625,
+    "wilson95": [
+     0.18120338334388703,
+     0.30257639474683384
+    ]
+   },
+   "abstention": {
+    "k": 25,
+    "n": 400,
+    "rate": 0.0625,
+    "wilson95": [
+     0.04268914141220244,
+     0.09063411613030699
+    ]
+   },
+   "abstention_by_role": {
+    "positive": {
+     "k": 11,
+     "n": 200,
+     "rate": 0.055,
+     "wilson95": [
+      0.03098534170345884,
+      0.0957869987723084
+     ]
+    },
+    "control": {
+     "k": 14,
+     "n": 200,
+     "rate": 0.07,
+     "wilson95": [
+      0.04215217182834281,
+      0.11405480885610646
+     ]
+    }
+   },
+   "positives": {
+    "rows": 200,
+    "flag": 48,
+    "clear": 141,
+    "abstain": 11,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "malformed_hunk": 7,
+     "added_line_outside_hunk": 7,
+     "unsupported_language": 4,
+     "binary_patch_on_code_file": 2
+    },
+    "flag_rules": {
+     "python.assert": 92,
+     "rust.unwrap": 75,
+     "rust.narrowing_cast": 9,
+     "rust.range_index": 8,
+     "python.slice": 8,
+     "python.ctypes": 5,
+     "rust.unsafe_fn": 3,
+     "rust.unsafe_block": 3,
+     "python.shell": 3,
+     "python.environ_index": 1
+    }
+   },
+   "controls": {
+    "rows": 200,
+    "flag": 44,
+    "clear": 142,
+    "abstain": 14,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "unsupported_language": 7,
+     "malformed_hunk": 7,
+     "added_line_outside_hunk": 7
+    },
+    "flag_rules": {
+     "python.assert": 68,
+     "rust.unwrap": 39,
+     "rust.unsafe_block": 9,
+     "rust.expect": 5,
+     "rust.unsafe_fn": 3,
+     "python.slice": 2,
+     "rust.range_index": 2,
+     "python.environ_index": 1
+    }
+   },
+   "pooled": {
+    "rows": 400,
+    "flag": 92,
+    "clear": 283,
+    "abstain": 25,
+    "harness_error": 0
+   }
+  },
+  "bug-scan-tuned": {
+   "invocation": "summonr checker bug-scan-tuned FILE",
+   "repo_flag": false,
+   "catch": {
+    "k": 54,
+    "n": 188,
+    "rate": 0.2872340425531915,
+    "wilson95": [
+     0.22732514920497976,
+     0.35566384341536667
+    ]
+   },
+   "false_alarm": {
+    "k": 42,
+    "n": 183,
+    "rate": 0.22950819672131148,
+    "wilson95": [
+     0.17451673965782766,
+     0.2956222721821132
+    ]
+   },
+   "abstention": {
+    "k": 29,
+    "n": 400,
+    "rate": 0.0725,
+    "wilson95": [
+     0.05095051840227673,
+     0.10218249325354675
+    ]
+   },
+   "abstention_by_role": {
+    "positive": {
+     "k": 12,
+     "n": 200,
+     "rate": 0.06,
+     "wilson95": [
+      0.03465219425433187,
+      0.1019316929576627
+     ]
+    },
+    "control": {
+     "k": 17,
+     "n": 200,
+     "rate": 0.085,
+     "wilson95": [
+      0.05374575017747561,
+      0.13189587071565567
+     ]
+    }
+   },
+   "positives": {
+    "rows": 200,
+    "flag": 54,
+    "clear": 134,
+    "abstain": 12,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "malformed_hunk": 7,
+     "added_line_outside_hunk": 7,
+     "unsupported_language": 5,
+     "binary_patch_on_code_file": 2
+    },
+    "flag_rules": {
+     "rust.parser_trap.match_arm": 94,
+     "rust.unsafe_panic.unwrap": 29,
+     "python.unsafe_panic.assert": 6,
+     "python.bounds_and_panic.slice": 5,
+     "rust.bounds_and_panic.as_usize": 5,
+     "python.removed_guard": 4,
+     "rust.removed_guard": 4,
+     "rust.unsafe_panic.unsafe_block": 3,
+     "rust.bounds_and_panic.range_index": 3,
+     "python.security_auth.shell": 3,
+     "rust.security_auth.command": 2,
+     "python.silent_swallow.broad_except": 2,
+     "python.security_auth.secret_compare": 1,
+     "python.parser_trap.rstrip": 1,
+     "python.bounds_and_panic.truncated_compare": 1,
+     "python.silent_swallow.bare_except": 1
+    }
+   },
+   "controls": {
+    "rows": 200,
+    "flag": 42,
+    "clear": 141,
+    "abstain": 17,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "unsupported_language": 10,
+     "malformed_hunk": 7,
+     "added_line_outside_hunk": 7
+    },
+    "flag_rules": {
+     "rust.parser_trap.match_arm": 128,
+     "rust.unsafe_panic.unwrap": 20,
+     "rust.unsafe_panic.unsafe_block": 9,
+     "python.unsafe_panic.assert": 4,
+     "rust.removed_guard": 3,
+     "python.bounds_and_panic.slice": 2,
+     "rust.bounds_and_panic.range_index": 2,
+     "rust.security_auth.read_to_string": 2,
+     "rust.security_auth.command": 2,
+     "rust.silent_swallow.unwrap_or_zero": 1,
+     "python.parser_trap.rstrip": 1,
+     "python.silent_swallow.bare_except": 1,
+     "python.removed_guard": 1,
+     "rust.parser_trap.strip_suffix": 1
+    }
+   },
+   "pooled": {
+    "rows": 400,
+    "flag": 96,
+    "clear": 275,
+    "abstain": 29,
+    "harness_error": 0
+   }
+  }
+ }
+}
