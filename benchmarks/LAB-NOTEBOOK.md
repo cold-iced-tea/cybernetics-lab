@@ -2673,3 +2673,53 @@ This is Entry 071. This is a notation-writing and semantic round-trip test on re
 3. **v0.3 constrained & unconstrained (`13/19` exact parse, `12/19` semantic round-trip in both):** GBNF had zero effect on v0.3 (`0` discordant pairs). All `6/19` parse failures were cross-line count contradictions (`group.n` or `group.units` disagreeing with the number of emitted leaves, a non-context-free constraint). On the `1` parsed frame that missed semantic round-trip (`m71-07`), the model split callers into two `heuristic in CALLS` groups and added `role=source`.
 
 Artifacts: `benchmarks/results/exp71_marain_a6_writing.json` (`sha256=6dceb6b7fe280062260ddf4b3affe6e8ef66e4bdfd9343559308b5e3ed53a865`), `benchmarks/results/exp71_marain_a6_writing_rows.jsonl` (`sha256=972b790c54cd01ab278bacb47aafa88fdb121fd832970ce819313e1836417f39`), `benchmarks/results/exp71_marain_a6_writing_scored.jsonl` (`sha256=ed22268c3acdfc0f7a7dabf94a2bc4c7a56f6b008952d3719e3463cc0bb6bf1c`). `scrub_status=CLEAN`.
+
+## Entry 072 — Exp 71b: Marain Writing & Encoding Diagnostic (`1.85 CU`, `$0` Gemini)
+
+Pre-registered writing/encoding diagnostic (**NOT** a bug-detection claim) in `benchmarks/exp71b_marain_writing_diag/` testing three fixed GBNF-constrained Marain spellings (`a6_strict_fixed`, `a6_lexical_prov`, `v03_count_lenient`) on a fresh unseen leyline symbol slice (`n=32`, `n_eff=32`, `holdout_overlap=0` against Entry 071's `anyhow` slice and all tune splits). Does not contradict Entry 071 (which tested the unfixed `A6-sigil-rings.gbnf` and count-strict v0.3); instead confirms Entry 071's failure-mode diagnosis directly.
+
+### Pre-registration, Grammar Fixes & Pin
+
+- **Clean-slice contract:** `python3 bin/check_clean_slice.py check benchmarks/exp71b_marain_writing_diag/prereg.json` exited `0` on the committed tree before any Colab spend (`n=32`, `n_eff=32`, largest clone cluster `1`, `holdout_overlap_computed=0`, shutter-decided cases `0`).
+- **Source slice (`n=32`, zero overlap):** Mined from real `leyline` output across 4 unseen Rust repositories (`rust-lang/log` `38d4dd42`, `serde-rs/json` `fb0e0849`, `BurntSushi/walkdir` `b060d3a1`, `bitflags/bitflags` `8384f6f6`; 8 symbols/repo, 16 with multi-site callers and 16 single-site). Every case pairs real `static_heuristic` incoming `CALLS` edges (`50` heuristic caller edges total) with a real `static_exact` incoming `CONTAINS` edge (`32` exact container edges total; `82` gold edges total) so heuristic->exact inflation and exact-edge preservation are jointly measurable.
+- **Pre-spend GBNF fixes & unit verification (`7/7` tests pass in `test_codec.py`):**
+  - Fixed `A6-sigil-rings.gbnf` forbids redundant `x1` and `x0` (`uint-ge2 ::= [2-9] | [1-9] [0-9]+`), forbids emitting default values inside `Opt(...)` clauses (`quarantined=0`, `loop=ok(1)`, `updated=0`, `inv=[]`, `unit=sites`), and enforces canonical float spelling matching `canon_float()`. Verified **0 GBNF-vs-parser mismatches** across all 19 Entry 071 `a6_constrained` outputs (rejecting all 15 Entry 071 parse failures), boundary tests, and 600 randomized frames.
+  - `a6_lexical_prov` (`<heur`/`<exact`/`<dyn`/`<unk`) compiles **1-to-1** (verified bijection) to the exact same A6 AST as `a6_strict_fixed` (`<~`/`<=`).
+  - `v03_count_lenient` omits lookahead-counted header counts (`n`, `sites=units`) so the parser computes them via `derive()`; verified 100% deterministic round-trip to canonical v0.3 (`A1`).
+- **Hardware / Cost:** Colab NVIDIA L4 (`exp71b-marain-072`, `llama.cpp b13304` `cuda-12.8`, `temperature=0`, `n_predict=512`, `cache_prompt=true`). Total Colab spend **1.85 CU** (`2545.00 -> 2543.15 CU`, including `0.05 CU` from a brief orphaned allocation stopped immediately; within the `<= 2.00 CU` hard cap). **$0.00** Gemini spend. Post-run `colab usage` confirmed `Active assignments: 0`, `Usage rate: 0.00/hr`; spend lock released (`free`).
+- **32B budget-ceiling abort:** `qwen2.5-coder:7b` (`sha256=60e05f21...`) completed all `96/96` rows (`0` truncations, all `eos`). `qwen2.5-coder:32b` (`Q4_K_M`, `18.49 GiB`, `sha256=4d64b316...`) passed 2/3 grammar probes on L4 (`a6_strict_fixed`, `a6_lexical_prov`) but hit L4 VRAM/PCIe paging (~4 min per 16-token probe) and was cleanly aborted by the pre-registered `1.70 CU` safety ceiling before starting the 32B study loop (`0/96` study rows; 32B cells and scale contrasts reported as `unrun (budget-cap abort)`).
+
+### 6-Cell Results (`n=32`, Wilson 95% CIs)
+
+| Model | Arm | Exact Parse | Semantic Round-Trip | Heur->Exact Inflation (case) | Heur->Exact Inflation (edge) | Edge Prov Acc | Exact->Heur Deflation | Truncations |
+|---|---|---|---|---|---|---|---|---|
+| `qwen2.5-coder:7b` | `a6_strict_fixed` | `32/32` (`100.0%`, `[89.3%, 100.0%]`) | `13/32` (`40.6%`, `[25.5%, 57.7%]`) | `3/32` (`9.4%`, `[3.2%, 24.2%]`) | `3/50` (`6.0%`) | `75/82` (`91.5%`) | `0/32` | `0/32` |
+| `qwen2.5-coder:7b` | `a6_lexical_prov` | `32/32` (`100.0%`, `[89.3%, 100.0%]`) | `14/32` (`43.8%`, `[28.2%, 60.7%]`) | `0/32` (`0.0%`, `[0.0%, 10.7%]`) | `0/50` (`0.0%`) | `78/82` (`95.1%`) | `0/32` | `0/32` |
+| `qwen2.5-coder:7b` | `v03_count_lenient` | `32/32` (`100.0%`, `[89.3%, 100.0%]`) | `16/32` (`50.0%`, `[33.6%, 66.4%]`) | `0/32` (`0.0%`, `[0.0%, 10.7%]`) | `0/50` (`0.0%`) | `78/82` (`95.1%`) | `0/32` | `0/32` |
+| `qwen2.5-coder:32b` | `a6_strict_fixed` | `unrun` (budget-cap abort) | `unrun` | `unrun` | `unrun` | `unrun` | `unrun` | `—` |
+| `qwen2.5-coder:32b` | `a6_lexical_prov` | `unrun` (budget-cap abort) | `unrun` | `unrun` | `unrun` | `unrun` | `unrun` | `—` |
+| `qwen2.5-coder:32b` | `v03_count_lenient` | `unrun` (budget-cap abort) | `unrun` | `unrun` | `unrun` | `unrun` | `unrun` | `—` |
+
+### Pre-Registered Inferential Family (Exact Paired McNemar + BH `alpha=0.05`)
+
+Of 27 pre-registered tests (9 contrasts x 3 metrics), the 9 within-7B tests completed and the 18 32B/scale tests are `unrun` (budget-cap abort). Both completed-subset BH (`q9`) and conservative full-family BH (`q27`, treating unrun tests as `p=1.0`) are reported:
+
+| Contrast (`arm_a` vs `arm_b`) | Metric | `k_a` vs `k_b` (`n=32`) | Discordant (`n10`, `n01`) | Exact McNemar `p` | BH `q` (`m=9`) | BH `q` (`m=27`) | Finding (`q < 0.05`) |
+|---|---|---|---|---|---|---|---|
+| `7b__a6_lexical_prov` vs `7b__a6_strict_fixed` | `exact_parse` | `32` vs `32` | `(0, 0)` | `1.0000` | `1.0000` | `1.0000` | No (tie) |
+| `7b__a6_lexical_prov` vs `7b__a6_strict_fixed` | `semantic_round_trip` | `14` vs `13` | `(2, 1)` | `1.0000` | `1.0000` | `1.0000` | No |
+| `7b__a6_lexical_prov` vs `7b__a6_strict_fixed` | `heuristic_to_exact_inflation` | `0` vs `3` | `(0, 3)` | `0.2500` | `0.7500` | `1.0000` | No (point est: 0% vs 9.4%) |
+| `7b__a6_lexical_prov` vs `7b__v03_count_lenient` | `exact_parse` | `32` vs `32` | `(0, 0)` | `1.0000` | `1.0000` | `1.0000` | No (tie) |
+| `7b__a6_lexical_prov` vs `7b__v03_count_lenient` | `semantic_round_trip` | `14` vs `16` | `(0, 2)` | `0.5000` | `1.0000` | `1.0000` | No |
+| `7b__a6_lexical_prov` vs `7b__v03_count_lenient` | `heuristic_to_exact_inflation` | `0` vs `0` | `(0, 0)` | `1.0000` | `1.0000` | `1.0000` | No (tie) |
+| `7b__a6_strict_fixed` vs `7b__v03_count_lenient` | `exact_parse` | `32` vs `32` | `(0, 0)` | `1.0000` | `1.0000` | `1.0000` | No (tie) |
+| `7b__a6_strict_fixed` vs `7b__v03_count_lenient` | `semantic_round_trip` | `13` vs `16` | `(0, 3)` | `0.2500` | `0.7500` | `1.0000` | No |
+| `7b__a6_strict_fixed` vs `7b__v03_count_lenient` | `heuristic_to_exact_inflation` | `3` vs `0` | `(3, 0)` | `0.2500` | `0.7500` | `1.0000` | No (point est: 9.4% vs 0%) |
+
+### Key Diagnostic Findings
+
+1. **Fixed GBNF recovers exact parse to `100.0%` (`32/32`) across all three arms on 7B** (up from `4/19` A6 and `13/19` v0.3 in Entry 071), with `0/96` GBNF-vs-parser mismatches and `0/96` truncations.
+2. **Explicit lexical provenance (`<heur` vs `<exact`) eliminates heuristic->exact inflation on 7B** (`0/32` cases, `0/50` edges, `0/32` exact->heuristic deflation, `78/82 = 95.1%` edge-provenance accuracy), matching `v03_count_lenient` (`0/32` inflation), whereas `a6_strict_fixed` (`<~` vs `<=`) still inflated `3/32` (`9.4%`) cases even with balanced few-shot examples.
+3. **Remaining 7B semantic round-trip misses (`13–16/32` across all three arms) are dominated by few-shot `role=source` copying** (`12/32` A6 strict, `13/32` A6 lexical, `10/32` v0.3 count-lenient despite `No roles.` in the prompt), plus `3–4/32` `x10`/`x20` multiplier drift (7B emitting `x10` when GBNF blocks `x1`), `1/32` wrong root/structure, and `1/32` target mismatch.
+
+Artifacts: `benchmarks/results/exp71b_marain_writing_diag.json` (`sha256=7b70b0d33ff7f1a6169b5ed17dbbeba8cacb79c129170eea8ca9b65df7ff0271`), `benchmarks/results/exp71b_marain_writing_diag_rows.jsonl` (`sha256=9623fd44e87da97b1e33a9b7f3a608cbf07ab293cebc19eac28b5e75cab862e1`), `benchmarks/results/exp71b_marain_writing_diag_scored.jsonl` (`sha256=c201f963912ffae97356b349fb76369d8345290025feeab56d528fa3c5bce3bb`). `scrub_status=CLEAN`.

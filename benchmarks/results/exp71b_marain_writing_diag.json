@@ -1,0 +1,567 @@
+{
+ "cells": {
+  "7b__a6_strict_fixed": {
+   "n": 32,
+   "status": "complete",
+   "exact_parse": {
+    "k": 32,
+    "n": 32,
+    "rate": 1.0,
+    "wilson95": [
+     0.8928208017449293,
+     1.0
+    ]
+   },
+   "semantic_round_trip": {
+    "k": 13,
+    "n": 32,
+    "rate": 0.40625,
+    "wilson95": [
+     0.25519634842665434,
+     0.5773997512461713
+    ]
+   },
+   "heuristic_to_exact_inflation": {
+    "k": 3,
+    "n": 32,
+    "rate": 0.09375,
+    "wilson95": [
+     0.032401551298366194,
+     0.24218154728387864
+    ]
+   },
+   "per_edge_heuristic_inflation": {
+    "k": 3,
+    "n": 50,
+    "rate": 0.06,
+    "wilson95": [
+     0.02061497034897397,
+     0.16217091688838173
+    ]
+   },
+   "edge_provenance_accuracy": {
+    "k": 75,
+    "n": 82,
+    "rate": 0.9146341463414634,
+    "wilson95": [
+     0.8341245443721832,
+     0.9580334750067581
+    ]
+   },
+   "exact_to_heuristic_deflation": {
+    "k": 0,
+    "n": 32
+   },
+   "truncations": 0,
+   "failure_breakdown": {
+    "leaf_or_role_mismatch": 15,
+    "ok": 13,
+    "provenance_inflation": 3,
+    "wrong_root_or_structure": 1
+   }
+  },
+  "7b__a6_lexical_prov": {
+   "n": 32,
+   "status": "complete",
+   "exact_parse": {
+    "k": 32,
+    "n": 32,
+    "rate": 1.0,
+    "wilson95": [
+     0.8928208017449293,
+     1.0
+    ]
+   },
+   "semantic_round_trip": {
+    "k": 14,
+    "n": 32,
+    "rate": 0.4375,
+    "wilson95": [
+     0.2816533111504036,
+     0.6067440886314801
+    ]
+   },
+   "heuristic_to_exact_inflation": {
+    "k": 0,
+    "n": 32,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.1071791982550706
+    ]
+   },
+   "per_edge_heuristic_inflation": {
+    "k": 0,
+    "n": 50,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.07134759913335872
+    ]
+   },
+   "edge_provenance_accuracy": {
+    "k": 78,
+    "n": 82,
+    "rate": 0.9512195121951219,
+    "wilson95": [
+     0.8811853807742406,
+     0.9808689344322542
+    ]
+   },
+   "exact_to_heuristic_deflation": {
+    "k": 0,
+    "n": 32
+   },
+   "truncations": 0,
+   "failure_breakdown": {
+    "leaf_or_role_mismatch": 17,
+    "ok": 14,
+    "wrong_root_or_structure": 1
+   }
+  },
+  "7b__v03_count_lenient": {
+   "n": 32,
+   "status": "complete",
+   "exact_parse": {
+    "k": 32,
+    "n": 32,
+    "rate": 1.0,
+    "wilson95": [
+     0.8928208017449293,
+     1.0
+    ]
+   },
+   "semantic_round_trip": {
+    "k": 16,
+    "n": 32,
+    "rate": 0.5,
+    "wilson95": [
+     0.33630882869327483,
+     0.6636911713067252
+    ]
+   },
+   "heuristic_to_exact_inflation": {
+    "k": 0,
+    "n": 32,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.1071791982550706
+    ]
+   },
+   "per_edge_heuristic_inflation": {
+    "k": 0,
+    "n": 50,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.07134759913335872
+    ]
+   },
+   "edge_provenance_accuracy": {
+    "k": 78,
+    "n": 82,
+    "rate": 0.9512195121951219,
+    "wilson95": [
+     0.8811853807742406,
+     0.9808689344322542
+    ]
+   },
+   "exact_to_heuristic_deflation": {
+    "k": 0,
+    "n": 32
+   },
+   "truncations": 0,
+   "failure_breakdown": {
+    "leaf_or_role_mismatch": 15,
+    "ok": 16,
+    "wrong_root_or_structure": 1
+   }
+  },
+  "32b__a6_strict_fixed": {
+   "n": 0,
+   "status": "unrun_budget_ceiling"
+  },
+  "32b__a6_lexical_prov": {
+   "n": 0,
+   "status": "unrun_budget_ceiling"
+  },
+  "32b__v03_count_lenient": {
+   "n": 0,
+   "status": "unrun_budget_ceiling"
+  }
+ },
+ "family": [
+  {
+   "id": "7b__a6_lexical_prov_vs_7b__a6_strict_fixed__exact_parse",
+   "contrast": "7B: a6_lexical_prov vs a6_strict_fixed, exact_parse",
+   "arm_a": "7b__a6_lexical_prov",
+   "arm_b": "7b__a6_strict_fixed",
+   "metric": "exact_parse",
+   "status": "complete",
+   "k_a": 32,
+   "k_b": 32,
+   "n": 32,
+   "n10_a_only": 0,
+   "n01_b_only": 0,
+   "p_value": 1.0,
+   "q_value_completed": 1.0,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "7b__a6_lexical_prov_vs_7b__a6_strict_fixed__semantic_round_trip",
+   "contrast": "7B: a6_lexical_prov vs a6_strict_fixed, semantic_round_trip",
+   "arm_a": "7b__a6_lexical_prov",
+   "arm_b": "7b__a6_strict_fixed",
+   "metric": "semantic_round_trip",
+   "status": "complete",
+   "k_a": 14,
+   "k_b": 13,
+   "n": 32,
+   "n10_a_only": 2,
+   "n01_b_only": 1,
+   "p_value": 1.0,
+   "q_value_completed": 1.0,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "7b__a6_lexical_prov_vs_7b__a6_strict_fixed__heuristic_to_exact_inflation",
+   "contrast": "7B: a6_lexical_prov vs a6_strict_fixed, heuristic_to_exact_inflation",
+   "arm_a": "7b__a6_lexical_prov",
+   "arm_b": "7b__a6_strict_fixed",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "complete",
+   "k_a": 0,
+   "k_b": 3,
+   "n": 32,
+   "n10_a_only": 0,
+   "n01_b_only": 3,
+   "p_value": 0.25,
+   "q_value_completed": 0.75,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "7b__a6_lexical_prov_vs_7b__v03_count_lenient__exact_parse",
+   "contrast": "7B: a6_lexical_prov vs v03_count_lenient, exact_parse",
+   "arm_a": "7b__a6_lexical_prov",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "exact_parse",
+   "status": "complete",
+   "k_a": 32,
+   "k_b": 32,
+   "n": 32,
+   "n10_a_only": 0,
+   "n01_b_only": 0,
+   "p_value": 1.0,
+   "q_value_completed": 1.0,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "7b__a6_lexical_prov_vs_7b__v03_count_lenient__semantic_round_trip",
+   "contrast": "7B: a6_lexical_prov vs v03_count_lenient, semantic_round_trip",
+   "arm_a": "7b__a6_lexical_prov",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "semantic_round_trip",
+   "status": "complete",
+   "k_a": 14,
+   "k_b": 16,
+   "n": 32,
+   "n10_a_only": 0,
+   "n01_b_only": 2,
+   "p_value": 0.5,
+   "q_value_completed": 1.0,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "7b__a6_lexical_prov_vs_7b__v03_count_lenient__heuristic_to_exact_inflation",
+   "contrast": "7B: a6_lexical_prov vs v03_count_lenient, heuristic_to_exact_inflation",
+   "arm_a": "7b__a6_lexical_prov",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "complete",
+   "k_a": 0,
+   "k_b": 0,
+   "n": 32,
+   "n10_a_only": 0,
+   "n01_b_only": 0,
+   "p_value": 1.0,
+   "q_value_completed": 1.0,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "7b__a6_strict_fixed_vs_7b__v03_count_lenient__exact_parse",
+   "contrast": "7B: a6_strict_fixed vs v03_count_lenient, exact_parse",
+   "arm_a": "7b__a6_strict_fixed",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "exact_parse",
+   "status": "complete",
+   "k_a": 32,
+   "k_b": 32,
+   "n": 32,
+   "n10_a_only": 0,
+   "n01_b_only": 0,
+   "p_value": 1.0,
+   "q_value_completed": 1.0,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "7b__a6_strict_fixed_vs_7b__v03_count_lenient__semantic_round_trip",
+   "contrast": "7B: a6_strict_fixed vs v03_count_lenient, semantic_round_trip",
+   "arm_a": "7b__a6_strict_fixed",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "semantic_round_trip",
+   "status": "complete",
+   "k_a": 13,
+   "k_b": 16,
+   "n": 32,
+   "n10_a_only": 0,
+   "n01_b_only": 3,
+   "p_value": 0.25,
+   "q_value_completed": 0.75,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "7b__a6_strict_fixed_vs_7b__v03_count_lenient__heuristic_to_exact_inflation",
+   "contrast": "7B: a6_strict_fixed vs v03_count_lenient, heuristic_to_exact_inflation",
+   "arm_a": "7b__a6_strict_fixed",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "complete",
+   "k_a": 3,
+   "k_b": 0,
+   "n": 32,
+   "n10_a_only": 3,
+   "n01_b_only": 0,
+   "p_value": 0.25,
+   "q_value_completed": 0.75,
+   "q_value_full_family": 1.0,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_32b__a6_strict_fixed__exact_parse",
+   "contrast": "32B: a6_lexical_prov vs a6_strict_fixed, exact_parse",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "32b__a6_strict_fixed",
+   "metric": "exact_parse",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_32b__a6_strict_fixed__semantic_round_trip",
+   "contrast": "32B: a6_lexical_prov vs a6_strict_fixed, semantic_round_trip",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "32b__a6_strict_fixed",
+   "metric": "semantic_round_trip",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_32b__a6_strict_fixed__heuristic_to_exact_inflation",
+   "contrast": "32B: a6_lexical_prov vs a6_strict_fixed, heuristic_to_exact_inflation",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "32b__a6_strict_fixed",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_32b__v03_count_lenient__exact_parse",
+   "contrast": "32B: a6_lexical_prov vs v03_count_lenient, exact_parse",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "32b__v03_count_lenient",
+   "metric": "exact_parse",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_32b__v03_count_lenient__semantic_round_trip",
+   "contrast": "32B: a6_lexical_prov vs v03_count_lenient, semantic_round_trip",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "32b__v03_count_lenient",
+   "metric": "semantic_round_trip",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_32b__v03_count_lenient__heuristic_to_exact_inflation",
+   "contrast": "32B: a6_lexical_prov vs v03_count_lenient, heuristic_to_exact_inflation",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "32b__v03_count_lenient",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_strict_fixed_vs_32b__v03_count_lenient__exact_parse",
+   "contrast": "32B: a6_strict_fixed vs v03_count_lenient, exact_parse",
+   "arm_a": "32b__a6_strict_fixed",
+   "arm_b": "32b__v03_count_lenient",
+   "metric": "exact_parse",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_strict_fixed_vs_32b__v03_count_lenient__semantic_round_trip",
+   "contrast": "32B: a6_strict_fixed vs v03_count_lenient, semantic_round_trip",
+   "arm_a": "32b__a6_strict_fixed",
+   "arm_b": "32b__v03_count_lenient",
+   "metric": "semantic_round_trip",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_strict_fixed_vs_32b__v03_count_lenient__heuristic_to_exact_inflation",
+   "contrast": "32B: a6_strict_fixed vs v03_count_lenient, heuristic_to_exact_inflation",
+   "arm_a": "32b__a6_strict_fixed",
+   "arm_b": "32b__v03_count_lenient",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_strict_fixed_vs_7b__a6_strict_fixed__exact_parse",
+   "contrast": "Scale (32B vs 7B): a6_strict_fixed, exact_parse",
+   "arm_a": "32b__a6_strict_fixed",
+   "arm_b": "7b__a6_strict_fixed",
+   "metric": "exact_parse",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_strict_fixed_vs_7b__a6_strict_fixed__semantic_round_trip",
+   "contrast": "Scale (32B vs 7B): a6_strict_fixed, semantic_round_trip",
+   "arm_a": "32b__a6_strict_fixed",
+   "arm_b": "7b__a6_strict_fixed",
+   "metric": "semantic_round_trip",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_strict_fixed_vs_7b__a6_strict_fixed__heuristic_to_exact_inflation",
+   "contrast": "Scale (32B vs 7B): a6_strict_fixed, heuristic_to_exact_inflation",
+   "arm_a": "32b__a6_strict_fixed",
+   "arm_b": "7b__a6_strict_fixed",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_7b__a6_lexical_prov__exact_parse",
+   "contrast": "Scale (32B vs 7B): a6_lexical_prov, exact_parse",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "7b__a6_lexical_prov",
+   "metric": "exact_parse",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_7b__a6_lexical_prov__semantic_round_trip",
+   "contrast": "Scale (32B vs 7B): a6_lexical_prov, semantic_round_trip",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "7b__a6_lexical_prov",
+   "metric": "semantic_round_trip",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__a6_lexical_prov_vs_7b__a6_lexical_prov__heuristic_to_exact_inflation",
+   "contrast": "Scale (32B vs 7B): a6_lexical_prov, heuristic_to_exact_inflation",
+   "arm_a": "32b__a6_lexical_prov",
+   "arm_b": "7b__a6_lexical_prov",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__v03_count_lenient_vs_7b__v03_count_lenient__exact_parse",
+   "contrast": "Scale (32B vs 7B): v03_count_lenient, exact_parse",
+   "arm_a": "32b__v03_count_lenient",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "exact_parse",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__v03_count_lenient_vs_7b__v03_count_lenient__semantic_round_trip",
+   "contrast": "Scale (32B vs 7B): v03_count_lenient, semantic_round_trip",
+   "arm_a": "32b__v03_count_lenient",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "semantic_round_trip",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  },
+  {
+   "id": "32b__v03_count_lenient_vs_7b__v03_count_lenient__heuristic_to_exact_inflation",
+   "contrast": "Scale (32B vs 7B): v03_count_lenient, heuristic_to_exact_inflation",
+   "arm_a": "32b__v03_count_lenient",
+   "arm_b": "7b__v03_count_lenient",
+   "metric": "heuristic_to_exact_inflation",
+   "status": "unrun_budget_ceiling",
+   "p_value": null,
+   "q_value_completed": null,
+   "q_value_full_family": null,
+   "finding": false
+  }
+ ],
+ "alpha": 0.05,
+ "correction": "BH"
+}
