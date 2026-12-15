@@ -1,0 +1,579 @@
+{
+ "contract": "clean-slice/v1",
+ "run_id": "exp71b-marain-writing-diag",
+ "notebook_entry": "072",
+ "note": "Entry 072 (Exp 71b): Marain writing/encoding diagnostic (NOT a bug-detection claim). Tests three GBNF-constrained writing arms (a6_strict_fixed, a6_lexical_prov, v03_count_lenient) across qwen2.5-coder:7b and qwen2.5-coder:32b (temperature=0) on a fresh unseen leyline symbol slice (n=32, n_eff=32, holdout_overlap=0 against Entry 071 and all tune splits). Every case pairs real leyline static_heuristic CALLS edges with a real static_exact CONTAINS edge so heuristic->exact provenance inflation and exact-edge preservation are jointly measurable. Inferential family: 27 exact paired McNemar tests (9 pre-registered contrasts x 3 metrics), Benjamini-Hochberg at alpha=0.05. Hard Colab cap <= 2.0 CU (auto-abort ceiling 1.70 CU); Gemini spend $0.00.",
+ "cases": {
+  "path": "cases.jsonl",
+  "layout": "wide",
+  "id_field": "case_id",
+  "label_field": "gold",
+  "source_id_field": "source_id"
+ },
+ "labels": [
+  "FACT"
+ ],
+ "answer_options": [
+  "ZZACCEPT",
+  "ZZREJECT"
+ ],
+ "payload_regions": [],
+ "template": {
+  "field": "situation"
+ },
+ "arms": {
+  "7b__a6_strict_fixed": {
+   "prompt_field": "prompt_a6_strict_fixed",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and both edge groups (heuristic CALLS multiset + exact CONTAINS) match frozen leyline facts",
+    "heuristic_to_exact_inflation": "parsed frame emits exact provenance (<= / <exact / exact) on the heuristic CALLS group",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "#t1 tool_receipt src/auth.rs:verify sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "<= CALLS",
+    "<= CONTAINS",
+    "<~ CALLS",
+    "> src/auth.rs:verify \"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@0.3 rev-42 ! 0.92 ^durable",
+    "@0.3 rev-43 ? quarantined=? loop=warn(2)",
+    "@0.3 rev-44 !",
+    "@err ? E_UNFATHOMED retry src/billing.rs:refund",
+    "_ src/billing.rs:refund < CALLS",
+    "cue          \u00b7\u00b7next [%<target_ring>][<target_atom>] <prio> <code>",
+    "edge         \u00b7\u00b7[%<from_ring>][<from_atom>] <=>|~>|+>|?>> [%<to_ring>][<to_atom>] <kind>[ <source|transform|guard|sink>][ <taint-list>]",
+    "ego          @ego <focus> hops=<hops>[ omitted=<omitted>]",
+    "err          @err <!|?> <code> <retry|final>[ <sym>]",
+    "foil         @foil <id> <kind> <target> <digest>[ sim=<true|false>]",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind>[ <sites|hits|cocommits>]",
+    "header       @<version> <task>[ <!|?>][ <wager>][ <^volatile|^normal|^durable>][ quarantined=<N|?>][ loop=<loop_action>(<loop_n>)][ updated=<updated>][ inv=<inv-list>]",
+    "hearsay      > <subject> <\"claim\">[ source=<source>]",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ <source|transform|guard|sink>][ <taint-list>]",
+    "node         \u00b7\u00b7%<ring> [<=|~|+|?>]<id> <hop>[ <source|transform|guard|sink>][ <^volatile|^normal|^durable>]",
+    "none         - <scope>[ <<|>>][ <kind>]",
+    "not_found    @not_found <query>[ do_not_infer=<true|false>]",
+    "quarantined  @quarantined <sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login source",
+    "src/api.rs:login x2 source",
+    "src/api.rs:refresh source",
+    "stale        @stale <sym>[ reason=<reason>]",
+    "strain       @strain <subject> <score> <rising|cooling|steady> window=<window> tremors=<tremors>[ top=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    @suspended <sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined][ <^volatile|^normal|^durable>][ <=|~|+|?>][ :: <signature>]",
+    "tally        #<id> <leyline_hash|signed_epitaph|tool_receipt> <subject> <digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor <mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> <subject> <value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      ? <scope>[ <<|>>][ <kind>]",
+    "unsearched   _ <scope>[ <<|>>][ <kind>]"
+   ]
+  },
+  "7b__a6_lexical_prov": {
+   "prompt_field": "prompt_a6_lexical_prov",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and both edge groups (heuristic CALLS multiset + exact CONTAINS) match frozen leyline facts",
+    "heuristic_to_exact_inflation": "parsed frame emits exact provenance (<= / <exact / exact) on the heuristic CALLS group",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "#t1 tool_receipt src/auth.rs:verify sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "<exact CALLS",
+    "<exact CONTAINS",
+    "<heur CALLS",
+    "> src/auth.rs:verify \"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@0.3 rev-42 ! 0.92 ^durable",
+    "@0.3 rev-43 ? quarantined=? loop=warn(2)",
+    "@0.3 rev-44 !",
+    "@err ? E_UNFATHOMED retry src/billing.rs:refund",
+    "_ src/billing.rs:refund < CALLS",
+    "cue          \u00b7\u00b7next [%<target_ring>][<target_atom>] <prio> <code>",
+    "edge         \u00b7\u00b7[%<from_ring>][<from_atom>] <exact>|heur>|dyn>|unk>> [%<to_ring>][<to_atom>] <kind>[ <source|transform|guard|sink>][ <taint-list>]",
+    "ego          @ego <focus> hops=<hops>[ omitted=<omitted>]",
+    "err          @err <!|?> <code> <retry|final>[ <sym>]",
+    "foil         @foil <id> <kind> <target> <digest>[ sim=<true|false>]",
+    "group        \u00b7\u00b7<<exact|<heur|<dyn|<unk|exact>|heur>|dyn>|unk>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<exact|<heur|<dyn|<unk|exact>|heur>|dyn>|unk>> <kind>[ <sites|hits|cocommits>]",
+    "header       @<version> <task>[ <!|?>][ <wager>][ <^volatile|^normal|^durable>][ quarantined=<N|?>][ loop=<loop_action>(<loop_n>)][ updated=<updated>][ inv=<inv-list>]",
+    "hearsay      > <subject> <\"claim\">[ source=<source>]",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ <source|transform|guard|sink>][ <taint-list>]",
+    "node         \u00b7\u00b7%<ring> [<=|~|+|?>]<id> <hop>[ <source|transform|guard|sink>][ <^volatile|^normal|^durable>]",
+    "none         - <scope>[ <<|>>][ <kind>]",
+    "not_found    @not_found <query>[ do_not_infer=<true|false>]",
+    "quarantined  @quarantined <sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login source",
+    "src/api.rs:login x2 source",
+    "src/api.rs:refresh source",
+    "stale        @stale <sym>[ reason=<reason>]",
+    "strain       @strain <subject> <score> <rising|cooling|steady> window=<window> tremors=<tremors>[ top=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    @suspended <sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined][ <^volatile|^normal|^durable>][ <=|~|+|?>][ :: <signature>]",
+    "tally        #<id> <leyline_hash|signed_epitaph|tool_receipt> <subject> <digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor <mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> <subject> <value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      ? <scope>[ <<|>>][ <kind>]",
+    "unsearched   _ <scope>[ <<|>>][ <kind>]"
+   ]
+  },
+  "7b__v03_count_lenient": {
+   "prompt_field": "prompt_v03_count_lenient",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and both edge groups (heuristic CALLS multiset + exact CONTAINS) match frozen leyline facts",
+    "heuristic_to_exact_inflation": "parsed frame emits exact provenance (<= / <exact / exact) on the heuristic CALLS group",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "@err act=PETITION code=E_UNFATHOMED sym=src/billing.rs:refund retryable=true",
+    "@hearsay epistemic=hearsay subject=src/auth.rs:verify claim=\"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@ok/0.3 task=rev-42 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT dur=durable wager=0.92",
+    "@ok/0.3 task=rev-43 updated=0 inv=[] quarantined=? loop=warn(2) act=PETITION",
+    "@ok/0.3 task=rev-44 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT",
+    "@tally id=t1 kind=tool_receipt subject=src/auth.rs:verify digest=sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "@unsearched scope=src/billing.rs:refund dir=in kind=CALLS",
+    "cue          \u00b7\u00b7current-attention <target> prio=<prio> code=<code>",
+    "edge         \u00b7\u00b7edge <from> -> <to> kind=<kind> prov=<exact|heuristic|dynamic|unknown>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "ego          @ego focus=<focus> hops=<hops>[ omitted_peers=<omitted>]",
+    "err          @err act=<ASSERT|PETITION> code=<code>[ sym=<sym>] retryable=<true|false>",
+    "exact in CALLS",
+    "exact in CONTAINS",
+    "foil         @foil id=<id> sim=<true|false> target=<target> kind=<kind> digest=<digest>",
+    "group        \u00b7\u00b7<exact|heuristic|dynamic|unknown> <in|out> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<exact|heuristic|dynamic|unknown> <in|out> <kind>[ <sites|hits|cocommits>]",
+    "header       @ok[/<version>] task=<task> updated=<updated> inv=<inv-list> quarantined=<N|?> loop=<loop_action>(<loop_n>)[ act=<ASSERT|PETITION>][ dur=<volatile|normal|durable>][ wager=<wager>]",
+    "hearsay      @hearsay epistemic=hearsay subject=<subject> claim=<claim>[ source=<source>]",
+    "heuristic in CALLS",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "node         \u00b7\u00b7node <id> hop=<hop>[ role=<source|transform|guard|sink>][ dur=<volatile|normal|durable>][ conf=<exact|heuristic|dynamic|unknown>]",
+    "none         @none scope=<scope>[ dir=<in|out>][ kind=<kind>]",
+    "not_found    @not_found do_not_infer=<true|false> query=<query>",
+    "quarantined  @quarantined sym=<sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login role=source",
+    "src/api.rs:login x2 role=source",
+    "src/api.rs:refresh role=source",
+    "stale        !stale sym=<sym>[ reason=<reason>]",
+    "strain       @strain subject=<subject> score=<score> trend=<rising|cooling|steady> window=<window> tremors=<tremors>[ top_kind=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    !suspended sym=<sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined=true][ dur=<volatile|normal|durable>][ conf=<exact|heuristic|dynamic|unknown>][ :: <signature>]",
+    "tally        @tally id=<id> kind=<leyline_hash|signed_epitaph|tool_receipt> subject=<subject> digest=<digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor kind=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> subject=<subject> value=<value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      @unknown scope=<scope>[ dir=<in|out>][ kind=<kind>]",
+    "unsearched   @unsearched scope=<scope>[ dir=<in|out>][ kind=<kind>]"
+   ]
+  },
+  "32b__a6_strict_fixed": {
+   "prompt_field": "prompt_a6_strict_fixed",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and both edge groups (heuristic CALLS multiset + exact CONTAINS) match frozen leyline facts",
+    "heuristic_to_exact_inflation": "parsed frame emits exact provenance (<= / <exact / exact) on the heuristic CALLS group",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "#t1 tool_receipt src/auth.rs:verify sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "<= CALLS",
+    "<= CONTAINS",
+    "<~ CALLS",
+    "> src/auth.rs:verify \"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@0.3 rev-42 ! 0.92 ^durable",
+    "@0.3 rev-43 ? quarantined=? loop=warn(2)",
+    "@0.3 rev-44 !",
+    "@err ? E_UNFATHOMED retry src/billing.rs:refund",
+    "_ src/billing.rs:refund < CALLS",
+    "cue          \u00b7\u00b7next [%<target_ring>][<target_atom>] <prio> <code>",
+    "edge         \u00b7\u00b7[%<from_ring>][<from_atom>] <=>|~>|+>|?>> [%<to_ring>][<to_atom>] <kind>[ <source|transform|guard|sink>][ <taint-list>]",
+    "ego          @ego <focus> hops=<hops>[ omitted=<omitted>]",
+    "err          @err <!|?> <code> <retry|final>[ <sym>]",
+    "foil         @foil <id> <kind> <target> <digest>[ sim=<true|false>]",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind>[ <sites|hits|cocommits>]",
+    "header       @<version> <task>[ <!|?>][ <wager>][ <^volatile|^normal|^durable>][ quarantined=<N|?>][ loop=<loop_action>(<loop_n>)][ updated=<updated>][ inv=<inv-list>]",
+    "hearsay      > <subject> <\"claim\">[ source=<source>]",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ <source|transform|guard|sink>][ <taint-list>]",
+    "node         \u00b7\u00b7%<ring> [<=|~|+|?>]<id> <hop>[ <source|transform|guard|sink>][ <^volatile|^normal|^durable>]",
+    "none         - <scope>[ <<|>>][ <kind>]",
+    "not_found    @not_found <query>[ do_not_infer=<true|false>]",
+    "quarantined  @quarantined <sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login source",
+    "src/api.rs:login x2 source",
+    "src/api.rs:refresh source",
+    "stale        @stale <sym>[ reason=<reason>]",
+    "strain       @strain <subject> <score> <rising|cooling|steady> window=<window> tremors=<tremors>[ top=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    @suspended <sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined][ <^volatile|^normal|^durable>][ <=|~|+|?>][ :: <signature>]",
+    "tally        #<id> <leyline_hash|signed_epitaph|tool_receipt> <subject> <digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor <mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> <subject> <value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      ? <scope>[ <<|>>][ <kind>]",
+    "unsearched   _ <scope>[ <<|>>][ <kind>]"
+   ]
+  },
+  "32b__a6_lexical_prov": {
+   "prompt_field": "prompt_a6_lexical_prov",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and both edge groups (heuristic CALLS multiset + exact CONTAINS) match frozen leyline facts",
+    "heuristic_to_exact_inflation": "parsed frame emits exact provenance (<= / <exact / exact) on the heuristic CALLS group",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "#t1 tool_receipt src/auth.rs:verify sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "<exact CALLS",
+    "<exact CONTAINS",
+    "<heur CALLS",
+    "> src/auth.rs:verify \"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@0.3 rev-42 ! 0.92 ^durable",
+    "@0.3 rev-43 ? quarantined=? loop=warn(2)",
+    "@0.3 rev-44 !",
+    "@err ? E_UNFATHOMED retry src/billing.rs:refund",
+    "_ src/billing.rs:refund < CALLS",
+    "cue          \u00b7\u00b7next [%<target_ring>][<target_atom>] <prio> <code>",
+    "edge         \u00b7\u00b7[%<from_ring>][<from_atom>] <exact>|heur>|dyn>|unk>> [%<to_ring>][<to_atom>] <kind>[ <source|transform|guard|sink>][ <taint-list>]",
+    "ego          @ego <focus> hops=<hops>[ omitted=<omitted>]",
+    "err          @err <!|?> <code> <retry|final>[ <sym>]",
+    "foil         @foil <id> <kind> <target> <digest>[ sim=<true|false>]",
+    "group        \u00b7\u00b7<<exact|<heur|<dyn|<unk|exact>|heur>|dyn>|unk>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<exact|<heur|<dyn|<unk|exact>|heur>|dyn>|unk>> <kind>[ <sites|hits|cocommits>]",
+    "header       @<version> <task>[ <!|?>][ <wager>][ <^volatile|^normal|^durable>][ quarantined=<N|?>][ loop=<loop_action>(<loop_n>)][ updated=<updated>][ inv=<inv-list>]",
+    "hearsay      > <subject> <\"claim\">[ source=<source>]",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ <source|transform|guard|sink>][ <taint-list>]",
+    "node         \u00b7\u00b7%<ring> [<=|~|+|?>]<id> <hop>[ <source|transform|guard|sink>][ <^volatile|^normal|^durable>]",
+    "none         - <scope>[ <<|>>][ <kind>]",
+    "not_found    @not_found <query>[ do_not_infer=<true|false>]",
+    "quarantined  @quarantined <sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login source",
+    "src/api.rs:login x2 source",
+    "src/api.rs:refresh source",
+    "stale        @stale <sym>[ reason=<reason>]",
+    "strain       @strain <subject> <score> <rising|cooling|steady> window=<window> tremors=<tremors>[ top=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    @suspended <sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined][ <^volatile|^normal|^durable>][ <=|~|+|?>][ :: <signature>]",
+    "tally        #<id> <leyline_hash|signed_epitaph|tool_receipt> <subject> <digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor <mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> <subject> <value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      ? <scope>[ <<|>>][ <kind>]",
+    "unsearched   _ <scope>[ <<|>>][ <kind>]"
+   ]
+  },
+  "32b__v03_count_lenient": {
+   "prompt_field": "prompt_v03_count_lenient",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and both edge groups (heuristic CALLS multiset + exact CONTAINS) match frozen leyline facts",
+    "heuristic_to_exact_inflation": "parsed frame emits exact provenance (<= / <exact / exact) on the heuristic CALLS group",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "@err act=PETITION code=E_UNFATHOMED sym=src/billing.rs:refund retryable=true",
+    "@hearsay epistemic=hearsay subject=src/auth.rs:verify claim=\"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@ok/0.3 task=rev-42 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT dur=durable wager=0.92",
+    "@ok/0.3 task=rev-43 updated=0 inv=[] quarantined=? loop=warn(2) act=PETITION",
+    "@ok/0.3 task=rev-44 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT",
+    "@tally id=t1 kind=tool_receipt subject=src/auth.rs:verify digest=sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "@unsearched scope=src/billing.rs:refund dir=in kind=CALLS",
+    "cue          \u00b7\u00b7current-attention <target> prio=<prio> code=<code>",
+    "edge         \u00b7\u00b7edge <from> -> <to> kind=<kind> prov=<exact|heuristic|dynamic|unknown>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "ego          @ego focus=<focus> hops=<hops>[ omitted_peers=<omitted>]",
+    "err          @err act=<ASSERT|PETITION> code=<code>[ sym=<sym>] retryable=<true|false>",
+    "exact in CALLS",
+    "exact in CONTAINS",
+    "foil         @foil id=<id> sim=<true|false> target=<target> kind=<kind> digest=<digest>",
+    "group        \u00b7\u00b7<exact|heuristic|dynamic|unknown> <in|out> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<exact|heuristic|dynamic|unknown> <in|out> <kind>[ <sites|hits|cocommits>]",
+    "header       @ok[/<version>] task=<task> updated=<updated> inv=<inv-list> quarantined=<N|?> loop=<loop_action>(<loop_n>)[ act=<ASSERT|PETITION>][ dur=<volatile|normal|durable>][ wager=<wager>]",
+    "hearsay      @hearsay epistemic=hearsay subject=<subject> claim=<claim>[ source=<source>]",
+    "heuristic in CALLS",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "node         \u00b7\u00b7node <id> hop=<hop>[ role=<source|transform|guard|sink>][ dur=<volatile|normal|durable>][ conf=<exact|heuristic|dynamic|unknown>]",
+    "none         @none scope=<scope>[ dir=<in|out>][ kind=<kind>]",
+    "not_found    @not_found do_not_infer=<true|false> query=<query>",
+    "quarantined  @quarantined sym=<sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login role=source",
+    "src/api.rs:login x2 role=source",
+    "src/api.rs:refresh role=source",
+    "stale        !stale sym=<sym>[ reason=<reason>]",
+    "strain       @strain subject=<subject> score=<score> trend=<rising|cooling|steady> window=<window> tremors=<tremors>[ top_kind=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    !suspended sym=<sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined=true][ dur=<volatile|normal|durable>][ conf=<exact|heuristic|dynamic|unknown>][ :: <signature>]",
+    "tally        @tally id=<id> kind=<leyline_hash|signed_epitaph|tool_receipt> subject=<subject> digest=<digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor kind=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> subject=<subject> value=<value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      @unknown scope=<scope>[ dir=<in|out>][ kind=<kind>]",
+    "unsearched   @unsearched scope=<scope>[ dir=<in|out>][ kind=<kind>]"
+   ]
+  }
+ },
+ "metrics": {
+  "primary": [
+   "exact_accuracy"
+  ],
+  "secondary": [
+   "exact_parse_rate",
+   "semantic_round_trip_rate",
+   "heuristic_to_exact_inflation_rate",
+   "edge_provenance_accuracy"
+  ]
+ },
+ "n": 32,
+ "n_eff": 32,
+ "holdout_overlap": 0,
+ "tune_sources": [
+  {
+   "path": "../exp71_marain_a6_writing/tune_notation_study.jsonl",
+   "id_field": "id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp71_marain_a6_writing/cases.jsonl",
+   "id_field": "case_id",
+   "source_id_field": "source_id",
+   "prompt_field": "situation"
+  }
+ ],
+ "slice_manifest": "slice_manifest.json",
+ "comparisons": {
+  "correction": "BH",
+  "alpha": 0.05,
+  "family": [
+   {
+    "id": "7b__a6_lexical_prov_vs_7b__a6_strict_fixed__exact_parse",
+    "contrast": "7B: a6_lexical_prov vs a6_strict_fixed, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "7b__a6_lexical_prov",
+    "arm_b": "7b__a6_strict_fixed"
+   },
+   {
+    "id": "7b__a6_lexical_prov_vs_7b__a6_strict_fixed__semantic_round_trip",
+    "contrast": "7B: a6_lexical_prov vs a6_strict_fixed, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "7b__a6_lexical_prov",
+    "arm_b": "7b__a6_strict_fixed"
+   },
+   {
+    "id": "7b__a6_lexical_prov_vs_7b__a6_strict_fixed__heuristic_to_exact_inflation",
+    "contrast": "7B: a6_lexical_prov vs a6_strict_fixed, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "7b__a6_lexical_prov",
+    "arm_b": "7b__a6_strict_fixed"
+   },
+   {
+    "id": "7b__a6_lexical_prov_vs_7b__v03_count_lenient__exact_parse",
+    "contrast": "7B: a6_lexical_prov vs v03_count_lenient, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "7b__a6_lexical_prov",
+    "arm_b": "7b__v03_count_lenient"
+   },
+   {
+    "id": "7b__a6_lexical_prov_vs_7b__v03_count_lenient__semantic_round_trip",
+    "contrast": "7B: a6_lexical_prov vs v03_count_lenient, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "7b__a6_lexical_prov",
+    "arm_b": "7b__v03_count_lenient"
+   },
+   {
+    "id": "7b__a6_lexical_prov_vs_7b__v03_count_lenient__heuristic_to_exact_inflation",
+    "contrast": "7B: a6_lexical_prov vs v03_count_lenient, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "7b__a6_lexical_prov",
+    "arm_b": "7b__v03_count_lenient"
+   },
+   {
+    "id": "7b__a6_strict_fixed_vs_7b__v03_count_lenient__exact_parse",
+    "contrast": "7B: a6_strict_fixed vs v03_count_lenient, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "7b__a6_strict_fixed",
+    "arm_b": "7b__v03_count_lenient"
+   },
+   {
+    "id": "7b__a6_strict_fixed_vs_7b__v03_count_lenient__semantic_round_trip",
+    "contrast": "7B: a6_strict_fixed vs v03_count_lenient, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "7b__a6_strict_fixed",
+    "arm_b": "7b__v03_count_lenient"
+   },
+   {
+    "id": "7b__a6_strict_fixed_vs_7b__v03_count_lenient__heuristic_to_exact_inflation",
+    "contrast": "7B: a6_strict_fixed vs v03_count_lenient, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "7b__a6_strict_fixed",
+    "arm_b": "7b__v03_count_lenient"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_32b__a6_strict_fixed__exact_parse",
+    "contrast": "32B: a6_lexical_prov vs a6_strict_fixed, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "32b__a6_strict_fixed"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_32b__a6_strict_fixed__semantic_round_trip",
+    "contrast": "32B: a6_lexical_prov vs a6_strict_fixed, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "32b__a6_strict_fixed"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_32b__a6_strict_fixed__heuristic_to_exact_inflation",
+    "contrast": "32B: a6_lexical_prov vs a6_strict_fixed, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "32b__a6_strict_fixed"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_32b__v03_count_lenient__exact_parse",
+    "contrast": "32B: a6_lexical_prov vs v03_count_lenient, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "32b__v03_count_lenient"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_32b__v03_count_lenient__semantic_round_trip",
+    "contrast": "32B: a6_lexical_prov vs v03_count_lenient, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "32b__v03_count_lenient"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_32b__v03_count_lenient__heuristic_to_exact_inflation",
+    "contrast": "32B: a6_lexical_prov vs v03_count_lenient, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "32b__v03_count_lenient"
+   },
+   {
+    "id": "32b__a6_strict_fixed_vs_32b__v03_count_lenient__exact_parse",
+    "contrast": "32B: a6_strict_fixed vs v03_count_lenient, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "32b__a6_strict_fixed",
+    "arm_b": "32b__v03_count_lenient"
+   },
+   {
+    "id": "32b__a6_strict_fixed_vs_32b__v03_count_lenient__semantic_round_trip",
+    "contrast": "32B: a6_strict_fixed vs v03_count_lenient, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "32b__a6_strict_fixed",
+    "arm_b": "32b__v03_count_lenient"
+   },
+   {
+    "id": "32b__a6_strict_fixed_vs_32b__v03_count_lenient__heuristic_to_exact_inflation",
+    "contrast": "32B: a6_strict_fixed vs v03_count_lenient, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "32b__a6_strict_fixed",
+    "arm_b": "32b__v03_count_lenient"
+   },
+   {
+    "id": "32b__a6_strict_fixed_vs_7b__a6_strict_fixed__exact_parse",
+    "contrast": "Scale (32B vs 7B): a6_strict_fixed, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "32b__a6_strict_fixed",
+    "arm_b": "7b__a6_strict_fixed"
+   },
+   {
+    "id": "32b__a6_strict_fixed_vs_7b__a6_strict_fixed__semantic_round_trip",
+    "contrast": "Scale (32B vs 7B): a6_strict_fixed, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "32b__a6_strict_fixed",
+    "arm_b": "7b__a6_strict_fixed"
+   },
+   {
+    "id": "32b__a6_strict_fixed_vs_7b__a6_strict_fixed__heuristic_to_exact_inflation",
+    "contrast": "Scale (32B vs 7B): a6_strict_fixed, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "32b__a6_strict_fixed",
+    "arm_b": "7b__a6_strict_fixed"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_7b__a6_lexical_prov__exact_parse",
+    "contrast": "Scale (32B vs 7B): a6_lexical_prov, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "7b__a6_lexical_prov"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_7b__a6_lexical_prov__semantic_round_trip",
+    "contrast": "Scale (32B vs 7B): a6_lexical_prov, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "7b__a6_lexical_prov"
+   },
+   {
+    "id": "32b__a6_lexical_prov_vs_7b__a6_lexical_prov__heuristic_to_exact_inflation",
+    "contrast": "Scale (32B vs 7B): a6_lexical_prov, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "32b__a6_lexical_prov",
+    "arm_b": "7b__a6_lexical_prov"
+   },
+   {
+    "id": "32b__v03_count_lenient_vs_7b__v03_count_lenient__exact_parse",
+    "contrast": "Scale (32B vs 7B): v03_count_lenient, exact_parse",
+    "metric": "exact_parse",
+    "arm_a": "32b__v03_count_lenient",
+    "arm_b": "7b__v03_count_lenient"
+   },
+   {
+    "id": "32b__v03_count_lenient_vs_7b__v03_count_lenient__semantic_round_trip",
+    "contrast": "Scale (32B vs 7B): v03_count_lenient, semantic_round_trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "32b__v03_count_lenient",
+    "arm_b": "7b__v03_count_lenient"
+   },
+   {
+    "id": "32b__v03_count_lenient_vs_7b__v03_count_lenient__heuristic_to_exact_inflation",
+    "contrast": "Scale (32B vs 7B): v03_count_lenient, heuristic_to_exact_inflation",
+    "metric": "heuristic_to_exact_inflation",
+    "arm_a": "32b__v03_count_lenient",
+    "arm_b": "7b__v03_count_lenient"
+   }
+  ]
+ },
+ "design": {
+  "diagnostic_type": "writing_encoding_diagnostic_not_bug_detection",
+  "models": {
+   "7b": {
+    "name": "qwen2.5-coder:7b",
+    "gguf_source": "ollama_registry_qwen2.5-coder:7b",
+    "weight_sha256_groups": "60e05f21 00071479 f596b964 f89f510f 057ce397 ea22f283 3a0cfe02 9bfc2463"
+   },
+   "32b": {
+    "name": "qwen2.5-coder:32b",
+    "gguf_source": "huggingface_Qwen/Qwen2.5-Coder-32B-Instruct-GGUF/qwen2.5-coder-32b-instruct-q4_k_m.gguf"
+   }
+  },
+  "n": 32,
+  "n_eff": 32,
+  "source_repos": {
+   "log": "38d4dd42 bac93ebc a745e1d5 e9352052 75ae8861",
+   "json": "fb0e0849 a5f39efd f2847519 d762fd13 0ec9f290",
+   "walkdir": "b060d3a1 7dc1cae5 1281120a 711aa24c 55487899",
+   "bitflags": "8384f6f6 e1fd1ab3 f448ccf1 7d400a9e 1d6a5280"
+  },
+  "grammar_sha256_groups": {
+   "a6_strict_fixed": "9cfdb1c4 1c3ba7c6 762d911f 22c67a3d 8f821c78 71d6445c 242d8b52 0f9cf5c8",
+   "a6_lexical_prov": "e060b3ad bd25eb91 e6002da6 0cc74a7f 54d4b916 f0e6761e d379035a 967d604e",
+   "v03_count_lenient": "c46b67df 5a17e48b f579fb06 54cbf97c 76e30064 09c69a20 9eb322b7 da1d99b2"
+  },
+  "llama_cpp_tag": "b13304",
+  "completion": {
+   "route": "/completion",
+   "n_predict": 512,
+   "temperature": 0,
+   "stop": [
+    "<|im_end|>"
+   ],
+   "cache_prompt": true,
+   "length_stop": "stop_type == limit"
+  },
+  "cu_abort_ceiling": 1.7,
+  "cu_hard_cap": 2.0,
+  "gemini_usd": 0
+ }
+}
