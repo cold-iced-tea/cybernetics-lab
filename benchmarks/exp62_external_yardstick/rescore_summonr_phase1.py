@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Phase 1 baseline re-score of summonr bug-scan and bug-scan-tuned.
+"""Phase 1 reference run of summonr bug-scan and bug-scan-tuned.
 
-Not a detection claim. The Phase 2 count rule is not applied. Abstentions
-leave the catch and false-alarm denominators. A zero decided denominator is
-a null rate. Harness errors are counted and left out of the rates.
+Not a finding. Not the previous false-alarm rate. Not the baseline that
+counts. The baseline that counts is the post-fix head of summonr pull
+request 169. The Phase 2 count rule is not applied. Abstentions leave the
+catch and false-alarm denominators. A zero decided denominator is a null
+rate. Harness errors are counted and left out of the rates.
 transmutation-gate and pool-kill are not code checkers and are not run.
 """
 from __future__ import annotations
@@ -245,8 +247,8 @@ def main() -> int:
 
     summary = {
         "experiment": "summonr_phase1_baseline_rescore",
-        "kind": "baseline_rescore",
-        "note": "Baseline re-score of the pinned Exp 62 set. Not a finding and not a detection claim. Phase 2 count rule was not applied. summonr_rev_groups concatenate to the built commit.",
+        "kind": "reference_run_not_a_finding",
+        "note": "Reference run on af7e51d0e64ed3d877194cc9fc1350c8ebf135de. Not a finding. Not the previous false-alarm rate. Not the baseline that counts. The baseline that counts is the post-fix head of summonr pull request 169. Bandit Bob found 3 High and 6 Medium on this head: diff-parser fail-opens, and bug-scan-tree clear on zero or incomplete coverage. A later fix will move summonr pull request 169. The Phase 2 count rule was not applied.",
         "model": "none",
         "usd": 0,
         "network": False,
