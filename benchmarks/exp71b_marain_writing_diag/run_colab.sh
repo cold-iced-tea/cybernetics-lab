@@ -11,24 +11,28 @@ mkdir -p "$CACHE" "$ROOT/remote"
 BUNDLE="$CACHE/exp71b-bundle.tar.gz"
 LOG="$CACHE/exp71b-colab.log"
 ABORT_CU="1.70"
+COLAB="${COLAB_BIN:-colab}"
+if [ -x "${XDG_CACHE_HOME:-$HOME/.cache}/wave3-bins/colab4" ]; then
+  COLAB="${XDG_CACHE_HOME:-$HOME/.cache}/wave3-bins/colab4"
+fi
 
 balance() {
-  timeout 90 colab usage | awk '/^Current balance:/ {print $3; exit}'
+  timeout 90 "$COLAB" usage | awk '/^Current balance:/ {print $3; exit}'
 }
 
 download_remote() {
   mkdir -p "$ROOT/remote"
   for f in rows.jsonl rows_7b.jsonl rows_32b.jsonl probe.json model_meta.json; do
-    colab download -s "$SESSION" "content/exp71b/out/$f" "$ROOT/remote/$f" >> "$LOG" 2>&1 || true
+    "$COLAB" download -s "$SESSION" "content/exp71b/out/$f" "$ROOT/remote/$f" >> "$LOG" 2>&1 || true
   done
 }
 
 cleanup() {
   echo "[runner] stopping session $SESSION" | tee -a "$LOG"
-  colab stop -s "$SESSION" || true
+  "$COLAB" stop -s "$SESSION" || true
   echo "[runner] usage after stop" | tee -a "$LOG"
-  timeout 90 colab usage | tee -a "$LOG" || true
-  timeout 90 colab sessions | tee -a "$LOG" || true
+  timeout 90 "$COLAB" usage | tee -a "$LOG" || true
+  timeout 90 "$COLAB" sessions | tee -a "$LOG" || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -46,12 +50,12 @@ if [ -z "$START" ]; then
 fi
 echo "$START" > "$CACHE/start_balance.txt"
 
-colab new -s "$SESSION" --gpu L4 | tee -a "$LOG"
-printf 'import os; os.makedirs("/content/exp71b", exist_ok=True)\n' | colab exec -s "$SESSION" --timeout 60 | tee -a "$LOG"
-colab upload -s "$SESSION" "$BUNDLE" content/exp71b/bundle.tar.gz | tee -a "$LOG"
+"$COLAB" new -s "$SESSION" --gpu L4 | tee -a "$LOG"
+printf 'import os; os.makedirs("/content/exp71b", exist_ok=True)\n' | "$COLAB" exec -s "$SESSION" --timeout 60 | tee -a "$LOG"
+"$COLAB" upload -s "$SESSION" "$BUNDLE" content/exp71b/bundle.tar.gz | tee -a "$LOG"
 
 set +e
-colab exec -s "$SESSION" --timeout 0 -f "$ROOT/colab_job.py" >> "$LOG" 2>&1 &
+"$COLAB" exec -s "$SESSION" --timeout 0 -f "$ROOT/colab_job.py" >> "$LOG" 2>&1 &
 EXEC_PID=$!
 set -e
 
@@ -69,7 +73,7 @@ while kill -0 "$EXEC_PID" 2>/dev/null; do
     echo "[runner] safety ceiling $ABORT_CU CU reached; downloading partial rows and stopping VM" | tee -a "$LOG"
     ABORTED=1
     download_remote
-    colab stop -s "$SESSION" || true
+    "$COLAB" stop -s "$SESSION" || true
     kill "$EXEC_PID" 2>/dev/null || true
     break
   fi
