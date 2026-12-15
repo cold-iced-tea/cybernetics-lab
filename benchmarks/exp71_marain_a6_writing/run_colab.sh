@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # One Colab L4 session for the frozen Marain A6 writing run.
-# Usage: run_colab.sh /path/to/pinned-model.gguf
+# Usage: run_colab.sh [/path/to/pinned-model.gguf]
 # Stops this session on every exit. Does not stop any other session.
 set -euo pipefail
 
-MODEL="${1:?path to the pinned GGUF}"
+MODEL="${1:-}"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SESSION="marain-a6-071"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/agent-targets/marain-a6-25a087d1"
@@ -32,8 +32,12 @@ cleanup() {
   timeout 90 colab sessions | tee -a "$LOG" || true
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-echo "$WEIGHT  $MODEL" | sha256sum -c -
+if [ -n "$MODEL" ]; then
+  echo "$WEIGHT  $MODEL" | sha256sum -c -
+fi
 tar -C "$ROOT" -czf "$BUNDLE" cases.jsonl grammars
 echo "[runner] bundle $(wc -c < "$BUNDLE") bytes" | tee "$LOG"
 
@@ -46,8 +50,8 @@ if [ -z "$START" ]; then
 fi
 
 colab new -s "$SESSION" --gpu L4 | tee -a "$LOG"
+printf 'import os; os.makedirs("/content/marain-a6", exist_ok=True)\n' | colab exec -s "$SESSION" --timeout 60 | tee -a "$LOG"
 colab upload -s "$SESSION" "$BUNDLE" content/marain-a6/bundle.tar.gz | tee -a "$LOG"
-colab upload -s "$SESSION" "$MODEL" content/marain-a6/model.gguf | tee -a "$LOG"
 
 set +e
 colab exec -s "$SESSION" --timeout 0 -f "$ROOT/colab_job.py" >> "$LOG" 2>&1 &

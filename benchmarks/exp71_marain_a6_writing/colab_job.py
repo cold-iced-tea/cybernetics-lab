@@ -8,6 +8,7 @@ healthy. A failed probe exits before any study item.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tarfile
@@ -31,6 +32,7 @@ def cat(parts: list[str]) -> str:
 WEIGHT = cat(
     ["60e05f21", "00071479", "f596b964", "f89f510f", "057ce397", "ea22f283", "3a0cfe02", "9bfc2463"]
 )
+MODEL_URL = f"https://registry.ollama.ai/v2/library/qwen2.5-coder/blobs/sha256:{WEIGHT}"
 CUDA_SHA = cat(
     ["4608f69e", "25a100ab", "f69f96a4", "4d44cbf5", "adb0fc35", "ff8af260", "8d1a48ca", "75211772"]
 )
@@ -138,8 +140,11 @@ def start_server(binary: Path, gpu_layers: str) -> subprocess.Popen:
         gpu_layers,
         "--no-warmup",
     ]
+    env = os.environ.copy()
+    ld_prev = env.get("LD_LIBRARY_PATH", "")
+    env["LD_LIBRARY_PATH"] = f"{binary.parent}:{ld_prev}" if ld_prev else str(binary.parent)
     log("start " + " ".join(cmd))
-    return subprocess.Popen(cmd, stdout=handle, stderr=subprocess.STDOUT)
+    return subprocess.Popen(cmd, stdout=handle, stderr=subprocess.STDOUT, env=env)
 
 
 def post(body: dict, timeout: int = 600) -> dict:
@@ -227,7 +232,9 @@ def main() -> None:
         raise SystemExit(f"missing bundle {BUNDLE}")
     with tarfile.open(BUNDLE) as tf:
         tf.extractall(WORK)
-    if sha256_file(MODEL) != WEIGHT:
+    if not MODEL.is_file():
+        download(MODEL_URL, MODEL, WEIGHT)
+    elif sha256_file(MODEL) != WEIGHT:
         raise SystemExit("model weight sha256 does not match the pin")
     log("model weight matches")
     cuda_tar = WORK / "llama-cuda.tar.gz"
