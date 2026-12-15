@@ -2519,3 +2519,50 @@ Catch `1/1` is strictly above false alarm `0/2`. On both paired samples the resi
 `residual_disposition` records `applies_to` as both `scry_residual` and `largest_file_fallback`. That list is the frozen function. The catch comparison inside it is `scry_residual` only. `largest_file_fallback` stays outside that comparison. On its own counts, its catch rate is below its false-alarm rate.
 
 Artifacts: `benchmarks/results/exp62_residual_rescore.json` (`sha256=a6eb865a89df7651a7d7e705b5735b05185c7d9d9aa21c847b9090adbfe6b690`), `benchmarks/results/exp62_residual_rescore_rows.jsonl` (`sha256=0d6b36aca6c300e94012315750f83aff37b16e9a1d1ddc1ed411f609d568c31b`), `benchmarks/results/exp62_residual_rescore_timing.jsonl` (`sha256=4f77561fcffd6ec86031c11763a85daa42a87f1e150cdab41a5b9373a3ede563`). `scrub_status=CLEAN`. A null is a null.
+
+## Entry 068 — Phase 1 leyline baseline on the pinned Exp 62 set (`$0`)
+
+This is the baseline that counts. It is not a finding. The false-alarm rates in the table are the rates that count. Bandit Bob's Stage 3 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule is not applied. These rates are not comparable to the unpinned Exp 62 `leyline_taint` or `leyline_flow` rows. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the score. This run spends nothing, so no spend lock was taken.
+
+### Pin and invocations
+
+The scored revision is the concatenation of `3fef5a9b8d202cfd`, `c597bdd6fa9da96e`, and `06b81d0d` (leyline pull request 9, `feat/checkers-taint-flow-diff`). The subject is `fix(checkers): correct rules A and B and port scry PR 7 round-2 fixes`. The binary is `leyline` from `cargo build --release --locked --offline -j 4` in a cache checkout of that commit, with `CARGO_TARGET_DIR` in that checkout's target directory. Brunelleschi asked for `cargo build --release --locked -j 4`. The extra `--offline` is required so cargo cannot download crates. The offline build exited 0. No crates were fetched. `leyline taint --help` and `leyline flow --help` exited 0.
+
+The slice is the Exp 62 manifest already on `origin/master` `339794b`: 200 positives and 200 controls, `n=400`, `n_eff=400`. Each case's canonical JSON hash matches `benchmarks/exp62_external_yardstick/slice_manifest.json`. `python3 bin/check_clean_slice.py check benchmarks/exp62_external_yardstick/prereg.json` exits 0. On each case both commands ran: `leyline taint --diff FILE --root ROOT` and `leyline flow --diff FILE --root ROOT`. `FILE` is the case's stored unified diff, the slice between the diff markers, written with no extra newline. The file digest matches the case's stored diff digest. `ROOT` is a detached checkout of the parent of the mined commit, `commit^`, resolved with a read-only `git rev-parse` in the existing yardstick clone. Each upstream repository was cloned locally once. At most 4 cases ran at a time. Stdin was `/dev/null`. `--repo` is not a flag and was not passed. `LEYLINE_SCRATCH_DIR` was a cache scratch directory outside every case root. After the results were written, the per-case roots and the scratch directory were deleted. The leyline source checkout and its cargo target were left in place.
+
+Verdict `flag` with exit 1 is a flag. Verdict `clear` with exit 0 is clear. Verdict `unknown` with exit 3 is an abstention. Unknown is never a clear. A flag outranks unknown. The verdict field is trusted when it agrees with the exit code. Exit 2, a verdict that disagrees with the exit code, unparseable stdout, and a harness timeout are harness errors. Harness errors are counted and left out of every rate. Abstentions leave the catch and false-alarm denominators and have their own Wilson 95% interval. A denominator of zero decided cases has a null rate. A null is a null. Advisory findings do not change the verdict. The advisory rules are `non_code_files_ignored`, `neighbour_names_ambiguous`, `neighbour_files_too_large`, and `git_crosscheck_skipped`. An abstention's reason is the rule on an abstaining finding. A case can carry more than one reason. Counts are cases per reason, by role.
+
+Leyline's own index deadline is 60 seconds, and its own timeout returns unknown. That unknown is an abstention. The harness timeout is 90 seconds, so a checker that exits inside its own deadline is recorded, and a hung process is a harness error. The scry and summonr baselines used 30 seconds. Those checkers have no 60 second internal deadline. A 30 second harness timeout here would record leyline's own deadline as a harness error.
+
+### Results (`2026-12-15T05:47:26Z`, `$0`)
+
+Harness errors are `0` for both commands. Elapsed time is `86.3` seconds.
+
+Catch is flags among decided positives. False alarm is flags among decided controls. Abstention is abstentions among cases that are not harness errors. Decided means `flag` or `clear`. Wilson intervals are 95%.
+
+| Command | Catch | False alarm | Abstention |
+|---|---:|---:|---:|
+| `taint` | `8/179` (`4.5%`, `[2.3%, 8.6%]`) | `9/183` (`4.9%`, `[2.6%, 9.1%]`) | `38/400` (`9.5%`, `[7.0%, 12.8%]`) |
+| `flow` | `6/179` (`3.4%`, `[1.5%, 7.1%]`) | `6/183` (`3.3%`, `[1.5%, 7.0%]`) | `38/400` (`9.5%`, `[7.0%, 12.8%]`) |
+
+`taint` decided `179` positives (`21` abstentions) and `183` controls (`17` abstentions). Abstention by role is positives `21/200` (`10.5%`, `[7.0%, 15.5%]`) and controls `17/200` (`8.5%`, `[5.4%, 13.2%]`). The abstention reasons, and a case can carry more than one, are positives `parent_file_quarantined` `12`, `unsupported_format` `7`, `patch_does_not_apply` `2`, and controls `parent_file_quarantined` `10`, `unsupported_format` `7`. The flags are positives `new_tainted_edge` `7` and `new_quarantine` `1`, and controls `new_tainted_edge` `8` and `new_quarantine` `1`.
+
+`flow` decided `179` positives (`21` abstentions) and `183` controls (`17` abstentions). Abstention by role is positives `21/200` (`10.5%`, `[7.0%, 15.5%]`) and controls `17/200` (`8.5%`, `[5.4%, 13.2%]`). The reasons are positives `parent_file_quarantined` `12`, `unsupported_format` `7`, `patch_does_not_apply` `2`, and controls `parent_file_quarantined` `10`, `unsupported_format` `7`. The flags are positives `new_tainted_flow` `5` and `new_quarantine` `1`, and controls `new_tainted_flow` `5` and `new_quarantine` `1`.
+
+Advisory case counts do not change the verdict. They are the same on both commands. Positives: `neighbour_names_ambiguous` `140`, `non_code_files_ignored` `46` (`186` advisory findings). Controls: `neighbour_names_ambiguous` `144`, `non_code_files_ignored` `55` (`199` advisory findings). `neighbour_files_too_large` and `git_crosscheck_skipped` did not occur.
+
+Neither command is a finding. The false-alarm rates above are the rates that count. This run is the baseline that counts. Scry, summonr, shutter, and scry residual were not rerun.
+
+### The 14 scrub-damaged cases
+
+These 14 stored diffs lost an added-line marker because the miner scrub ate a leading `+` while redacting an address. Fresh diffs apply. The stored diffs do not. Both checkers abstain on every one of them, exit 3, reason `unsupported_format`, with no advisory rule. That abstention came from the scrub. It stays in the frozen primary table. It is inside the abstention numerator: `7` of the `21` positive abstentions and `7` of the `17` control abstentions, on each checker. It is not counted against leyline. No second catch rate with those cases dropped is published. None of the 14 flagged or cleared.
+
+Positives: `ysd4032fac0f598510`, `ysf151e75fa4db3a55`, `ysecc83af3d993a117`, `ys5f962b996835f4b0`, `ys2e4a5541593eba13`, `ysfab9ca69aae8fe53`, `ys9c148bb186a03540`.
+
+Controls: `ys93a3b2c002cc5ac4`, `yse947a30812717072`, `ys76545c0c5742a6de`, `ys7414ef9ad58dffc2`, `ys44e332372c50e6f6`, `ys44adc95a0091f33e`, `yse2c031ed947d4a3a`.
+
+For both checkers, the abstentions whose reason is malformed or `parse_disagrees` are a subset of these 14. The subset is empty. No case abstained with a malformed rule or with `parse_disagrees_with_git`. The 14 abstain with `unsupported_format`.
+
+Master ends at Entry 063, the residual rescore merged in pull request 19. Open pull request 17 also uses 063, for the Phase 1 scry reference. Pull request 18 uses 064, for the summonr reference. Pull request 20 uses 065, for the scry reference on `760a3d08`. Pull request 21 uses 066, for the summonr baseline. Entry 067 is reserved for the scrub-marker copy and is not on master. This entry is 068. Those pull requests are not renumbered and are not edited.
+
+Artifacts: `benchmarks/results/leyline_phase1_3fef5a9_baseline.json` (`sha256[:32]=cd89a8e1b4bf7b1c5cbcf1a78fd1ed55`), `benchmarks/results/leyline_phase1_3fef5a9_baseline_rows.jsonl` (`sha256[:32]=4947136cacd978934f87ffc0337b0291`). Harness: `benchmarks/exp62_external_yardstick/score_leyline_3fef5a9.py`. `scrub_status=CLEAN` on the new result files and on this entry. A null is a null.

@@ -1,0 +1,607 @@
+{
+ "experiment": "leyline_phase1_baseline",
+ "kind": "baseline_rescore",
+ "note": "Baseline that counts on leyline pull request 9. Not a finding. The false-alarm rates are the rates that count. Bandit Bob's Stage 3 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 leyline_taint or leyline_flow rows.",
+ "model": "none",
+ "usd": 0,
+ "network_during_checkers": false,
+ "leyline_rev_groups": [
+  "3fef5a9b8d202cfd",
+  "c597bdd6fa9da96e",
+  "06b81d0d"
+ ],
+ "leyline_pr": 9,
+ "leyline_branch": "feat/checkers-taint-flow-diff",
+ "lab_cases_rev": "339794b3866b67f9ff6935b69912010f6ad20883",
+ "cases": "benchmarks/exp62_external_yardstick/cases.jsonl",
+ "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
+ "slice_pin_ok": true,
+ "n": 400,
+ "n_eff": 400,
+ "n_positives": 200,
+ "n_controls": 200,
+ "harness_timeout_s": 90,
+ "index_deadline_s": 60,
+ "timeout_note": "Leyline's own index deadline is 60 seconds, and its own timeout returns unknown. That unknown is an abstention. The harness timeout is 90 seconds, so a checker that exits inside its own deadline is recorded, and a hung process is a harness error. Scry and summonr used 30 seconds because those checkers have no 60 second internal deadline.",
+ "elapsed_s": 86.321,
+ "workers": 4,
+ "invocation": {
+  "commands": [
+   "leyline taint --diff FILE --root ROOT",
+   "leyline flow --diff FILE --root ROOT"
+  ],
+  "file": "unified diff between the payload markers, with no extra newline",
+  "root": "detached parent of the mined commit, in a local clone of the yardstick checkout",
+  "stdin": "null",
+  "build": "cargo build --release --locked --offline -j 4",
+  "cargo_target_dir": "agent-targets/leyline-phase1-3fef5a9/target",
+  "scratch_env": "LEYLINE_SCRATCH_DIR"
+ },
+ "scrub_damaged_14": {
+  "kept_in_primary": true,
+  "second_rate_published": false,
+  "note": "These 14 stored diffs lost an added-line marker. An abstention on one of them came from the scrub. It stays in the primary abstention numerator and is not counted against leyline. A flag or a clear is reported as it happened. No corrected-set rate is published.",
+  "cases": [
+   {
+    "advisory_rules": [],
+    "case_id": "ysd4032fac0f598510",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysd4032fac0f598510",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysf151e75fa4db3a55",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysf151e75fa4db3a55",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysecc83af3d993a117",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysecc83af3d993a117",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys5f962b996835f4b0",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys5f962b996835f4b0",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys2e4a5541593eba13",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys2e4a5541593eba13",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysfab9ca69aae8fe53",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysfab9ca69aae8fe53",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys9c148bb186a03540",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys9c148bb186a03540",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys93a3b2c002cc5ac4",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys93a3b2c002cc5ac4",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "yse947a30812717072",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "yse947a30812717072",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys76545c0c5742a6de",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys76545c0c5742a6de",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys7414ef9ad58dffc2",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys7414ef9ad58dffc2",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys44e332372c50e6f6",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys44e332372c50e6f6",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys44adc95a0091f33e",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys44adc95a0091f33e",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "yse2c031ed947d4a3a",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "yse2c031ed947d4a3a",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control"
+   }
+  ]
+ },
+ "checkers": {
+  "taint": {
+   "command": "leyline taint --diff FILE --root ROOT",
+   "catch": {
+    "k": 8,
+    "n": 179,
+    "rate": 0.0446927374301676,
+    "wilson95": [
+     0.022817820091771378,
+     0.0856994655865928
+    ]
+   },
+   "false_alarm": {
+    "k": 9,
+    "n": 183,
+    "rate": 0.04918032786885246,
+    "wilson95": [
+     0.02608669616848347,
+     0.09081165689808453
+    ]
+   },
+   "abstention": {
+    "k": 38,
+    "n": 400,
+    "rate": 0.095,
+    "wilson95": [
+     0.06999661149327466,
+     0.12770834691750552
+    ]
+   },
+   "abstention_by_role": {
+    "positive": {
+     "k": 21,
+     "n": 200,
+     "rate": 0.105,
+     "wilson95": [
+      0.06970748792681017,
+      0.1551803199112304
+     ]
+    },
+    "control": {
+     "k": 17,
+     "n": 200,
+     "rate": 0.085,
+     "wilson95": [
+      0.05374575017747561,
+      0.13189587071565567
+     ]
+    }
+   },
+   "positives": {
+    "rows": 200,
+    "flag": 8,
+    "clear": 171,
+    "abstain": 21,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "parent_file_quarantined": 12,
+     "unsupported_format": 7,
+     "patch_does_not_apply": 2
+    },
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 140,
+     "non_code_files_ignored": 46
+    },
+    "advisory_finding_count": 186,
+    "flag_rules": {
+     "new_tainted_edge": 7,
+     "new_quarantine": 1
+    }
+   },
+   "controls": {
+    "rows": 200,
+    "flag": 9,
+    "clear": 174,
+    "abstain": 17,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "parent_file_quarantined": 10,
+     "unsupported_format": 7
+    },
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 144,
+     "non_code_files_ignored": 55
+    },
+    "advisory_finding_count": 199,
+    "flag_rules": {
+     "new_tainted_edge": 8,
+     "new_quarantine": 1
+    }
+   },
+   "pooled": {
+    "rows": 400,
+    "flag": 17,
+    "clear": 345,
+    "abstain": 38,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 284,
+     "non_code_files_ignored": 101
+    },
+    "advisory_finding_count": 385
+   },
+   "malformed_or_parse_disagrees": {
+    "relation_to_14": "subset",
+    "case_ids": [],
+    "n": 0
+   }
+  },
+  "flow": {
+   "command": "leyline flow --diff FILE --root ROOT",
+   "catch": {
+    "k": 6,
+    "n": 179,
+    "rate": 0.0335195530726257,
+    "wilson95": [
+     0.015451127707875444,
+     0.07118928154541791
+    ]
+   },
+   "false_alarm": {
+    "k": 6,
+    "n": 183,
+    "rate": 0.03278688524590164,
+    "wilson95": [
+     0.01511147471989768,
+     0.0696740911854546
+    ]
+   },
+   "abstention": {
+    "k": 38,
+    "n": 400,
+    "rate": 0.095,
+    "wilson95": [
+     0.06999661149327466,
+     0.12770834691750552
+    ]
+   },
+   "abstention_by_role": {
+    "positive": {
+     "k": 21,
+     "n": 200,
+     "rate": 0.105,
+     "wilson95": [
+      0.06970748792681017,
+      0.1551803199112304
+     ]
+    },
+    "control": {
+     "k": 17,
+     "n": 200,
+     "rate": 0.085,
+     "wilson95": [
+      0.05374575017747561,
+      0.13189587071565567
+     ]
+    }
+   },
+   "positives": {
+    "rows": 200,
+    "flag": 6,
+    "clear": 173,
+    "abstain": 21,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "parent_file_quarantined": 12,
+     "unsupported_format": 7,
+     "patch_does_not_apply": 2
+    },
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 140,
+     "non_code_files_ignored": 46
+    },
+    "advisory_finding_count": 186,
+    "flag_rules": {
+     "new_tainted_flow": 5,
+     "new_quarantine": 1
+    }
+   },
+   "controls": {
+    "rows": 200,
+    "flag": 6,
+    "clear": 177,
+    "abstain": 17,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "parent_file_quarantined": 10,
+     "unsupported_format": 7
+    },
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 144,
+     "non_code_files_ignored": 55
+    },
+    "advisory_finding_count": 199,
+    "flag_rules": {
+     "new_tainted_flow": 5,
+     "new_quarantine": 1
+    }
+   },
+   "pooled": {
+    "rows": 400,
+    "flag": 12,
+    "clear": 350,
+    "abstain": 38,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 284,
+     "non_code_files_ignored": 101
+    },
+    "advisory_finding_count": 385
+   },
+   "malformed_or_parse_disagrees": {
+    "relation_to_14": "subset",
+    "case_ids": [],
+    "n": 0
+   }
+  }
+ }
+}
