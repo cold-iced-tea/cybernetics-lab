@@ -1,7 +1,8 @@
 {
  "experiment": "leyline_phase1_baseline",
- "kind": "baseline_rescore",
- "note": "Baseline that counts on leyline pull request 9. Not a finding. The false-alarm rates are the rates that count. Bandit Bob's Stage 3 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 leyline_taint or leyline_flow rows.",
+ "kind": "reference_run_not_a_finding",
+ "note": "Reference run on leyline pull request 9. Not a finding. Not the baseline that counts. Bandit Bob found 5 High, so this head will move. The false-alarm rates are the measured rates of this reference. They are not the rates that count. The baseline that counts is the next head of leyline pull request 9. This run's root is the parent image. Each row's root_revision is the parent commit of the mined commit, the tree supplied as --root. There is no post-image pass. This binary does not check the root by git blob id. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 leyline_taint or leyline_flow rows.",
+ "root_image": "parent",
  "model": "none",
  "usd": 0,
  "network_during_checkers": false,
@@ -31,7 +32,7 @@
    "leyline flow --diff FILE --root ROOT"
   ],
   "file": "unified diff between the payload markers, with no extra newline",
-  "root": "detached parent of the mined commit, in a local clone of the yardstick checkout",
+  "root": "parent image: detached checkout of the parent commit of the mined commit. No post-image pass.",
   "stdin": "null",
   "build": "cargo build --release --locked --offline -j 4",
   "cargo_target_dir": "agent-targets/leyline-phase1-3fef5a9/target",
@@ -52,7 +53,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "81b32242e5bdaa226bb8e4e7d67118d717fad005"
    },
    {
     "advisory_rules": [],
@@ -64,7 +66,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "81b32242e5bdaa226bb8e4e7d67118d717fad005"
    },
    {
     "advisory_rules": [],
@@ -76,7 +79,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "b1ee2b86f10e68605d782672e067de204b822b75"
    },
    {
     "advisory_rules": [],
@@ -88,7 +92,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "b1ee2b86f10e68605d782672e067de204b822b75"
    },
    {
     "advisory_rules": [],
@@ -100,7 +105,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "37e6ff95ea439edf0d504089507aafba5564324c"
    },
    {
     "advisory_rules": [],
@@ -112,7 +118,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "37e6ff95ea439edf0d504089507aafba5564324c"
    },
    {
     "advisory_rules": [],
@@ -124,7 +131,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "33bad011c38cf97901e035c061e1676974360e5f"
    },
    {
     "advisory_rules": [],
@@ -136,7 +144,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "33bad011c38cf97901e035c061e1676974360e5f"
    },
    {
     "advisory_rules": [],
@@ -148,7 +157,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "6bfe9fea04fe129d20dce25d29ee112e0f60cb43"
    },
    {
     "advisory_rules": [],
@@ -160,7 +170,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "6bfe9fea04fe129d20dce25d29ee112e0f60cb43"
    },
    {
     "advisory_rules": [],
@@ -172,7 +183,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "7e55554a9f32a127ea3511fa2f55d1b47b66029d"
    },
    {
     "advisory_rules": [],
@@ -184,7 +196,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "7e55554a9f32a127ea3511fa2f55d1b47b66029d"
    },
    {
     "advisory_rules": [],
@@ -196,7 +209,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "c4986ded1cf5a7fa5a4241c2b44e8e782cb1d84e"
    },
    {
     "advisory_rules": [],
@@ -208,7 +222,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "positive"
+    "role": "positive",
+    "root_revision": "c4986ded1cf5a7fa5a4241c2b44e8e782cb1d84e"
    },
    {
     "advisory_rules": [],
@@ -220,7 +235,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "aaa7d36bc9ffca4970fa779922763e3db402614f"
    },
    {
     "advisory_rules": [],
@@ -232,7 +248,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "aaa7d36bc9ffca4970fa779922763e3db402614f"
    },
    {
     "advisory_rules": [],
@@ -244,7 +261,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "13094d9c98510237d8db2cf490130a08873ca491"
    },
    {
     "advisory_rules": [],
@@ -256,7 +274,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "13094d9c98510237d8db2cf490130a08873ca491"
    },
    {
     "advisory_rules": [],
@@ -268,7 +287,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "2ddc9afdc290b3dfc82f20b2ddb510cc8ab64a5b"
    },
    {
     "advisory_rules": [],
@@ -280,7 +300,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "2ddc9afdc290b3dfc82f20b2ddb510cc8ab64a5b"
    },
    {
     "advisory_rules": [],
@@ -292,7 +313,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "5a63540e8ab35209849894819ac731c836fdcf27"
    },
    {
     "advisory_rules": [],
@@ -304,7 +326,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "5a63540e8ab35209849894819ac731c836fdcf27"
    },
    {
     "advisory_rules": [],
@@ -316,7 +339,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "866a15f79c7f15b5dba695ed2180922b7191a19e"
    },
    {
     "advisory_rules": [],
@@ -328,7 +352,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "866a15f79c7f15b5dba695ed2180922b7191a19e"
    },
    {
     "advisory_rules": [],
@@ -340,7 +365,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "08355c62f56b899af15967906aa45392cd45dbdd"
    },
    {
     "advisory_rules": [],
@@ -352,7 +378,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "08355c62f56b899af15967906aa45392cd45dbdd"
    },
    {
     "advisory_rules": [],
@@ -364,7 +391,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "ba5630e0f8fd35a3a8e98b5dee9572832198bc82"
    },
    {
     "advisory_rules": [],
@@ -376,7 +404,8 @@
     "reasons": [
      "unsupported_format"
     ],
-    "role": "control"
+    "role": "control",
+    "root_revision": "ba5630e0f8fd35a3a8e98b5dee9572832198bc82"
    }
   ]
  },

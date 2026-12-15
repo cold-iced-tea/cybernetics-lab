@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Phase 1 baseline of leyline taint and leyline flow.
+"""Phase 1 reference run of leyline taint and leyline flow.
 
-This is the baseline that counts. It is not a finding. The false-alarm
-rates are the rates that count. Bandit Bob's Stage 3 is running in
-parallel. A High would move the head. This run is not labeled a
-reference. The Phase 2 count rule is not applied. These rates are not
-comparable to the unpinned Exp 62 leyline rows. Abstentions leave the
-catch and false-alarm denominators. A zero decided denominator is a
-null rate. Harness errors are counted and left out of the rates.
+This is a reference run. It is not a finding and not the baseline that
+counts. Bandit Bob found 5 High, so this head will move. The false-alarm
+rates are the measured rates of this reference. They are not the rates
+that count. The baseline that counts is the next head of leyline pull
+request 9. This run's root is the parent image. Each row's root_revision
+is the parent commit of the mined commit. There is no post-image pass.
+The Phase 2 count rule is not applied. These rates are not comparable
+to the unpinned Exp 62 leyline rows. Abstentions leave the catch and
+false-alarm denominators. A zero decided denominator is a null rate.
+Harness errors are counted and left out of the rates.
 """
 from __future__ import annotations
 
@@ -33,6 +36,22 @@ from common.stats import wilson_ci  # noqa: E402
 
 # Pinned leyline commit, in pieces shorter than the hex scrub. Concatenate.
 REV_GROUPS = ("3fef5a9b8d202cfd", "c597bdd6fa9da96e", "06b81d0d")
+RESULT_KIND = "reference_run_not_a_finding"
+RESULT_NOTE = (
+    "Reference run on leyline pull request 9. Not a finding. Not the baseline that counts. "
+    "Bandit Bob found 5 High, so this head will move. The false-alarm rates are the measured "
+    "rates of this reference. They are not the rates that count. The baseline that counts is "
+    "the next head of leyline pull request 9. This run's root is the parent image. Each row's "
+    "root_revision is the parent commit of the mined commit, the tree supplied as --root. "
+    "There is no post-image pass. This binary does not check the root by git blob id. "
+    "The Phase 2 count rule was not applied. These rows are not comparable to the unpinned "
+    "Exp 62 leyline_taint or leyline_flow rows."
+)
+ROOT_IMAGE = "parent"
+ROOT_TEXT = (
+    "parent image: detached checkout of the parent commit of the mined commit. "
+    "No post-image pass."
+)
 CACHE = Path.home() / ".cache" / "agent-targets" / "leyline-phase1-3fef5a9"
 CHECKOUT = CACHE / "src"
 BINARY = CACHE / "target" / "release" / "leyline"
@@ -375,6 +394,8 @@ def score_repo(repo: str, cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
             done_path = DONE / f"{case['case_id']}.json"
             if done_path.is_file():
                 saved = json.loads(done_path.read_text(encoding="utf-8"))
+                for item in saved:
+                    item.setdefault("root_revision", case["parent"])
                 rows.extend(saved)
                 continue
             checkout_parent(dest, case["parent_resolved"])
@@ -395,6 +416,7 @@ def score_repo(repo: str, cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
                         "harness_reason": got["harness_reason"],
                         "flag_rules": got["flag_rules"],
                         "accompanying_rules": got["accompanying_rules"],
+                        "root_revision": case["parent"],
                     }
                 )
             done_path.write_text(json.dumps(case_rows) + "\n", encoding="utf-8")
@@ -485,6 +507,7 @@ def public_row(row: dict[str, Any]) -> dict[str, Any]:
         "outcome": row["outcome"],
         "reasons": row["reasons"],
         "role": row["role"],
+        "root_revision": row["root_revision"],
     }
 
 
@@ -575,8 +598,9 @@ def main() -> int:
 
     summary = {
         "experiment": "leyline_phase1_baseline",
-        "kind": "baseline_rescore",
-        "note": "Baseline that counts on leyline pull request 9. Not a finding. The false-alarm rates are the rates that count. Bandit Bob's Stage 3 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 leyline_taint or leyline_flow rows.",
+        "kind": RESULT_KIND,
+        "note": RESULT_NOTE,
+        "root_image": ROOT_IMAGE,
         "model": "none",
         "usd": 0,
         "network_during_checkers": False,
@@ -599,7 +623,7 @@ def main() -> int:
         "invocation": {
             "commands": ["leyline taint --diff FILE --root ROOT", "leyline flow --diff FILE --root ROOT"],
             "file": "unified diff between the payload markers, with no extra newline",
-            "root": "detached parent of the mined commit, in a local clone of the yardstick checkout",
+            "root": ROOT_TEXT,
             "stdin": "null",
             "build": "cargo build --release --locked --offline -j 4",
             "cargo_target_dir": "agent-targets/leyline-phase1-3fef5a9/target",
