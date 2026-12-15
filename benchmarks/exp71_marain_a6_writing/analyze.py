@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LAB = HERE.parents[1]
-sys.path.insert(0, str(LAB / "common"))
+BENCH = HERE.parent
+sys.path.insert(0, str(BENCH / "common"))
 from stats import mcnemar_exact, wilson_ci  # noqa: E402
 
 ARMS = ("a6_constrained", "a6_free", "v03_constrained", "v03_free")
