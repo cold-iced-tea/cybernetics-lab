@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cybernetics-lab.local/schemas/hundred-sentences/v1.json",
-  "title": "The Hundred Sentences Semantic Conformance Case (hundred-sentences/1)",
-  "description": "Machine-readable schema for Diogenes's independent hundred-sentences/1 semantic conformance cases (cases_design_80.jsonl + cases_blind_20.jsonl). Models four orthogonal state axes (EvidenceState, ArgumentStatus, EvaluationStatus, AuthorityStatus), typed disjoint PropId/EventId/DerivationId registries, perspective-bounded KNOWS_FACTIVE with zero logical omniscience, 5-class computational CRUX hierarchy, 3 distinct boundary/abstention outcomes, minimal-pair contrasts, dynamic updates/invalidations, and hard-fail prohibited inferences.",
+  "$id": "https://cybernetics-lab.local/schemas/hundred-sentences/v1.1.json",
+  "title": "The Hundred Sentences Semantic Conformance Case (hundred-sentences/1.1)",
+  "description": "Machine-readable schema for Diogenes's independent hundred-sentences/1.1 semantic conformance cases (cases_design_80.jsonl + cases_blind_20.jsonl). Models four orthogonal state axes (EvidenceState + EvidenceAssessment, ArgumentStatus, EvaluationStatus, AuthorityStatus + AuthorityAssessment), typed disjoint PropId/EventId/DerivationId registries, perspective-bounded KNOWS_FACTIVE with zero logical omniscience, CRUX independent predicates + precedence + diagnostics, 3 distinct boundary/abstention outcomes, required_witnesses, coverage_mode, minimal-pair contrasts, dynamic updates/invalidations with typed_invariants, and hard-fail prohibited inferences with typed_predicate.",
   "type": "object",
   "required": [
     "schema_version",
@@ -27,7 +27,12 @@
         "NEITHER (0,0)",
         "SUPPORTED_ONLY (1,0)",
         "REFUTED_ONLY (0,1)",
-        "CONTESTED (1,1)"
+        "CONTESTED (1,1)",
+        "PARTIAL(NOT_EVALUATED, NOT_EVALUATED)",
+        "PARTIAL(FOUND, NOT_EVALUATED)",
+        "PARTIAL(NOT_EVALUATED, FOUND)",
+        "PARTIAL(NOT_FOUND, NOT_EVALUATED)",
+        "PARTIAL(NOT_EVALUATED, NOT_FOUND)"
       ]
     },
     "ArgumentStatus": {
@@ -63,6 +68,7 @@
         "RECONCILING",
         "DECISIVE",
         "AXIOMATIC",
+        "UNRESOLVED",
         "NO_EMPIRICAL_RECONCILIATION_FOUND"
       ]
     },
@@ -117,12 +123,30 @@
         "evidence_state": { "$ref": "#/$defs/EvidenceState" },
         "argument_status": { "$ref": "#/$defs/ArgumentStatus" },
         "evaluation_status": { "$ref": "#/$defs/EvaluationStatus" },
-        "authority_status": { "$ref": "#/$defs/AuthorityStatus" }
+        "authority_status": { "$ref": "#/$defs/AuthorityStatus" },
+        "evidence_assessment": {
+          "type": "object",
+          "properties": {
+            "support_P": { "type": "string", "enum": ["FOUND", "NOT_FOUND", "NOT_EVALUATED"] },
+            "support_not_P": { "type": "string", "enum": ["FOUND", "NOT_FOUND", "NOT_EVALUATED"] },
+            "completed_belnap": { "type": ["string", "null"] }
+          }
+        },
+        "authority_assessment": {
+          "type": "object",
+          "properties": {
+            "status": { "type": "string", "enum": ["NotApplicable", "NotEvaluated", "Evaluated"] },
+            "decision": { "$ref": "#/$defs/AuthorityStatus" },
+            "principal": { "type": "string" },
+            "action_or_claim": { "type": "string" },
+            "scope": { "type": "string" }
+          }
+        }
       }
     }
   },
   "properties": {
-    "schema_version": { "const": "hundred-sentences/1" },
+    "schema_version": { "enum": ["hundred-sentences/1", "hundred-sentences/1.1"] },
     "case_id": { "type": "string", "pattern": "^HS-[0-9]{3}$" },
     "case_number": { "type": "integer", "minimum": 1, "maximum": 100 },
     "category": { "$ref": "#/$defs/CategoryId" },

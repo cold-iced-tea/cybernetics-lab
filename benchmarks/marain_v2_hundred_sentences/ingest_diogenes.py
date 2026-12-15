@@ -107,9 +107,17 @@ def check_split_and_prior_overlap(
         len(p["shared_ids"]) + len(p["shared_templates"]) for p in prior_overlaps
     )
     return {
+        "check_kind": "normalized_textual_overlap",
+        "overlap_methodology_note": (
+            "Normalized textual overlap check (digits folded to '<N>', whitespace collapsed, "
+            "lowercased, SHA-256 hashed). Normalized textual overlap is a lexical hygiene screen "
+            "only and does NOT establish semantic independence or non-isomorphism."
+        ),
+        "normalized_textual_overlap": total,
         "holdout_overlap": total,
         "design_vs_blind_shared_ids": shared_ids,
         "design_vs_blind_shared_case_numbers": shared_nums,
+        "design_vs_blind_shared_normalized_templates": shared_tpls,
         "design_vs_blind_shared_templates": shared_tpls,
         "prior_slice_overlaps": prior_overlaps,
     }
@@ -162,6 +170,8 @@ def ingest_diogenes(
     output_dir: Path,
     rubric_md_src: Path | None = None,
     rubric_md_sha256: str | None = None,
+    errata_md_src: Path | None = None,
+    errata_md_sha256: str | None = None,
     prior_slices: Sequence[Path] = (),
     expected_design_count: int | None = 80,
     expected_blind_count: int | None = 20,
@@ -169,6 +179,8 @@ def ingest_diogenes(
     expected_blind_per_category: int | None = 2,
     allow_uncommitted: bool = True,
     run_clean_slice_check: bool = True,
+    erratum_version: str | None = None,
+    erratum_notes: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Full verified ingest pipeline for Diogenes's `hundred-sentences/1` delivery."""
     if not design_src.is_file():
@@ -195,6 +207,16 @@ def ingest_diogenes(
         if rubric_md_sha256 is not None and actual_rubric_sha != rubric_md_sha256.strip().lower():
             raise IngestError(
                 f"RUBRIC.md SHA-256 mismatch: expected {rubric_md_sha256}, got {actual_rubric_sha}"
+            )
+
+    actual_errata_sha: str | None = None
+    if errata_md_src is not None:
+        if not errata_md_src.is_file():
+            raise IngestError(f"ERRATA_v1_1.md source file not found: {errata_md_src}")
+        actual_errata_sha = sha256_file(errata_md_src)
+        if errata_md_sha256 is not None and actual_errata_sha != errata_md_sha256.strip().lower():
+            raise IngestError(
+                f"ERRATA_v1_1.md SHA-256 mismatch: expected {errata_md_sha256}, got {actual_errata_sha}"
             )
 
     # 2. Load verbatim without mutating any byte or gold answer
@@ -256,27 +278,89 @@ def ingest_diogenes(
         if sha256_file(rubric_md_dst) != actual_rubric_sha:
             raise IngestError("post-copy SHA-256 mismatch on RUBRIC.md")
 
-    # 6. Write transparent normalization_report.json (zero alterations to Diogenes's files)
+    # 6. Write transparent normalization_report.json (preserving prior version provenance on erratum)
+    norm_report_path = output_dir / "normalization_report.json"
+    provenance_history: list[dict[str, Any]] = []
+    if erratum_version is not None and norm_report_path.is_file():
+        prev_norm = json.loads(norm_report_path.read_text(encoding="utf-8"))
+        provenance_history = list(prev_norm.get("provenance_history", []))
+        provenance_history.append(
+            {
+                "version": prev_norm.get("corpus_version", "v1.0"),
+                "timestamp_utc": prev_norm.get("timestamp_utc"),
+                "design_sha256": prev_norm.get("design_sha256"),
+                "blind_sha256": prev_norm.get("blind_sha256"),
+                "rubric_md_sha256": prev_norm.get("rubric_md_sha256"),
+                "design_count": prev_norm.get("design_count"),
+                "blind_count": prev_norm.get("blind_count"),
+            }
+        )
+
+    corpus_version = erratum_version or "v1.0"
     norm_report = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "suite_schema": SCHEMA_VERSION,
+        "corpus_version": corpus_version,
         "verbatim_integration": True,
         "diogenes_files_modified": 0,
         "gold_answers_altered": 0,
         "design_sha256": actual_design_sha,
         "blind_sha256": actual_blind_sha,
         "rubric_md_sha256": actual_rubric_sha,
+        "errata_md_sha256": actual_errata_sha,
         "design_count": len(design_cases),
         "blind_count": len(blind_cases),
+        "provenance_history": provenance_history,
         "schema_adaptation_notes": [
             "Stage 1A scaffold schema/validator/harness adapted natively to Diogenes's hundred-sentences/1 schema.",
             "Zero bytes of cases_design_80.jsonl, cases_blind_20.jsonl, or RUBRIC.md were modified.",
             "clean_slice_cases_design_80.jsonl is a derived clean-slice/v1 wide projection over design_80 only; blind_20 prose is never duplicated.",
+            "Overlap audit is a normalized textual overlap check only (digit/whitespace folding) and does not establish semantic independence or non-isomorphism.",
         ],
         "overlap_audit": overlap,
     }
-    norm_report_path = output_dir / "normalization_report.json"
     norm_report_path.write_text(json.dumps(norm_report, indent=2) + "\n", encoding="utf-8")
+
+    errata_doc_path: Path | None = None
+    if errata_md_src is not None:
+        errata_doc_path = output_dir / errata_md_src.name
+        if errata_md_src.resolve() != errata_doc_path.resolve():
+            shutil.copyfile(errata_md_src, errata_doc_path)
+        if sha256_file(errata_doc_path) != actual_errata_sha:
+            raise IngestError(f"post-copy SHA-256 mismatch on {errata_doc_path.name}")
+    elif erratum_version is not None:
+        slug = re.sub(r"[^A-Za-z0-9]+", "_", erratum_version).strip("_")
+        errata_doc_path = output_dir / f"ERRATA_{slug}.md"
+        prev_entry = provenance_history[-1] if provenance_history else {}
+        lines = [
+            f"# Hundred Sentences Corpus Erratum ({erratum_version})",
+            "",
+            f"- Timestamp (UTC): `{norm_report['timestamp_utc']}`",
+            f"- Suite schema: `{SCHEMA_VERSION}`",
+            "- Pre-merge author erratum initialization (`consumed == 0` on blind split).",
+            "- Zero bytes of Diogenes's authored files were modified during integration.",
+            "",
+            "## Prior Version Provenance",
+            "",
+            f"- Prior version: `{prev_entry.get('version', 'v1.0')}`",
+            f"- Prior `cases_design_80.jsonl` SHA-256: `{prev_entry.get('design_sha256')}`",
+            f"- Prior `cases_blind_20.jsonl` SHA-256: `{prev_entry.get('blind_sha256')}`",
+            f"- Prior `RUBRIC.md` SHA-256: `{prev_entry.get('rubric_md_sha256')}`",
+            "",
+            f"## Repinned `{erratum_version}` Digests",
+            "",
+            f"- `cases_design_80.jsonl` SHA-256: `{actual_design_sha}` (`{len(design_cases)}` cases)",
+            f"- `cases_blind_20.jsonl` SHA-256: `{actual_blind_sha}` (`{len(blind_cases)}` cases)",
+            f"- `RUBRIC.md` SHA-256: `{actual_rubric_sha}`",
+            "",
+        ]
+        if erratum_notes:
+            lines.append("## Erratum Notes")
+            lines.append("")
+            for note in erratum_notes:
+                lines.append(f"- {note}")
+            lines.append("")
+        errata_doc_path.write_text("\n".join(lines), encoding="utf-8")
 
     # 7. Ensure rubric.txt exists and build clean-slice projection for design_80
     rubric_path = output_dir / "rubric.txt"
@@ -334,6 +418,11 @@ def ingest_diogenes(
             "RUBRIC.md": {
                 "sha256": actual_rubric_sha,
             },
+            "ERRATA_v1_1.md": {
+                "sha256": actual_errata_sha,
+            } if actual_errata_sha else None,
+            "corpus_version": corpus_version,
+            "provenance_history": provenance_history,
             "normalization_report": "normalization_report.json",
             "blind_ledger": "blind_ledger.json",
         },
@@ -372,6 +461,8 @@ def ingest_diogenes(
         "metrics": {
             "primary": ["exact_accuracy"],
             "secondary": [
+                "answer_conformance",
+                "semantic_conformance",
                 "all_axes_conformance",
                 "crux_conformance",
                 "inquiry_conformance",
@@ -460,23 +551,33 @@ def ingest_diogenes(
         blind_count=len(blind_cases),
         rubric_path=rubric_md_dst,
         rubric_sha256=actual_rubric_sha,
+        reason=(
+            f"diogenes_{erratum_version}_author_erratum"
+            if erratum_version is not None
+            else "initial_diogenes_seal"
+        ),
+        erratum_version=erratum_version,
     )
 
     return {
         "ok": True,
         "suite_schema": SCHEMA_VERSION,
+        "corpus_version": corpus_version,
         "design_sha256": actual_design_sha,
         "blind_sha256": actual_blind_sha,
         "rubric_md_sha256": actual_rubric_sha,
+        "errata_md_sha256": actual_errata_sha,
         "design_count": len(design_cases),
         "blind_count": len(blind_cases),
         "n_eff_design": unique_templates,
+        "normalized_textual_overlap": 0,
         "holdout_overlap": 0,
         "gold_answers_altered": 0,
         "clean_slice_exit_code": clean_slice_exit,
         "prereg_path": str(prereg_path),
         "manifest_path": str(manifest_path),
         "ledger_path": str(ledger_path),
+        "errata_doc_path": str(errata_doc_path) if errata_doc_path is not None else None,
     }
 
 
@@ -490,6 +591,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--blind-sha256", required=True, help="Expected full SHA-256 hex of blind_20")
     ap.add_argument("--rubric-md", type=Path, default=None, help="Optional path to RUBRIC.md")
     ap.add_argument("--rubric-md-sha256", default=None, help="Expected full SHA-256 hex of RUBRIC.md")
+    ap.add_argument("--errata-md", type=Path, default=None, help="Optional path to verbatim ERRATA_v1_1.md")
+    ap.add_argument("--errata-md-sha256", default=None, help="Expected full SHA-256 hex of ERRATA_v1_1.md")
     ap.add_argument(
         "--output-dir",
         type=Path,
@@ -512,6 +615,17 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Do not pass --allow-uncommitted to check_clean_slice.py",
     )
+    ap.add_argument(
+        "--erratum-version",
+        default=None,
+        help="Optional pre-merge author erratum version (e.g. 'v1.1') preserving v1.0 provenance",
+    )
+    ap.add_argument(
+        "--erratum-note",
+        action="append",
+        default=[],
+        help="Optional erratum note to record in ERRATA_<version>.md (repeatable)",
+    )
     args = ap.parse_args(argv)
 
     try:
@@ -523,12 +637,16 @@ def main(argv: list[str] | None = None) -> int:
             output_dir=args.output_dir,
             rubric_md_src=args.rubric_md,
             rubric_md_sha256=args.rubric_md_sha256,
+            errata_md_src=args.errata_md,
+            errata_md_sha256=args.errata_md_sha256,
             prior_slices=args.prior_slice,
             expected_design_count=args.expected_design_count,
             expected_blind_count=args.expected_blind_count,
             expected_design_per_category=args.expected_design_per_category,
             expected_blind_per_category=args.expected_blind_per_category,
             allow_uncommitted=not args.require_committed,
+            erratum_version=args.erratum_version,
+            erratum_notes=args.erratum_note,
         )
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)

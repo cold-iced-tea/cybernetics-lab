@@ -76,13 +76,41 @@ def default_ledger() -> dict[str, Any]:
             },
         },
         "epoch": 0,
+        "corpus_version": "v1.0",
         "max_evaluations_per_epoch": DEFAULT_MAX_EVALUATIONS_PER_EPOCH,
         "consumption_count_in_epoch": 0,
         "total_consumption_count": 0,
         "replenishment_required": False,
+        "errata_history": [],
         "replenishment_history": [],
         "consumption_events": [],
     }
+
+
+def _collect_seen_blind_digests(ledger: dict[str, Any]) -> set[str]:
+    """Return every blind_20 SHA-256 ever sealed, replenished, erratum-recorded, or consumed."""
+    seen: set[str] = set()
+    cur_blind = ledger.get("seals", {}).get("cases_blind_20.jsonl", {}).get("sha256")
+    if isinstance(cur_blind, str) and cur_blind:
+        seen.add(cur_blind.lower())
+    for entry in ledger.get("replenishment_history", []):
+        if isinstance(entry, dict):
+            for key in ("previous_blind_sha256", "new_blind_sha256"):
+                val = entry.get(key)
+                if isinstance(val, str) and val:
+                    seen.add(val.lower())
+    for entry in ledger.get("errata_history", []):
+        if isinstance(entry, dict):
+            for key in ("previous_blind_sha256", "new_blind_sha256"):
+                val = entry.get(key)
+                if isinstance(val, str) and val:
+                    seen.add(val.lower())
+    for ev in ledger.get("consumption_events", []):
+        if isinstance(ev, dict):
+            val = ev.get("blind_sha256")
+            if isinstance(val, str) and val:
+                seen.add(val.lower())
+    return seen
 
 
 def load_ledger(path: Path) -> dict[str, Any]:
@@ -110,8 +138,23 @@ def seal_splits(
     rubric_path: Path | None = None,
     rubric_sha256: str | None = None,
     reason: str = "initial_diogenes_seal",
+    erratum_version: str | None = None,
 ) -> dict[str, Any]:
-    """Seal design_80, blind_20, and optional RUBRIC.md SHA-256 digests into the ledger."""
+    """Seal design_80, blind_20, and optional RUBRIC.md SHA-256 digests into the ledger.
+
+    Explicitly distinguishes:
+    - Initial sealing (epoch == 0)
+    - Pre-merge author erratum initialization (`erratum_version` set, strictly requires
+      `consumed == 0` and `total_consumption_count == 0`, preserves prior digest provenance
+      in `errata_history`)
+    - Post-seal replenishment (epoch > 0 without `erratum_version`, strictly rejects any
+      `blind_sha256` that matches ANY previously sealed or consumed blind digest)
+    """
+    design_sha256 = design_sha256.strip().lower()
+    blind_sha256 = blind_sha256.strip().lower()
+    if rubric_sha256 is not None:
+        rubric_sha256 = rubric_sha256.strip().lower()
+
     actual_design = sha256_file(design_path)
     if actual_design != design_sha256:
         raise BlindGovernanceError(
@@ -130,24 +173,71 @@ def seal_splits(
             )
 
     ledger = load_ledger(ledger_path) if ledger_path.is_file() else default_ledger()
+    ledger.setdefault("errata_history", [])
+    ledger.setdefault("replenishment_history", [])
+    ledger.setdefault("consumption_events", [])
+
     now = datetime.now(timezone.utc).isoformat()
     prev_epoch = int(ledger.get("epoch", 0))
-    new_epoch = prev_epoch + 1
+    prev_design_sha = ledger.get("seals", {}).get("cases_design_80.jsonl", {}).get("sha256")
+    prev_blind_sha = ledger.get("seals", {}).get("cases_blind_20.jsonl", {}).get("sha256")
+    prev_rubric_sha = ledger.get("seals", {}).get("RUBRIC.md", {}).get("sha256")
 
-    if prev_epoch > 0:
+    if prev_epoch == 0:
+        new_epoch = 1
+        ledger["corpus_version"] = erratum_version or ledger.get("corpus_version", "v1.0")
+    elif erratum_version is not None:
+        # Pre-merge author erratum re-initialization: ONLY allowed before any blind consumption
+        consumed_now = int(ledger.get("consumed", 0))
+        total_consumed = int(ledger.get("total_consumption_count", 0))
+        if consumed_now > 0 or total_consumed > 0 or ledger.get("consumption_events"):
+            raise BlindGovernanceError(
+                "ERRATUM_BLOCKED_AFTER_CONSUMPTION: pre-merge author erratum initialization "
+                f"({erratum_version}) is forbidden once blind_20 has been consumed "
+                f"(consumed={consumed_now}, total_consumption_count={total_consumed}). "
+                "Use post-consumption replenishment with a genuinely unseen blind corpus."
+            )
+        new_epoch = prev_epoch
+        ledger["errata_history"].append(
+            {
+                "from_version": ledger.get("corpus_version", "v1.0"),
+                "to_version": erratum_version,
+                "epoch": prev_epoch,
+                "timestamp_utc": now,
+                "previous_design_sha256": prev_design_sha,
+                "new_design_sha256": design_sha256,
+                "previous_blind_sha256": prev_blind_sha,
+                "new_blind_sha256": blind_sha256,
+                "previous_rubric_sha256": prev_rubric_sha,
+                "new_rubric_sha256": rubric_sha256 if rubric_sha256 is not None else prev_rubric_sha,
+                "consumed_at_erratum": 0,
+                "reason": reason,
+            }
+        )
+        ledger["corpus_version"] = erratum_version
+    else:
+        # Post-seal replenishment: MUST supply a genuinely new, never-seen blind_20 SHA-256
+        seen_blind = _collect_seen_blind_digests(ledger)
+        if blind_sha256 in seen_blind:
+            raise BlindGovernanceError(
+                "REPLENISHMENT_DUPLICATE_DIGEST: post-seal replenishment rejected because "
+                f"blind_20 SHA-256 {blind_sha256} matches a previously sealed or consumed digest. "
+                "Replenishment requires a genuinely unseen blind_20 corpus."
+            )
+        new_epoch = prev_epoch + 1
         ledger["replenishment_history"].append(
             {
                 "from_epoch": prev_epoch,
                 "to_epoch": new_epoch,
                 "timestamp_utc": now,
-                "previous_blind_sha256": ledger["seals"]["cases_blind_20.jsonl"]["sha256"],
+                "previous_blind_sha256": prev_blind_sha,
                 "new_blind_sha256": blind_sha256,
                 "reason": reason,
             }
         )
 
     ledger["status"] = "sealed"
-    ledger["suite_schema"] = "hundred-sentences/1"
+    ledger["suite_schema"] = "hundred-sentences/1.1" if erratum_version else ledger.get("suite_schema", "hundred-sentences/1")
     ledger["epoch"] = new_epoch
     ledger["consumed"] = 0
     ledger["consumption_count_in_epoch"] = 0
@@ -169,6 +259,23 @@ def seal_splits(
         }
     save_ledger(ledger_path, ledger)
     return ledger
+
+
+def verify_all_seals(ledger_path: Path, suite_dir: Path) -> dict[str, str]:
+    """Verify cases_design_80.jsonl, cases_blind_20.jsonl, AND RUBRIC.md seals up front."""
+    if not ledger_path.is_file():
+        raise BlindGovernanceError(f"blind ledger required before evaluation: {ledger_path}")
+    return {
+        "cases_design_80.jsonl": verify_seal(
+            ledger_path, suite_dir / "cases_design_80.jsonl", "cases_design_80.jsonl"
+        ),
+        "cases_blind_20.jsonl": verify_seal(
+            ledger_path, suite_dir / "cases_blind_20.jsonl", "cases_blind_20.jsonl"
+        ),
+        "RUBRIC.md": verify_seal(
+            ledger_path, suite_dir / "RUBRIC.md", "RUBRIC.md"
+        ),
+    }
 
 
 def verify_seal(ledger_path: Path, split_file: Path, split_key: str) -> str:

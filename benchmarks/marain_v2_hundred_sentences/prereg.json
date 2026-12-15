@@ -1,21 +1,36 @@
 {
   "contract": "clean-slice/v1",
   "run_id": "marain-v2-hundred-sentences-phase1",
-  "suite_schema": "hundred-sentences/1",
+  "suite_schema": "hundred-sentences/1.1",
   "diogenes_seals": {
     "cases_design_80.jsonl": {
-      "sha256": "6324ead7be3ad13d1af0d502ff10c58bca55f56255f5954063ffc9753b38e9f3",
+      "sha256": "449b99299de56d00371cb8810a6ff3a08cdfc9894c08027a177ac4e820c3912b",
       "n_cases": 80
     },
     "cases_blind_20.jsonl": {
-      "sha256": "14b68495e85e38a036449d2fc6b80cb967dd9d7e86308ad072218d918d1ecf4b",
+      "sha256": "1a6bcc69222f2ae3841fe7785abfff8c95911f4958e08f2b322b9f9a96832631",
       "n_cases": 20,
       "status": "sealed",
       "consumed": 0
     },
     "RUBRIC.md": {
-      "sha256": "00ffc4824775388ff1ea0bfa3e3d6aef5ac9c84969315322557ef613b11d1665"
+      "sha256": "f535e65182eadb61d29116233a9e2a772afb9eca1f512a7807d3db7639cfb352"
     },
+    "ERRATA_v1_1.md": {
+      "sha256": "e69f4c2b969656edc9c7a05c5472c59fe63380364cca9c02ef0a305e26db6c01"
+    },
+    "corpus_version": "v1.1",
+    "provenance_history": [
+      {
+        "version": "v1.0",
+        "timestamp_utc": "2026-12-15T09:34:03.313716+00:00",
+        "design_sha256": "6324ead7be3ad13d1af0d502ff10c58bca55f56255f5954063ffc9753b38e9f3",
+        "blind_sha256": "14b68495e85e38a036449d2fc6b80cb967dd9d7e86308ad072218d918d1ecf4b",
+        "rubric_md_sha256": "00ffc4824775388ff1ea0bfa3e3d6aef5ac9c84969315322557ef613b11d1665",
+        "design_count": 80,
+        "blind_count": 20
+      }
+    ],
     "normalization_report": "normalization_report.json",
     "blind_ledger": "blind_ledger.json"
   },
@@ -29,6 +44,7 @@
   "labels": [
     "CONTESTED (1,1)",
     "NEITHER (0,0)",
+    "PARTIAL(NOT_EVALUATED, NOT_EVALUATED)",
     "REFUTED_ONLY (0,1)",
     "SUPPORTED_ONLY (1,0)"
   ],
@@ -37,6 +53,7 @@
     "CONTESTED (1,1)",
     "INSUFFICIENT_INFORMATION",
     "NEITHER (0,0)",
+    "PARTIAL(NOT_EVALUATED, NOT_EVALUATED)",
     "REFUTED_ONLY (0,1)",
     "SUPPORTED_ONLY (1,0)",
     "UNSUPPORTED_SEMANTICS"
@@ -78,6 +95,8 @@
       "exact_accuracy"
     ],
     "secondary": [
+      "answer_conformance",
+      "semantic_conformance",
       "all_axes_conformance",
       "crux_conformance",
       "inquiry_conformance",

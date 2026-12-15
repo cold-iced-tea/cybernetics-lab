@@ -13,18 +13,18 @@
   },
   "seals": {
     "cases_design_80.jsonl": {
-      "sha256": "6324ead7be3ad13d1af0d502ff10c58bca55f56255f5954063ffc9753b38e9f3",
+      "sha256": "449b99299de56d00371cb8810a6ff3a08cdfc9894c08027a177ac4e820c3912b",
       "n_cases": 80,
-      "sealed_at_utc": "2026-12-15T09:34:03.398863+00:00"
+      "sealed_at_utc": "2026-12-15T10:02:51.635504+00:00"
     },
     "cases_blind_20.jsonl": {
-      "sha256": "14b68495e85e38a036449d2fc6b80cb967dd9d7e86308ad072218d918d1ecf4b",
+      "sha256": "1a6bcc69222f2ae3841fe7785abfff8c95911f4958e08f2b322b9f9a96832631",
       "n_cases": 20,
-      "sealed_at_utc": "2026-12-15T09:34:03.398863+00:00"
+      "sealed_at_utc": "2026-12-15T10:02:51.635504+00:00"
     },
     "RUBRIC.md": {
-      "sha256": "00ffc4824775388ff1ea0bfa3e3d6aef5ac9c84969315322557ef613b11d1665",
-      "sealed_at_utc": "2026-12-15T09:34:03.398863+00:00"
+      "sha256": "f535e65182eadb61d29116233a9e2a772afb9eca1f512a7807d3db7639cfb352",
+      "sealed_at_utc": "2026-12-15T10:02:51.635504+00:00"
     }
   },
   "epoch": 1,
@@ -34,6 +34,23 @@
   "replenishment_required": false,
   "replenishment_history": [],
   "consumption_events": [],
-  "suite_schema": "hundred-sentences/1",
-  "consumed": 0
+  "suite_schema": "hundred-sentences/1.1",
+  "consumed": 0,
+  "errata_history": [
+    {
+      "from_version": "v1.0",
+      "to_version": "v1.1",
+      "epoch": 1,
+      "timestamp_utc": "2026-12-15T10:02:51.635504+00:00",
+      "previous_design_sha256": "6324ead7be3ad13d1af0d502ff10c58bca55f56255f5954063ffc9753b38e9f3",
+      "new_design_sha256": "449b99299de56d00371cb8810a6ff3a08cdfc9894c08027a177ac4e820c3912b",
+      "previous_blind_sha256": "14b68495e85e38a036449d2fc6b80cb967dd9d7e86308ad072218d918d1ecf4b",
+      "new_blind_sha256": "1a6bcc69222f2ae3841fe7785abfff8c95911f4958e08f2b322b9f9a96832631",
+      "previous_rubric_sha256": "00ffc4824775388ff1ea0bfa3e3d6aef5ac9c84969315322557ef613b11d1665",
+      "new_rubric_sha256": "f535e65182eadb61d29116233a9e2a772afb9eca1f512a7807d3db7639cfb352",
+      "consumed_at_erratum": 0,
+      "reason": "diogenes_v1.1_author_erratum"
+    }
+  ],
+  "corpus_version": "v1.1"
 }

@@ -30,18 +30,44 @@ from typing import Any, Mapping, Sequence
 # Canonical `hundred-sentences/1` ontology constants
 # ---------------------------------------------------------------------------
 
-SCHEMA_VERSION = "hundred-sentences/1"
+SCHEMA_VERSION = "hundred-sentences/1.1"
+SUPPORTED_SCHEMA_VERSIONS: tuple[str, ...] = ("hundred-sentences/1", "hundred-sentences/1.1")
 
 CASE_ID_RE = re.compile(r"^HS-[0-9]{3}$")
 PROP_ID_RE = re.compile(r"^[A-Z][A-Za-z0-9_]*$")
 EVENT_ID_RE = re.compile(r"^E[A-Za-z0-9_]+$")
 DERIVATION_ID_RE = re.compile(r"^[WJL][A-Za-z0-9_]+$")
 
-EVIDENCE_STATES: tuple[str, ...] = (
+POLE_STATUSES: tuple[str, ...] = (
+    "FOUND",
+    "NOT_FOUND",
+    "NOT_EVALUATED",
+)
+
+COMPLETED_BELNAP_STATES: tuple[str, ...] = (
     "NEITHER (0,0)",
     "SUPPORTED_ONLY (1,0)",
     "REFUTED_ONLY (0,1)",
     "CONTESTED (1,1)",
+)
+
+EVIDENCE_STATES: tuple[str, ...] = COMPLETED_BELNAP_STATES + (
+    "PARTIAL(NOT_EVALUATED, NOT_EVALUATED)",
+    "PARTIAL(FOUND, NOT_EVALUATED)",
+    "PARTIAL(NOT_EVALUATED, FOUND)",
+    "PARTIAL(NOT_FOUND, NOT_EVALUATED)",
+    "PARTIAL(NOT_EVALUATED, NOT_FOUND)",
+)
+
+AUTHORITY_ASSESSMENT_STATUSES: tuple[str, ...] = (
+    "NotApplicable",
+    "NotEvaluated",
+    "Evaluated",
+)
+
+COVERAGE_MODES: tuple[str, ...] = (
+    "discovery",
+    "certificate_recognition_and_counterfactual_isolation",
 )
 
 ARGUMENT_STATUSES: tuple[str, ...] = (
@@ -76,8 +102,24 @@ CRUX_CLASSES: tuple[str, ...] = (
     "RECONCILING",
     "DECISIVE",
     "AXIOMATIC",
+    "UNRESOLVED",
     "NO_EMPIRICAL_RECONCILIATION_FOUND",
 )
+
+CRUX_PRECEDENCE_CLASSES: tuple[str, ...] = (
+    "AXIOMATIC",
+    "DECISIVE",
+    "RECONCILING",
+    "SENSITIVE",
+    "UNRESOLVED",
+)
+
+def get_crux_classification(crux_analysis: Mapping[str, Any] | None) -> str | None:
+    """Return canonical CRUX classification from v1.1 (`precedence_classification`) or v1.0 (`classification`)."""
+    if not isinstance(crux_analysis, Mapping):
+        return None
+    cls = crux_analysis.get("precedence_classification") or crux_analysis.get("classification")
+    return str(cls) if isinstance(cls, str) and cls.strip() else None
 
 AXIOMATIC_OBLIGATIONS: frozenset[str] = frozenset(
     {
@@ -197,6 +239,149 @@ def classify_typed_id(value: Any) -> str | None:
 
 
 # ---------------------------------------------------------------------------
+# Candidate AXIOMATIC 5-obligation proof certificate verification (Section 2.5)
+# ---------------------------------------------------------------------------
+
+
+def validate_axiomatic_proof_certificate(
+    cert: Any,
+    gold_crux: Mapping[str, Any] | None = None,
+) -> list[str]:
+    """Verify all 5 AXIOMATIC proof obligations on a candidate's emitted certificate.
+
+    Returns a list of failure codes (empty list == all 5 obligations verified).
+    The 5 mandatory obligations are:
+      1. declared_empirical_universe: non-empty variable universe declaration
+      2. admissibility_constraints: non-empty admissibility constraint specification
+      3. complete_evaluation: exhaustive evaluation over admissible states with 0 reconciling states
+      4. commitment_change_witness: substantive reconciliation witness under commitment change
+      5. minimal_conflicting_commitment_subset: inclusion-minimal conflicting commitment subset (>= 2)
+    """
+    if not isinstance(cert, Mapping):
+        return ["AXIOMATIC_CERT_MISSING"]
+
+    failures: list[str] = []
+
+    # 1. Declared empirical variable universe
+    univ = cert.get("declared_empirical_universe")
+    if isinstance(univ, Mapping):
+        valid_univ = bool(univ) and all(
+            isinstance(k, str) and k.strip() and v not in (None, [], {})
+            for k, v in univ.items()
+        )
+    elif isinstance(univ, list):
+        valid_univ = bool(univ) and all(bool(item) for item in univ)
+    elif isinstance(univ, str):
+        valid_univ = bool(univ.strip())
+    else:
+        valid_univ = False
+    if not valid_univ:
+        failures.append("AXIOMATIC_OBLIGATION_FAIL:declared_empirical_universe")
+
+    # 2. Admissibility constraints
+    adm = cert.get("admissibility_constraints")
+    if isinstance(adm, Mapping):
+        valid_adm = bool(adm)
+    elif isinstance(adm, list):
+        valid_adm = bool(adm) and all(bool(item) for item in adm)
+    elif isinstance(adm, str):
+        valid_adm = bool(adm.strip())
+    else:
+        valid_adm = False
+    if not valid_adm:
+        failures.append("AXIOMATIC_OBLIGATION_FAIL:admissibility_constraints")
+
+    # 3. Completeness (exhaustive evaluation over admissible states, zero reconciling states)
+    comp = cert.get("complete_evaluation")
+    valid_comp = False
+    if isinstance(comp, Mapping) and comp:
+        exhaustive = comp.get("exhaustive")
+        n_states = comp.get("admissible_states_evaluated")
+        n_rec = comp.get("reconciling_states_found")
+        if (
+            exhaustive is True
+            and isinstance(n_states, int)
+            and n_states > 0
+            and isinstance(n_rec, int)
+            and n_rec == 0
+        ):
+            valid_comp = True
+    if not valid_comp:
+        failures.append("AXIOMATIC_OBLIGATION_FAIL:complete_evaluation")
+
+    # 4. Commitment-change substantive-reconciliation witness
+    wit = cert.get("commitment_change_witness")
+    valid_wit = False
+    if isinstance(wit, Mapping) and wit:
+        has_revision = bool(
+            wit.get("revised_commitment")
+            or (wit.get("from_commitment") and wit.get("to_commitment"))
+        )
+        has_outcome = isinstance(wit.get("reconciled_outcome"), str) and bool(
+            wit["reconciled_outcome"].strip()
+        )
+        substantive = wit.get("substantive_reconciliation")
+        not_mutual_abstention = wit.get("mutual_abstention") is not True
+        if has_revision and has_outcome and substantive is True and not_mutual_abstention:
+            valid_wit = True
+    if not valid_wit:
+        failures.append("AXIOMATIC_OBLIGATION_FAIL:commitment_change_witness")
+
+    # 5. Inclusion-minimal conflicting commitment subset
+    subset = cert.get("minimal_conflicting_commitment_subset")
+    if subset is None:
+        subset = cert.get("inclusion_minimal_conflicting_subset")
+    valid_subset = False
+    if isinstance(subset, Mapping):
+        commitments = subset.get("commitments")
+        inc_min = subset.get("inclusion_minimal")
+        if (
+            isinstance(commitments, list)
+            and len(commitments) >= 2
+            and all(isinstance(c, str) and c.strip() for c in commitments)
+            and len(set(commitments)) == len(commitments)
+            and inc_min is True
+        ):
+            valid_subset = True
+            cand_set = set(commitments)
+        else:
+            cand_set = set()
+    elif isinstance(subset, list):
+        if (
+            len(subset) >= 2
+            and all(isinstance(c, str) and c.strip() for c in subset)
+            and len(set(subset)) == len(subset)
+        ):
+            valid_subset = True
+            cand_set = set(subset)
+        else:
+            cand_set = set()
+    else:
+        cand_set = set()
+
+    if valid_subset and gold_crux is not None:
+        gold_sub = gold_crux.get("minimal_conflicting_subset")
+        if not gold_sub and isinstance(gold_crux.get("predicates"), Mapping):
+            ax_cert = gold_crux["predicates"].get("axiomatic_certificate")
+            if isinstance(ax_cert, Mapping):
+                gold_sub = ax_cert.get("inclusion_minimal_conflicting_subset")
+        if isinstance(gold_sub, list) and gold_sub:
+            if cand_set != set(gold_sub):
+                valid_subset = False
+    if not valid_subset:
+        failures.append("AXIOMATIC_OBLIGATION_FAIL:minimal_conflicting_commitment_subset")
+
+    # If obligations_met is also declared, ensure all 5 are listed
+    if "obligations_met" in cert:
+        obs = set(cert.get("obligations_met") or [])
+        missing_obs = sorted(AXIOMATIC_OBLIGATIONS - obs)
+        if missing_obs:
+            failures.append(f"AXIOMATIC_OBLIGATIONS_MET_INCOMPLETE:{','.join(missing_obs)}")
+
+    return failures
+
+
+# ---------------------------------------------------------------------------
 # Single-case validation
 # ---------------------------------------------------------------------------
 
@@ -209,12 +394,12 @@ def validate_case(case: Any, result: ValidationResult | None = None) -> Validati
         return res
 
     case_id = str(case.get("case_id", "<missing>"))
-    if case.get("schema_version") != SCHEMA_VERSION:
+    if case.get("schema_version") not in SUPPORTED_SCHEMA_VERSIONS:
         res.add(
             case_id,
             "INVALID_SCHEMA_VERSION",
             "$.schema_version",
-            f"expected {SCHEMA_VERSION!r}, got {case.get('schema_version')!r}",
+            f"expected one of {SUPPORTED_SCHEMA_VERSIONS}, got {case.get('schema_version')!r}",
         )
     if not isinstance(case.get("case_id"), str) or not CASE_ID_RE.match(case["case_id"]):
         res.add(case_id, "INVALID_CASE_ID", "$.case_id", f"invalid case_id {case.get('case_id')!r}")
@@ -329,7 +514,7 @@ def validate_case(case: Any, result: ValidationResult | None = None) -> Validati
                 f"{name_a} and {name_b} share IDs: {sorted(overlap)}",
             )
 
-    # Four orthogonal axes in state_vector
+    # Four orthogonal axes in state_vector (+ v1.1 evidence_assessment & authority_assessment)
     sv = interp.get("state_vector")
     if not isinstance(sv, Mapping):
         res.add(case_id, "MISSING_FIELD", "$.intended_interpretation.state_vector", "must be an object")
@@ -343,6 +528,64 @@ def validate_case(case: Any, result: ValidationResult | None = None) -> Validati
                     f"$.intended_interpretation.state_vector.{axis}",
                     f"{axis} must be one of {allowed}, got {val!r}",
                 )
+        if "evidence_assessment" in sv and sv["evidence_assessment"] is not None:
+            ea = sv["evidence_assessment"]
+            if not isinstance(ea, Mapping):
+                res.add(case_id, "TYPE_ERROR", "$.intended_interpretation.state_vector.evidence_assessment", "must be an object")
+            else:
+                for pole in ("support_P", "support_not_P"):
+                    if ea.get(pole) not in POLE_STATUSES:
+                        res.add(
+                            case_id,
+                            "INVALID_POLE_STATUS",
+                            f"$.intended_interpretation.state_vector.evidence_assessment.{pole}",
+                            f"expected one of {POLE_STATUSES}, got {ea.get(pole)!r}",
+                        )
+                cb = ea.get("completed_belnap")
+                if cb is not None and cb not in COMPLETED_BELNAP_STATES:
+                    res.add(
+                        case_id,
+                        "INVALID_AXIS_VALUE",
+                        "$.intended_interpretation.state_vector.evidence_assessment.completed_belnap",
+                        f"expected None or one of {COMPLETED_BELNAP_STATES}, got {cb!r}",
+                    )
+        if "authority_assessment" in sv and sv["authority_assessment"] is not None:
+            aa = sv["authority_assessment"]
+            if not isinstance(aa, Mapping):
+                res.add(case_id, "TYPE_ERROR", "$.intended_interpretation.state_vector.authority_assessment", "must be an object")
+            elif aa.get("status") not in AUTHORITY_ASSESSMENT_STATUSES:
+                res.add(
+                    case_id,
+                    "INVALID_AUTHORITY_ASSESSMENT",
+                    "$.intended_interpretation.state_vector.authority_assessment.status",
+                    f"expected one of {AUTHORITY_ASSESSMENT_STATUSES}, got {aa.get('status')!r}",
+                )
+            elif aa.get("status") == "Evaluated" and aa.get("decision") not in AUTHORITY_STATUSES:
+                res.add(
+                    case_id,
+                    "INVALID_AUTHORITY_ASSESSMENT",
+                    "$.intended_interpretation.state_vector.authority_assessment.decision",
+                    f"Evaluated authority_assessment must have valid decision, got {aa.get('decision')!r}",
+                )
+
+    if "coverage_mode" in interp and interp["coverage_mode"] is not None:
+        if interp["coverage_mode"] not in COVERAGE_MODES:
+            res.add(
+                case_id,
+                "INVALID_COVERAGE_MODE",
+                "$.intended_interpretation.coverage_mode",
+                f"expected one of {COVERAGE_MODES}, got {interp['coverage_mode']!r}",
+            )
+
+    if "required_witnesses" in interp and interp["required_witnesses"] is not None:
+        rw = interp["required_witnesses"]
+        if not isinstance(rw, list) or not all(isinstance(w, str) and w.strip() for w in rw):
+            res.add(
+                case_id,
+                "TYPE_ERROR",
+                "$.intended_interpretation.required_witnesses",
+                "required_witnesses must be a list of non-empty strings",
+            )
 
     auth_ctx = interp.get("authority_context")
     if not isinstance(auth_ctx, Mapping):
@@ -395,13 +638,13 @@ def validate_case(case: Any, result: ValidationResult | None = None) -> Validati
                     "BELIEVES(..., KNOWS_FACTIVE(...)) must enforce bounded_factivity=True",
                 )
 
-    # 5-class CRUX analysis (optional, present on CRUX cases)
+    # 5-class CRUX analysis (optional, present on CRUX cases; supports v1.0 and v1.1)
     if "crux_analysis" in interp and interp["crux_analysis"] is not None:
         ca = interp["crux_analysis"]
         if not isinstance(ca, Mapping):
             res.add(case_id, "TYPE_ERROR", "$.intended_interpretation.crux_analysis", "must be an object")
         else:
-            cls = ca.get("classification")
+            cls = get_crux_classification(ca)
             if cls not in CRUX_CLASSES:
                 res.add(
                     case_id,
@@ -410,15 +653,41 @@ def validate_case(case: Any, result: ValidationResult | None = None) -> Validati
                     f"must be one of {CRUX_CLASSES}, got {cls!r}",
                 )
             elif cls == "AXIOMATIC":
-                obs = set(ca.get("obligations_met", []))
-                missing_obs = sorted(AXIOMATIC_OBLIGATIONS - obs)
-                if missing_obs:
-                    res.add(
-                        case_id,
-                        "INCOMPLETE_AXIOMATIC_OBLIGATIONS",
-                        "$.intended_interpretation.crux_analysis.obligations_met",
-                        f"AXIOMATIC crux missing required proof obligations: {missing_obs}",
-                    )
+                if "obligations_met" in ca:
+                    obs = set(ca.get("obligations_met", []))
+                    missing_obs = sorted(AXIOMATIC_OBLIGATIONS - obs)
+                    if missing_obs:
+                        res.add(
+                            case_id,
+                            "INCOMPLETE_AXIOMATIC_OBLIGATIONS",
+                            "$.intended_interpretation.crux_analysis.obligations_met",
+                            f"AXIOMATIC crux missing required proof obligations: {missing_obs}",
+                        )
+                elif isinstance(ca.get("predicates"), Mapping):
+                    ax_cert = ca["predicates"].get("axiomatic_certificate")
+                    if not isinstance(ax_cert, Mapping):
+                        res.add(
+                            case_id,
+                            "INCOMPLETE_AXIOMATIC_OBLIGATIONS",
+                            "$.intended_interpretation.crux_analysis.predicates.axiomatic_certificate",
+                            "AXIOMATIC crux must include axiomatic_certificate",
+                        )
+                    elif ax_cert.get("pre_certified_input") is not True:
+                        req_v11 = (
+                            "declared_empirical_universe",
+                            "admissibility_constraints",
+                            "complete_evaluation",
+                            "commitment_change_witness",
+                            "inclusion_minimal_conflicting_subset",
+                        )
+                        missing_v11 = [k for k in req_v11 if not ax_cert.get(k)]
+                        if missing_v11:
+                            res.add(
+                                case_id,
+                                "INCOMPLETE_AXIOMATIC_OBLIGATIONS",
+                                "$.intended_interpretation.crux_analysis.predicates.axiomatic_certificate",
+                                f"AXIOMATIC crux missing required proof obligations: {missing_v11}",
+                            )
 
     # ---- Inquiries ----
     raw_inquiries = case.get("inquiries")
@@ -499,6 +768,16 @@ def validate_case(case: Any, result: ValidationResult | None = None) -> Validati
         inv = upd.get("preserved_invariants")
         if not isinstance(inv, list):
             res.add(case_id, "TYPE_ERROR", "$.update_or_invalidation.preserved_invariants", "must be a list")
+        for inv_key in ("typed_invariants", "before_after_invariants"):
+            if inv_key in upd and upd[inv_key] is not None:
+                bai = upd[inv_key]
+                if not isinstance(bai, list) or not all(isinstance(x, Mapping) for x in bai):
+                    res.add(
+                        case_id,
+                        "TYPE_ERROR",
+                        f"$.update_or_invalidation.{inv_key}",
+                        f"{inv_key} must be a list of typed invariant objects",
+                    )
 
     # ---- Prohibited inferences ----
     prohib = case.get("prohibited_inferences")
@@ -521,6 +800,15 @@ def validate_case(case: Any, result: ValidationResult | None = None) -> Validati
             for req in ("invalid_conclusion", "violation_reason"):
                 if not isinstance(pi.get(req), str) or not pi[req].strip():
                     res.add(case_id, "MISSING_FIELD", f"{pip}.{req}", f"{req} must be non-empty")
+            if "typed_predicate" in pi and pi["typed_predicate"] is not None:
+                tp = pi["typed_predicate"]
+                if not isinstance(tp, Mapping) or not isinstance(tp.get("predicate"), str) or not tp["predicate"].strip():
+                    res.add(
+                        case_id,
+                        "TYPE_ERROR",
+                        f"{pip}.typed_predicate",
+                        "typed_predicate must be an object with non-empty 'predicate'",
+                    )
 
     return res
 
