@@ -32,6 +32,6 @@
    - **Arm B (`full_bounded_stack`):** Batched `leyline` (`9e1d689abea7`, Marain) + pre-edit `scry query blast-radius` Ghost Arch warnings + out-of-model $\beta_1$ loop breaker + `summonr` blast-radius hold + longitudinal `scry crystallize` / `verify --exhaustive` / `diff` vitrification after PR #10.
 2. **Provision G4 (96 GB Blackwell) or H100 (80 GB) on Colab** (`grimoire-l4` was cleanly stopped to save CU):
    - Serve **`Qwen/Qwen2.5-32B-Instruct-AWQ`** (or **`Qwen/Qwen2.5-72B-Instruct-AWQ`**) with `--max-model-len 16384 --enable-auto-tool-choice --tool-call-parser hermes`.
-   - Tunnel to `:18510` and attach `$HOME/Work/summonr-lab-data/bin/gpu-broker serve --port 18500 --idle-stop-secs 600`.
+   - Tunnel to `:18510` and attach `$HOME/Work/summonr-lab-data/bin/gpu-broker serve --session <session> --gpu <g4|a100|l4> --port 18500 --max-minutes <N> --max-cu <X> --idle-minutes 10` (both `--max-minutes` and `--max-cu` are mandatory; see `docs/gpu-broker.md`).
 3. **Run Stage 2 live** via `gpu-broker` (`:18500/v1`), record to `MANIFEST.jsonl` via `lab_ctl.py record`, and track the **Vitrification Curve** (marginal tokens, turns, wall-clock, hidden-peer recall, and false-accept rate across PRs `#1–10` → `#11–20` → `#21–30`).
 4. **Secondary Backlog (after Stage 2):** Exp 15 (Compaction-Boundary Amnesia), Exp 16 (GE-Weighted Blast-Radius Gate), Exp 17 (Persistence Attractor Breaker + Intrinsic State-Change Clocks).

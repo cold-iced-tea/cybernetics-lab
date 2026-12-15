@@ -1031,6 +1031,7 @@ class BrokerHomeostatHttpTest(unittest.TestCase):
         self.upstream = MockServer(mock_ollama).__enter__()
         self.addCleanup(self.upstream.__exit__)
         self.state = gpu_broker.BrokerState(session="test-session", upstream=self.upstream.url,
+                                            max_minutes=60.0, max_cu=10.0,
                                             stop_fn=lambda s: None, retry_backoff_secs=0.0)
         self.state.refresh_loaded_models()
         cfg = H.HomeostatConfig(state_path=os.path.join(self.tmp.name, "hs.json"), ollama_url=self.upstream.url,
@@ -1245,6 +1246,7 @@ class LiveLocalOllamaSmokeTest(unittest.TestCase):
         url = os.environ.get("HOMEOSTAT_OLLAMA_URL", "http://127.0.0.1:11434")
         with tempfile.TemporaryDirectory(prefix="homeostat-live-") as d:
             state = gpu_broker.BrokerState(session="live-smoke", upstream="http://127.0.0.1:9",
+                                           max_minutes=60.0, max_cu=10.0,
                                            stop_fn=lambda s: None, health_timeout=1.0)
             cfg = H.HomeostatConfig(state_path=os.path.join(d, "hs.json"), ollama_url=url, exec_timeout=120.0)
             hs = H.Homeostat(cfg, colab_lease_fn=state.colab_lease_available)
