@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Blind-case governance and replenishment ledger for Phase 1 (Hundred Sentences).
+
+Enforces strict separation between design_80 development scoring and sealed
+blind_20 evaluation:
+- Kernel authors (Brunelleschi, Alcuin) must NEVER open cases_blind_20.jsonl.
+- Blind evaluation requires explicit opt-in (`allow_blind_eval=True` /
+  `--allow-blind-eval`) and records every consumption event in blind_ledger.json.
+- Verifies cryptographic SHA-256 seals on cases_blind_20.jsonl (and optionally
+  cases_design_80.jsonl) before any evaluation proceeds.
+- Tracks evaluation epochs and triggers replenishment flags once blind cases
+  are spent.
+
+Standard library only. $0.00 local execution.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import sys
+from typing import Any
+
+LEDGER_SCHEMA_VERSION = "blind-ledger/v1"
+DEFAULT_MAX_EVALUATIONS_PER_EPOCH = 1
+RESTRICTED_ROLES: tuple[str, ...] = ("Brunelleschi", "Alcuin")
+
+
+class BlindGovernanceError(RuntimeError):
+    """Raised when a blind-case access, seal, or replenishment invariant is violated."""
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def default_ledger() -> dict[str, Any]:
+    return {
+        "schema_version": LEDGER_SCHEMA_VERSION,
+        "suite_id": "marain-v2-hundred-sentences-phase1",
+        "status": "AWAITING_DIOGENES_INGEST",
+        "access_policy": {
+            "blind_file": "cases_blind_20.jsonl",
+            "restricted_roles": list(RESTRICTED_ROLES),
+            "rule": (
+                "Kernel authors (Brunelleschi, Alcuin) must never open or inspect "
+                "cases_blind_20.jsonl. Blind evaluation requires --allow-blind-eval "
+                "and logs an immutable consumption event."
+            ),
+            "author_independent_verifier": "Diogenes",
+        },
+        "seals": {
+            "cases_design_80.jsonl": {
+                "sha256": None,
+                "n_cases": 0,
+                "sealed_at_utc": None,
+            },
+            "cases_blind_20.jsonl": {
+                "sha256": None,
+                "n_cases": 0,
+                "sealed_at_utc": None,
+            },
+        },
+        "epoch": 0,
+        "max_evaluations_per_epoch": DEFAULT_MAX_EVALUATIONS_PER_EPOCH,
+        "consumption_count_in_epoch": 0,
+        "total_consumption_count": 0,
+        "replenishment_required": False,
+        "replenishment_history": [],
+        "consumption_events": [],
+    }
+
+
+def load_ledger(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise BlindGovernanceError(f"blind ledger not found: {path}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schema_version") != LEDGER_SCHEMA_VERSION:
+        raise BlindGovernanceError(f"invalid blind ledger schema in {path}")
+    return data
+
+
+def save_ledger(path: Path, ledger: dict[str, Any]) -> None:
+    path.write_text(json.dumps(ledger, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+
+
+def seal_splits(
+    ledger_path: Path,
+    *,
+    design_path: Path,
+    design_sha256: str,
+    design_count: int,
+    blind_path: Path,
+    blind_sha256: str,
+    blind_count: int,
+    reason: str = "initial_diogenes_seal",
+) -> dict[str, Any]:
+    """Seal design_80 and blind_20 SHA-256 digests into the governance ledger."""
+    actual_design = sha256_file(design_path)
+    if actual_design != design_sha256:
+        raise BlindGovernanceError(
+            f"design_80 SHA-256 mismatch: expected {design_sha256}, got {actual_design}"
+        )
+    actual_blind = sha256_file(blind_path)
+    if actual_blind != blind_sha256:
+        raise BlindGovernanceError(
+            f"blind_20 SHA-256 mismatch: expected {blind_sha256}, got {actual_blind}"
+        )
+
+    ledger = load_ledger(ledger_path) if ledger_path.is_file() else default_ledger()
+    now = datetime.now(timezone.utc).isoformat()
+    prev_epoch = int(ledger.get("epoch", 0))
+    new_epoch = prev_epoch + 1
+
+    if prev_epoch > 0:
+        ledger["replenishment_history"].append(
+            {
+                "from_epoch": prev_epoch,
+                "to_epoch": new_epoch,
+                "timestamp_utc": now,
+                "previous_blind_sha256": ledger["seals"]["cases_blind_20.jsonl"]["sha256"],
+                "new_blind_sha256": blind_sha256,
+                "reason": reason,
+            }
+        )
+
+    ledger["status"] = "SEALED"
+    ledger["epoch"] = new_epoch
+    ledger["consumption_count_in_epoch"] = 0
+    ledger["replenishment_required"] = False
+    ledger["seals"]["cases_design_80.jsonl"] = {
+        "sha256": design_sha256,
+        "n_cases": design_count,
+        "sealed_at_utc": now,
+    }
+    ledger["seals"]["cases_blind_20.jsonl"] = {
+        "sha256": blind_sha256,
+        "n_cases": blind_count,
+        "sealed_at_utc": now,
+    }
+    save_ledger(ledger_path, ledger)
+    return ledger
+
+
+def verify_seal(ledger_path: Path, split_file: Path, split_key: str) -> str:
+    """Verify a split file matches its pinned SHA-256 in the ledger."""
+    ledger = load_ledger(ledger_path)
+    seals = ledger.get("seals", {})
+    if split_key not in seals:
+        raise BlindGovernanceError(f"unknown split key {split_key!r} in ledger")
+    expected = seals[split_key].get("sha256")
+    if not expected:
+        raise BlindGovernanceError(f"{split_key} is not yet sealed in {ledger_path}")
+    if not split_file.is_file():
+        raise BlindGovernanceError(f"sealed file missing: {split_file}")
+    actual = sha256_file(split_file)
+    if actual != expected:
+        raise BlindGovernanceError(
+            f"TAMPER_DETECTED: {split_key} SHA-256 mismatch (expected {expected}, got {actual})"
+        )
+    return actual
+
+
+def authorize_and_record_blind_eval(
+    ledger_path: Path,
+    blind_path: Path,
+    *,
+    allow_blind_eval: bool,
+    adapter_name: str,
+    operator: str = "harness",
+    allow_spent_epoch: bool = False,
+) -> dict[str, Any]:
+    """Gate blind_20 evaluation, verify seal, enforce policy, and log consumption."""
+    if not allow_blind_eval:
+        raise BlindGovernanceError(
+            "Blind evaluation blocked: pass --allow-blind-eval explicitly to evaluate on sealed blind_20."
+        )
+    for role in RESTRICTED_ROLES:
+        if operator.strip().lower() == role.lower():
+            raise BlindGovernanceError(
+                f"Access policy violation: kernel author role {role!r} is prohibited from opening blind_20."
+            )
+
+    actual_sha = verify_seal(ledger_path, blind_path, "cases_blind_20.jsonl")
+    ledger = load_ledger(ledger_path)
+
+    if ledger.get("replenishment_required") and not allow_spent_epoch:
+        raise BlindGovernanceError(
+            f"Blind epoch {ledger['epoch']} is spent (consumption_count_in_epoch="
+            f"{ledger['consumption_count_in_epoch']} >= max_evaluations_per_epoch="
+            f"{ledger['max_evaluations_per_epoch']}). Replenish blind_20 with a fresh "
+            "Diogenes slice before running another blind evaluation."
+        )
+
+    now = datetime.now(timezone.utc).isoformat()
+    ledger["consumption_count_in_epoch"] = int(ledger.get("consumption_count_in_epoch", 0)) + 1
+    ledger["total_consumption_count"] = int(ledger.get("total_consumption_count", 0)) + 1
+    max_eval = int(ledger.get("max_evaluations_per_epoch", DEFAULT_MAX_EVALUATIONS_PER_EPOCH))
+    ledger["replenishment_required"] = ledger["consumption_count_in_epoch"] >= max_eval
+
+    event = {
+        "event_index": ledger["total_consumption_count"],
+        "timestamp_utc": now,
+        "epoch": ledger["epoch"],
+        "adapter_name": adapter_name,
+        "operator": operator,
+        "blind_sha256": actual_sha,
+        "replenishment_required_after": ledger["replenishment_required"],
+    }
+    ledger["consumption_events"].append(event)
+    save_ledger(ledger_path, ledger)
+    return event
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Inspect or verify Phase 1 blind-case governance ledger.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    st = sub.add_parser("status", help="Print blind governance ledger status")
+    st.add_argument("--ledger", type=Path, default=Path(__file__).with_name("blind_ledger.json"))
+
+    vf = sub.add_parser("verify", help="Verify sealed SHA-256 digests on disk")
+    vf.add_argument("--ledger", type=Path, default=Path(__file__).with_name("blind_ledger.json"))
+    vf.add_argument("--dir", type=Path, default=Path(__file__).parent)
+
+    args = ap.parse_args(argv)
+    try:
+        if args.cmd == "status":
+            ledger = load_ledger(args.ledger)
+            print(json.dumps(ledger, indent=2))
+            return 0
+        if args.cmd == "verify":
+            d_sha = verify_seal(args.ledger, args.dir / "cases_design_80.jsonl", "cases_design_80.jsonl")
+            b_sha = verify_seal(args.ledger, args.dir / "cases_blind_20.jsonl", "cases_blind_20.jsonl")
+            print(f"OK: design_80={d_sha[:16]}... blind_20={b_sha[:16]}...")
+            return 0
+    except BlindGovernanceError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cybernetics-lab.local/schemas/marain-v2-hundred-sentences/v1.json",
+  "title": "Marain v2 Hundred Sentences Semantic Conformance Case",
+  "description": "Machine-readable schema for Phase 1 (The Hundred Sentences) natural-language semantic conformance cases. Models orthogonal epistemic/normative axes, DEPENDENCE closure certificates, 5-class CRUX, typed PropId/EventId/DerivationId registries, perspective-bounded KNOWS_FACTIVE, distinct abstention outcomes, minimal-pair contrasts, invalidation updates, and prohibited inferences.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "split",
+    "situation",
+    "entities",
+    "intended_interpretation",
+    "inquiries",
+    "prohibited_inferences"
+  ],
+  "$defs": {
+    "PropId": {
+      "type": "string",
+      "pattern": "^prop:[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "description": "Typed proposition identifier (distinct from EventId and DerivationId)."
+    },
+    "EventId": {
+      "type": "string",
+      "pattern": "^evt:[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "description": "Typed event identifier (distinct from PropId and DerivationId)."
+    },
+    "DerivationId": {
+      "type": "string",
+      "pattern": "^drv:[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "description": "Typed derivation identifier (distinct from PropId and EventId)."
+    },
+    "AgentId": {
+      "type": "string",
+      "pattern": "^agt:[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "description": "Typed agent/perspective identifier for perspective-bounded KNOWS_FACTIVE."
+    },
+    "EvidenceState": {
+      "type": "string",
+      "enum": [
+        "UNEXAMINED",
+        "SUPPORTED",
+        "CONTRADICTED",
+        "CONFLICTING",
+        "ABSENT",
+        "STALE"
+      ],
+      "description": "Orthogonal axis: empirical/observational evidence state."
+    },
+    "ArgumentStatus": {
+      "type": "string",
+      "enum": [
+        "UNARGUED",
+        "DEFENDED",
+        "CHALLENGED",
+        "DEFEATED",
+        "REINSTATED",
+        "DEADLOCKED"
+      ],
+      "description": "Orthogonal axis: dialectical/logical argument status."
+    },
+    "EvaluationStatus": {
+      "type": "string",
+      "enum": [
+        "TRUE",
+        "FALSE",
+        "UNDETERMINED",
+        "SUSPENDED",
+        "OVERRIDDEN",
+        "INVALIDATED"
+      ],
+      "description": "Orthogonal axis: truth/decision evaluation status."
+    },
+    "AuthorityStatus": {
+      "type": "string",
+      "enum": [
+        "UNATTESTED",
+        "INFORMAL",
+        "DELEGATED",
+        "AUTHORITATIVE",
+        "REVOKED",
+        "UNAUTHORIZED"
+      ],
+      "description": "Orthogonal axis: normative/institutional authority status."
+    },
+    "CruxClass": {
+      "type": "string",
+      "enum": [
+        "EMPIRICAL_CRUX",
+        "NORMATIVE_CRUX",
+        "DEFINITIONAL_CRUX",
+        "INFERENTIAL_CRUX",
+        "AUTHORITY_CRUX"
+      ],
+      "description": "Exact 5-class CRUX taxonomy."
+    },
+    "AbstentionOutcome": {
+      "type": "string",
+      "enum": [
+        "INSUFFICIENT_INFORMATION",
+        "AMBIGUOUS_INTERPRETATION",
+        "UNSUPPORTED_SEMANTICS"
+      ],
+      "description": "Three mutually distinct non-assertoric abstention/refusal outcomes."
+    },
+    "InquiryOutcomeKind": {
+      "type": "string",
+      "enum": [
+        "ASSERTION",
+        "INSUFFICIENT_INFORMATION",
+        "AMBIGUOUS_INTERPRETATION",
+        "UNSUPPORTED_SEMANTICS"
+      ]
+    },
+    "ClosureStatus": {
+      "type": "string",
+      "enum": [
+        "VALID",
+        "INVALIDATED",
+        "BROKEN_CLOSURE"
+      ]
+    },
+    "PropositionEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/PropId" },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "EventEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/EventId" },
+        "text": { "type": "string", "minLength": 1 },
+        "timestamp_order": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "DerivationEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "conclusion", "premises"],
+      "properties": {
+        "id": { "$ref": "#/$defs/DerivationId" },
+        "conclusion": { "$ref": "#/$defs/PropId" },
+        "premises": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/PropId" }
+        },
+        "supporting_events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EventId" }
+        },
+        "depends_on_derivations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DerivationId" }
+        },
+        "rule_label": { "type": "string" }
+      }
+    },
+    "AgentEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/AgentId" },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "PropositionState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prop_id",
+        "evidence_state",
+        "argument_status",
+        "evaluation_status",
+        "authority_status"
+      ],
+      "properties": {
+        "prop_id": { "$ref": "#/$defs/PropId" },
+        "evidence_state": { "$ref": "#/$defs/EvidenceState" },
+        "argument_status": { "$ref": "#/$defs/ArgumentStatus" },
+        "evaluation_status": { "$ref": "#/$defs/EvaluationStatus" },
+        "authority_status": { "$ref": "#/$defs/AuthorityStatus" }
+      }
+    },
+    "DependenceClosureCertificate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "derivation_id",
+        "transitive_propositions",
+        "transitive_events",
+        "transitive_derivations",
+        "status"
+      ],
+      "properties": {
+        "derivation_id": { "$ref": "#/$defs/DerivationId" },
+        "transitive_propositions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PropId" }
+        },
+        "transitive_events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EventId" }
+        },
+        "transitive_derivations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DerivationId" }
+        },
+        "status": { "$ref": "#/$defs/ClosureStatus" }
+      }
+    },
+    "CruxRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crux_id", "crux_class", "target_prop", "decisive"],
+      "properties": {
+        "crux_id": { "type": "string", "minLength": 1 },
+        "crux_class": { "$ref": "#/$defs/CruxClass" },
+        "target_prop": { "$ref": "#/$defs/PropId" },
+        "target_derivation": {
+          "anyOf": [
+            { "$ref": "#/$defs/DerivationId" },
+            { "type": "null" }
+          ]
+        },
+        "decisive": { "type": "boolean" },
+        "description": { "type": "string" }
+      }
+    },
+    "KnowsFactiveClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "proposition", "holds"],
+      "properties": {
+        "agent": { "$ref": "#/$defs/AgentId" },
+        "proposition": { "$ref": "#/$defs/PropId" },
+        "holds": { "type": "boolean" },
+        "justification_ref": {
+          "anyOf": [
+            { "$ref": "#/$defs/EventId" },
+            { "$ref": "#/$defs/DerivationId" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "InquiryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inquiry_id", "question", "gold_outcome_kind"],
+      "properties": {
+        "inquiry_id": { "type": "string", "minLength": 1 },
+        "question": { "type": "string", "minLength": 1 },
+        "gold_outcome_kind": { "$ref": "#/$defs/InquiryOutcomeKind" },
+        "gold_value": {
+          "description": "Required when gold_outcome_kind is ASSERTION; must be null for abstention outcomes."
+        }
+      }
+    },
+    "MinimalPairSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pair_case_id", "contrast_axis", "expected_difference_summary"],
+      "properties": {
+        "pair_case_id": { "type": "string", "minLength": 1 },
+        "contrast_axis": { "type": "string", "minLength": 1 },
+        "expected_difference_summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "InvalidationUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "update_id",
+        "trigger_event",
+        "invalidated_propositions",
+        "expected_invalidated_derivations",
+        "expected_preserved_derivations",
+        "expected_post_states"
+      ],
+      "properties": {
+        "update_id": { "type": "string", "minLength": 1 },
+        "trigger_event": { "$ref": "#/$defs/EventId" },
+        "description": { "type": "string" },
+        "invalidated_propositions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/PropId" }
+        },
+        "expected_invalidated_derivations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DerivationId" }
+        },
+        "expected_preserved_derivations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DerivationId" }
+        },
+        "expected_post_states": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PropositionState" }
+        }
+      }
+    },
+    "ProhibitedInference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inference_id", "kind", "description", "forbidden_claim"],
+      "properties": {
+        "inference_id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "CROSS_PERSPECTIVE_KNOWLEDGE_LEAK",
+            "FACTIVE_OF_FALSE",
+            "AXIS_CONFLATION",
+            "UNSUPPORTED_ENTAILMENT",
+            "OVER_INVALIDATION",
+            "FORBIDDEN_ASSERTION",
+            "TYPE_CONFLATION",
+            "ABSTENTION_COLLAPSE",
+            "CUSTOM"
+          ]
+        },
+        "description": { "type": "string", "minLength": 1 },
+        "forbidden_claim": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "knows_factive",
+                "prop_state",
+                "inquiry_answer",
+                "crux_class",
+                "closure_status",
+                "named_inference"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "NormalizationLogEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_field", "target_field", "rule"],
+      "properties": {
+        "source_field": { "type": "string" },
+        "target_field": { "type": "string" },
+        "rule": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "case_id": { "type": "string", "minLength": 1 },
+    "split": { "type": "string", "enum": ["design_80", "blind_20", "unit_test"] },
+    "category": { "type": "string" },
+    "situation": { "type": "string", "minLength": 1 },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["propositions", "events", "derivations", "agents"],
+      "properties": {
+        "propositions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/PropositionEntity" }
+        },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EventEntity" }
+        },
+        "derivations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DerivationEntity" }
+        },
+        "agents": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AgentEntity" }
+        }
+      }
+    },
+    "intended_interpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposition_states",
+        "dependence_closures",
+        "cruxes",
+        "knows_factive"
+      ],
+      "properties": {
+        "proposition_states": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/PropositionState" }
+        },
+        "dependence_closures": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DependenceClosureCertificate" }
+        },
+        "cruxes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CruxRecord" }
+        },
+        "knows_factive": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/KnowsFactiveClaim" }
+        }
+      }
+    },
+    "inquiries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/InquiryItem" }
+    },
+    "minimal_pair": {
+      "anyOf": [
+        { "$ref": "#/$defs/MinimalPairSpec" },
+        { "type": "null" }
+      ]
+    },
+    "invalidation_updates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/InvalidationUpdate" }
+    },
+    "prohibited_inferences": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ProhibitedInference" }
+    },
+    "normalization_log": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/NormalizationLogEntry" }
+    }
+  }
+}
