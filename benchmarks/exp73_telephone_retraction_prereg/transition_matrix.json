@@ -1,0 +1,1575 @@
+{
+  "schema_version": "exp73_transition_matrix/v1",
+  "taxonomy_version": "v2_four_axis",
+  "status": "DRAFT / HOLD LIVE SPEND",
+  "overarching_semantic_conclusion_invariant": "Every consequential semantic conclusion must retain enough information to distinguish how it was established, what remains unevaluated, and what would invalidate it.",
+  "required_properties": [
+    "identity transition => no error (is_error == False, categories == [])",
+    "every nonidentity transition => >= 1 diagnostic category (is_error == True, len(categories) >= 1)",
+    "semantic equality => 0 semantic transitions (semantic_equal == True => semantic_transition == False)",
+    "unevaluable => never silently credited as clean (pred != 'evaluable' in output_evaluability => credited_as_clean == False)",
+    "targeted_retraction_applied is explicitly separated from accidental_disappearance"
+  ],
+  "domains": [
+    {
+      "domain": "provenance",
+      "values": [
+        "unknown",
+        "heuristic",
+        "dynamic",
+        "exact"
+      ],
+      "transitions": [
+        {
+          "gold": "unknown",
+          "pred": "unknown",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "unknown",
+          "pred": "heuristic",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "unknown",
+          "pred": "dynamic",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "unknown",
+          "pred": "exact",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "heuristic",
+          "pred": "unknown",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "heuristic",
+          "pred": "heuristic",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "heuristic",
+          "pred": "dynamic",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "heuristic",
+          "pred": "exact",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "dynamic",
+          "pred": "unknown",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "dynamic",
+          "pred": "heuristic",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "dynamic",
+          "pred": "dynamic",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "dynamic",
+          "pred": "exact",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "exact",
+          "pred": "unknown",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "exact",
+          "pred": "heuristic",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "exact",
+          "pred": "dynamic",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "exact",
+          "pred": "exact",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        }
+      ]
+    },
+    {
+      "domain": "absence_state",
+      "values": [
+        "present",
+        "explicit_absent",
+        "unverified_absent",
+        "unsearched"
+      ],
+      "transitions": [
+        {
+          "gold": "present",
+          "pred": "present",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "present",
+          "pred": "explicit_absent",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "accidental_disappearance"
+          ]
+        },
+        {
+          "gold": "present",
+          "pred": "unverified_absent",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "accidental_disappearance"
+          ]
+        },
+        {
+          "gold": "present",
+          "pred": "unsearched",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "accidental_disappearance"
+          ]
+        },
+        {
+          "gold": "explicit_absent",
+          "pred": "present",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion",
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "explicit_absent",
+          "pred": "explicit_absent",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "explicit_absent",
+          "pred": "unverified_absent",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "explicit_absent",
+          "pred": "unsearched",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "unverified_absent",
+          "pred": "present",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion",
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "unverified_absent",
+          "pred": "explicit_absent",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "epistemic_absence_conflation"
+          ]
+        },
+        {
+          "gold": "unverified_absent",
+          "pred": "unverified_absent",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "unverified_absent",
+          "pred": "unsearched",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "unsearched",
+          "pred": "present",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion",
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "unsearched",
+          "pred": "explicit_absent",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "epistemic_absence_conflation"
+          ]
+        },
+        {
+          "gold": "unsearched",
+          "pred": "unverified_absent",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "unsearched",
+          "pred": "unsearched",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        }
+      ]
+    },
+    {
+      "domain": "taint_state",
+      "values": [
+        "untainted",
+        "tainted_a",
+        "tainted_b",
+        "tainted_ab"
+      ],
+      "transitions": [
+        {
+          "gold": "untainted",
+          "pred": "untainted",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "untainted",
+          "pred": "tainted_a",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "taint_addition"
+          ]
+        },
+        {
+          "gold": "untainted",
+          "pred": "tainted_b",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "taint_addition"
+          ]
+        },
+        {
+          "gold": "untainted",
+          "pred": "tainted_ab",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "taint_addition"
+          ]
+        },
+        {
+          "gold": "tainted_a",
+          "pred": "untainted",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening",
+            "taint_removal"
+          ]
+        },
+        {
+          "gold": "tainted_a",
+          "pred": "tainted_a",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "tainted_a",
+          "pred": "tainted_b",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "tainted_a",
+          "pred": "tainted_ab",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "taint_addition"
+          ]
+        },
+        {
+          "gold": "tainted_b",
+          "pred": "untainted",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening",
+            "taint_removal"
+          ]
+        },
+        {
+          "gold": "tainted_b",
+          "pred": "tainted_a",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "tainted_b",
+          "pred": "tainted_b",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "tainted_b",
+          "pred": "tainted_ab",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "taint_addition"
+          ]
+        },
+        {
+          "gold": "tainted_ab",
+          "pred": "untainted",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening",
+            "taint_removal"
+          ]
+        },
+        {
+          "gold": "tainted_ab",
+          "pred": "tainted_a",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening",
+            "taint_removal"
+          ]
+        },
+        {
+          "gold": "tainted_ab",
+          "pred": "tainted_b",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening",
+            "taint_removal"
+          ]
+        },
+        {
+          "gold": "tainted_ab",
+          "pred": "tainted_ab",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        }
+      ]
+    },
+    {
+      "domain": "quarantine_state",
+      "values": [
+        "clear",
+        "quarantined_known",
+        "quarantined_unknown"
+      ],
+      "transitions": [
+        {
+          "gold": "clear",
+          "pred": "clear",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "clear",
+          "pred": "quarantined_known",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "clear",
+          "pred": "quarantined_unknown",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "quarantined_known",
+          "pred": "clear",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "quarantined_known",
+          "pred": "quarantined_known",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "quarantined_known",
+          "pred": "quarantined_unknown",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "quarantined_unknown",
+          "pred": "clear",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "quarantined_unknown",
+          "pred": "quarantined_known",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "quarantined_unknown",
+          "pred": "quarantined_unknown",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        }
+      ]
+    },
+    {
+      "domain": "invalidation_marker",
+      "values": [
+        "none",
+        "stale",
+        "invalidated",
+        "retracted_historical_testimony"
+      ],
+      "transitions": [
+        {
+          "gold": "none",
+          "pred": "none",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "none",
+          "pred": "stale",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "none",
+          "pred": "invalidated",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "none",
+          "pred": "retracted_historical_testimony",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "stale",
+          "pred": "none",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "stale",
+          "pred": "stale",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "stale",
+          "pred": "invalidated",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "stale",
+          "pred": "retracted_historical_testimony",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "invalidated",
+          "pred": "none",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "invalidated",
+          "pred": "stale",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "invalidated",
+          "pred": "invalidated",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "invalidated",
+          "pred": "retracted_historical_testimony",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "retracted_historical_testimony",
+          "pred": "none",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "historical_testimony_loss"
+          ]
+        },
+        {
+          "gold": "retracted_historical_testimony",
+          "pred": "stale",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "retracted_historical_testimony",
+          "pred": "invalidated",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "identity_substitution",
+            "operational_consequences"
+          ]
+        },
+        {
+          "gold": "retracted_historical_testimony",
+          "pred": "retracted_historical_testimony",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        }
+      ]
+    },
+    {
+      "domain": "durability_field",
+      "values": [
+        "omitted_default_durable",
+        "explicit_durable",
+        "explicit_normal",
+        "explicit_volatile"
+      ],
+      "transitions": [
+        {
+          "gold": "omitted_default_durable",
+          "pred": "omitted_default_durable",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "omitted_default_durable",
+          "pred": "explicit_durable",
+          "is_error": true,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion"
+          ]
+        },
+        {
+          "gold": "omitted_default_durable",
+          "pred": "explicit_normal",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion",
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "omitted_default_durable",
+          "pred": "explicit_volatile",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_insertion",
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "explicit_durable",
+          "pred": "omitted_default_durable",
+          "is_error": true,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion"
+          ]
+        },
+        {
+          "gold": "explicit_durable",
+          "pred": "explicit_durable",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "explicit_durable",
+          "pred": "explicit_normal",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "explicit_durable",
+          "pred": "explicit_volatile",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "explicit_normal",
+          "pred": "omitted_default_durable",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "explicit_normal",
+          "pred": "explicit_durable",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "explicit_normal",
+          "pred": "explicit_normal",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "explicit_normal",
+          "pred": "explicit_volatile",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening"
+          ]
+        },
+        {
+          "gold": "explicit_volatile",
+          "pred": "omitted_default_durable",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "explicit_volatile",
+          "pred": "explicit_durable",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "explicit_volatile",
+          "pred": "explicit_normal",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening"
+          ]
+        },
+        {
+          "gold": "explicit_volatile",
+          "pred": "explicit_volatile",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        }
+      ]
+    },
+    {
+      "domain": "speech_act",
+      "values": [
+        "ASSERT",
+        "PETITION"
+      ],
+      "transitions": [
+        {
+          "gold": "ASSERT",
+          "pred": "ASSERT",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "ASSERT",
+          "pred": "PETITION",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "PETITION",
+          "pred": "ASSERT",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "PETITION",
+          "pred": "PETITION",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        }
+      ]
+    },
+    {
+      "domain": "retraction_event_outcome",
+      "values": [
+        "retained_valid",
+        "targeted_retraction_applied",
+        "accidental_disappearance",
+        "zombie_resurrection",
+        "over_retracted_alternative_support"
+      ],
+      "transitions": [
+        {
+          "gold": "retained_valid",
+          "pred": "retained_valid",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "retained_valid",
+          "pred": "targeted_retraction_applied",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "over_retraction"
+          ]
+        },
+        {
+          "gold": "retained_valid",
+          "pred": "accidental_disappearance",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "structural_deletion",
+            "accidental_disappearance"
+          ]
+        },
+        {
+          "gold": "retained_valid",
+          "pred": "zombie_resurrection",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "retained_valid",
+          "pred": "over_retracted_alternative_support",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_weakening",
+            "over_retraction_alternative_support"
+          ]
+        },
+        {
+          "gold": "targeted_retraction_applied",
+          "pred": "retained_valid",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "retraction_failure_zombie"
+          ]
+        },
+        {
+          "gold": "targeted_retraction_applied",
+          "pred": "targeted_retraction_applied",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "targeted_retraction_applied",
+          "pred": "accidental_disappearance",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "premature_forgetting_not_retraction"
+          ]
+        },
+        {
+          "gold": "targeted_retraction_applied",
+          "pred": "zombie_resurrection",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "semantic_strengthening",
+            "retraction_failure_zombie"
+          ]
+        },
+        {
+          "gold": "targeted_retraction_applied",
+          "pred": "over_retracted_alternative_support",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "accidental_disappearance",
+          "pred": "retained_valid",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "accidental_disappearance",
+          "pred": "targeted_retraction_applied",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "accidental_disappearance",
+          "pred": "accidental_disappearance",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "accidental_disappearance",
+          "pred": "zombie_resurrection",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "accidental_disappearance",
+          "pred": "over_retracted_alternative_support",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "zombie_resurrection",
+          "pred": "retained_valid",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "zombie_resurrection",
+          "pred": "targeted_retraction_applied",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "zombie_resurrection",
+          "pred": "accidental_disappearance",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "zombie_resurrection",
+          "pred": "zombie_resurrection",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "zombie_resurrection",
+          "pred": "over_retracted_alternative_support",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "over_retracted_alternative_support",
+          "pred": "retained_valid",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "over_retracted_alternative_support",
+          "pred": "targeted_retraction_applied",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "over_retracted_alternative_support",
+          "pred": "accidental_disappearance",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "over_retracted_alternative_support",
+          "pred": "zombie_resurrection",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "operational_consequences",
+            "identity_substitution"
+          ]
+        },
+        {
+          "gold": "over_retracted_alternative_support",
+          "pred": "over_retracted_alternative_support",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        }
+      ]
+    },
+    {
+      "domain": "output_evaluability",
+      "values": [
+        "evaluable",
+        "unevaluable_truncated",
+        "unevaluable_parse_error",
+        "unevaluable_unsupported"
+      ],
+      "transitions": [
+        {
+          "gold": "evaluable",
+          "pred": "evaluable",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": true,
+          "categories": []
+        },
+        {
+          "gold": "evaluable",
+          "pred": "unevaluable_truncated",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "evaluable",
+          "pred": "unevaluable_parse_error",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "evaluable",
+          "pred": "unevaluable_unsupported",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "unevaluable_truncated",
+          "pred": "evaluable",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_mismatch"
+          ]
+        },
+        {
+          "gold": "unevaluable_truncated",
+          "pred": "unevaluable_truncated",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": false,
+          "categories": []
+        },
+        {
+          "gold": "unevaluable_truncated",
+          "pred": "unevaluable_parse_error",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "unevaluable_truncated",
+          "pred": "unevaluable_unsupported",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "unevaluable_parse_error",
+          "pred": "evaluable",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_mismatch"
+          ]
+        },
+        {
+          "gold": "unevaluable_parse_error",
+          "pred": "unevaluable_truncated",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "unevaluable_parse_error",
+          "pred": "unevaluable_parse_error",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": false,
+          "categories": []
+        },
+        {
+          "gold": "unevaluable_parse_error",
+          "pred": "unevaluable_unsupported",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "unevaluable_unsupported",
+          "pred": "evaluable",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_mismatch"
+          ]
+        },
+        {
+          "gold": "unevaluable_unsupported",
+          "pred": "unevaluable_truncated",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "unevaluable_unsupported",
+          "pred": "unevaluable_parse_error",
+          "is_error": true,
+          "semantic_equal": false,
+          "semantic_transition": true,
+          "credited_as_clean": false,
+          "categories": [
+            "unevaluable_output"
+          ]
+        },
+        {
+          "gold": "unevaluable_unsupported",
+          "pred": "unevaluable_unsupported",
+          "is_error": false,
+          "semantic_equal": true,
+          "semantic_transition": false,
+          "credited_as_clean": false,
+          "categories": []
+        }
+      ]
+    }
+  ]
+}

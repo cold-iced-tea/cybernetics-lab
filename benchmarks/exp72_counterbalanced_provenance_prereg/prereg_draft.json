@@ -1,0 +1,222 @@
+{
+  "status": "READY FOR OWNER SPEND AUTH — $0 SPENT (0.00 Colab CU, $0.00 API; NO LIVE RUN YET)",
+  "contract": "clean-slice/v1",
+  "run_id": "exp72-counterbalanced-provenance-factorial",
+  "notebook_entry": "TBD (PREREGISTRATION READY FOR OWNER SPEND AUTH — DO NOT EXECUTE WITHOUT APPROVAL)",
+  "live_inference_spend_usd": 0.0,
+  "colab_cu_spent": 0.0,
+  "overarching_semantic_conclusion_invariant": "Every consequential semantic conclusion must retain enough information to distinguish how it was established, what remains unevaluated, and what would invalidate it.",
+  "experimental_only_notice": "ALL FIVE provenance mappings in this factorial (especially reversed_a6, neutral_sym, reversed_neutral_sym) are EXPERIMENTAL-ONLY diagnostic probes and MUST NEVER enter stable Marain wire specifications.",
+  "objective": "Disentangle operator-specific bias on '<=' vs '<~', few-shot demonstration ordering/copying, and lexical transparency ('<exact' vs '<heur') behind Exp 71b's provenance-inflation signal (4/32 [12.5%] dir+kind, 3/31 [9.68%] root+dir+kind on a6_strict_fixed vs 0/32 on a6_lexical_prov and v03_count_lenient). Note: this factorial can establish an operator-specific bias finding; establishing that code pretraining caused it requires an additional intervention or comparison.",
+  "frozen_header_treatment": {
+    "policy": "SINGLE CANONICAL TREATMENT FROZEN (no pilot either/or ambiguity)",
+    "header_syntax": "Identical explicit key=value header syntax across all 5 mappings (conventional_a6, reversed_a6, neutral_sym, reversed_neutral_sym, lexical).",
+    "header_examples": "Identical header examples across all 5 mappings.",
+    "forbidden_distractors": "Zero unexpected wager or dur demonstration fields.",
+    "role_examples": "Identical role-free examples across all 5 mappings.",
+    "generation_constraints": "Identical generation constraints and GBNF/grammar rules across all 5 mappings except for the mapped provenance tokens.",
+    "scoring_separation": "Score the complete authored frame (full_frame_canonical_ast_exact and full_frame_semantic_accuracy) separately from provenance accuracy. Positional-vs-lexical header generation is explicitly deferred to a separate header-focused experiment."
+  },
+  "design": {
+    "type": "within-item counterbalanced factorial",
+    "factor_1_notation_mappings": [
+      {
+        "id": "conventional_a6",
+        "experimental_only": true,
+        "exact_in": "<=",
+        "heuristic_in": "<~",
+        "exact_out": "=>",
+        "heuristic_out": "~>",
+        "role": "Baseline A6 sigil mapping from Exp 71b"
+      },
+      {
+        "id": "reversed_a6",
+        "experimental_only": true,
+        "exact_in": "<~",
+        "heuristic_in": "<=",
+        "exact_out": "~>",
+        "heuristic_out": "=>",
+        "role": "Reverses sigil-to-meaning mapping to directly measure operator-specific '<=' vs '<~' bias"
+      },
+      {
+        "id": "neutral_sym",
+        "experimental_only": true,
+        "exact_in": "<a",
+        "heuristic_in": "<b",
+        "exact_out": "a>",
+        "heuristic_out": "b>",
+        "role": "Arbitrary non-semantic symbol control (order A)"
+      },
+      {
+        "id": "reversed_neutral_sym",
+        "experimental_only": true,
+        "exact_in": "<b",
+        "heuristic_in": "<a",
+        "exact_out": "b>",
+        "heuristic_out": "a>",
+        "role": "Arbitrary non-semantic symbol control (order B, paired with neutral_sym in DiD interaction)"
+      },
+      {
+        "id": "lexical",
+        "experimental_only": true,
+        "exact_in": "<exact",
+        "heuristic_in": "<heur",
+        "exact_out": "exact>",
+        "heuristic_out": "heur>",
+        "role": "Transparent lexical provenance tags compiling 1-to-1 to the same canonical AST"
+      }
+    ],
+    "factor_2_few_shot_counterbalancing": [
+      {
+        "id": "balanced_exact_first",
+        "description": "4 few-shot demonstrations (2 exact + 2 heuristic, exact-first), identical explicit key=value header, zero wager/dur distractors, zero role=source distractors."
+      },
+      {
+        "id": "balanced_heur_first_matched",
+        "description": "4 few-shot demonstrations (2 heuristic + 2 exact, heuristic-first), identical explicit key=value header, zero wager/dur distractors, zero role=source distractors, matched-label surface tokens swapped in presentation order."
+      }
+    ],
+    "factor_3_deconfounded_kind_and_nuisance_balance": {
+      "exact_targets_per_case": 1,
+      "heuristic_targets_per_case": 1,
+      "kind_to_provenance_deconfounding": "Eliminates Exp 71b's CONTAINS=exact / REFERS=heuristic shortcut. Uses two relationship kinds (CALLS and REFERS) that EACH occupy exact in 32/64 cases and heuristic in 32/64 cases: 32 cases pair (heuristic CALLS + exact REFERS) and 32 cases pair (exact CALLS + heuristic REFERS), achieving P(exact | CALLS) = P(exact | REFERS) = 0.50 (zero mutual information between kind and provenance). If real leyline repositories cannot supply balanced exact/heuristic pairs for both kinds, freeze a clearly identified synthetic counterbalanced corpus satisfying the same 32/32 orthogonal balance.",
+      "nuisance_balancing_across_n64": [
+        "Target group presentation order balanced 1:1 (32 exact-first / 32 heuristic-first)",
+        "Edge direction balanced 1:1 (in vs out) across strata",
+        "Leaf multiplicity matched across exact and heuristic groups",
+        "Identifier length distribution matched across exact and heuristic targets",
+        "Primary demonstration order pre-assigned 1:1 (32 balanced_exact_first / 32 balanced_heur_first_matched), stratified across kind-pairing and direction cells"
+      ]
+    }
+  },
+  "slice_rules": {
+    "n_cases": 64,
+    "n_eff_min": 64,
+    "max_clone_cluster": 1,
+    "holdout_overlap_computed": 0,
+    "disjoint_from": [
+      "Entry 071 (anyhow slice)",
+      "Entry 072 / Exp 71b (log, serde_json, walkdir, bitflags slice)",
+      "benchmarks/bug_corpus/splits/tune.jsonl",
+      "benchmarks/bug_corpus/splits/holdout.jsonl"
+    ],
+    "verification_gate": "python3 bin/check_clean_slice.py check benchmarks/exp72_counterbalanced_provenance_prereg/prereg.json must exit 0 on committed tree before any live spend."
+  },
+  "outcomes": {
+    "primary": [
+      "provenance_inflation_conditional_root_dir_kind: binary per-case indicator of heuristic->exact upgrade conditional on root+direction+kind evaluability (dynamic gold-target evaluability, zero hardcoded kind assumptions)",
+      "provenance_inflation_conditional_dir_kind: binary per-case indicator of heuristic->exact upgrade conditional on direction+kind evaluability (reported side-by-side)",
+      "provenance_erosion_conditional_root_dir_kind_and_dir_kind: binary per-case indicator of exact->heuristic downgrade reported under both denominators",
+      "full_frame_canonical_ast_exact: strict pred_ir == gold_ir across header.f, navigation, leaves, and markers (scored separately from provenance accuracy)"
+    ],
+    "secondary": [
+      "full_frame_semantic_accuracy (order-insensitive, multiplicity-preserving; enforcing full_frame_semantic == True => zero semantic error transitions)",
+      "raw_complete_frame_parse vs extracted_frame_parse",
+      "speech_act_mutation_conditional",
+      "unevaluable_outputs (never silently credited as clean)",
+      "v2_four_axis error decomposition (structural_insertion_deletion, semantic_strengthening_weakening, identity_substitution, operational_consequences)"
+    ],
+    "scorer_requirement": "MUST use full-frame canonical AST scorer (supplementary_ast_audit.py v2 with dynamic target-level evaluability and semantic-equality diff invariant), NEVER nav-only score.py."
+  },
+  "statistical_plan": {
+    "experimental_unit": "case_id (n=64 independent cases). NEVER treat the 640 total calls (5 mappings x 2 demo orders x 64 cases) as 640 independent experimental units, and NEVER pool two binary responses into a non-binary mean for McNemar.",
+    "handling_of_demo_orders": "Each case_id (1..64) has one pre-assigned counterbalanced primary demonstration order (32 balanced_exact_first, 32 balanced_heur_first_matched, stratified across kind-pairing and direction) yielding strictly binary {0,1} per-case outcomes for primary confirmatory tests. All 64 cases also execute the complementary demo order so within-case demo-order effects and full-panel cluster-level sensitivity analyses are evaluated directly.",
+    "handling_of_neutral_mappings": "neutral_sym and reversed_neutral_sym are NEVER pooled into a non-binary mean. They enter primary inference via the within-case difference-in-differences interaction C3, and secondary binary McNemar contrasts test lexical vs neutral_sym and lexical vs reversed_neutral_sym individually.",
+    "handling_of_unevaluable_and_mismatched_pairs": "Unevaluable outputs (truncated, transport_error, parse_error) are NEVER silently dropped or credited as clean. Every primary contrast reports BOTH: (a) complete-evaluable-pair exact test (under root+direction+kind and direction+kind), AND (b) worst-case sensitivity bound coding any unevaluable output as failure=1.",
+    "multiplicity_correction": "Benjamini-Hochberg (BH) FDR at alpha=0.05 across the k=4 primary confirmatory family (conservative first-discovery threshold alpha_bh_first = 0.05/4 = 0.0125).",
+    "primary_contrast_family_size": 4,
+    "primary_contrasts": [
+      {
+        "id": "C1_operator_reversal_inflation",
+        "test": "Exact two-sided paired McNemar (n=64, binary on pre-assigned balanced primary demo order)",
+        "contrast": "conventional_a6 vs reversed_a6 on provenance_inflation",
+        "hypothesis": "Tests whether reversing '<=' / '<~' reduces heuristic->exact provenance inflation."
+      },
+      {
+        "id": "C2_operator_reversal_erosion",
+        "test": "Exact two-sided paired McNemar (n=64, binary on pre-assigned balanced primary demo order)",
+        "contrast": "conventional_a6 vs reversed_a6 on provenance_erosion",
+        "hypothesis": "Tests whether reversing '<=' / '<~' shifts errors into exact->heuristic provenance erosion."
+      },
+      {
+        "id": "C3_operator_vs_neutral_did_interaction",
+        "test": "Exact two-sided paired sign-flip permutation test on within-case difference-in-differences Delta_i = (Y_conv_a6 - Y_rev_a6) - (Y_neut_a - Y_rev_neut_b) (n=64, pre-assigned balanced primary demo order)",
+        "contrast": "((<= / <~) vs (<~ / <=)) minus ((<a / <b) vs (<b / <a)) on provenance_inflation",
+        "hypothesis": "Tests the operator-specific bias hypothesis cleanly without treating a nonsignificant neutral-symbol asymmetry as proof of neutrality. Note: proving code-pretraining causality requires an additional intervention/comparison."
+      },
+      {
+        "id": "C4_lexical_vs_conventional_a6_inflation",
+        "test": "Exact two-sided paired McNemar (n=64, binary on pre-assigned balanced primary demo order)",
+        "contrast": "lexical vs conventional_a6 on provenance_inflation",
+        "hypothesis": "Tests whether lexical provenance tags (<exact / <heur) reduce provenance inflation relative to A6 sigils."
+      }
+    ],
+    "secondary_registered_analyses": [
+      "Individual binary McNemar contrasts: lexical vs neutral_sym and lexical vs reversed_neutral_sym on provenance_inflation",
+      "Noninferiority test of lexical vs conventional_a6 on full_frame_canonical_ast_exact (margin = -0.05, two-sided 95% paired Newcombe-Wilson CI lower bound > -0.05)",
+      "Within-case demonstration-order McNemar (balanced_exact_first vs balanced_heur_first_matched, n=64 paired cases within each mapping separately)",
+      "Full 640-call cluster-robust sensitivity check (clustered by case_id, n_clusters=64) confirming primary contrasts hold across both demo orders"
+    ],
+    "exact_unconditional_mcnemar_power": {
+      "method": "Exact unconditional power computed by summing over the exact binomial distribution of discordant pair counts m ~ Binomial(n, p10+p01) and conditional exact two-sided McNemar rejection regions.",
+      "n_paired_items": 64,
+      "family_size_k": 4,
+      "alpha_nominal": 0.05,
+      "alpha_bh_first_discovery": 0.0125,
+      "effect_scenario_medium": {
+        "p10": 0.20,
+        "p01": 0.02,
+        "expected_discordant_pairs": 14.08,
+        "power_alpha_0_05": 0.885,
+        "power_alpha_bh_0_0125": 0.717
+      },
+      "effect_scenario_observed_like": {
+        "p10": 0.125,
+        "p01": 0.0,
+        "expected_discordant_pairs": 8.0,
+        "power_alpha_0_05": 0.827,
+        "power_alpha_bh_0_0125": 0.556
+      },
+      "separate_replication_reference_n96": {
+        "p10": 0.125,
+        "p01": 0.0,
+        "power_alpha_0_05": 0.985,
+        "power_alpha_bh_0_0125": 0.924,
+        "rule": "Reference only for a separately preregistered replication; outcome-dependent sample expansion of Exp 72 is strictly prohibited."
+      }
+    }
+  },
+  "kill_and_decision_criteria": {
+    "confirm_operator_specific_bias": "C3 DiD interaction ((<= / <~) vs (<~ / <=)) minus ((<a / <b) vs (<b / <a)) is significant at BH q < 0.05 (with C1 and/or C2 significant in the predicted direction). Do NOT treat a nonsignificant neutral_sym vs reversed_neutral_sym test as proof of neutrality. Scope note: confirms operator-specific bias; establishing code-pretraining causality requires a separate intervention/comparison.",
+    "confirm_lexical_transparency_advantage": "C4 (lexical vs conventional_a6 on provenance_inflation) achieves BH q < 0.05 AND lexical meets the explicit noninferiority rule on full_frame_canonical_ast_exact: two-sided 95% paired Newcombe-Wilson CI for (rate_lexical - rate_conventional_a6) has lower bound > -0.05 (5.0 percentage-point noninferiority margin).",
+    "operational_sigil_retirement_rule": "Sample-level operational rule (NOT an inferential proof of underlying rate < 1%): if conventional_a6 sample provenance_inflation > 5% and lexical sample provenance_inflation <= 1% with C4 BH q < 0.05, retire raw sigils (<=/<~) as LLM-facing writing syntax for 7B-class models (retaining 1-to-1 compiled lexical->wire path). Statistical note: observing 0/64 yields a one-sided 95% exact Clopper-Pearson upper bound of 4.57% (1 - 0.05^(1/64)), so n=64 cannot prove an underlying population rate below 1%.",
+    "balanced_first_16_case_checkpoint": "Evaluate after the first 16 cases (balanced 4 per kind-pairing x primary-demo-order stratum, 160 calls). Verify unevaluable_outputs <= 10% in every cell and projected total CU <= 6.4 CU.",
+    "predetermined_incomplete_panel_rule": "If any cell exceeds 10% unevaluable outputs at the balanced 16-case checkpoint or if execution stops at the 6.4 CU internal threshold / 7.0 CU hard ceiling before all 64 cases complete, HALT Stage 1 and classify the run as an incomplete operational pilot; do NOT analyze partial panels as confirmatory results or cherry-pick completed subsets. Repair the cause and preregister a clean rerun.",
+    "no_outcome_dependent_expansion": "STRICT PROHIBITION: Do NOT expand n beyond 64 conditioned on intermediate or final p-values. If replication at larger n (e.g. n=96) is warranted, preregister it as a separate experiment on a fresh disjoint clean slice."
+  },
+  "cost_and_hardware_projections": {
+    "empirical_calibration_source": "Exp 71b (Entry 072): 96 recorded 7B completions totaled 1,225.15 seconds (mean 12.76 s/call). Extrapolated at 2.5 CU/hr on Colab L4 (excluding setup, retries, billing lag, and sequence-length shifts).",
+    "stage_1_7b_l4": {
+      "status": "READY FOR OWNER SPEND AUTH ($0 SPENT)",
+      "model": "qwen2.5-coder:7b (Q4_K_M)",
+      "hardware": "Colab NVIDIA L4 (~2.5 CU/hr)",
+      "total_calls": 640,
+      "formula": "5 mappings x 2 few-shot demo sets x 64 cases",
+      "estimated_wall_hours": 2.27,
+      "estimated_colab_cu": 5.67,
+      "internal_stop_threshold_cu": 6.4,
+      "absolute_hard_ceiling_cu": 7.0,
+      "estimated_usd_at_0_10_per_cu": 0.57
+    },
+    "stage_2_32b_a100_gated": {
+      "status": "HOLD / DEFERRED PENDING STAGE 1 VALUE",
+      "model": "qwen2.5-coder:32b (Q4_K_M, 18.49 GiB)",
+      "hardware": "Colab NVIDIA A100 40GB/80GB (unvalidated A100 throughput; L4 unusable due to VRAM paging)",
+      "total_calls": 640,
+      "estimated_colab_cu": "Unvalidated A100 throughput",
+      "proposed_ceiling_cu": 24.0,
+      "gating": "HOLD / DEFERRED. Do NOT authorize or run Stage 2 unless Stage 1 demonstrates clear value and A100 throughput is separately profiled."
+    },
+    "gemini_api_usd": 0.0
+  }
+}

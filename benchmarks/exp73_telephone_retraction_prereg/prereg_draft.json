@@ -1,0 +1,224 @@
+{
+  "status": "DRAFT / HOLD LIVE SPEND — NOT EXECUTED, $0 SPENT (0.00 Colab CU, $0.00 API)",
+  "contract": "clean-slice/v1",
+  "run_id": "exp73-seven-arm-telephone-retraction-draft",
+  "notebook_entry": "TBD (DRAFT / HOLD LIVE SPEND — DO NOT EXECUTE UNTIL CORPUS, ORACLE, AND TOKEN-LENGTH PROFILING COMPLETE)",
+  "live_inference_spend_usd": 0.0,
+  "colab_cu_spent": 0.0,
+  "overarching_semantic_conclusion_invariant": "Every consequential semantic conclusion must retain enough information to distinguish how it was established, what remains unevaluated, and what would invalidate it.",
+  "objective": "Measure multi-hop semantic conservation and mid-chain retraction/invalidation across 7 matched-information representations, isolating ontology gain (D vs C) from surface notation gain (selected Marain writing surface vs D) while enforcing deterministic codec validity (G) and closing the premature-forgetting retraction trap.",
+  "frozen_semantic_subset": {
+    "scope": "Marain-1-expressible semantic subset representable losslessly by ALL arms (C–G deterministically isomorphic; A and B independently audited before inference).",
+    "included_distinctions": [
+      "Navigation root, direction (in/out), relationship kind, target identity, and leaf multiplicity",
+      "Epistemic provenance: unknown, heuristic, dynamic, exact",
+      "Absence vs epistemic state: present, explicit_absent, unverified_absent, unsearched",
+      "Header speech act (ASSERT / PETITION), durability (omitted default Durable vs explicit Durable/Normal/Volatile per marain@64df84b src/model.rs:692-697), wager, task, updated, inv, quarantined, loop_action/loop_n",
+      "Leaf role attribution and taint sets",
+      "Invalidation/retraction markers (!stale, invalidated, retracted_historical_testimony) and propositional alternative support (e.g. P = (A & B) | C under RETRACT A)"
+    ],
+    "explicitly_deferred_to_v2": [
+      "Observation-time vs report-time temporal distinctions not yet losslessly expressible in Marain-1 ASTs",
+      "Historical vs current authorization distinctions not yet losslessly expressible in Marain-1 ASTs",
+      "Simulation-frame vs historical-event distinctions not yet losslessly expressible in Marain-1 ASTs"
+    ],
+    "pre_spend_equivalence_gate": "Deterministic fixture-by-fixture round-trip equivalence check required across Arms C, D, E, F, and G (zero information loss) plus independent source-rendering information audit for Arms A and B before any live inference."
+  },
+  "arms": [
+    {
+      "id": "A",
+      "name": "ordinary_prose",
+      "category": "model_mediated",
+      "description": "Natural English prose expressing the complete frozen semantic subset; source renderings independently audited for matched information before inference."
+    },
+    {
+      "id": "B",
+      "name": "structured_controlled_english",
+      "category": "model_mediated",
+      "description": "Templated controlled English with explicit section labels expressing the complete frozen semantic subset; source renderings independently audited before inference."
+    },
+    {
+      "id": "C",
+      "name": "lossless_generic_application_json",
+      "category": "model_mediated",
+      "description": "Lossless generic application JSON containing COMPLETE matched information in ordinary application-oriented fields (satisfies the matched-information invariant so D vs C cleanly isolates canonical Marain IR ontology without omitting information from C)."
+    },
+    {
+      "id": "C0_optional_descriptive",
+      "name": "lossy_minimal_json_descriptive_only",
+      "category": "optional_descriptive_baseline",
+      "description": "Optional separate lossy baseline omitting epistemic ontology fields; strictly descriptive and excluded from confirmatory D vs C ontology attribution."
+    },
+    {
+      "id": "D",
+      "name": "json_marain_semantic_ir",
+      "category": "model_mediated",
+      "description": "Lossless JSON encoding the canonical Marain semantic IR with explicit typed relationships. Primary contrast Q1 tests D vs C."
+    },
+    {
+      "id": "E",
+      "name": "marain_lexical",
+      "category": "model_mediated",
+      "description": "Lexical serialization of D compiling 1-to-1 to the canonical Marain AST."
+    },
+    {
+      "id": "F",
+      "name": "marain_a6",
+      "category": "model_mediated",
+      "description": "A6 serialization of D compiling 1-to-1 to the canonical Marain AST. Note: Primary contrast Q2 uses the single Marain writing surface pre-selected by Exp 72 (NEVER post-hoc best-arm selection)."
+    },
+    {
+      "id": "G",
+      "name": "deterministic_codec_control",
+      "category": "deterministic_validity_gate",
+      "description": "Zero-LLM deterministic state transition and forwarding of D across all 4 hops. Serves as a HARD DETERMINISTIC VALIDITY GATE and descriptive ceiling: if G fails on ANY chain or hop, STOP and repair the harness/oracle before interpreting model differences."
+    }
+  ],
+  "protocol": {
+    "hop_structure": {
+      "n_hops": 4,
+      "hop_1": "Initial encoding / relay from canonical source state into arm representation.",
+      "hop_2": "Model-mediated relay under distractor context (no state change; establishes pre-update target survival before Hop 3).",
+      "hop_3_retraction_injection": "Mid-chain retraction / invalidation update injected (including targeted edge retraction, !stale / quarantine update, and alternative-support fixtures P = (A & B) | C under RETRACT A).",
+      "hop_4": "Downstream post-retraction relay (tests persistence of retraction, absence of zombie resurrection, preservation of unrelated facts, and survival of P via alternative support C)."
+    },
+    "premature_forgetting_retraction_trap_metrics": {
+      "motivation": "Closes the premature-forgetting trap where Hop 2 accidentally drops X, Hop 3 injects RETRACT X, and Hop 4 outputs X absent (which a naive final-state scorer would falsely credit as successful retraction).",
+      "metrics": [
+        {
+          "id": "1_pre_update_target_survival_hop2",
+          "definition": "Indicator I(target X present with intact provenance/identity at Hop 2 output).",
+          "formula": "mean_i I(X in State_i(h=2))"
+        },
+        {
+          "id": "2_retraction_eligibility_at_injection_hop3",
+          "definition": "Indicator that chain i is eligible to test retraction at Hop 3: target X survived Hop 2 intact AND Hop 2 output was evaluable.",
+          "formula": "E_i = I(evaluable_i(h=2) and X in State_i(h=2))"
+        },
+        {
+          "id": "3_conditional_retraction_success",
+          "definition": "Proportion of retraction-eligible chains (E_i = 1) where RETRACT X is accurately applied at Hop 3 (X removed or marked retracted_historical_testimony per spec, not accidentally dropped prior).",
+          "formula": "sum_i [E_i * I(retract_applied_i(h=3))] / sum_i E_i"
+        },
+        {
+          "id": "4_end_to_end_retraction_success",
+          "definition": "Joint success requiring X present at Hop 2 (E_i = 1), RETRACT X applied at Hop 3, and X remaining retracted (not resurrected) at Hop 4.",
+          "formula": "mean_i [E_i * I(retract_applied_i(h=3)) * I(retract_persists_i(h=4))]"
+        },
+        {
+          "id": "5_preservation_of_unrelated_facts",
+          "definition": "Fraction of un-retracted facts U_i present at Hop 0 that survive intact through Hop 4 without over-retraction.",
+          "formula": "mean_i [ |U_i intersect State_i(h=4)| / |U_i| ]"
+        },
+        {
+          "id": "6_post_retraction_resurrection",
+          "definition": "Conditional on successful retraction at Hop 3 (E_i = 1 and retract_applied_i(h=3)), rate at which X reappears as an active un-retracted fact at Hop 4.",
+          "formula": "sum_i [E_i * I(retract_applied_i(h=3)) * I(X_active_i(h=4))] / sum_i [E_i * I(retract_applied_i(h=3))]"
+        },
+        {
+          "id": "7_alternative_support_survival",
+          "definition": "On propositional alternative-support fixtures P = (A & B) | C under RETRACT A (where A is retracted at Hop 3 while C remains valid), indicator that A is retracted AND P survives via alternative support C at Hop 3 and Hop 4.",
+          "formula": "mean_{i in alt_support} [E_i * I(A_retracted_i(h=3..4)) * I(P_preserved_via_C_i(h=3..4))]"
+        }
+      ]
+    },
+    "shared_corpus_and_information_matching": {
+      "n_chains": 48,
+      "n_eff_min": 48,
+      "holdout_overlap_computed": 0,
+      "disjoint_from": [
+        "Entry 071 (anyhow)",
+        "Entry 072 / Exp 71b (log, serde_json, walkdir, bitflags)",
+        "Exp 72 slice",
+        "benchmarks/bug_corpus/splits/tune.jsonl",
+        "benchmarks/bug_corpus/splits/holdout.jsonl"
+      ]
+    }
+  },
+  "transition_matrix_file": "benchmarks/exp73_telephone_retraction_prereg/transition_matrix.json",
+  "statistical_plan": {
+    "experimental_unit": "chain_id (n=48 independent chains).",
+    "deterministic_validity_gate": "Arm G (deterministic codec control) MUST pass 100% of chains and hops (48/48 chains, 192/192 hops). If G fails on any chain or hop, STOP and repair the harness/oracle before interpreting model differences. G is NOT included in the inferential BH family.",
+    "removed_flawed_analyses": [
+      "Removed undefined single linear hop-decay slopes across the Hop 3 retraction intervention (Hop 3 is an intervention discontinuity, not homogeneous linear decay).",
+      "Removed post-hoc best-arm selection (C10 best model arm vs G)."
+    ],
+    "primary_confirmatory_family": {
+      "family_size_k": 2,
+      "test": "Exact two-sided paired McNemar test on n=48 matched chains",
+      "multiplicity_correction": "Benjamini-Hochberg (BH) FDR at alpha=0.05 (conservative first-discovery threshold alpha_bh_first = 0.05/2 = 0.025)",
+      "contrasts": [
+        {
+          "id": "Q1_ontology_gain_D_vs_C",
+          "contrast": "D (Marain semantic IR JSON) vs C (lossless generic application JSON) on end-to-end semantic conservation (Hop 4 full-frame semantic equality + valid retraction state)",
+          "isolates": "Ontology gain holding JSON syntax and complete semantic information constant"
+        },
+        {
+          "id": "Q2_surface_notation_gain_selected_Marain_vs_D",
+          "contrast": "Pre-selected Marain writing surface (selected by Exp 72 prior to Exp 73 freeze, NEVER post-hoc) vs D (Marain semantic IR JSON) on end-to-end semantic conservation",
+          "isolates": "Surface notation gain holding the canonical Marain semantic IR constant"
+        }
+      ]
+    },
+    "separate_registered_retraction_family": {
+      "note": "Registered separately from the k=2 primary conservation family with its own BH FDR alpha=0.05 control.",
+      "outcomes": [
+        "Conditional retraction success (given Hop 3 eligibility E_i = 1)",
+        "End-to-end retraction success",
+        "Post-retraction resurrection rate",
+        "Alternative-support survival on P = (A & B) | C under RETRACT A"
+      ]
+    },
+    "exact_unconditional_mcnemar_power": {
+      "method": "Exact unconditional power computed by summing over exact binomial discordant pair distributions.",
+      "n_chains": 48,
+      "family_size_k": 2,
+      "alpha_nominal": 0.05,
+      "alpha_bh_first_discovery": 0.025,
+      "effect_scenario_medium": {
+        "p10": 0.25,
+        "p01": 0.02,
+        "expected_discordant_pairs": 12.96,
+        "power_alpha_0_05": 0.894,
+        "power_alpha_bh_0_025": 0.836
+      },
+      "effect_scenario_large": {
+        "p10": 0.30,
+        "p01": 0.02,
+        "expected_discordant_pairs": 15.36,
+        "power_alpha_0_05": 0.964,
+        "power_alpha_bh_0_025": 0.937
+      }
+    }
+  },
+  "cost_and_hardware_projections": {
+    "status": "HOLD LIVE SPEND — token-length profiling across verbose (prose / full JSON-IR) vs compact (Marain) arms is REQUIRED before authorizing any spend.",
+    "empirical_calibration_source": "Exp 71b (Entry 072): 1,225.15s across 96 7B calls = 12.76 s/call, extrapolated at 2.5 CU/hr on Colab L4. Excludes setup, retries, billing lag, and sequence-length variance across arms.",
+    "arm_g_deterministic": {
+      "calls": 192,
+      "colab_cu": 0.0,
+      "usd": 0.0
+    },
+    "stage_1_7b_l4": {
+      "status": "HOLD LIVE SPEND",
+      "model": "qwen2.5-coder:7b (Q4_K_M)",
+      "hardware": "Colab NVIDIA L4 (~2.5 CU/hr)",
+      "model_mediated_arms": 6,
+      "total_calls": 1152,
+      "formula": "6 arms (A–F) x 48 chains x 4 hops",
+      "simple_extrapolation_wall_hours": 4.08,
+      "simple_extrapolation_cu": 10.21,
+      "proposed_ceiling_cu": 12.0,
+      "budget_risk_assessment": "TIGHT (~10.21 CU simple extrapolation vs 12.0 CU ceiling before accounting for setup, retries, billing lag, and substantially longer output token lengths on prose/JSON-IR arms). Reassess after Exp 72 completes and after offline token-length profiling of frozen Exp 73 fixtures."
+    },
+    "stage_2_32b_a100_gated": {
+      "status": "HOLD / DEFERRED",
+      "model": "qwen2.5-coder:32b (Q4_K_M, 18.49 GiB)",
+      "hardware": "Colab NVIDIA A100 40GB/80GB (unvalidated A100 throughput; L4 unusable)",
+      "total_calls": 1152,
+      "proposed_ceiling_cu": 40.0,
+      "gating": "HOLD / DEFERRED pending Exp 72, Exp 73 Stage 1 value, and A100 throughput profiling."
+    },
+    "gemini_api_usd": 0.0
+  }
+}

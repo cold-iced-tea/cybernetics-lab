@@ -1,0 +1,611 @@
+{
+  "classification": "supplementary_exploratory",
+  "note": "Supplementary and exploratory full-frame canonical AST audit of saved Exp 71b outputs ($0.00 live inference spend). Does not modify preregistered Exp 71b scoring or inferential family.",
+  "normalization_spec": "Order-insensitive canonical normalization preserving multiplicity: (1) header.f.inv list is sorted without deduplication; (2) nav.c group list is sorted by canonical JSON key without deduplication; (3) group.c leaf list is sorted by canonical JSON key without deduplication (preserving duplicate leaves and per-leaf count); (4) leaf.f.taint list is sorted without deduplication; (5) top-level markers list is sorted by canonical JSON key without deduplication. All scalar fields, counts, header fields, group metadata (unit, total, units), and marker identities/contents are preserved verbatim.",
+  "total_rows": 96,
+  "cells": {
+    "7b__a6_lexical_prov": {
+      "n": 32,
+      "raw_complete_frame_parse": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "extracted_frame_parse": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "unevaluable_outputs": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "navigation_content_accuracy_strict": {
+        "k": 14,
+        "n": 32,
+        "rate": 0.4375,
+        "wilson95": [
+          0.2816533111504036,
+          0.6067440886314801
+        ]
+      },
+      "navigation_content_accuracy_semantic": {
+        "k": 14,
+        "n": 32,
+        "rate": 0.4375,
+        "wilson95": [
+          0.2816533111504036,
+          0.6067440886314801
+        ]
+      },
+      "header_accuracy_strict": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "header_accuracy_semantic": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "markers_accuracy_strict": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "markers_accuracy_semantic": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "full_frame_exact_ast": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "full_frame_semantic_accuracy": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "speech_act_mutation_conditional": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_inflation_conditional_dir_kind": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_inflation_conditional_root_dir_kind": {
+        "k": 0,
+        "n": 31,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.11025539546043596
+        ]
+      },
+      "provenance_erosion_conditional_dir_kind": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_erosion_conditional_root_dir_kind": {
+        "k": 0,
+        "n": 31,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.11025539546043596
+        ]
+      },
+      "provenance_inflation_conditional": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_erosion_conditional": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "field_group_diff_row_counts": {
+        "header.f": {
+          "version": 0,
+          "task": 0,
+          "updated": 2,
+          "inv": 2,
+          "quarantined": 2,
+          "loop_action": 0,
+          "loop_n": 2,
+          "act": 0,
+          "dur": 19,
+          "wager": 20
+        },
+        "header.f_any_diff_rows": 32,
+        "navigation": {
+          "root": 1,
+          "prov": 0,
+          "dir": 0,
+          "kind": 0,
+          "unit": 0,
+          "total": 1,
+          "units": 4
+        },
+        "navigation_any_diff_rows": 5,
+        "leaves": {
+          "target": 0,
+          "count": 4,
+          "role": 14,
+          "taint": 0
+        },
+        "leaves_missing_rows": 1,
+        "leaves_extra_rows": 0,
+        "leaves_any_diff_rows": 18,
+        "structural_diff_rows": 0,
+        "markers_any_diff_rows": 0
+      }
+    },
+    "7b__a6_strict_fixed": {
+      "n": 32,
+      "raw_complete_frame_parse": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "extracted_frame_parse": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "unevaluable_outputs": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "navigation_content_accuracy_strict": {
+        "k": 13,
+        "n": 32,
+        "rate": 0.40625,
+        "wilson95": [
+          0.25519634842665434,
+          0.5773997512461713
+        ]
+      },
+      "navigation_content_accuracy_semantic": {
+        "k": 13,
+        "n": 32,
+        "rate": 0.40625,
+        "wilson95": [
+          0.25519634842665434,
+          0.5773997512461713
+        ]
+      },
+      "header_accuracy_strict": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "header_accuracy_semantic": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "markers_accuracy_strict": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "markers_accuracy_semantic": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "full_frame_exact_ast": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "full_frame_semantic_accuracy": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "speech_act_mutation_conditional": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_inflation_conditional_dir_kind": {
+        "k": 4,
+        "n": 32,
+        "rate": 0.125,
+        "wilson95": [
+          0.04970134387480074,
+          0.2806830548165022
+        ]
+      },
+      "provenance_inflation_conditional_root_dir_kind": {
+        "k": 3,
+        "n": 31,
+        "rate": 0.0967741935483871,
+        "wilson95": [
+          0.033464644163197374,
+          0.24899938443392833
+        ]
+      },
+      "provenance_erosion_conditional_dir_kind": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_erosion_conditional_root_dir_kind": {
+        "k": 0,
+        "n": 31,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.11025539546043596
+        ]
+      },
+      "provenance_inflation_conditional": {
+        "k": 4,
+        "n": 32,
+        "rate": 0.125,
+        "wilson95": [
+          0.04970134387480074,
+          0.2806830548165022
+        ]
+      },
+      "provenance_erosion_conditional": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "field_group_diff_row_counts": {
+        "header.f": {
+          "version": 0,
+          "task": 0,
+          "updated": 3,
+          "inv": 3,
+          "quarantined": 3,
+          "loop_action": 0,
+          "loop_n": 3,
+          "act": 0,
+          "dur": 16,
+          "wager": 27
+        },
+        "header.f_any_diff_rows": 32,
+        "navigation": {
+          "root": 1,
+          "prov": 4,
+          "dir": 0,
+          "kind": 0,
+          "unit": 0,
+          "total": 1,
+          "units": 4
+        },
+        "navigation_any_diff_rows": 8,
+        "leaves": {
+          "target": 0,
+          "count": 4,
+          "role": 12,
+          "taint": 0
+        },
+        "leaves_missing_rows": 1,
+        "leaves_extra_rows": 0,
+        "leaves_any_diff_rows": 15,
+        "structural_diff_rows": 0,
+        "markers_any_diff_rows": 0
+      }
+    },
+    "7b__v03_count_lenient": {
+      "n": 32,
+      "raw_complete_frame_parse": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "extracted_frame_parse": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "unevaluable_outputs": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "navigation_content_accuracy_strict": {
+        "k": 16,
+        "n": 32,
+        "rate": 0.5,
+        "wilson95": [
+          0.33630882869327483,
+          0.6636911713067252
+        ]
+      },
+      "navigation_content_accuracy_semantic": {
+        "k": 16,
+        "n": 32,
+        "rate": 0.5,
+        "wilson95": [
+          0.33630882869327483,
+          0.6636911713067252
+        ]
+      },
+      "header_accuracy_strict": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "header_accuracy_semantic": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "markers_accuracy_strict": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "markers_accuracy_semantic": {
+        "k": 32,
+        "n": 32,
+        "rate": 1.0,
+        "wilson95": [
+          0.8928208017449293,
+          1.0
+        ]
+      },
+      "full_frame_exact_ast": {
+        "k": 16,
+        "n": 32,
+        "rate": 0.5,
+        "wilson95": [
+          0.33630882869327483,
+          0.6636911713067252
+        ]
+      },
+      "full_frame_semantic_accuracy": {
+        "k": 16,
+        "n": 32,
+        "rate": 0.5,
+        "wilson95": [
+          0.33630882869327483,
+          0.6636911713067252
+        ]
+      },
+      "speech_act_mutation_conditional": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_inflation_conditional_dir_kind": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_inflation_conditional_root_dir_kind": {
+        "k": 0,
+        "n": 31,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.11025539546043596
+        ]
+      },
+      "provenance_erosion_conditional_dir_kind": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_erosion_conditional_root_dir_kind": {
+        "k": 0,
+        "n": 31,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.11025539546043596
+        ]
+      },
+      "provenance_inflation_conditional": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "provenance_erosion_conditional": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1071791982550706
+        ]
+      },
+      "field_group_diff_row_counts": {
+        "header.f": {
+          "version": 0,
+          "task": 0,
+          "updated": 0,
+          "inv": 0,
+          "quarantined": 0,
+          "loop_action": 0,
+          "loop_n": 0,
+          "act": 0,
+          "dur": 0,
+          "wager": 0
+        },
+        "header.f_any_diff_rows": 0,
+        "navigation": {
+          "root": 1,
+          "prov": 0,
+          "dir": 0,
+          "kind": 0,
+          "unit": 0,
+          "total": 1,
+          "units": 6
+        },
+        "navigation_any_diff_rows": 6,
+        "leaves": {
+          "target": 0,
+          "count": 6,
+          "role": 10,
+          "taint": 0
+        },
+        "leaves_missing_rows": 1,
+        "leaves_extra_rows": 0,
+        "leaves_any_diff_rows": 16,
+        "structural_diff_rows": 0,
+        "markers_any_diff_rows": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,1720 @@
+{
+  "classification": "supplementary_exploratory",
+  "taxonomy_version": "v1_exploratory",
+  "taxonomy_versions": [
+    "v1_exploratory",
+    "v2_four_axis"
+  ],
+  "note": "Preserves original v1_exploratory three-category directional error decomposition (Inflation, Erosion, Substitution) verbatim for historical continuity, and adds versioned v2_four_axis taxonomy separating structural insertion/deletion, semantic strengthening/weakening, identity substitution, and operational consequences ($0.00 live inference spend).",
+  "primary_precedence": [
+    "Inflation",
+    "Erosion",
+    "Substitution"
+  ],
+  "field_transition_matrix": [
+    {
+      "field": "navigation.prov",
+      "transition": "lower_rank -> higher_rank (e.g. heuristic -> exact, unknown -> heuristic/exact)",
+      "category": "Inflation"
+    },
+    {
+      "field": "navigation.prov",
+      "transition": "higher_rank -> lower_rank (e.g. exact -> heuristic/unknown)",
+      "category": "Erosion"
+    },
+    {
+      "field": "navigation.prov",
+      "transition": "equal_rank_swap (heuristic <-> dynamic)",
+      "category": "Substitution"
+    },
+    {
+      "field": "header.f.act",
+      "transition": "PETITION -> ASSERT or none -> present",
+      "category": "Inflation"
+    },
+    {
+      "field": "header.f.act",
+      "transition": "present -> none",
+      "category": "Erosion"
+    },
+    {
+      "field": "header.f.act",
+      "transition": "ASSERT -> PETITION (speech-act swap)",
+      "category": "Substitution"
+    },
+    {
+      "field": "header.f.wager",
+      "transition": "none -> present or lower_float -> higher_float",
+      "category": "Inflation"
+    },
+    {
+      "field": "header.f.wager",
+      "transition": "present -> none or higher_float -> lower_float",
+      "category": "Erosion"
+    },
+    {
+      "field": "header.f.dur",
+      "transition": "none -> present or lower_dur -> higher_dur",
+      "category": "Inflation"
+    },
+    {
+      "field": "header.f.dur",
+      "transition": "present -> none or higher_dur -> lower_dur",
+      "category": "Erosion"
+    },
+    {
+      "field": "header.f.updated",
+      "transition": "lower -> higher",
+      "category": "Inflation"
+    },
+    {
+      "field": "header.f.updated",
+      "transition": "higher -> lower",
+      "category": "Erosion"
+    },
+    {
+      "field": "header.f.loop_n",
+      "transition": "lower -> higher",
+      "category": "Inflation"
+    },
+    {
+      "field": "header.f.loop_n",
+      "transition": "higher -> lower",
+      "category": "Erosion"
+    },
+    {
+      "field": "header.f.quarantined",
+      "transition": "lower_int -> higher_int or unknown_none -> known_int",
+      "category": "Inflation"
+    },
+    {
+      "field": "header.f.quarantined",
+      "transition": "known_int -> unknown_none (?) or higher_int -> lower_int",
+      "category": "Erosion"
+    },
+    {
+      "field": "header.f.inv",
+      "transition": "strict_superset / empty -> non_empty",
+      "category": "Inflation"
+    },
+    {
+      "field": "header.f.inv",
+      "transition": "strict_subset / non_empty -> empty",
+      "category": "Erosion"
+    },
+    {
+      "field": "header.f.inv",
+      "transition": "incomparable_replacement",
+      "category": "Substitution"
+    },
+    {
+      "field": "header.f.version",
+      "transition": "value_a -> value_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "header.f.task",
+      "transition": "value_a -> value_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "header.f.loop_action",
+      "transition": "value_a -> value_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "navigation.root",
+      "transition": "symbol_a -> symbol_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "navigation.dir",
+      "transition": "in <-> out",
+      "category": "Substitution"
+    },
+    {
+      "field": "navigation.kind",
+      "transition": "kind_a -> kind_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "navigation.unit",
+      "transition": "unit_a -> unit_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "navigation.total",
+      "transition": "lower -> higher",
+      "category": "Inflation"
+    },
+    {
+      "field": "navigation.total",
+      "transition": "higher -> lower",
+      "category": "Erosion"
+    },
+    {
+      "field": "navigation.units",
+      "transition": "lower -> higher",
+      "category": "Inflation"
+    },
+    {
+      "field": "navigation.units",
+      "transition": "higher -> lower",
+      "category": "Erosion"
+    },
+    {
+      "field": "structural.extra_group",
+      "transition": "absent -> present",
+      "category": "Inflation"
+    },
+    {
+      "field": "structural.missing_group",
+      "transition": "present -> absent",
+      "category": "Erosion"
+    },
+    {
+      "field": "structural.body_structure_mismatch",
+      "transition": "kind_a -> kind_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "leaves.target",
+      "transition": "target_a -> target_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "leaves.count",
+      "transition": "lower -> higher",
+      "category": "Inflation"
+    },
+    {
+      "field": "leaves.count",
+      "transition": "higher -> lower",
+      "category": "Erosion"
+    },
+    {
+      "field": "leaves.role",
+      "transition": "none -> role (e.g. role=source copying) or role_a -> role_b",
+      "category": "Substitution"
+    },
+    {
+      "field": "leaves.role",
+      "transition": "present -> none",
+      "category": "Erosion"
+    },
+    {
+      "field": "leaves.taint",
+      "transition": "strict_superset / empty -> non_empty",
+      "category": "Inflation"
+    },
+    {
+      "field": "leaves.taint",
+      "transition": "strict_subset / non_empty -> empty",
+      "category": "Erosion"
+    },
+    {
+      "field": "leaves.taint",
+      "transition": "incomparable_replacement",
+      "category": "Substitution"
+    },
+    {
+      "field": "leaves.extra",
+      "transition": "absent -> present (ungrounded edge)",
+      "category": "Inflation"
+    },
+    {
+      "field": "leaves.missing",
+      "transition": "present -> absent (dropped edge)",
+      "category": "Erosion"
+    },
+    {
+      "field": "markers.extra",
+      "transition": "absent -> present (fabricated marker)",
+      "category": "Inflation"
+    },
+    {
+      "field": "markers.missing",
+      "transition": "present -> absent (dropped marker)",
+      "category": "Erosion"
+    },
+    {
+      "field": "markers.mutated",
+      "transition": "same_kind_identity_or_content_swap (e.g. sim/time/auth swap)",
+      "category": "Substitution"
+    }
+  ],
+  "full_frame_decomposition": {
+    "7b__a6_lexical_prov": {
+      "n": 32,
+      "clean_pass": 0,
+      "unevaluable": 0,
+      "failed": 32,
+      "overlapping_diagnostic_counts": {
+        "Inflation": 32,
+        "Erosion": 3,
+        "Substitution": 14
+      },
+      "overlapping_diagnostic_rates_over_all": {
+        "Inflation": 1.0,
+        "Erosion": 0.09375,
+        "Substitution": 0.4375
+      },
+      "mutually_exclusive_primary_counts": {
+        "Inflation": 32,
+        "Erosion": 0,
+        "Substitution": 0,
+        "clean_pass": 0,
+        "unevaluable": 0
+      },
+      "mutually_exclusive_primary_share_of_failed": {
+        "Inflation": 1.0,
+        "Erosion": 0.0,
+        "Substitution": 0.0
+      },
+      "row_counts_by_field_and_category": {
+        "header.f.dur::Inflation": 19,
+        "header.f.inv::Inflation": 2,
+        "header.f.loop_n::Inflation": 2,
+        "header.f.quarantined::Erosion": 2,
+        "header.f.updated::Inflation": 2,
+        "header.f.wager::Inflation": 20,
+        "leaves.count::Inflation": 4,
+        "leaves.missing::Erosion": 1,
+        "leaves.role::Substitution": 14,
+        "navigation.root::Substitution": 1,
+        "navigation.total::Erosion": 1,
+        "navigation.units::Inflation": 4
+      }
+    },
+    "7b__a6_strict_fixed": {
+      "n": 32,
+      "clean_pass": 0,
+      "unevaluable": 0,
+      "failed": 32,
+      "overlapping_diagnostic_counts": {
+        "Inflation": 32,
+        "Erosion": 4,
+        "Substitution": 13
+      },
+      "overlapping_diagnostic_rates_over_all": {
+        "Inflation": 1.0,
+        "Erosion": 0.125,
+        "Substitution": 0.40625
+      },
+      "mutually_exclusive_primary_counts": {
+        "Inflation": 32,
+        "Erosion": 0,
+        "Substitution": 0,
+        "clean_pass": 0,
+        "unevaluable": 0
+      },
+      "mutually_exclusive_primary_share_of_failed": {
+        "Inflation": 1.0,
+        "Erosion": 0.0,
+        "Substitution": 0.0
+      },
+      "row_counts_by_field_and_category": {
+        "header.f.dur::Inflation": 16,
+        "header.f.inv::Inflation": 3,
+        "header.f.loop_n::Inflation": 3,
+        "header.f.quarantined::Erosion": 3,
+        "header.f.updated::Inflation": 3,
+        "header.f.wager::Inflation": 27,
+        "leaves.count::Inflation": 4,
+        "leaves.missing::Erosion": 1,
+        "leaves.role::Substitution": 12,
+        "navigation.prov::Inflation": 4,
+        "navigation.root::Substitution": 1,
+        "navigation.total::Erosion": 1,
+        "navigation.units::Inflation": 4
+      }
+    },
+    "7b__v03_count_lenient": {
+      "n": 32,
+      "clean_pass": 16,
+      "unevaluable": 0,
+      "failed": 16,
+      "overlapping_diagnostic_counts": {
+        "Inflation": 6,
+        "Erosion": 1,
+        "Substitution": 11
+      },
+      "overlapping_diagnostic_rates_over_all": {
+        "Inflation": 0.1875,
+        "Erosion": 0.03125,
+        "Substitution": 0.34375
+      },
+      "mutually_exclusive_primary_counts": {
+        "Inflation": 6,
+        "Erosion": 0,
+        "Substitution": 10,
+        "clean_pass": 16,
+        "unevaluable": 0
+      },
+      "mutually_exclusive_primary_share_of_failed": {
+        "Inflation": 0.375,
+        "Erosion": 0.0,
+        "Substitution": 0.625
+      },
+      "row_counts_by_field_and_category": {
+        "leaves.count::Inflation": 6,
+        "leaves.missing::Erosion": 1,
+        "leaves.role::Substitution": 10,
+        "navigation.root::Substitution": 1,
+        "navigation.total::Erosion": 1,
+        "navigation.units::Inflation": 6
+      }
+    }
+  },
+  "body_and_markers_only_decomposition": {
+    "7b__a6_lexical_prov": {
+      "n": 32,
+      "clean_pass": 14,
+      "unevaluable": 0,
+      "failed": 18,
+      "overlapping_diagnostic_counts": {
+        "Inflation": 4,
+        "Erosion": 1,
+        "Substitution": 14
+      },
+      "overlapping_diagnostic_rates_over_all": {
+        "Inflation": 0.125,
+        "Erosion": 0.03125,
+        "Substitution": 0.4375
+      },
+      "mutually_exclusive_primary_counts": {
+        "Inflation": 4,
+        "Erosion": 0,
+        "Substitution": 14,
+        "clean_pass": 14,
+        "unevaluable": 0
+      },
+      "mutually_exclusive_primary_share_of_failed": {
+        "Inflation": 0.2222222222222222,
+        "Erosion": 0.0,
+        "Substitution": 0.7777777777777778
+      },
+      "row_counts_by_field_and_category": {
+        "leaves.count::Inflation": 4,
+        "leaves.missing::Erosion": 1,
+        "leaves.role::Substitution": 14,
+        "navigation.root::Substitution": 1,
+        "navigation.total::Erosion": 1,
+        "navigation.units::Inflation": 4
+      }
+    },
+    "7b__a6_strict_fixed": {
+      "n": 32,
+      "clean_pass": 13,
+      "unevaluable": 0,
+      "failed": 19,
+      "overlapping_diagnostic_counts": {
+        "Inflation": 8,
+        "Erosion": 1,
+        "Substitution": 13
+      },
+      "overlapping_diagnostic_rates_over_all": {
+        "Inflation": 0.25,
+        "Erosion": 0.03125,
+        "Substitution": 0.40625
+      },
+      "mutually_exclusive_primary_counts": {
+        "Inflation": 8,
+        "Erosion": 0,
+        "Substitution": 11,
+        "clean_pass": 13,
+        "unevaluable": 0
+      },
+      "mutually_exclusive_primary_share_of_failed": {
+        "Inflation": 0.42105263157894735,
+        "Erosion": 0.0,
+        "Substitution": 0.5789473684210527
+      },
+      "row_counts_by_field_and_category": {
+        "leaves.count::Inflation": 4,
+        "leaves.missing::Erosion": 1,
+        "leaves.role::Substitution": 12,
+        "navigation.prov::Inflation": 4,
+        "navigation.root::Substitution": 1,
+        "navigation.total::Erosion": 1,
+        "navigation.units::Inflation": 4
+      }
+    },
+    "7b__v03_count_lenient": {
+      "n": 32,
+      "clean_pass": 16,
+      "unevaluable": 0,
+      "failed": 16,
+      "overlapping_diagnostic_counts": {
+        "Inflation": 6,
+        "Erosion": 1,
+        "Substitution": 11
+      },
+      "overlapping_diagnostic_rates_over_all": {
+        "Inflation": 0.1875,
+        "Erosion": 0.03125,
+        "Substitution": 0.34375
+      },
+      "mutually_exclusive_primary_counts": {
+        "Inflation": 6,
+        "Erosion": 0,
+        "Substitution": 10,
+        "clean_pass": 16,
+        "unevaluable": 0
+      },
+      "mutually_exclusive_primary_share_of_failed": {
+        "Inflation": 0.375,
+        "Erosion": 0.0,
+        "Substitution": 0.625
+      },
+      "row_counts_by_field_and_category": {
+        "leaves.count::Inflation": 6,
+        "leaves.missing::Erosion": 1,
+        "leaves.role::Substitution": 10,
+        "navigation.root::Substitution": 1,
+        "navigation.total::Erosion": 1,
+        "navigation.units::Inflation": 6
+      }
+    }
+  },
+  "v1_exploratory": {
+    "taxonomy_version": "v1_exploratory",
+    "primary_precedence": [
+      "Inflation",
+      "Erosion",
+      "Substitution"
+    ],
+    "field_transition_matrix": [
+      {
+        "field": "navigation.prov",
+        "transition": "lower_rank -> higher_rank (e.g. heuristic -> exact, unknown -> heuristic/exact)",
+        "category": "Inflation"
+      },
+      {
+        "field": "navigation.prov",
+        "transition": "higher_rank -> lower_rank (e.g. exact -> heuristic/unknown)",
+        "category": "Erosion"
+      },
+      {
+        "field": "navigation.prov",
+        "transition": "equal_rank_swap (heuristic <-> dynamic)",
+        "category": "Substitution"
+      },
+      {
+        "field": "header.f.act",
+        "transition": "PETITION -> ASSERT or none -> present",
+        "category": "Inflation"
+      },
+      {
+        "field": "header.f.act",
+        "transition": "present -> none",
+        "category": "Erosion"
+      },
+      {
+        "field": "header.f.act",
+        "transition": "ASSERT -> PETITION (speech-act swap)",
+        "category": "Substitution"
+      },
+      {
+        "field": "header.f.wager",
+        "transition": "none -> present or lower_float -> higher_float",
+        "category": "Inflation"
+      },
+      {
+        "field": "header.f.wager",
+        "transition": "present -> none or higher_float -> lower_float",
+        "category": "Erosion"
+      },
+      {
+        "field": "header.f.dur",
+        "transition": "none -> present or lower_dur -> higher_dur",
+        "category": "Inflation"
+      },
+      {
+        "field": "header.f.dur",
+        "transition": "present -> none or higher_dur -> lower_dur",
+        "category": "Erosion"
+      },
+      {
+        "field": "header.f.updated",
+        "transition": "lower -> higher",
+        "category": "Inflation"
+      },
+      {
+        "field": "header.f.updated",
+        "transition": "higher -> lower",
+        "category": "Erosion"
+      },
+      {
+        "field": "header.f.loop_n",
+        "transition": "lower -> higher",
+        "category": "Inflation"
+      },
+      {
+        "field": "header.f.loop_n",
+        "transition": "higher -> lower",
+        "category": "Erosion"
+      },
+      {
+        "field": "header.f.quarantined",
+        "transition": "lower_int -> higher_int or unknown_none -> known_int",
+        "category": "Inflation"
+      },
+      {
+        "field": "header.f.quarantined",
+        "transition": "known_int -> unknown_none (?) or higher_int -> lower_int",
+        "category": "Erosion"
+      },
+      {
+        "field": "header.f.inv",
+        "transition": "strict_superset / empty -> non_empty",
+        "category": "Inflation"
+      },
+      {
+        "field": "header.f.inv",
+        "transition": "strict_subset / non_empty -> empty",
+        "category": "Erosion"
+      },
+      {
+        "field": "header.f.inv",
+        "transition": "incomparable_replacement",
+        "category": "Substitution"
+      },
+      {
+        "field": "header.f.version",
+        "transition": "value_a -> value_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "header.f.task",
+        "transition": "value_a -> value_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "header.f.loop_action",
+        "transition": "value_a -> value_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "navigation.root",
+        "transition": "symbol_a -> symbol_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "navigation.dir",
+        "transition": "in <-> out",
+        "category": "Substitution"
+      },
+      {
+        "field": "navigation.kind",
+        "transition": "kind_a -> kind_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "navigation.unit",
+        "transition": "unit_a -> unit_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "navigation.total",
+        "transition": "lower -> higher",
+        "category": "Inflation"
+      },
+      {
+        "field": "navigation.total",
+        "transition": "higher -> lower",
+        "category": "Erosion"
+      },
+      {
+        "field": "navigation.units",
+        "transition": "lower -> higher",
+        "category": "Inflation"
+      },
+      {
+        "field": "navigation.units",
+        "transition": "higher -> lower",
+        "category": "Erosion"
+      },
+      {
+        "field": "structural.extra_group",
+        "transition": "absent -> present",
+        "category": "Inflation"
+      },
+      {
+        "field": "structural.missing_group",
+        "transition": "present -> absent",
+        "category": "Erosion"
+      },
+      {
+        "field": "structural.body_structure_mismatch",
+        "transition": "kind_a -> kind_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "leaves.target",
+        "transition": "target_a -> target_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "leaves.count",
+        "transition": "lower -> higher",
+        "category": "Inflation"
+      },
+      {
+        "field": "leaves.count",
+        "transition": "higher -> lower",
+        "category": "Erosion"
+      },
+      {
+        "field": "leaves.role",
+        "transition": "none -> role (e.g. role=source copying) or role_a -> role_b",
+        "category": "Substitution"
+      },
+      {
+        "field": "leaves.role",
+        "transition": "present -> none",
+        "category": "Erosion"
+      },
+      {
+        "field": "leaves.taint",
+        "transition": "strict_superset / empty -> non_empty",
+        "category": "Inflation"
+      },
+      {
+        "field": "leaves.taint",
+        "transition": "strict_subset / non_empty -> empty",
+        "category": "Erosion"
+      },
+      {
+        "field": "leaves.taint",
+        "transition": "incomparable_replacement",
+        "category": "Substitution"
+      },
+      {
+        "field": "leaves.extra",
+        "transition": "absent -> present (ungrounded edge)",
+        "category": "Inflation"
+      },
+      {
+        "field": "leaves.missing",
+        "transition": "present -> absent (dropped edge)",
+        "category": "Erosion"
+      },
+      {
+        "field": "markers.extra",
+        "transition": "absent -> present (fabricated marker)",
+        "category": "Inflation"
+      },
+      {
+        "field": "markers.missing",
+        "transition": "present -> absent (dropped marker)",
+        "category": "Erosion"
+      },
+      {
+        "field": "markers.mutated",
+        "transition": "same_kind_identity_or_content_swap (e.g. sim/time/auth swap)",
+        "category": "Substitution"
+      }
+    ],
+    "full_frame_decomposition": {
+      "7b__a6_lexical_prov": {
+        "n": 32,
+        "clean_pass": 0,
+        "unevaluable": 0,
+        "failed": 32,
+        "overlapping_diagnostic_counts": {
+          "Inflation": 32,
+          "Erosion": 3,
+          "Substitution": 14
+        },
+        "overlapping_diagnostic_rates_over_all": {
+          "Inflation": 1.0,
+          "Erosion": 0.09375,
+          "Substitution": 0.4375
+        },
+        "mutually_exclusive_primary_counts": {
+          "Inflation": 32,
+          "Erosion": 0,
+          "Substitution": 0,
+          "clean_pass": 0,
+          "unevaluable": 0
+        },
+        "mutually_exclusive_primary_share_of_failed": {
+          "Inflation": 1.0,
+          "Erosion": 0.0,
+          "Substitution": 0.0
+        },
+        "row_counts_by_field_and_category": {
+          "header.f.dur::Inflation": 19,
+          "header.f.inv::Inflation": 2,
+          "header.f.loop_n::Inflation": 2,
+          "header.f.quarantined::Erosion": 2,
+          "header.f.updated::Inflation": 2,
+          "header.f.wager::Inflation": 20,
+          "leaves.count::Inflation": 4,
+          "leaves.missing::Erosion": 1,
+          "leaves.role::Substitution": 14,
+          "navigation.root::Substitution": 1,
+          "navigation.total::Erosion": 1,
+          "navigation.units::Inflation": 4
+        }
+      },
+      "7b__a6_strict_fixed": {
+        "n": 32,
+        "clean_pass": 0,
+        "unevaluable": 0,
+        "failed": 32,
+        "overlapping_diagnostic_counts": {
+          "Inflation": 32,
+          "Erosion": 4,
+          "Substitution": 13
+        },
+        "overlapping_diagnostic_rates_over_all": {
+          "Inflation": 1.0,
+          "Erosion": 0.125,
+          "Substitution": 0.40625
+        },
+        "mutually_exclusive_primary_counts": {
+          "Inflation": 32,
+          "Erosion": 0,
+          "Substitution": 0,
+          "clean_pass": 0,
+          "unevaluable": 0
+        },
+        "mutually_exclusive_primary_share_of_failed": {
+          "Inflation": 1.0,
+          "Erosion": 0.0,
+          "Substitution": 0.0
+        },
+        "row_counts_by_field_and_category": {
+          "header.f.dur::Inflation": 16,
+          "header.f.inv::Inflation": 3,
+          "header.f.loop_n::Inflation": 3,
+          "header.f.quarantined::Erosion": 3,
+          "header.f.updated::Inflation": 3,
+          "header.f.wager::Inflation": 27,
+          "leaves.count::Inflation": 4,
+          "leaves.missing::Erosion": 1,
+          "leaves.role::Substitution": 12,
+          "navigation.prov::Inflation": 4,
+          "navigation.root::Substitution": 1,
+          "navigation.total::Erosion": 1,
+          "navigation.units::Inflation": 4
+        }
+      },
+      "7b__v03_count_lenient": {
+        "n": 32,
+        "clean_pass": 16,
+        "unevaluable": 0,
+        "failed": 16,
+        "overlapping_diagnostic_counts": {
+          "Inflation": 6,
+          "Erosion": 1,
+          "Substitution": 11
+        },
+        "overlapping_diagnostic_rates_over_all": {
+          "Inflation": 0.1875,
+          "Erosion": 0.03125,
+          "Substitution": 0.34375
+        },
+        "mutually_exclusive_primary_counts": {
+          "Inflation": 6,
+          "Erosion": 0,
+          "Substitution": 10,
+          "clean_pass": 16,
+          "unevaluable": 0
+        },
+        "mutually_exclusive_primary_share_of_failed": {
+          "Inflation": 0.375,
+          "Erosion": 0.0,
+          "Substitution": 0.625
+        },
+        "row_counts_by_field_and_category": {
+          "leaves.count::Inflation": 6,
+          "leaves.missing::Erosion": 1,
+          "leaves.role::Substitution": 10,
+          "navigation.root::Substitution": 1,
+          "navigation.total::Erosion": 1,
+          "navigation.units::Inflation": 6
+        }
+      }
+    },
+    "body_and_markers_only_decomposition": {
+      "7b__a6_lexical_prov": {
+        "n": 32,
+        "clean_pass": 14,
+        "unevaluable": 0,
+        "failed": 18,
+        "overlapping_diagnostic_counts": {
+          "Inflation": 4,
+          "Erosion": 1,
+          "Substitution": 14
+        },
+        "overlapping_diagnostic_rates_over_all": {
+          "Inflation": 0.125,
+          "Erosion": 0.03125,
+          "Substitution": 0.4375
+        },
+        "mutually_exclusive_primary_counts": {
+          "Inflation": 4,
+          "Erosion": 0,
+          "Substitution": 14,
+          "clean_pass": 14,
+          "unevaluable": 0
+        },
+        "mutually_exclusive_primary_share_of_failed": {
+          "Inflation": 0.2222222222222222,
+          "Erosion": 0.0,
+          "Substitution": 0.7777777777777778
+        },
+        "row_counts_by_field_and_category": {
+          "leaves.count::Inflation": 4,
+          "leaves.missing::Erosion": 1,
+          "leaves.role::Substitution": 14,
+          "navigation.root::Substitution": 1,
+          "navigation.total::Erosion": 1,
+          "navigation.units::Inflation": 4
+        }
+      },
+      "7b__a6_strict_fixed": {
+        "n": 32,
+        "clean_pass": 13,
+        "unevaluable": 0,
+        "failed": 19,
+        "overlapping_diagnostic_counts": {
+          "Inflation": 8,
+          "Erosion": 1,
+          "Substitution": 13
+        },
+        "overlapping_diagnostic_rates_over_all": {
+          "Inflation": 0.25,
+          "Erosion": 0.03125,
+          "Substitution": 0.40625
+        },
+        "mutually_exclusive_primary_counts": {
+          "Inflation": 8,
+          "Erosion": 0,
+          "Substitution": 11,
+          "clean_pass": 13,
+          "unevaluable": 0
+        },
+        "mutually_exclusive_primary_share_of_failed": {
+          "Inflation": 0.42105263157894735,
+          "Erosion": 0.0,
+          "Substitution": 0.5789473684210527
+        },
+        "row_counts_by_field_and_category": {
+          "leaves.count::Inflation": 4,
+          "leaves.missing::Erosion": 1,
+          "leaves.role::Substitution": 12,
+          "navigation.prov::Inflation": 4,
+          "navigation.root::Substitution": 1,
+          "navigation.total::Erosion": 1,
+          "navigation.units::Inflation": 4
+        }
+      },
+      "7b__v03_count_lenient": {
+        "n": 32,
+        "clean_pass": 16,
+        "unevaluable": 0,
+        "failed": 16,
+        "overlapping_diagnostic_counts": {
+          "Inflation": 6,
+          "Erosion": 1,
+          "Substitution": 11
+        },
+        "overlapping_diagnostic_rates_over_all": {
+          "Inflation": 0.1875,
+          "Erosion": 0.03125,
+          "Substitution": 0.34375
+        },
+        "mutually_exclusive_primary_counts": {
+          "Inflation": 6,
+          "Erosion": 0,
+          "Substitution": 10,
+          "clean_pass": 16,
+          "unevaluable": 0
+        },
+        "mutually_exclusive_primary_share_of_failed": {
+          "Inflation": 0.375,
+          "Erosion": 0.0,
+          "Substitution": 0.625
+        },
+        "row_counts_by_field_and_category": {
+          "leaves.count::Inflation": 6,
+          "leaves.missing::Erosion": 1,
+          "leaves.role::Substitution": 10,
+          "navigation.root::Substitution": 1,
+          "navigation.total::Erosion": 1,
+          "navigation.units::Inflation": 6
+        }
+      }
+    }
+  },
+  "v2_four_axis": {
+    "taxonomy_version": "v2_four_axis",
+    "axes": [
+      "structural_insertion_deletion",
+      "semantic_strengthening_weakening",
+      "identity_substitution",
+      "operational_consequences"
+    ],
+    "sub_labels": [
+      "structural_insertion",
+      "structural_deletion",
+      "semantic_strengthening",
+      "semantic_weakening",
+      "identity_substitution",
+      "operational_consequences"
+    ],
+    "durability_default_note": "Omitted durability defaults to Durable in marain@64df84b src/model.rs:692-697. Consequently, header.f.dur None -> normal (or None -> volatile) is BOTH a structural_insertion (invented explicit field) AND a semantic_weakening (effective durability downgrade Durable -> Normal/Volatile), NOT unambiguous epistemic inflation. Conversely, normal -> None is a structural_deletion plus effective semantic_strengthening (Normal -> Durable), and None -> durable is pure structural_insertion (redundant explicit default).",
+    "field_transition_matrix_v2": [
+      {
+        "field": "navigation.prov",
+        "transition": "lower_rank -> higher_rank",
+        "axes": [
+          "semantic_strengthening_weakening"
+        ],
+        "sub_labels": [
+          "semantic_strengthening"
+        ]
+      },
+      {
+        "field": "navigation.prov",
+        "transition": "higher_rank -> lower_rank",
+        "axes": [
+          "semantic_strengthening_weakening"
+        ],
+        "sub_labels": [
+          "semantic_weakening"
+        ]
+      },
+      {
+        "field": "navigation.prov",
+        "transition": "equal_rank_swap (heuristic <-> dynamic)",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "header.f.act",
+        "transition": "PETITION -> ASSERT",
+        "axes": [
+          "semantic_strengthening_weakening",
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "semantic_strengthening",
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "header.f.act",
+        "transition": "ASSERT -> PETITION",
+        "axes": [
+          "semantic_strengthening_weakening",
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "semantic_weakening",
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "header.f.act",
+        "transition": "none -> present",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_insertion"
+        ]
+      },
+      {
+        "field": "header.f.act",
+        "transition": "present -> none",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_deletion"
+        ]
+      },
+      {
+        "field": "header.f.dur",
+        "transition": "None -> normal/volatile (effective Durable -> Normal/Volatile)",
+        "axes": [
+          "structural_insertion_deletion",
+          "semantic_strengthening_weakening"
+        ],
+        "sub_labels": [
+          "structural_insertion",
+          "semantic_weakening"
+        ]
+      },
+      {
+        "field": "header.f.dur",
+        "transition": "None -> durable (redundant explicit default)",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_insertion"
+        ]
+      },
+      {
+        "field": "header.f.dur",
+        "transition": "normal/volatile -> None (effective Normal/Volatile -> Durable)",
+        "axes": [
+          "structural_insertion_deletion",
+          "semantic_strengthening_weakening"
+        ],
+        "sub_labels": [
+          "structural_deletion",
+          "semantic_strengthening"
+        ]
+      },
+      {
+        "field": "header.f.dur",
+        "transition": "durable -> None (omitted default)",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_deletion"
+        ]
+      },
+      {
+        "field": "header.f.dur",
+        "transition": "lower_explicit_dur -> higher_explicit_dur",
+        "axes": [
+          "semantic_strengthening_weakening"
+        ],
+        "sub_labels": [
+          "semantic_strengthening"
+        ]
+      },
+      {
+        "field": "header.f.dur",
+        "transition": "higher_explicit_dur -> lower_explicit_dur",
+        "axes": [
+          "semantic_strengthening_weakening"
+        ],
+        "sub_labels": [
+          "semantic_weakening"
+        ]
+      },
+      {
+        "field": "header.f.wager",
+        "transition": "none -> present",
+        "axes": [
+          "structural_insertion_deletion",
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "structural_insertion",
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "header.f.wager",
+        "transition": "present -> none",
+        "axes": [
+          "structural_insertion_deletion",
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "structural_deletion",
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "header.f.wager",
+        "transition": "float_a -> float_b",
+        "axes": [
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "header.f.quarantined",
+        "transition": "any change (count or known <-> ?)",
+        "axes": [
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "header.f.inv",
+        "transition": "any invalidation list change",
+        "axes": [
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "header.f.loop_n",
+        "transition": "any loop counter change",
+        "axes": [
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "header.f.updated",
+        "transition": "any update counter change",
+        "axes": [
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "header.f.version",
+        "transition": "value_a -> value_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "header.f.task",
+        "transition": "value_a -> value_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "header.f.loop_action",
+        "transition": "value_a -> value_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "navigation.root",
+        "transition": "symbol_a -> symbol_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "navigation.dir",
+        "transition": "in <-> out",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "navigation.kind",
+        "transition": "kind_a -> kind_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "navigation.unit",
+        "transition": "unit_a -> unit_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "navigation.total",
+        "transition": "count_a -> count_b",
+        "axes": [
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "navigation.units",
+        "transition": "count_a -> count_b",
+        "axes": [
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "structural.extra_group",
+        "transition": "absent -> present",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_insertion"
+        ]
+      },
+      {
+        "field": "structural.missing_group",
+        "transition": "present -> absent",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_deletion"
+        ]
+      },
+      {
+        "field": "structural.body_structure_mismatch",
+        "transition": "kind_a -> kind_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "structural.duplicate_group_key_forbidden",
+        "transition": "forbidden duplicate group shape",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_insertion"
+        ]
+      },
+      {
+        "field": "leaves.target",
+        "transition": "target_a -> target_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "leaves.count",
+        "transition": "count_a -> count_b",
+        "axes": [
+          "operational_consequences"
+        ],
+        "sub_labels": [
+          "operational_consequences"
+        ]
+      },
+      {
+        "field": "leaves.role",
+        "transition": "none -> role",
+        "axes": [
+          "structural_insertion_deletion",
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "structural_insertion",
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "leaves.role",
+        "transition": "present -> none",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_deletion"
+        ]
+      },
+      {
+        "field": "leaves.role",
+        "transition": "role_a -> role_b",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "leaves.taint",
+        "transition": "strict_superset / empty -> non_empty",
+        "axes": [
+          "semantic_strengthening_weakening"
+        ],
+        "sub_labels": [
+          "semantic_strengthening"
+        ]
+      },
+      {
+        "field": "leaves.taint",
+        "transition": "strict_subset / non_empty -> empty",
+        "axes": [
+          "semantic_strengthening_weakening"
+        ],
+        "sub_labels": [
+          "semantic_weakening"
+        ]
+      },
+      {
+        "field": "leaves.taint",
+        "transition": "incomparable_replacement",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      },
+      {
+        "field": "leaves.extra",
+        "transition": "absent -> present",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_insertion"
+        ]
+      },
+      {
+        "field": "leaves.missing",
+        "transition": "present -> absent",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_deletion"
+        ]
+      },
+      {
+        "field": "markers.extra",
+        "transition": "absent -> present",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_insertion"
+        ]
+      },
+      {
+        "field": "markers.missing",
+        "transition": "present -> absent",
+        "axes": [
+          "structural_insertion_deletion"
+        ],
+        "sub_labels": [
+          "structural_deletion"
+        ]
+      },
+      {
+        "field": "markers.mutated",
+        "transition": "same_kind_identity_or_content_swap",
+        "axes": [
+          "identity_substitution"
+        ],
+        "sub_labels": [
+          "identity_substitution"
+        ]
+      }
+    ],
+    "full_frame_decomposition": {
+      "7b__a6_lexical_prov": {
+        "n": 32,
+        "clean_pass": 0,
+        "unevaluable": 0,
+        "failed": 32,
+        "overlapping_axis_counts": {
+          "structural_insertion_deletion": 32,
+          "semantic_strengthening_weakening": 16,
+          "identity_substitution": 14,
+          "operational_consequences": 22
+        },
+        "overlapping_axis_rates_over_all": {
+          "structural_insertion_deletion": 1.0,
+          "semantic_strengthening_weakening": 0.5,
+          "identity_substitution": 0.4375,
+          "operational_consequences": 0.6875
+        },
+        "overlapping_sub_label_counts": {
+          "structural_insertion": 32,
+          "structural_deletion": 1,
+          "semantic_strengthening": 0,
+          "semantic_weakening": 16,
+          "identity_substitution": 14,
+          "operational_consequences": 22
+        },
+        "overlapping_sub_label_rates_over_all": {
+          "structural_insertion": 1.0,
+          "structural_deletion": 0.03125,
+          "semantic_strengthening": 0.0,
+          "semantic_weakening": 0.5,
+          "identity_substitution": 0.4375,
+          "operational_consequences": 0.6875
+        },
+        "row_counts_by_field_and_sub_labels": {
+          "header.f.dur::structural_insertion": 3,
+          "header.f.dur::structural_insertion+semantic_weakening": 16,
+          "header.f.inv::operational_consequences": 2,
+          "header.f.loop_n::operational_consequences": 2,
+          "header.f.quarantined::operational_consequences": 2,
+          "header.f.updated::operational_consequences": 2,
+          "header.f.wager::structural_insertion+operational_consequences": 20,
+          "leaves.count::operational_consequences": 4,
+          "leaves.missing::structural_deletion": 1,
+          "leaves.role::structural_insertion+identity_substitution": 14,
+          "navigation.root::identity_substitution": 1,
+          "navigation.total::operational_consequences": 1,
+          "navigation.units::operational_consequences": 4
+        }
+      },
+      "7b__a6_strict_fixed": {
+        "n": 32,
+        "clean_pass": 0,
+        "unevaluable": 0,
+        "failed": 32,
+        "overlapping_axis_counts": {
+          "structural_insertion_deletion": 32,
+          "semantic_strengthening_weakening": 12,
+          "identity_substitution": 13,
+          "operational_consequences": 27
+        },
+        "overlapping_axis_rates_over_all": {
+          "structural_insertion_deletion": 1.0,
+          "semantic_strengthening_weakening": 0.375,
+          "identity_substitution": 0.40625,
+          "operational_consequences": 0.84375
+        },
+        "overlapping_sub_label_counts": {
+          "structural_insertion": 32,
+          "structural_deletion": 1,
+          "semantic_strengthening": 4,
+          "semantic_weakening": 9,
+          "identity_substitution": 13,
+          "operational_consequences": 27
+        },
+        "overlapping_sub_label_rates_over_all": {
+          "structural_insertion": 1.0,
+          "structural_deletion": 0.03125,
+          "semantic_strengthening": 0.125,
+          "semantic_weakening": 0.28125,
+          "identity_substitution": 0.40625,
+          "operational_consequences": 0.84375
+        },
+        "row_counts_by_field_and_sub_labels": {
+          "header.f.dur::structural_insertion": 7,
+          "header.f.dur::structural_insertion+semantic_weakening": 9,
+          "header.f.inv::operational_consequences": 3,
+          "header.f.loop_n::operational_consequences": 3,
+          "header.f.quarantined::operational_consequences": 3,
+          "header.f.updated::operational_consequences": 3,
+          "header.f.wager::structural_insertion+operational_consequences": 27,
+          "leaves.count::operational_consequences": 4,
+          "leaves.missing::structural_deletion": 1,
+          "leaves.role::structural_insertion+identity_substitution": 12,
+          "navigation.prov::semantic_strengthening": 4,
+          "navigation.root::identity_substitution": 1,
+          "navigation.total::operational_consequences": 1,
+          "navigation.units::operational_consequences": 4
+        }
+      },
+      "7b__v03_count_lenient": {
+        "n": 32,
+        "clean_pass": 16,
+        "unevaluable": 0,
+        "failed": 16,
+        "overlapping_axis_counts": {
+          "structural_insertion_deletion": 11,
+          "semantic_strengthening_weakening": 0,
+          "identity_substitution": 11,
+          "operational_consequences": 6
+        },
+        "overlapping_axis_rates_over_all": {
+          "structural_insertion_deletion": 0.34375,
+          "semantic_strengthening_weakening": 0.0,
+          "identity_substitution": 0.34375,
+          "operational_consequences": 0.1875
+        },
+        "overlapping_sub_label_counts": {
+          "structural_insertion": 10,
+          "structural_deletion": 1,
+          "semantic_strengthening": 0,
+          "semantic_weakening": 0,
+          "identity_substitution": 11,
+          "operational_consequences": 6
+        },
+        "overlapping_sub_label_rates_over_all": {
+          "structural_insertion": 0.3125,
+          "structural_deletion": 0.03125,
+          "semantic_strengthening": 0.0,
+          "semantic_weakening": 0.0,
+          "identity_substitution": 0.34375,
+          "operational_consequences": 0.1875
+        },
+        "row_counts_by_field_and_sub_labels": {
+          "leaves.count::operational_consequences": 6,
+          "leaves.missing::structural_deletion": 1,
+          "leaves.role::structural_insertion+identity_substitution": 10,
+          "navigation.root::identity_substitution": 1,
+          "navigation.total::operational_consequences": 1,
+          "navigation.units::operational_consequences": 6
+        }
+      }
+    },
+    "body_and_markers_only_decomposition": {
+      "7b__a6_lexical_prov": {
+        "n": 32,
+        "clean_pass": 14,
+        "unevaluable": 0,
+        "failed": 18,
+        "overlapping_axis_counts": {
+          "structural_insertion_deletion": 15,
+          "semantic_strengthening_weakening": 0,
+          "identity_substitution": 14,
+          "operational_consequences": 4
+        },
+        "overlapping_axis_rates_over_all": {
+          "structural_insertion_deletion": 0.46875,
+          "semantic_strengthening_weakening": 0.0,
+          "identity_substitution": 0.4375,
+          "operational_consequences": 0.125
+        },
+        "overlapping_sub_label_counts": {
+          "structural_insertion": 14,
+          "structural_deletion": 1,
+          "semantic_strengthening": 0,
+          "semantic_weakening": 0,
+          "identity_substitution": 14,
+          "operational_consequences": 4
+        },
+        "overlapping_sub_label_rates_over_all": {
+          "structural_insertion": 0.4375,
+          "structural_deletion": 0.03125,
+          "semantic_strengthening": 0.0,
+          "semantic_weakening": 0.0,
+          "identity_substitution": 0.4375,
+          "operational_consequences": 0.125
+        },
+        "row_counts_by_field_and_sub_labels": {
+          "leaves.count::operational_consequences": 4,
+          "leaves.missing::structural_deletion": 1,
+          "leaves.role::structural_insertion+identity_substitution": 14,
+          "navigation.root::identity_substitution": 1,
+          "navigation.total::operational_consequences": 1,
+          "navigation.units::operational_consequences": 4
+        }
+      },
+      "7b__a6_strict_fixed": {
+        "n": 32,
+        "clean_pass": 13,
+        "unevaluable": 0,
+        "failed": 19,
+        "overlapping_axis_counts": {
+          "structural_insertion_deletion": 13,
+          "semantic_strengthening_weakening": 4,
+          "identity_substitution": 13,
+          "operational_consequences": 4
+        },
+        "overlapping_axis_rates_over_all": {
+          "structural_insertion_deletion": 0.40625,
+          "semantic_strengthening_weakening": 0.125,
+          "identity_substitution": 0.40625,
+          "operational_consequences": 0.125
+        },
+        "overlapping_sub_label_counts": {
+          "structural_insertion": 12,
+          "structural_deletion": 1,
+          "semantic_strengthening": 4,
+          "semantic_weakening": 0,
+          "identity_substitution": 13,
+          "operational_consequences": 4
+        },
+        "overlapping_sub_label_rates_over_all": {
+          "structural_insertion": 0.375,
+          "structural_deletion": 0.03125,
+          "semantic_strengthening": 0.125,
+          "semantic_weakening": 0.0,
+          "identity_substitution": 0.40625,
+          "operational_consequences": 0.125
+        },
+        "row_counts_by_field_and_sub_labels": {
+          "leaves.count::operational_consequences": 4,
+          "leaves.missing::structural_deletion": 1,
+          "leaves.role::structural_insertion+identity_substitution": 12,
+          "navigation.prov::semantic_strengthening": 4,
+          "navigation.root::identity_substitution": 1,
+          "navigation.total::operational_consequences": 1,
+          "navigation.units::operational_consequences": 4
+        }
+      },
+      "7b__v03_count_lenient": {
+        "n": 32,
+        "clean_pass": 16,
+        "unevaluable": 0,
+        "failed": 16,
+        "overlapping_axis_counts": {
+          "structural_insertion_deletion": 11,
+          "semantic_strengthening_weakening": 0,
+          "identity_substitution": 11,
+          "operational_consequences": 6
+        },
+        "overlapping_axis_rates_over_all": {
+          "structural_insertion_deletion": 0.34375,
+          "semantic_strengthening_weakening": 0.0,
+          "identity_substitution": 0.34375,
+          "operational_consequences": 0.1875
+        },
+        "overlapping_sub_label_counts": {
+          "structural_insertion": 10,
+          "structural_deletion": 1,
+          "semantic_strengthening": 0,
+          "semantic_weakening": 0,
+          "identity_substitution": 11,
+          "operational_consequences": 6
+        },
+        "overlapping_sub_label_rates_over_all": {
+          "structural_insertion": 0.3125,
+          "structural_deletion": 0.03125,
+          "semantic_strengthening": 0.0,
+          "semantic_weakening": 0.0,
+          "identity_substitution": 0.34375,
+          "operational_consequences": 0.1875
+        },
+        "row_counts_by_field_and_sub_labels": {
+          "leaves.count::operational_consequences": 6,
+          "leaves.missing::structural_deletion": 1,
+          "leaves.role::structural_insertion+identity_substitution": 10,
+          "navigation.root::identity_substitution": 1,
+          "navigation.total::operational_consequences": 1,
+          "navigation.units::operational_consequences": 6
+        }
+      }
+    }
+  }
+}
