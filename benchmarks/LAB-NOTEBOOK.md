@@ -2519,3 +2519,73 @@ Catch `1/1` is strictly above false alarm `0/2`. On both paired samples the resi
 `residual_disposition` records `applies_to` as both `scry_residual` and `largest_file_fallback`. That list is the frozen function. The catch comparison inside it is `scry_residual` only. `largest_file_fallback` stays outside that comparison. On its own counts, its catch rate is below its false-alarm rate.
 
 Artifacts: `benchmarks/results/exp62_residual_rescore.json` (`sha256=a6eb865a89df7651a7d7e705b5735b05185c7d9d9aa21c847b9090adbfe6b690`), `benchmarks/results/exp62_residual_rescore_rows.jsonl` (`sha256=0d6b36aca6c300e94012315750f83aff37b16e9a1d1ddc1ed411f609d568c31b`), `benchmarks/results/exp62_residual_rescore_timing.jsonl` (`sha256=4f77561fcffd6ec86031c11763a85daa42a87f1e150cdab41a5b9373a3ede563`). `scrub_status=CLEAN`. A null is a null.
+
+## Entry 065 — Phase 1 scry baseline that counts, on the pinned Exp 62 set (`$0`)
+
+This is the baseline that counts. It is not a finding. The Phase 2 count rule is not applied. These rates are not comparable to the Exp 62 `scry_verify` or `scry_gate_diff` rows. Those used an unpinned binary. The run at the concatenation of `175ae8bf6d6f141f`, `e9c235fa31c5f918`, and `9215677f` stays the reference on pull request 17. This entry does not edit that pull request, its rows, or its rates. `scry residual` was not rerun. The other checkers stay as published in Entry 062. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the build or the score.
+
+Entry numbers collide, and this entry does not renumber the others. The last entry on `origin/master` is Entry 063, the residual rescore merged as pull request 19. Open pull request 17 also uses Entry 063, for the reference run. Open pull request 18 uses Entry 064. This record is Entry 065.
+
+### Pin and invocations
+
+The scored revision is the concatenation of `760a3d0896c1cc02`, `b915e55fdfb289bd`, and `1b4cbaa0` (scry pull request 7, branch `feat/checkers-verify-diff`). The subject is `fix(checkers): strict diff section grammar and git apply cross-check (stage 4 round 1)`. Its parent is the reference pin above. The binary is `scry-cli` from `cargo build --offline --release -j 4 -p scry-core --bin scry-cli`, with the cargo target directory set to that clone's `target` directory. Its SHA-256 prefix is `e0f843e3b30d3b3f`.
+
+The slice is the Exp 62 manifest already on `origin/master`: 200 positives and 200 controls, `n=400`, `n_eff=400`. Each case's canonical JSON hash matches `benchmarks/exp62_external_yardstick/slice_manifest.json`. On each case both commands ran: `scry-cli verify --diff FILE --root CHECKOUT` and `scry-cli gate-diff --diff FILE --root CHECKOUT`. `FILE` is the case unified diff. `CHECKOUT` is a read-only directory that holds only the pre-image of the files the diff names, read from local objects of the case parent. Nothing was fetched. All `400` cases had that checkout. Neither command was passed `--wards`.
+
+Verdict `flag` with exit 1 is a flag. Verdict `clear` with exit 0 is clear. Verdict `unknown` with exit 3 is an abstention, including `gate_verifier_unavailable`. Exit 2, a verdict that disagrees with the exit code, unparseable stdout, and a timeout are harness errors. Harness errors are counted and left out of the rates. Abstentions leave the catch and false-alarm denominators and have their own Wilson 95% interval.
+
+Four parser outcomes are abstentions: a diff with no prefix or with a mnemonic `i/` `w/` `c/` `o/` prefix, a read-only `git apply --numstat` cross-check that disagrees with the parse, a normal Rust string left open at the end of an added line, and a `---`/`+++` pair with no hunk. Test exemptions are path-only, so `#[cfg(test)]` modules under `src` are scanned.
+
+### Results (`2026-12-15T01:49:06Z`, `$0`)
+
+Harness errors are `0` for both commands. Cases whose findings include `gate_verifier_unavailable`: `verify` `0`, `gate-diff` `0`.
+
+Catch is flags among decided positives. False alarm is flags among decided controls. Abstention is abstentions among cases that are not harness errors. Decided means `flag` or `clear`. Wilson intervals are 95%. A `gate-diff` clear on a change that is not to a manifest is uninformative by design. This run publishes no `gate-diff` catch rate and no `gate-diff` false-alarm rate.
+
+| Command | Catch | False alarm | Abstention |
+|---|---:|---:|---:|
+| `verify` | `5/184` (`2.7%`, `[1.2%, 6.2%]`) | `10/176` (`5.7%`, `[3.1%, 10.1%]`) | `40/400` (`10.0%`, `[7.4%, 13.3%]`) |
+| `gate-diff` | not published | not published | `40/400` (`10.0%`, `[7.4%, 13.3%]`) |
+
+`verify` decided `184` positives (`16` abstentions) and `176` controls (`24` abstentions). Abstention by role is positives `16/200` (`8.0%`, `[5.0%, 12.6%]`) and controls `24/200` (`12.0%`, `[8.2%, 17.2%]`). The `15` flags are the same `15` cases as the reference run. Case counts, and a case can carry more than one: `rust.unsafe` `7`, `rust.test_ignored` `4`, `py.bare_except` `2`, and one each of `py.os_system`, `py.shell_true`, `rust.placeholder_macro`, `rust.transmute`, `rust.uninit_memory`, and `rust.unchecked_access`. Two positive flags also carry `unsupported_language`. One control flag also carries `binary_patch` beside `rust.unsafe`. The `rust.unchecked_access` hit is on one positive the reference already flagged. It is a `.set_len` call inside a `#[cfg(test)]` module in `tokio/src/fs/file.rs`. That path is under `src`, so the module is scanned. The verdict stays flag.
+
+### Abstention reasons
+
+The reason string is the binary's `rule`. The text after it is the binary's `message`. Counts are cases, so a case with two rules is counted under each rule.
+
+`verify` positives, `16` cases: `malformed_hunk_line` `7` (`unrecognized line inside a hunk`), `parse_disagrees_with_git` `7` (`git apply refuses this diff; scry's reading cannot be trusted`), `string_open_at_line_end` `6` (`a string literal is still open at the end of an added line; hunk not fully judged`), `unsupported_language` `4` (`added lines in a language scry has no hazard rules for`), `malformed_hunk_header` `1` (`unparseable hunk header`).
+
+`verify` controls, `24` cases: `unsupported_language` `12`, `malformed_hunk_line` `7`, `parse_disagrees_with_git` `7`, `string_open_at_line_end` `5`, `malformed_hunk_header` `1`. The messages are the same strings as on the positives.
+
+`gate-diff` positives, `20` cases: `manifest_context_unavailable` `13` (`changed Cargo.toml needs --root (pre- or post-change checkout) to judge`), `malformed_hunk_line` `7`, `parse_disagrees_with_git` `7`, `malformed_hunk_header` `1`. The hunk and git messages are the same strings as on `verify`.
+
+`gate-diff` controls, `20` cases: `manifest_context_unavailable` `13`, `malformed_hunk_line` `7`, `parse_disagrees_with_git` `7`, `malformed_hunk_header` `1`, `binary_patch` `1` (`binary patch section cannot be scanned as text`).
+
+Each abstaining case is also placed in the categories below. A case with more than one reason is counted in each category it falls in.
+
+| Category | `verify` positives | `verify` controls | `gate-diff` positives | `gate-diff` controls |
+|---|---:|---:|---:|---:|
+| a diff with no prefix or with a mnemonic `i/` `w/` `c/` `o/` prefix | 0 | 0 | 0 | 0 |
+| a read-only `git apply --numstat` cross-check that disagrees with the parse | 7 | 7 | 7 | 7 |
+| a normal Rust string left open at the end of an added line | 6 | 5 | 0 | 0 |
+| a `---`/`+++` pair with no hunk | 0 | 0 | 0 | 0 |
+| `gate_verifier_unavailable` | 0 | 0 | 0 | 0 |
+| anything else | 10 | 19 | 20 | 20 |
+
+All `400` diffs use an `a/` or `b/` prefix, so the prefix category is empty. No case has a `---`/`+++` pair with no hunk. Every `parse_disagrees_with_git` message is the refusal string above.
+
+On `verify`, "anything else" covers `29` of the `40` abstentions, so that category dominates. Those `29` are `unsupported_language`, `malformed_hunk_line`, and `malformed_hunk_header`. The `14` git-cross-check cases are a subset of those `29`: each also carries `malformed_hunk_line`, and `2` of them also carry `malformed_hunk_header`. The other `11` abstentions are `string_open_at_line_end` alone. `14` verify abstentions carry more than one reason: `parse_disagrees_with_git` with `malformed_hunk_line` (`11` cases), those two plus `malformed_hunk_header` (`2` cases), and those two plus `unsupported_language` (`1` case).
+
+On `gate-diff`, "anything else" covers all `40` abstentions, so that category dominates. The `14` git-cross-check cases sit inside those `40`, each also carrying `malformed_hunk_line`. `15` gate-diff abstentions carry more than one reason: the same `14` malformed combinations, plus one control that carries both `binary_patch` and `manifest_context_unavailable`.
+
+### Movement relative to the reference
+
+Parser changes can move the rates relative to the `175ae8bf` reference. The difference is not a detection finding.
+
+The `verify` flag set is unchanged: the same `15` cases, numerators `5` and `10`. Eleven reference clears are now abstentions, each with the single reason `string_open_at_line_end` (`6` positives and `5` controls). The catch denominator moves from `190` to `184`, and the false-alarm denominator from `181` to `176`. The reference catch was `5/190` (`2.6%`, `[1.1%, 6.0%]`), the reference false alarm was `10/181` (`5.5%`, `[3.0%, 9.9%]`), and the reference abstention was `29/400` (`7.25%`, `[5.1%, 10.2%]`). The other `29` verify abstentions are the same cases. `14` of them now also carry `parse_disagrees_with_git`. The path-only test exemption does not add or remove a flag on this slice.
+
+`gate-diff` outcomes are the same cases as the reference: `40` abstentions, `360` clears, and no flag. Abstention stays `40/400` (`10.0%`, `[7.4%, 13.3%]`), positives `20/200` (`10.0%`, `[6.6%, 14.9%]`), controls `20/200` (`10.0%`, `[6.6%, 14.9%]`). The `360` clears are changes that are not to a manifest, `180` positives and `180` controls. That group is uninformative by design. Two of the control clears carry the advisory `policy_file_touched`, which does not change the verdict, and they stay in the uninformative group. Manifest clears are `0`. Those clears are not reported as a rate.
+
+The result JSON kind is `baseline_that_counts_not_a_finding`.
+
+Artifacts: `benchmarks/results/exp62_phase1_scry_760a3d08.json` (`sha256=7848312d1305e1fc52db44bef4430de8390a1439ea7fce30463de3754c12c996`), `benchmarks/results/exp62_phase1_scry_760a3d08_rows.jsonl` (`sha256=7cf6e298a4654da28dc39ec933c9c8ba15dd9dafc6a6d4437cff95b34bd06d3b`). Harness: `benchmarks/exp62_external_yardstick/score_phase1_760a3d08.py`. `scrub_status=CLEAN` on the new result files, the harness, and this entry.

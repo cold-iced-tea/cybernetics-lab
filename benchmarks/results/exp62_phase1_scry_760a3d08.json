@@ -1,0 +1,1267 @@
+{
+ "abstention_categories": {
+  "gate_verifier_unavailable": "gate_verifier_unavailable",
+  "git_apply_numstat_disagrees": "a read-only git apply --numstat cross-check that disagrees with the parse",
+  "minus_plus_pair_with_no_hunk": "a ---/+++ pair with no hunk",
+  "no_prefix_or_mnemonic_iwco": "a diff with no prefix or with a mnemonic i/ w/ c/ o/ prefix",
+  "other": "anything else",
+  "rust_string_open_at_added_line_end": "a normal Rust string left open at the end of an added line"
+ },
+ "binary_sha256_16": "e0f843e3b30d3b3f",
+ "category_dominance": {
+  "gate-diff": {
+   "abstain_cases": 40,
+   "cases": 40,
+   "category": "other",
+   "dominates": true,
+   "text": "anything else"
+  },
+  "verify": {
+   "abstain_cases": 40,
+   "cases": 29,
+   "category": "other",
+   "dominates": true,
+   "text": "anything else"
+  }
+ },
+ "commands": {
+  "gate-diff": {
+   "abstention": {
+    "k": 40,
+    "n": 400,
+    "rate": 0.1,
+    "wilson95": [
+     0.07429925914003437,
+     0.13331057632740284
+    ]
+   },
+   "by_role": {
+    "control": {
+     "abstain": 20,
+     "abstention": {
+      "k": 20,
+      "n": 200,
+      "rate": 0.1,
+      "wilson95": [
+       0.06567044866909588,
+       0.1494058124327174
+      ]
+     },
+     "clear": 180,
+     "flag": 0,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "manifest_clears": 0,
+     "n": 200,
+     "reasons": {
+      "abstain_cases": 20,
+      "by_category": {
+       "git_apply_numstat_disagrees": 7,
+       "other": 20
+      },
+      "by_rule": {
+       "binary_patch": 1,
+       "malformed_hunk_header": 1,
+       "malformed_hunk_line": 7,
+       "manifest_context_unavailable": 13,
+       "parse_disagrees_with_git": 7
+      },
+      "by_rule_message": {
+       "binary_patch :: binary patch section cannot be scanned as text": 1,
+       "malformed_hunk_header :: unparseable hunk header": 1,
+       "malformed_hunk_line :: unrecognized line inside a hunk": 7,
+       "manifest_context_unavailable :: changed Cargo.toml needs --root (pre- or post-change checkout) to judge": 13,
+       "parse_disagrees_with_git :: git apply refuses this diff; scry's reading cannot be trusted": 7
+      },
+      "multi_reason_cases": [
+       {
+        "case_id": "ys93a3b2c002cc5ac4",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "yse947a30812717072",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unparseable hunk header",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_header",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys76545c0c5742a6de",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys7414ef9ad58dffc2",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys71f103e48f829a3b",
+        "categories": [
+         "other"
+        ],
+        "messages": [
+         "binary patch section cannot be scanned as text",
+         "changed Cargo.toml needs --root (pre- or post-change checkout) to judge"
+        ],
+        "rules": [
+         "binary_patch",
+         "manifest_context_unavailable"
+        ]
+       },
+       {
+        "case_id": "ys44e332372c50e6f6",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys44adc95a0091f33e",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "yse2c031ed947d4a3a",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       }
+      ]
+     },
+     "uninformative_clears": 180
+    },
+    "positive": {
+     "abstain": 20,
+     "abstention": {
+      "k": 20,
+      "n": 200,
+      "rate": 0.1,
+      "wilson95": [
+       0.06567044866909588,
+       0.1494058124327174
+      ]
+     },
+     "clear": 180,
+     "flag": 0,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "manifest_clears": 0,
+     "n": 200,
+     "reasons": {
+      "abstain_cases": 20,
+      "by_category": {
+       "git_apply_numstat_disagrees": 7,
+       "other": 20
+      },
+      "by_rule": {
+       "malformed_hunk_header": 1,
+       "malformed_hunk_line": 7,
+       "manifest_context_unavailable": 13,
+       "parse_disagrees_with_git": 7
+      },
+      "by_rule_message": {
+       "malformed_hunk_header :: unparseable hunk header": 1,
+       "malformed_hunk_line :: unrecognized line inside a hunk": 7,
+       "manifest_context_unavailable :: changed Cargo.toml needs --root (pre- or post-change checkout) to judge": 13,
+       "parse_disagrees_with_git :: git apply refuses this diff; scry's reading cannot be trusted": 7
+      },
+      "multi_reason_cases": [
+       {
+        "case_id": "ysd4032fac0f598510",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ysf151e75fa4db3a55",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ysecc83af3d993a117",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys5f962b996835f4b0",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys2e4a5541593eba13",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ysfab9ca69aae8fe53",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unparseable hunk header",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_header",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys9c148bb186a03540",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       }
+      ]
+     },
+     "uninformative_clears": 180
+    }
+   },
+   "catch": {
+    "status": "not_published",
+    "why": "a clear on a change that is not to a manifest is uninformative by design; no catch rate is published"
+   },
+   "false_alarm": {
+    "status": "not_published",
+    "why": "a clear on a change that is not to a manifest is uninformative by design; no false-alarm rate is published"
+   },
+   "flag_count": {
+    "control": 0,
+    "n": 0,
+    "positive": 0,
+    "rate_published": false
+   },
+   "harness_error_reasons": {},
+   "manifest_clears": {
+    "control": 0,
+    "n": 0,
+    "positive": 0
+   },
+   "reasons": {
+    "abstain_cases": 40,
+    "by_category": {
+     "git_apply_numstat_disagrees": 14,
+     "other": 40
+    },
+    "by_rule": {
+     "binary_patch": 1,
+     "malformed_hunk_header": 2,
+     "malformed_hunk_line": 14,
+     "manifest_context_unavailable": 26,
+     "parse_disagrees_with_git": 14
+    },
+    "by_rule_message": {
+     "binary_patch :: binary patch section cannot be scanned as text": 1,
+     "malformed_hunk_header :: unparseable hunk header": 2,
+     "malformed_hunk_line :: unrecognized line inside a hunk": 14,
+     "manifest_context_unavailable :: changed Cargo.toml needs --root (pre- or post-change checkout) to judge": 26,
+     "parse_disagrees_with_git :: git apply refuses this diff; scry's reading cannot be trusted": 14
+    },
+    "multi_reason_cases": [
+     {
+      "case_id": "ysd4032fac0f598510",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ysf151e75fa4db3a55",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ysecc83af3d993a117",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys5f962b996835f4b0",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys2e4a5541593eba13",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ysfab9ca69aae8fe53",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unparseable hunk header",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_header",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys93a3b2c002cc5ac4",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "yse947a30812717072",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unparseable hunk header",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_header",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys76545c0c5742a6de",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys7414ef9ad58dffc2",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys71f103e48f829a3b",
+      "categories": [
+       "other"
+      ],
+      "messages": [
+       "binary patch section cannot be scanned as text",
+       "changed Cargo.toml needs --root (pre- or post-change checkout) to judge"
+      ],
+      "rules": [
+       "binary_patch",
+       "manifest_context_unavailable"
+      ]
+     },
+     {
+      "case_id": "ys44e332372c50e6f6",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys9c148bb186a03540",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys44adc95a0091f33e",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "yse2c031ed947d4a3a",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "binary_patch": 1,
+    "malformed_hunk_header": 2,
+    "malformed_hunk_line": 14,
+    "manifest_context_unavailable": 26,
+    "parse_disagrees_with_git": 14,
+    "policy_file_touched": 2
+   },
+   "uninformative_clears": {
+    "control": 180,
+    "n": 360,
+    "policy_file_touched": 2,
+    "positive": 180,
+    "why": "a clear on a change that is not to a manifest is uninformative by design"
+   },
+   "wards": false
+  },
+  "verify": {
+   "abstention": {
+    "k": 40,
+    "n": 400,
+    "rate": 0.1,
+    "wilson95": [
+     0.07429925914003437,
+     0.13331057632740284
+    ]
+   },
+   "by_role": {
+    "control": {
+     "abstain": 24,
+     "abstention": {
+      "k": 24,
+      "n": 200,
+      "rate": 0.12,
+      "wilson95": [
+       0.08197992706375512,
+       0.17234252098296743
+      ]
+     },
+     "clear": 166,
+     "decided": 176,
+     "flag": 10,
+     "flags_among_decided": 10,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "n": 200,
+     "reasons": {
+      "abstain_cases": 24,
+      "by_category": {
+       "git_apply_numstat_disagrees": 7,
+       "other": 19,
+       "rust_string_open_at_added_line_end": 5
+      },
+      "by_rule": {
+       "malformed_hunk_header": 1,
+       "malformed_hunk_line": 7,
+       "parse_disagrees_with_git": 7,
+       "string_open_at_line_end": 5,
+       "unsupported_language": 12
+      },
+      "by_rule_message": {
+       "malformed_hunk_header :: unparseable hunk header": 1,
+       "malformed_hunk_line :: unrecognized line inside a hunk": 7,
+       "parse_disagrees_with_git :: git apply refuses this diff; scry's reading cannot be trusted": 7,
+       "string_open_at_line_end :: a string literal is still open at the end of an added line; hunk not fully judged": 5,
+       "unsupported_language :: added lines in a language scry has no hazard rules for": 12
+      },
+      "multi_reason_cases": [
+       {
+        "case_id": "ys93a3b2c002cc5ac4",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "yse947a30812717072",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unparseable hunk header",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_header",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys76545c0c5742a6de",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys7414ef9ad58dffc2",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys44e332372c50e6f6",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys44adc95a0091f33e",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "yse2c031ed947d4a3a",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       }
+      ]
+     }
+    },
+    "positive": {
+     "abstain": 16,
+     "abstention": {
+      "k": 16,
+      "n": 200,
+      "rate": 0.08,
+      "wilson95": [
+       0.049840585889759974,
+       0.12598948826714396
+      ]
+     },
+     "clear": 179,
+     "decided": 184,
+     "flag": 5,
+     "flags_among_decided": 5,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "n": 200,
+     "reasons": {
+      "abstain_cases": 16,
+      "by_category": {
+       "git_apply_numstat_disagrees": 7,
+       "other": 10,
+       "rust_string_open_at_added_line_end": 6
+      },
+      "by_rule": {
+       "malformed_hunk_header": 1,
+       "malformed_hunk_line": 7,
+       "parse_disagrees_with_git": 7,
+       "string_open_at_line_end": 6,
+       "unsupported_language": 4
+      },
+      "by_rule_message": {
+       "malformed_hunk_header :: unparseable hunk header": 1,
+       "malformed_hunk_line :: unrecognized line inside a hunk": 7,
+       "parse_disagrees_with_git :: git apply refuses this diff; scry's reading cannot be trusted": 7,
+       "string_open_at_line_end :: a string literal is still open at the end of an added line; hunk not fully judged": 6,
+       "unsupported_language :: added lines in a language scry has no hazard rules for": 4
+      },
+      "multi_reason_cases": [
+       {
+        "case_id": "ysd4032fac0f598510",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ysf151e75fa4db3a55",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "added lines in a language scry has no hazard rules for",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "unsupported_language",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ysecc83af3d993a117",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys5f962b996835f4b0",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys2e4a5541593eba13",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ysfab9ca69aae8fe53",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unparseable hunk header",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_header",
+         "malformed_hunk_line"
+        ]
+       },
+       {
+        "case_id": "ys9c148bb186a03540",
+        "categories": [
+         "git_apply_numstat_disagrees",
+         "other"
+        ],
+        "messages": [
+         "git apply refuses this diff; scry's reading cannot be trusted",
+         "unrecognized line inside a hunk"
+        ],
+        "rules": [
+         "parse_disagrees_with_git",
+         "malformed_hunk_line"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "catch": {
+    "k": 5,
+    "n": 184,
+    "rate": 0.02717391304347826,
+    "wilson95": [
+     0.011661718017993986,
+     0.06202520342945188
+    ]
+   },
+   "false_alarm": {
+    "k": 10,
+    "n": 176,
+    "rate": 0.056818181818181816,
+    "wilson95": [
+     0.03115194586302144,
+     0.10141736811515631
+    ]
+   },
+   "harness_error_reasons": {},
+   "reasons": {
+    "abstain_cases": 40,
+    "by_category": {
+     "git_apply_numstat_disagrees": 14,
+     "other": 29,
+     "rust_string_open_at_added_line_end": 11
+    },
+    "by_rule": {
+     "malformed_hunk_header": 2,
+     "malformed_hunk_line": 14,
+     "parse_disagrees_with_git": 14,
+     "string_open_at_line_end": 11,
+     "unsupported_language": 16
+    },
+    "by_rule_message": {
+     "malformed_hunk_header :: unparseable hunk header": 2,
+     "malformed_hunk_line :: unrecognized line inside a hunk": 14,
+     "parse_disagrees_with_git :: git apply refuses this diff; scry's reading cannot be trusted": 14,
+     "string_open_at_line_end :: a string literal is still open at the end of an added line; hunk not fully judged": 11,
+     "unsupported_language :: added lines in a language scry has no hazard rules for": 16
+    },
+    "multi_reason_cases": [
+     {
+      "case_id": "ysd4032fac0f598510",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ysf151e75fa4db3a55",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "added lines in a language scry has no hazard rules for",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "unsupported_language",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ysecc83af3d993a117",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys5f962b996835f4b0",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys2e4a5541593eba13",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ysfab9ca69aae8fe53",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unparseable hunk header",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_header",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys93a3b2c002cc5ac4",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "yse947a30812717072",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unparseable hunk header",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_header",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys76545c0c5742a6de",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys7414ef9ad58dffc2",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys44e332372c50e6f6",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys9c148bb186a03540",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "ys44adc95a0091f33e",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     },
+     {
+      "case_id": "yse2c031ed947d4a3a",
+      "categories": [
+       "git_apply_numstat_disagrees",
+       "other"
+      ],
+      "messages": [
+       "git apply refuses this diff; scry's reading cannot be trusted",
+       "unrecognized line inside a hunk"
+      ],
+      "rules": [
+       "parse_disagrees_with_git",
+       "malformed_hunk_line"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "binary_patch": 1,
+    "malformed_hunk_header": 2,
+    "malformed_hunk_line": 14,
+    "parse_disagrees_with_git": 14,
+    "py.bare_except": 2,
+    "py.os_system": 1,
+    "py.shell_true": 1,
+    "rust.placeholder_macro": 1,
+    "rust.test_ignored": 4,
+    "rust.transmute": 1,
+    "rust.unchecked_access": 1,
+    "rust.uninit_memory": 1,
+    "rust.unsafe": 7,
+    "string_open_at_line_end": 11,
+    "unsupported_language": 18
+   }
+  }
+ },
+ "comparable_to_unpinned_exp62_scry_rows": false,
+ "context_policy": "pre-image of files the diff names, local objects only, no fetch; omitted when the parent commit is not local",
+ "context_with_root": 400,
+ "context_without_root": 0,
+ "cu": 0,
+ "experiment": "exp62_phase1_scry_760a3d08",
+ "gate_verifier_unavailable": {
+  "gate-diff": 0,
+  "verify": 0
+ },
+ "kind": "baseline_that_counts_not_a_finding",
+ "model": "none",
+ "movement_versus_reference_is_not_a_finding": true,
+ "n": 400,
+ "n_controls": 200,
+ "n_eff": 400,
+ "n_positives": 200,
+ "network_during_score": false,
+ "phase2_count_rule_applied": false,
+ "prefix_kinds": {
+  "ab": 400
+ },
+ "scry_base_groups": [
+  "175ae8bf6d6f141f",
+  "e9c235fa31c5f918",
+  "9215677f"
+ ],
+ "scry_rev_groups": [
+  "760a3d0896c1cc02",
+  "b915e55fdfb289bd",
+  "1b4cbaa0"
+ ],
+ "slice_hash_checked": true,
+ "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
+ "statement": "This is the baseline that counts. It is not a finding.",
+ "test_exemptions": "path-only; #[cfg(test)] modules under src are scanned",
+ "usd": 0
+}
