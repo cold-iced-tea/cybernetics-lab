@@ -163,6 +163,30 @@ def repo_blocked(spec: str, firewall: dict[str, Any]) -> bool:
     return spec in firewall["fulls"] or name in firewall["shorts"] or spec == "huggingface/transformers"
 
 
+def _scrub_emails(text: str) -> str:
+    """Replace addresses. A match at column 0 keeps that character.
+
+    The local-part class includes "+", so an added diff line that begins
+    with "+" and an address matches from the diff marker. Keeping column 0
+    leaves the marker in place and replaces only the rest of that match.
+    The same rule applies to every line, including headers.
+    """
+    lines = text.split("\n")
+    cleaned = []
+    for line in lines:
+        if line == "":
+            cleaned.append("")
+            continue
+
+        def repl(match: re.Match[str]) -> str:
+            if match.start() == 0:
+                return match.string[0] + "[redacted-email]"
+            return "[redacted-email]"
+
+        cleaned.append(EMAIL_RE.sub(repl, line))
+    return "\n".join(cleaned)
+
+
 def scrub(text: str) -> str | None:
     if "\0" in text or "GIT binary patch" in text or SECRET_RE.search(text):
         return None
@@ -171,7 +195,7 @@ def scrub(text: str) -> str | None:
     user = Path.home().name
     if user and f"/{user}/" in text:
         return None
-    return EMAIL_RE.sub("[redacted-email]", text)
+    return _scrub_emails(text)
 
 
 def changed_files(diff: str) -> list[str]:

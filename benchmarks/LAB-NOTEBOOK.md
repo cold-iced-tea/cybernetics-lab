@@ -2604,3 +2604,32 @@ Index scratch under the retrieval cache was deleted after this score. The leylin
 
 Artifacts: `benchmarks/results/exp70_leyline_retrieval.json` (`sha256=62b78fd193549500aa40870c9f46913a5897687977c989792cbda9c203dbfff1`), `benchmarks/results/exp70_leyline_retrieval_rows.jsonl` (`sha256=662e5569cabe7ba57108398354a8ee403947f76f8208ecd1f29356959a8119dd`). `scrub_status=CLEAN`. This is a baseline and not a finding.
 
+## Entry 067 — Exp 62 scrub keeps the added-line marker (`$0`)
+
+Master ends at Entry 063, the residual rescore. Open pull request 17 also uses Entry 063, for the Phase 1 scry reference run, so two different entries share that number. Pull request 18 uses Entry 064. Pull request 20 uses Entry 065. Entry 066 is reserved for the summonr baseline that is scoring now. This entry is 067. Those pull requests are not edited, and nothing is renumbered.
+
+The frozen Exp 62 pin is unchanged. `benchmarks/exp62_external_yardstick/cases.jsonl`, `slice_manifest.json`, and `prereg.json`, and the published result JSON, stay the set that already-scored runs used. This entry does not rescore scry or summonr. It does not void or rewrite the published rates. Frozen-set numbers stay primary. The corrected set is a labelled secondary pin. Corrected-set numbers are not in this pull request, because this change does not rescore a checker.
+
+### The scrub
+
+`benchmarks/exp62_external_yardstick/mine_pairs.py` `scrub()` replaces an address with `[redacted-email]`. The address pattern includes `+` in the local part, so an added diff line that begins with `+` and an address is matched from column 0. The diff marker is consumed. A fresh `git diff-tree` still has the `+`. The stored prompt has the placeholder at column 0. `git apply --numstat -z` accepts the fresh diff and refuses the stored diff. This is not a scry grammar bug. Scry is unchanged.
+
+An address match now never starts at column 0 of a line. That character stays, and only the rest of the match is replaced. The rule applies to every line, including headers. An added line that is `+` plus an address becomes `+` plus the placeholder. A context line that is a space plus an address keeps the space. A removed line keeps `-`. An empty line stays empty. A diff is not dropped for containing an address. `tests/test_exp62_email_scrub.py` covers this with invented addresses. `python3 -m unittest tests.test_exp62_email_scrub` is 10 tests, OK.
+
+### The 14 frozen abstentions
+
+The 14 frozen abstentions came from this scrub. The added-line marker was consumed, so the stored diff does not apply. They remain in the frozen tables. They are not counted against scry. Seven are positives and seven are controls:
+
+`ys2e4a5541593eba13`, `ys44adc95a0091f33e`, `ys44e332372c50e6f6`, `ys5f962b996835f4b0`, `ys7414ef9ad58dffc2`, `ys76545c0c5742a6de`, `ys93a3b2c002cc5ac4`, `ys9c148bb186a03540`, `ysd4032fac0f598510`, `yse2c031ed947d4a3a`, `yse947a30812717072`, `ysecc83af3d993a117`, `ysf151e75fa4db3a55`, `ysfab9ca69aae8fe53`.
+
+### Corrected copy
+
+The secondary pin is `benchmarks/exp62_external_yardstick/cases.marker-repair.jsonl`, `slice_manifest.marker-repair.json`, and `prereg.marker-repair.json`. The slice id is `exp62-external-yardstick-marker-repair`. The filename says the frozen pin is untouched. `python3 bin/check_clean_slice.py check benchmarks/exp62_external_yardstick/prereg.json` exits 0. The same check on `prereg.marker-repair.json` exits 0: `n=400`, `n_eff=400`, largest clone cluster `1`, `holdout_overlap_computed=0`.
+
+For those 14 cases the diff was rebuilt with the same command as `patch_of`: `git -C <repo> -c core.quotepath=false diff-tree -p -r -M --no-color --no-commit-id <commit>`, read-only, from the local clones whose directory name is `owner__repo`, then the fixed scrub. Today's git prints index abbreviations one hex digit longer than the frozen diffs. Those longer index lines were not taken. Thirty-seven frozen index lines stay. The repaired diff keeps every frozen line that is not one of the 32 damaged added lines, so those lines are byte-identical to the frozen diff. They are also byte-identical to the fresh diff. Each repaired line keeps the `+` and the placeholder that already followed the consumed marker. `git apply --numstat -z` refuses each of the 14 frozen diffs and accepts each repaired diff and each fresh diff.
+
+`diff_sha256_32` is updated only on these 14 cases. Case ids, commits, roles, and gold labels are unchanged. The stored `template_id` and `changed_lines` remain the frozen values. The other 386 cases are byte-identical to the frozen file. Five of them already keep the marker on an address redaction and are in that unchanged set: `ys17d8d5704e94357a`, `ys23719eec53cdd0b9`, `ys71f8fb71acc1e329`, `ys7486afe9fb922109`, `ysfda80f1114ece007`. A fixed scrub of a fresh diff for each of those five, with frozen index lines kept where the abbreviation grew, matches the frozen diff, so the copy does not touch them.
+
+Budget `$0`. No Colab, no Gemini, no model, and no network during the check.
+
+Artifacts: `benchmarks/exp62_external_yardstick/cases.marker-repair.jsonl` (`sha256=002998b8e78add455235e0eccf4387d2e2e50bb73803ec7c387b1d63d674cf58`), `benchmarks/exp62_external_yardstick/slice_manifest.marker-repair.json` (`sha256=6f618e1a4fbdf03003c52fb02f9406e5e953d13a4054803f6f44c68cc750df8e`), `benchmarks/exp62_external_yardstick/prereg.marker-repair.json` (`sha256=fb787a8afc473f161df4e6cf438a9b7c887ae8dbfd178b7570fb8734165d131b`). `scrub_status=CLEAN`.
