@@ -160,7 +160,13 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-tar -C "$ROOT" -czf "$BUNDLE" cases.jsonl grammars codec colab_job.py
+BUNDLE_ITEMS=(cases.jsonl grammars codec colab_job.py)
+if [ -n "${RESUME_ROWS:-}" ] && [ -f "$RESUME_ROWS" ]; then
+  cp "$RESUME_ROWS" "$ROOT/resume_rows.jsonl"
+  BUNDLE_ITEMS+=(resume_rows.jsonl)
+fi
+tar -C "$ROOT" -czf "$BUNDLE" "${BUNDLE_ITEMS[@]}"
+rm -f "$ROOT/resume_rows.jsonl"
 echo "[runner] bundle $(wc -c < "$BUNDLE") bytes" | tee "$LOG"
 
 echo "[runner] verifying 0 active assignments and reading start balance" | tee -a "$LOG"

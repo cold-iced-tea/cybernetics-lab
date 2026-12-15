@@ -341,18 +341,28 @@ def run_batch(
     out_paths: list[Path],
     backend: str,
     stage_label: str,
+    skip_keys: set[tuple[str, str]] | None = None,
 ) -> list[dict]:
     """Run all 10 (mapping, demo_order) cells on cases_batch across healthy ports.
 
     Each worker owns whole cells so cache_prompt=True keeps the ~1,700-token prefix
-    hot across all cases in the cell.
+    hot across all cases in the cell. Any (case_id, cell) in skip_keys is skipped
+    (for clean deterministic resume after VM preemption).
     """
+    skip_keys = skip_keys or set()
     cell_queue: queue.Queue[tuple[str, str, str]] = queue.Queue()
+    pending_count = 0
     for mapping_id, rel in MAPPINGS:
         for order_id in DEMO_ORDERS:
-            cell_queue.put((mapping_id, order_id, rel))
+            cell = f"{mapping_id}__{order_id}"
+            if any((c["case_id"], cell) not in skip_keys for c in cases_batch):
+                cell_queue.put((mapping_id, order_id, rel))
+                pending_count += sum(1 for c in cases_batch if (c["case_id"], cell) not in skip_keys)
 
-    total = len(cases_batch) * len(MAPPINGS) * len(DEMO_ORDERS)
+    total = pending_count
+    if total == 0:
+        log(f"[{stage_label}] 0 pending calls (all skipped via resume)")
+        return []
     lock = threading.Lock()
     done_counter = [0]
     collected: list[dict] = []
@@ -365,9 +375,12 @@ def run_batch(
             except queue.Empty:
                 return
             try:
-                field = f"prompt_{mapping_id}__{order_id}"
+                cell = f"{mapping_id}__{order_id}"
+                field = f"prompt_{cell}"
                 gtext = grammars[rel]
                 for case in cases_batch:
+                    if (case["case_id"], cell) in skip_keys:
+                        continue
                     started = time.time()
                     doc, attempts = completion(port, case[field], gtext)
                     row = row_from(
@@ -578,23 +591,47 @@ def _run_main(job_start: float) -> None:
         setup_secs = time.time() - job_start
         log(f"setup + 5-mapping probes complete in {setup_secs:.1f}s using {len(healthy_ports)} server(s)")
 
-        # Initialize output files
+        # Load optional resume rows if bundled after VM preemption
+        resume_file = WORK / "resume_rows.jsonl"
+        resume_rows: list[dict] = []
+        skip_keys: set[tuple[str, str]] = set()
+        if resume_file.is_file():
+            for ln in resume_file.read_text(encoding="utf-8").splitlines():
+                if ln.strip():
+                    r = json.loads(ln)
+                    k = (r["case_id"], r["cell"])
+                    if k not in skip_keys:
+                        skip_keys.add(k)
+                        resume_rows.append(r)
+            log(f"loaded {len(resume_rows)} completed rows from resume_rows.jsonl")
+
+        # Initialize output files (seeded with resume_rows if resuming)
         rows_all = OUT / "rows.jsonl"
         rows_ckpt = OUT / "rows_checkpoint16.jsonl"
-        rows_all.write_text("", encoding="utf-8")
-        rows_ckpt.write_text("", encoding="utf-8")
+        rows_all.write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in resume_rows),
+            encoding="utf-8",
+        )
+        ckpt16_ids = {c["case_id"] for c in cases_16}
+        resume_16 = [r for r in resume_rows if r["case_id"] in ckpt16_ids]
+        rows_ckpt.write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in resume_16),
+            encoding="utf-8",
+        )
 
         # 2. Balanced first-16-case checkpoint (160 calls)
-        write_status("running", stage="ckpt16", setup_secs=round(setup_secs, 1))
+        write_status("running", stage="ckpt16", setup_secs=round(setup_secs, 1), resumed_rows=len(resume_rows))
         t16 = time.time()
-        rows_16 = run_batch(
+        new_rows_16 = run_batch(
             healthy_ports,
             cases_16,
             grammars,
             out_paths=[rows_all, rows_ckpt],
             backend=backend,
             stage_label="ckpt16",
+            skip_keys=skip_keys,
         )
+        rows_16 = resume_16 + new_rows_16
         stage16_secs = time.time() - t16
         ckpt_report = evaluate_checkpoint16(rows_16, setup_secs=setup_secs, stage16_secs=stage16_secs)
         (OUT / "checkpoint16.json").write_text(json.dumps(ckpt_report, indent=2) + "\n", encoding="utf-8")
@@ -617,6 +654,7 @@ def _run_main(job_start: float) -> None:
             out_paths=[rows_all],
             backend=backend,
             stage_label="rest48",
+            skip_keys=skip_keys,
         )
         stage48_secs = time.time() - t48
         total_secs = time.time() - job_start
