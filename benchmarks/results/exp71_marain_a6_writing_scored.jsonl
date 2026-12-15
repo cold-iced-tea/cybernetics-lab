@@ -1,0 +1,76 @@
+{"case_id": "m71-01", "arm": "a6_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": false, "error": null}
+{"case_id": "m71-01", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-01", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-01", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-02", "arm": "a6_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": false, "error": null}
+{"case_id": "m71-02", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-02", "arm": "v03_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.units=2 contradicts the frame (computed 1)"}
+{"case_id": "m71-02", "arm": "v03_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.units=2 contradicts the frame (computed 1)"}
+{"case_id": "m71-03", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    build.rs:main x1' []"}
+{"case_id": "m71-03", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-03", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-03", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-04", "arm": "a6_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": false, "error": null}
+{"case_id": "m71-04", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-04", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-04", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-05", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-05", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-05", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-05", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-06", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-06", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-06", "arm": "v03_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=1 contradicts the frame (computed 2)"}
+{"case_id": "m71-06", "arm": "v03_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=1 contradicts the frame (computed 2)"}
+{"case_id": "m71-07", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/error.rs:Error::from_boxed x1' []"}
+{"case_id": "m71-07", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-07", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": false, "error": null}
+{"case_id": "m71-07", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": false, "error": null}
+{"case_id": "m71-08", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-08", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-08", "arm": "v03_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=3 contradicts the frame (computed 2)"}
+{"case_id": "m71-08", "arm": "v03_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=3 contradicts the frame (computed 2)"}
+{"case_id": "m71-09", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/error.rs:Error::is x1' []"}
+{"case_id": "m71-09", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-09", "arm": "v03_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=1 contradicts the frame (computed 2)"}
+{"case_id": "m71-09", "arm": "v03_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=1 contradicts the frame (computed 2)"}
+{"case_id": "m71-10", "arm": "a6_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": false, "error": null}
+{"case_id": "m71-10", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-10", "arm": "v03_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=2 contradicts the frame (computed 1)"}
+{"case_id": "m71-10", "arm": "v03_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=2 contradicts the frame (computed 1)"}
+{"case_id": "m71-11", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    tests/test_boxed.rs:test_boxed_reallocate x1' []"}
+{"case_id": "m71-11", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-11", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-11", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-12", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/error.rs:Error::backtrace x1' []"}
+{"case_id": "m71-12", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-12", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-12", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-13", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/error.rs:Error::chain x1' []"}
+{"case_id": "m71-13", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-13", "arm": "v03_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=1 contradicts the frame (computed 2)"}
+{"case_id": "m71-13", "arm": "v03_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: group.n=1 contradicts the frame (computed 2)"}
+{"case_id": "m71-14", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/nightly.rs:request_ref_backtrace x1' []"}
+{"case_id": "m71-14", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-14", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-14", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-15", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/error.rs:ErrorImpl::backtrace x1' []"}
+{"case_id": "m71-15", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-15", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-15", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-16", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/error.rs:Error::downcast x1' []"}
+{"case_id": "m71-16", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-16", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-16", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-17", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-17", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-17", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-17", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-18", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/error.rs:Error::construct x1' []"}
+{"case_id": "m71-18", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-18", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-18", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-19", "arm": "a6_constrained", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: line 4: 0 parses: '    src/error.rs:ErrorImpl::erase x1' []"}
+{"case_id": "m71-19", "arm": "a6_free", "truncated": false, "exact_parse": false, "semantic_round_trip": false, "error": "ParseError: header: 0 parses"}
+{"case_id": "m71-19", "arm": "v03_constrained", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}
+{"case_id": "m71-19", "arm": "v03_free", "truncated": false, "exact_parse": true, "semantic_round_trip": true, "error": null}

@@ -1,0 +1,214 @@
+{
+ "experiment": "exp71_marain_a6_writing",
+ "notebook_entry": "071",
+ "recorded_at": "2026-12-15T08:06:39+00:00",
+ "model": "qwen2.5-coder:7b",
+ "model_weight_sha256": "60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463",
+ "llama_cpp_release": "b13304",
+ "backend": "cuda-12.8",
+ "probe": {
+  "backend": "cuda-12.8",
+  "content": "ok",
+  "stop_type": "eos",
+  "tokens_predicted": 3,
+  "pass": true
+ },
+ "n_cases": 19,
+ "n_eff": 19,
+ "holdout_overlap": 0,
+ "total_completions": 76,
+ "truncations": 0,
+ "colab_gpu": "NVIDIA L4",
+ "colab_balance_start_cu": 2545.54,
+ "colab_balance_end_cu": 2545.0,
+ "cu_spent": 0.54,
+ "gemini_usd": 0.0,
+ "colab_final_state": {
+  "active_assignments": 0,
+  "usage_rate_per_hr": 0.0
+ },
+ "analysis": {
+  "arms": {
+   "a6_constrained": {
+    "exact_parse": {
+     "k": 4,
+     "n": 19,
+     "rate": 0.21052631578947367,
+     "wilson95": [
+      0.0850767663291625,
+      0.43334278443814167
+     ]
+    },
+    "semantic_round_trip": {
+     "k": 0,
+     "n": 19,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.16817922405261626
+     ]
+    }
+   },
+   "a6_free": {
+    "exact_parse": {
+     "k": 0,
+     "n": 19,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.16817922405261626
+     ]
+    },
+    "semantic_round_trip": {
+     "k": 0,
+     "n": 19,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.16817922405261626
+     ]
+    }
+   },
+   "v03_constrained": {
+    "exact_parse": {
+     "k": 13,
+     "n": 19,
+     "rate": 0.6842105263157895,
+     "wilson95": [
+      0.46010407675327475,
+      0.8463562091220773
+     ]
+    },
+    "semantic_round_trip": {
+     "k": 12,
+     "n": 19,
+     "rate": 0.631578947368421,
+     "wilson95": [
+      0.41039533164803066,
+      0.8085048725486492
+     ]
+    }
+   },
+   "v03_free": {
+    "exact_parse": {
+     "k": 13,
+     "n": 19,
+     "rate": 0.6842105263157895,
+     "wilson95": [
+      0.46010407675327475,
+      0.8463562091220773
+     ]
+    },
+    "semantic_round_trip": {
+     "k": 12,
+     "n": 19,
+     "rate": 0.631578947368421,
+     "wilson95": [
+      0.41039533164803066,
+      0.8085048725486492
+     ]
+    }
+   }
+  },
+  "family": [
+   {
+    "id": "a6_constrained_vs_a6_free_exact_parse",
+    "arm_a": "a6_constrained",
+    "arm_b": "a6_free",
+    "metric": "exact_parse",
+    "k_a": 4,
+    "k_b": 0,
+    "n": 19,
+    "n10_a_only": 4,
+    "n01_b_only": 0,
+    "p_value": 0.125,
+    "point_estimate_a_higher": true,
+    "q_value": 0.25,
+    "finding": false,
+    "point_estimate_pass": true
+   },
+   {
+    "id": "a6_constrained_vs_a6_free_semantic_round_trip",
+    "arm_a": "a6_constrained",
+    "arm_b": "a6_free",
+    "metric": "semantic_round_trip",
+    "k_a": 0,
+    "k_b": 0,
+    "n": 19,
+    "n10_a_only": 0,
+    "n01_b_only": 0,
+    "p_value": 1.0,
+    "point_estimate_a_higher": false,
+    "q_value": 1.0,
+    "finding": false,
+    "point_estimate_pass": false
+   },
+   {
+    "id": "a6_constrained_vs_v03_constrained_exact_parse",
+    "arm_a": "a6_constrained",
+    "arm_b": "v03_constrained",
+    "metric": "exact_parse",
+    "k_a": 4,
+    "k_b": 13,
+    "n": 19,
+    "n10_a_only": 2,
+    "n01_b_only": 11,
+    "p_value": 0.0224609375,
+    "point_estimate_a_higher": false,
+    "q_value": 0.0673828125,
+    "finding": false,
+    "point_estimate_pass": false
+   },
+   {
+    "id": "a6_constrained_vs_v03_constrained_semantic_round_trip",
+    "arm_a": "a6_constrained",
+    "arm_b": "v03_constrained",
+    "metric": "semantic_round_trip",
+    "k_a": 0,
+    "k_b": 12,
+    "n": 19,
+    "n10_a_only": 0,
+    "n01_b_only": 12,
+    "p_value": 0.00048828125,
+    "point_estimate_a_higher": false,
+    "q_value": 0.0029296875,
+    "finding": true,
+    "point_estimate_pass": false
+   },
+   {
+    "id": "v03_constrained_vs_v03_free_exact_parse",
+    "arm_a": "v03_constrained",
+    "arm_b": "v03_free",
+    "metric": "exact_parse",
+    "k_a": 13,
+    "k_b": 13,
+    "n": 19,
+    "n10_a_only": 0,
+    "n01_b_only": 0,
+    "p_value": 1.0,
+    "point_estimate_a_higher": false,
+    "q_value": 1.0,
+    "finding": false,
+    "point_estimate_pass": false
+   },
+   {
+    "id": "v03_constrained_vs_v03_free_semantic_round_trip",
+    "arm_a": "v03_constrained",
+    "arm_b": "v03_free",
+    "metric": "semantic_round_trip",
+    "k_a": 12,
+    "k_b": 12,
+    "n": 19,
+    "n10_a_only": 0,
+    "n01_b_only": 0,
+    "p_value": 1.0,
+    "point_estimate_a_higher": false,
+    "q_value": 1.0,
+    "finding": false,
+    "point_estimate_pass": false
+   }
+  ],
+  "alpha": 0.05,
+  "correction": "BH"
+ }
+}

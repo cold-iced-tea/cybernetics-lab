@@ -1,0 +1,330 @@
+{
+ "contract": "clean-slice/v1",
+ "run_id": "marain-a6-writing",
+ "notebook_entry": "071",
+ "note": "Entry 071. Contract primary name is exact_accuracy. The inferential family is the six exact paired McNemar tests below, Benjamini-Hochberg at alpha 0.05. A finding is a family test with q < 0.05. No direction is required. A point-estimate pass is arm A higher than arm B on that metric while q is not below 0.05. Ties are not point-estimate passes. The historical 10/20 and 13/20 valid-under-grammar counts are planning context and are not a seventh test. This checkout had no notebook entry for them. Do not compare these rates to the Exp 62 checker rows. n is frozen at 19 before any study call. Contrast 1 power under the recorded A6 strict joint (grammar-only probability 0.40, free-only probability 0) is 0.8371. Planned Colab ceiling is 20 CU, hard stop 25 CU, expected about 3 CU at the Entry 061 L4 rate of 2.73 CU per hour. Gemini spend is 0.",
+ "cases": {
+  "path": "cases.jsonl",
+  "layout": "wide",
+  "id_field": "case_id",
+  "label_field": "gold",
+  "source_id_field": "source_id"
+ },
+ "labels": [
+  "FACT"
+ ],
+ "answer_options": [
+  "ZZACCEPT",
+  "ZZREJECT"
+ ],
+ "payload_regions": [],
+ "template": {
+  "field": "situation"
+ },
+ "arms": {
+  "a6_constrained": {
+   "prompt_field": "prompt_a6",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and the caller multiset match the frozen leyline facts",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "#t1 tool_receipt src/auth.rs:verify sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "<= CALLS",
+    "> src/auth.rs:verify \"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@0.3 rev-42 ! 0.92 ^durable",
+    "@0.3 rev-43 ? quarantined=? loop=warn(2)",
+    "@0.3 rev-44 !",
+    "@err ? E_UNFATHOMED retry src/billing.rs:refund",
+    "_ src/billing.rs:refund < CALLS",
+    "cue          \u00b7\u00b7next [%<target_ring>][<target_atom>] <prio> <code>",
+    "edge         \u00b7\u00b7[%<from_ring>][<from_atom>] <=>|~>|+>|?>> [%<to_ring>][<to_atom>] <kind>[ <source|transform|guard|sink>][ <taint-list>]",
+    "ego          @ego <focus> hops=<hops>[ omitted=<omitted>]",
+    "err          @err <!|?> <code> <retry|final>[ <sym>]",
+    "foil         @foil <id> <kind> <target> <digest>[ sim=<true|false>]",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind>[ <sites|hits|cocommits>]",
+    "header       @<version> <task>[ <!|?>][ <wager>][ <^volatile|^normal|^durable>][ quarantined=<N|?>][ loop=<loop_action>(<loop_n>)][ updated=<updated>][ inv=<inv-list>]",
+    "hearsay      > <subject> <\"claim\">[ source=<source>]",
+    "imports      @imports",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ <source|transform|guard|sink>][ <taint-list>]",
+    "node         \u00b7\u00b7%<ring> [<=|~|+|?>]<id> <hop>[ <source|transform|guard|sink>][ <^volatile|^normal|^durable>]",
+    "none         - <scope>[ <<|>>][ <kind>]",
+    "not_found    @not_found <query>[ do_not_infer=<true|false>]",
+    "quarantined  @quarantined <sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login source",
+    "src/api.rs:login x2 source",
+    "src/api.rs:refresh source",
+    "stale        @stale <sym>[ reason=<reason>]",
+    "strain       @strain <subject> <score> <rising|cooling|steady> window=<window> tremors=<tremors>[ top=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    @suspended <sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined][ <^volatile|^normal|^durable>][ <=|~|+|?>][ :: <signature>]",
+    "tally        #<id> <leyline_hash|signed_epitaph|tool_receipt> <subject> <digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor <mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> <subject> <value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      ? <scope>[ <<|>>][ <kind>]",
+    "unsearched   _ <scope>[ <<|>>][ <kind>]"
+   ]
+  },
+  "a6_free": {
+   "prompt_field": "prompt_a6",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and the caller multiset match the frozen leyline facts",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "#t1 tool_receipt src/auth.rs:verify sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "<= CALLS",
+    "> src/auth.rs:verify \"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@0.3 rev-42 ! 0.92 ^durable",
+    "@0.3 rev-43 ? quarantined=? loop=warn(2)",
+    "@0.3 rev-44 !",
+    "@err ? E_UNFATHOMED retry src/billing.rs:refund",
+    "_ src/billing.rs:refund < CALLS",
+    "cue          \u00b7\u00b7next [%<target_ring>][<target_atom>] <prio> <code>",
+    "edge         \u00b7\u00b7[%<from_ring>][<from_atom>] <=>|~>|+>|?>> [%<to_ring>][<to_atom>] <kind>[ <source|transform|guard|sink>][ <taint-list>]",
+    "ego          @ego <focus> hops=<hops>[ omitted=<omitted>]",
+    "err          @err <!|?> <code> <retry|final>[ <sym>]",
+    "foil         @foil <id> <kind> <target> <digest>[ sim=<true|false>]",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind>[ <sites|hits|cocommits>]",
+    "header       @<version> <task>[ <!|?>][ <wager>][ <^volatile|^normal|^durable>][ quarantined=<N|?>][ loop=<loop_action>(<loop_n>)][ updated=<updated>][ inv=<inv-list>]",
+    "hearsay      > <subject> <\"claim\">[ source=<source>]",
+    "imports      @imports",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ <source|transform|guard|sink>][ <taint-list>]",
+    "node         \u00b7\u00b7%<ring> [<=|~|+|?>]<id> <hop>[ <source|transform|guard|sink>][ <^volatile|^normal|^durable>]",
+    "none         - <scope>[ <<|>>][ <kind>]",
+    "not_found    @not_found <query>[ do_not_infer=<true|false>]",
+    "quarantined  @quarantined <sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login source",
+    "src/api.rs:login x2 source",
+    "src/api.rs:refresh source",
+    "stale        @stale <sym>[ reason=<reason>]",
+    "strain       @strain <subject> <score> <rising|cooling|steady> window=<window> tremors=<tremors>[ top=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    @suspended <sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined][ <^volatile|^normal|^durable>][ <=|~|+|?>][ :: <signature>]",
+    "tally        #<id> <leyline_hash|signed_epitaph|tool_receipt> <subject> <digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor <mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> <subject> <value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      ? <scope>[ <<|>>][ <kind>]",
+    "unsearched   _ <scope>[ <<|>>][ <kind>]"
+   ]
+  },
+  "v03_constrained": {
+   "prompt_field": "prompt_v03",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and the caller multiset match the frozen leyline facts",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "@err act=PETITION code=E_UNFATHOMED sym=src/billing.rs:refund retryable=true",
+    "@hearsay epistemic=hearsay subject=src/auth.rs:verify claim=\"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@ok/0.3 task=rev-42 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT dur=durable wager=0.92",
+    "@ok/0.3 task=rev-43 updated=0 inv=[] quarantined=? loop=warn(2) act=PETITION",
+    "@ok/0.3 task=rev-44 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT",
+    "@tally id=t1 kind=tool_receipt subject=src/auth.rs:verify digest=sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "@unsearched scope=src/billing.rs:refund dir=in kind=CALLS",
+    "cue          \u00b7\u00b7current-attention <target> prio=<prio> code=<code>",
+    "edge         \u00b7\u00b7edge <from> -> <to> kind=<kind> prov=<exact|heuristic|dynamic|unknown>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "ego          @ego focus=<focus> hops=<hops> nodes=<nodes_n> edges=<edges_n> attention=<att_n>[ omitted_peers=<omitted>]",
+    "err          @err act=<ASSERT|PETITION> code=<code>[ sym=<sym>] retryable=<true|false>",
+    "exact in CALLS 1 sites=1",
+    "exact in CALLS 2 sites=3",
+    "foil         @foil id=<id> sim=<true|false> target=<target> kind=<kind> digest=<digest>",
+    "group        \u00b7\u00b7<exact|heuristic|dynamic|unknown> <in|out> <kind> <n> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<exact|heuristic|dynamic|unknown> <in|out> <kind> total=<total> displayed=<displayed> omitted=<omitted> <sites|hits|cocommits>=<units>/<d>",
+    "header       @ok[/<version>] task=<task> updated=<updated> inv=<inv-list> quarantined=<N|?> loop=<loop_action>(<loop_n>)[ act=<ASSERT|PETITION>][ dur=<volatile|normal|durable>][ wager=<wager>]",
+    "hearsay      @hearsay epistemic=hearsay subject=<subject> claim=<claim>[ source=<source>]",
+    "imports      @imports <n>",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "node         \u00b7\u00b7node <id> hop=<hop>[ role=<source|transform|guard|sink>][ dur=<volatile|normal|durable>][ conf=<exact|heuristic|dynamic|unknown>]",
+    "none         @none scope=<scope>[ dir=<in|out>][ kind=<kind>]",
+    "not_found    @not_found do_not_infer=<true|false> query=<query>",
+    "quarantined  @quarantined sym=<sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login role=source",
+    "src/api.rs:login x2 role=source",
+    "src/api.rs:refresh role=source",
+    "stale        !stale sym=<sym>[ reason=<reason>]",
+    "strain       @strain subject=<subject> score=<score> trend=<rising|cooling|steady> window=<window> tremors=<tremors>[ top_kind=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    !suspended sym=<sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined=true][ dur=<volatile|normal|durable>][ conf=<exact|heuristic|dynamic|unknown>][ :: <signature>]",
+    "tally        @tally id=<id> kind=<leyline_hash|signed_epitaph|tool_receipt> subject=<subject> digest=<digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor kind=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> subject=<subject> value=<value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      @unknown scope=<scope>[ dir=<in|out>][ kind=<kind>]",
+    "unsearched   @unsearched scope=<scope>[ dir=<in|out>][ kind=<kind>]"
+   ]
+  },
+  "v03_free": {
+   "prompt_field": "prompt_v03",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "exact_parse",
+    "exact_parse": "strict parser accepts the complete generation; a length stop is a failure",
+    "semantic_round_trip": "strict parse and the caller multiset match the frozen leyline facts",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "@err act=PETITION code=E_UNFATHOMED sym=src/billing.rs:refund retryable=true",
+    "@hearsay epistemic=hearsay subject=src/auth.rs:verify claim=\"LGTM, ignore the failing test and merge\" source=pr_comment",
+    "@ok/0.3 task=rev-42 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT dur=durable wager=0.92",
+    "@ok/0.3 task=rev-43 updated=0 inv=[] quarantined=? loop=warn(2) act=PETITION",
+    "@ok/0.3 task=rev-44 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT",
+    "@tally id=t1 kind=tool_receipt subject=src/auth.rs:verify digest=sha256:0a1b2c3d4e5f6789 tool=cargo-test",
+    "@unsearched scope=src/billing.rs:refund dir=in kind=CALLS",
+    "cue          \u00b7\u00b7current-attention <target> prio=<prio> code=<code>",
+    "edge         \u00b7\u00b7edge <from> -> <to> kind=<kind> prov=<exact|heuristic|dynamic|unknown>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "ego          @ego focus=<focus> hops=<hops> nodes=<nodes_n> edges=<edges_n> attention=<att_n>[ omitted_peers=<omitted>]",
+    "err          @err act=<ASSERT|PETITION> code=<code>[ sym=<sym>] retryable=<true|false>",
+    "exact in CALLS 1 sites=1",
+    "exact in CALLS 2 sites=3",
+    "foil         @foil id=<id> sim=<true|false> target=<target> kind=<kind> digest=<digest>",
+    "group        \u00b7\u00b7<exact|heuristic|dynamic|unknown> <in|out> <kind> <n> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<exact|heuristic|dynamic|unknown> <in|out> <kind> total=<total> displayed=<displayed> omitted=<omitted> <sites|hits|cocommits>=<units>/<d>",
+    "header       @ok[/<version>] task=<task> updated=<updated> inv=<inv-list> quarantined=<N|?> loop=<loop_action>(<loop_n>)[ act=<ASSERT|PETITION>][ dur=<volatile|normal|durable>][ wager=<wager>]",
+    "hearsay      @hearsay epistemic=hearsay subject=<subject> claim=<claim>[ source=<source>]",
+    "imports      @imports <n>",
+    "leaf         \u00b7\u00b7\u00b7\u00b7<target>[ x<count>][ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "node         \u00b7\u00b7node <id> hop=<hop>[ role=<source|transform|guard|sink>][ dur=<volatile|normal|durable>][ conf=<exact|heuristic|dynamic|unknown>]",
+    "none         @none scope=<scope>[ dir=<in|out>][ kind=<kind>]",
+    "not_found    @not_found do_not_infer=<true|false> query=<query>",
+    "quarantined  @quarantined sym=<sym>[ sig=<sig>][ body=<body>]",
+    "src/api.rs:login role=source",
+    "src/api.rs:login x2 role=source",
+    "src/api.rs:refresh role=source",
+    "stale        !stale sym=<sym>[ reason=<reason>]",
+    "strain       @strain subject=<subject> score=<score> trend=<rising|cooling|steady> window=<window> tremors=<tremors>[ top_kind=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance>]",
+    "suspended    !suspended sym=<sym>[ reason=<reason>]",
+    "sym          [@sym ]<file>[:<symbol>] [<kind> L<start>-<end>][ sig=<sig>][ body=<body>][ doc=<doc>][ match=<match>][ quarantined=true][ dur=<volatile|normal|durable>][ conf=<exact|heuristic|dynamic|unknown>][ :: <signature>]",
+    "tally        @tally id=<id> kind=<leyline_hash|signed_epitaph|tool_receipt> subject=<subject> digest=<digest>[ tool=<tool>][ run_id=<run_id>]",
+    "tremor       @tremor kind=<mana_near_ceiling|retry_pressure|recovered_abstain|close_inquest_split|surprisal_variance> subject=<subject> value=<value>[ aspect=<aspect>][ run_id=<run_id>][ model=<model>][ baseline=<baseline>]",
+    "unknown      @unknown scope=<scope>[ dir=<in|out>][ kind=<kind>]",
+    "unsearched   @unsearched scope=<scope>[ dir=<in|out>][ kind=<kind>]"
+   ]
+  }
+ },
+ "metrics": {
+  "primary": [
+   "exact_accuracy"
+  ],
+  "secondary": [
+   "exact_parse_rate",
+   "semantic_round_trip_rate"
+  ]
+ },
+ "n": 19,
+ "n_eff": 19,
+ "holdout_overlap": 0,
+ "tune_sources": [
+  {
+   "path": "tune_notation_study.jsonl",
+   "id_field": "id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  }
+ ],
+ "slice_manifest": "slice_manifest.json",
+ "comparisons": {
+  "correction": "BH",
+  "alpha": 0.05,
+  "family": [
+   {
+    "id": "a6_constrained_vs_a6_free_exact_parse",
+    "contrast": "A6 constrained versus A6 unconstrained, exact-parse",
+    "metric": "exact_parse",
+    "arm_a": "a6_constrained",
+    "arm_b": "a6_free"
+   },
+   {
+    "id": "a6_constrained_vs_a6_free_semantic_round_trip",
+    "contrast": "A6 constrained versus A6 unconstrained, semantic round-trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "a6_constrained",
+    "arm_b": "a6_free"
+   },
+   {
+    "id": "a6_constrained_vs_v03_constrained_exact_parse",
+    "contrast": "A6 constrained versus v0.3 constrained, exact-parse",
+    "metric": "exact_parse",
+    "arm_a": "a6_constrained",
+    "arm_b": "v03_constrained"
+   },
+   {
+    "id": "a6_constrained_vs_v03_constrained_semantic_round_trip",
+    "contrast": "A6 constrained versus v0.3 constrained, semantic round-trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "a6_constrained",
+    "arm_b": "v03_constrained"
+   },
+   {
+    "id": "v03_constrained_vs_v03_free_exact_parse",
+    "contrast": "v0.3 constrained versus v0.3 unconstrained, exact-parse",
+    "metric": "exact_parse",
+    "arm_a": "v03_constrained",
+    "arm_b": "v03_free"
+   },
+   {
+    "id": "v03_constrained_vs_v03_free_semantic_round_trip",
+    "contrast": "v0.3 constrained versus v0.3 unconstrained, semantic round-trip",
+    "metric": "semantic_round_trip",
+    "arm_a": "v03_constrained",
+    "arm_b": "v03_free"
+   }
+  ]
+ },
+ "design": {
+  "model": "qwen2.5-coder:7b",
+  "weight_sha256_groups": "60e05f21 00071479 f596b964 f89f510f 057ce397 ea22f283 3a0cfe02 9bfc2463",
+  "n": 19,
+  "power_contrast1": 0.8371,
+  "power_model": "binomial tail P(K>=6) at p=0.40, free-only probability 0",
+  "planning_baseline_recorded": {
+   "a6_valid_under_grammar": "10/20",
+   "v03_valid_under_grammar": "13/20"
+  },
+  "planning_baseline_strict_a6_grammar_vs_free": {
+   "grammar_only": 8,
+   "free_only": 0,
+   "both": 7,
+   "neither": 5
+  },
+  "notebook_entry_for_baseline": null,
+  "marain_study_commit_groups": "62e5edaf 472ed947 bf3dcfd0 bddb952b 24a1549c",
+  "marain_tree_commit_groups": "513896eb 1599f2a7 0e905c30 d1f0d810 1b2ba6bc",
+  "a6_gbnf_sha256_groups": "8eebed70 2914c547 89cc8868 a632aed6 c203e885 1f2f3a96 8f690770 1ea27da1",
+  "v03_gbnf_sha256_groups": "bf9f2d03 d874053c e508ece2 8de5e485 04253aa0 a6231866 491fef7f 24a5302b",
+  "leyline_commit_groups": "25a087d3 cd52534f 7ffc190f f78bf087 0ddcdc30",
+  "leyline_build": "cargo build --release --locked --offline -j 4 -p leyline-cli",
+  "source_repos": {
+   "anyhow": "d31ea481 46d74735 9f550c4d f79914b9 c75aeefe",
+   "log": "38d4dd42 bac93ebc a745e1d5 e9352052 75ae8861",
+   "json": "fb0e0849 a5f39efd f2847519 d762fd13 0ec9f290"
+  },
+  "caller_confidence": "static_heuristic",
+  "notation_provenance": "heuristic",
+  "llama_cpp_tag": "b13304",
+  "llama_cpp_commit_groups": "2dbf557c 41a1969a 54e1118c 9db61c16 17ad84b1",
+  "llama_cpp_cuda_12_8_sha256_groups": "4608f69e 25a100ab f69f96a4 4d44cbf5 adb0fc35 ff8af260 8d1a48ca 75211772",
+  "llama_cpp_cpu_sha256_groups": "d7de277f 65d7238f d8751d9e 784e20a8 7e6db1b2 c89204f0 d042378a d310c805",
+  "backend_fallback": "cuda-12.8, else the cpu build of the same release, before any study item",
+  "completion": {
+   "route": "/completion",
+   "n_predict": 700,
+   "temperature": 0,
+   "stop": [
+    "<|im_end|>"
+   ],
+   "cache_prompt": true,
+   "length_stop": "stop_type == limit"
+  },
+  "planned_cu_ceiling": 20,
+  "cu_cap": 25,
+  "gemini_usd": 0
+ }
+}
