@@ -63,6 +63,14 @@ ALLOWLIST: tuple[AllowlistEntry, ...] = (
         ),
     ),
     AllowlistEntry(
+        path="benchmarks/exp62_external_yardstick/cases.marker-repair.jsonl",
+        rules=frozenset({"tilde_path"}),
+        reason=(
+            "Pinned in benchmarks/exp62_external_yardstick/slice_manifest.marker-repair.json; "
+            "mined third-party OSS diffs containing generic home-tilde code examples."
+        ),
+    ),
+    AllowlistEntry(
         path="benchmarks/bug_corpus/shards/exp55_redteam_32b_holdout.jsonl",
         rules=frozenset({"email", "home_path"}),
         reason=(
