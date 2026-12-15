@@ -1,0 +1,167 @@
+{
+ "contract": "clean-slice/v1",
+ "run_id": "exp70-leyline-retrieval",
+ "note": "Entry 070. No model is called. The packet arm is the retrieval question, not a prompt sent to a model. Exact accuracy is the contract primary and is descriptive. The reported rates are top-1, top-5, honest abstain, and exact-edge error. Abstention leaves the accuracy denominators. A wrong hit is not an abstention. A zero denominator is null. This is a baseline, not a finding. The family is declared because the contract requires one. No contrast is tested, and no q-value is a result. find is scored as the binary exposes it. Its help text has no fallback switch, so no separate fallback command is scored. callers questions use deps, which is the caller command, not a find fallback. Leyline pin 25a087d3 cd52534f 7ffc190f f78bf087 0ddcdc30. holdout_overlap is 0.",
+ "cases": {
+  "path": "cases.jsonl",
+  "layout": "wide",
+  "id_field": "case_id",
+  "label_field": "gold",
+  "source_id_field": "source_bug_id"
+ },
+ "labels": [
+  "FACT"
+ ],
+ "answer_options": [
+  "HIT",
+  "ABSTAIN"
+ ],
+ "arms": {
+  "question": {
+   "prompt_field": "prompt",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "verdict == label",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": []
+  }
+ },
+ "payload_regions": [
+  [
+   "<<<Q>>>\n",
+   "\n<<<END>>>"
+  ]
+ ],
+ "label_derived_fields": [
+  "symbol_id",
+  "gold_file",
+  "gold_callers",
+  "repo_rev"
+ ],
+ "metrics": {
+  "primary": [
+   "exact_accuracy"
+  ],
+  "secondary": [
+   "top1_accuracy",
+   "top5_accuracy",
+   "honest_abstain_rate",
+   "exact_edge_error_rate"
+  ]
+ },
+ "shutter": {
+  "field": "shutter_settled",
+  "reported_separately": true,
+  "primary_excludes_shutter": true
+ },
+ "n": 240,
+ "n_eff": 240,
+ "holdout_overlap": 0,
+ "tune_sources": [
+  {
+   "path": "../bug_corpus/splits/tune.jsonl",
+   "id_field": "bug_id",
+   "source_id_field": "bug_id"
+  },
+  {
+   "path": "../bug_corpus/shards/exp55_redteam_32b_tune.jsonl",
+   "id_field": "bug_id",
+   "source_id_field": "bug_id"
+  },
+  {
+   "path": "../exp56_scaling_law/frozen_tune_120.json",
+   "id_field": "case_id",
+   "source_id_field": "source_bug_id",
+   "prompt_field": "arm_b_prompt"
+  },
+  {
+   "path": "../exp56_scaling_law/teacher_traces_qwen2.5-32b-bf16_tune.jsonl",
+   "id_field": "case_id",
+   "source_id_field": "source_bug_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp57_native_marain/train_sft_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp57_native_marain/train_grpo_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp58_antibody_grpo/train_sft_exp58_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp58_antibody_grpo/train_grpo_exp58_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../adaptive_immunity/train_grpo_antibody_tune.jsonl",
+   "id_field": "source_id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  }
+ ],
+ "slice_manifest": "slice_manifest.json",
+ "comparisons": {
+  "correction": "BH",
+  "alpha": 0.05,
+  "family": [
+   {
+    "id": "find_top1",
+    "contrast": "descriptive top-1 on find",
+    "metric": "top1_accuracy"
+   },
+   {
+    "id": "find_top5",
+    "contrast": "descriptive top-5 on find",
+    "metric": "top5_accuracy"
+   },
+   {
+    "id": "find_abstain",
+    "contrast": "descriptive honest abstain on find",
+    "metric": "honest_abstain_rate"
+   },
+   {
+    "id": "find_exact_edge",
+    "contrast": "descriptive exact-edge error on find",
+    "metric": "exact_edge_error_rate"
+   },
+   {
+    "id": "deps_top1",
+    "contrast": "descriptive top-1 on deps",
+    "metric": "top1_accuracy"
+   },
+   {
+    "id": "deps_top5",
+    "contrast": "descriptive top-5 on deps",
+    "metric": "top5_accuracy"
+   },
+   {
+    "id": "deps_abstain",
+    "contrast": "descriptive honest abstain on deps",
+    "metric": "honest_abstain_rate"
+   },
+   {
+    "id": "deps_exact_edge",
+    "contrast": "descriptive exact-edge error on deps",
+    "metric": "exact_edge_error_rate"
+   }
+  ]
+ },
+ "commands": {
+  "find": "leyline --root ROOT --db DB --format json find QUERY --limit 5 --detail preview",
+  "deps": "leyline --root ROOT --db DB --format json deps SYMBOL_ID --direction in --edge-kinds CALLS",
+  "fallback": "none exposed by find --help"
+ }
+}
