@@ -2449,3 +2449,73 @@ The kept run is the one that started after commit `fab8b70`. It printed `YARDSTI
 This null does not void Entry 060 or Entry 061. Those headlines are about model framing. With `200` paired positives, exact McNemar is weak for gaps under about `10` percentage points. The catch gaps versus lint are large and point toward lint, so that side of the null is not an underpowered miss. The test-suite baseline itself caught `3/200`, with `161/200` positives cannot-run.
 
 Artifacts: `benchmarks/results/exp62_external_yardstick.json` (`sha256=c460e4916f94544fa07d5aa048f7bc03bd9f40f2982331e00c0006abaa6eebc7`), `benchmarks/results/exp62_external_yardstick_rows.jsonl` (`sha256=23315f232c72eb68164e97fca5faa54276312343bef2b9748bb320c762e09ec4`), `benchmarks/results/exp62_residual_timing.json`. `scrub_status=CLEAN`. A null is a null.
+
+## Entry 063 — Re-score of scry residual on the pinned Exp 62 set (`$0`)
+
+Entry 062 left `scry_residual` and `largest_file_fallback` unmeasured: the binary on that run had no `residual` command, every row abstained with `binary_missing`, and the speed-rule verdict was **not measured**. This entry measures those two checkers on scry `d2641588c7679bee3f65c9d44d75c484d9c1d2da` (pull request 6, `feat/wave7-scry-residual`). The other checkers were not rerun. The Benjamini-Hochberg family was not recomputed. These rows are kept apart from the Exp 62 `scry_verify` and `scry_gate_diff` rows, which used an unpinned binary. Entry 062 stands. No older headline is voided.
+
+### Pin and invocation
+
+Source tree `~/.cache/agent-targets/scry-residual-d2641588` at `d2641588c7679bee3f65c9d44d75c484d9c1d2da`. `cargo build --offline --release -j 4 -p scry --bin scry`, with `CARGO_TARGET_DIR` inside that tree, exited 0. Binary `~/.cache/agent-targets/scry-residual-d2641588/target/release/scry`, sha256 `8f3c8c1fd744c0acd56495f17653f6d151cdc54547e528857aeaa281c0e1c80b`. No crates were fetched.
+
+Invocation is `scry residual --forecast FORECAST.json --head COMMIT`, in a checkout that contains the commit and its parent, with no network, one JSON object on stdout. The pinned `residual` command has no jobs flag. Passing `-j` is exit 2, a harness error on every case, so it was not passed. Jobs 4 is the harness pool. `DISPLAY` and `WAYLAND_DISPLAY` were unset. The forecast object is `efference-forecast/1`, `base` is the parent, and `invariants` is `[]`.
+
+The primary forecast is taken from the commit subject and body. It does not read the diff. A token counts only when it is a case-sensitive repo-relative path that exists at the parent or at the commit. Globs, absolute paths, and `..` segments are dropped. A basename with no slash counts only when exactly one file changed by that commit has that basename. More than 64 matches abstains, and the list is not truncated. Zero matches abstains. The forecast does not invent a file.
+
+Exit 0 is CLEAN. Exit 1 with `vacuous` false and `surprise` non-empty is BUG. Exit 1 with `vacuous` true is an abstention. Exit 3 is an abstention. Exit 2, any other exit, unparseable output, and a harness timeout are harness errors. Abstentions leave the catch and false-alarm denominators and carry their own Wilson 95% interval. Harness errors are excluded from those rates and counted.
+
+`largest_file_fallback` forecasts the single largest changed file. It is outside the primary catch rate and the primary false-alarm rate.
+
+### Results (`2026-12-15T01:26:23Z`, `$0`, no Colab, no paid API)
+
+`800` rows, `400` cases, `200` positives and `200` controls for each checker. Harness errors are `0` for both. `n_eff` stays `400`.
+
+**`scry_residual`.** Reasons: `zero_matches` `387`, `vacuous` `10`, `clean` `2`, `surprise` `1`. The decided positive is `encode/httpx` `ys39b5b383c1030c24` (`surprise`, `timing_ms.total` `401.295`). The decided controls are `astral-sh/ruff` `ys9ae7db04dfc65495` and `rust-random/rand` `ys61dfc559337a9776`, both `clean`.
+
+| Rate | Count | Wilson 95% |
+|---|---:|---:|
+| Catch | `1/1` (`100.0%`) | `[20.7%, 100.0%]` |
+| False alarm | `0/2` (`0.0%`) | `[0.0%, 65.8%]` |
+| Abstention, positives | `199/200` (`99.5%`) | `[97.2%, 99.9%]` |
+| Abstention, controls | `198/200` (`99.0%`) | `[96.4%, 99.7%]` |
+
+The catch point rate is strictly above the false-alarm point rate. The two intervals overlap. The decided positive count is one. That is the rate the rule uses. It is not a family finding. The family was not recomputed, and Entry 062's null on that family stands.
+
+**`largest_file_fallback`.** Reasons: `vacuous` `285`, `clean` `51`, `surprise` `64`.
+
+| Rate | Count | Wilson 95% |
+|---|---:|---:|
+| Catch | `29/54` (`53.7%`) | `[40.6%, 66.3%]` |
+| False alarm | `35/61` (`57.4%`) | `[44.9%, 69.0%]` |
+| Abstention, positives | `146/200` (`73.0%`) | `[66.5%, 78.7%]` |
+| Abstention, controls | `139/200` (`69.5%`) | `[62.8%, 75.5%]` |
+
+On these counts the catch point rate is below the false-alarm point rate. That comparison is descriptive. The kill rule's catch test reads `scry_residual` only.
+
+### Timing
+
+Residual time is `timing_ms.total` from the original invocation. Blind diffing is `git diff --no-renames` from the parent, then a full read of every changed file. A full re-scan is a new process: `scry digest repo PATH --commits 120`, then `scry query blast-radius PATH --source MODULE --commits 120` once per changed file. `MODULE` is `repo::module_for_path` at this rev (`crates/NAME`, `panels/NAME`, `src/SUB` when the path has at least three parts, otherwise `src`, else `desktop`/`book`/`examples`/`tests`/`scripts`, else the top directory, else `(root)`). The clock includes every blast-radius attempt. Checkout time is outside the clock. stdout is discarded. Median is `statistics.median`. The 95th percentile is nearest-rank `ceil(0.95*n)`. Times are milliseconds.
+
+The yardstick sample is the `13` cases whose primary forecast was non-empty, so scry ran. Summonr is the last `50` first-parent commits on master `aaa7773ca9e332f14aa92a048a98e3ff7ac002e7`. Four of those fifty had a non-empty primary forecast. The paired medians are those four. Blind and re-scan also ran on all fifty. A commit with an empty primary forecast has a null residual time. No file was invented to force an invocation.
+
+The first jobs-4 pass of the re-scan read cold git history. On the yardstick that median was `32467.210` ms, and a second index of the same repository, still a new process, was `95.257` ms at the median. Summonr's first and second passes are close, because those fifty commits share one repository and the first pass had already filled the page cache. The published wall clocks, and the verdict, use the repeat. A fresh re-scan here is a new process that re-indexes. The first-touch figures stay in the timing file as `blind_ms_first_touch` and `rescan_ms_first_touch`. Re-scan timeouts are `0`.
+
+| Sample | n | residual median | residual p95 | blind median | blind p95 | re-scan median | re-scan p95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| yardstick, invoked | 13 | 7.916 | 503.238 | 6.489 | 17.150 | 95.257 | 1089.286 |
+| summonr, paired | 4 | 16.561 | 19.476 | 4.267 | 14.761 | 3389.165 | 11255.491 |
+| summonr, all commits | 50 | null | null | 4.941 | 24.385 | 2495.059 | 15546.204 |
+
+First-touch medians, same pairing. Yardstick `n=13`: blind `5.038` / `14.622`, re-scan `32467.210` / `44056.691`. Summonr paired `n=4`: blind `3.727` / `10.508`, re-scan `3286.865` / `10503.828`. Summonr all `50`: blind `4.626` / `16.627`, re-scan `2211.688` / `15354.413`. Residual medians are the original `timing_ms.total` on both passes.
+
+### Verdict
+
+**strip.**
+
+The frozen rule is unchanged, and it is separate from the family. Kill if the `scry_residual` positive catch rate is not strictly above the control false-alarm rate, or if the median residual total is not strictly below the median full re-scan. Otherwise strip if that median is strictly above the median blind diff. Otherwise keep. Equal rates and equal medians do not pass. This speed rule is not the Phase 2 detection-count rule.
+
+Catch `1/1` is strictly above false alarm `0/2`. On both paired samples the residual median is strictly below the repeat re-scan median (`7.916 < 95.257`, `16.561 < 3389.165`) and strictly above the repeat blind median (`7.916 > 6.489`, `16.561 > 4.267`). Reasons: `slower_than_blind:yardstick_invoked`, `slower_than_blind:summonr_master_50`. `catch_above_false_alarm` is true. The same two inequalities hold on the first-touch medians, so publishing the repeat does not move the verdict.
+
+`residual_disposition` records `applies_to` as both `scry_residual` and `largest_file_fallback`. That list is the frozen function. The catch comparison inside it is `scry_residual` only. `largest_file_fallback` stays outside that comparison. On its own counts, its catch rate is below its false-alarm rate.
+
+Artifacts: `benchmarks/results/exp62_residual_rescore.json` (`sha256=a6eb865a89df7651a7d7e705b5735b05185c7d9d9aa21c847b9090adbfe6b690`), `benchmarks/results/exp62_residual_rescore_rows.jsonl` (`sha256=0d6b36aca6c300e94012315750f83aff37b16e9a1d1ddc1ed411f609d568c31b`), `benchmarks/results/exp62_residual_rescore_timing.jsonl` (`sha256=4f77561fcffd6ec86031c11763a85daa42a87f1e150cdab41a5b9373a3ede563`). `scrub_status=CLEAN`. A null is a null.
