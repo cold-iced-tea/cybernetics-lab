@@ -1,0 +1,75 @@
+root ::= header-line ( "\n" body )? ( "\n" marker )*
+qstr ::= "\"" ( [^"\\\x00-\x1F\x7F] | "\\" ( ["\\/bfnrt] | "u" [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F] ) )* "\""
+ach ::= [^ \t\n\r"\\\[\](),\x00-\x1F\x7F]
+afirst ::= [^ \t\n\r"\\\[\](),\x00-\x1F\x7F@!]
+atom ::= qstr | afirst ach*
+uint ::= "0" | [1-9] [0-9]*
+alist ::= "[" ( atom ( "," atom )* )? "]"
+uintq ::= "?" | uint
+float ::= "0.00" | "-"? "0." ( [0-9] [1-9] | [1-9] "0" | [0-9] [0-9] [1-9] | [0-9] [0-9] [0-9] [1-9] ) | "-"? [1-9] [0-9]* "." ( [0-9] [0-9] | [0-9] [0-9] [0-9]? [1-9] )
+header-line ::= ( "@ok" ( "/" atom )? " task=" atom " updated=" uint " inv=" alist " quarantined=" uintq " loop=" atom "(" uint ")" ( " act=" ( "ASSERT" | "PETITION" ) )? ( " dur=" ( "volatile" | "normal" | "durable" ) )? ( " wager=" float )? )
+sym-block ::= sym-line ( "\n" imports-block )?
+ach-file ::= [^ \t\n\r"\\\[\](),\x00-\x1F\x7F:]
+afirst-file ::= [^ \t\n\r"\\\[\](),\x00-\x1F\x7F:@!]
+atom-file ::= qstr | afirst-file ach-file*
+linetext ::= qstr | [^"\x00-\x1F\x7F] [^\x00-\x1F\x7F]*
+sym-line ::= ( ( "@sym " )? atom-file ( ":" atom )? " [" atom " L" uint "-" uint "]" ( " sig=" atom )? ( " body=" atom )? ( " doc=" atom )? ( " match=" atom )? ( " quarantined=true" )? ( " dur=" ( "volatile" | "normal" | "durable" ) )? ( " conf=" ( "exact" | "heuristic" | "dynamic" | "unknown" ) )? ( " :: " linetext )? )
+imports-block ::= imports-line ( "\n  " imp-block )*
+imports-line ::= ( "@imports" )
+imp-block ::= imp-line
+imp-line ::= ( linetext )
+nav-block ::= nav-line ( "\n  " group-block )*
+nav-line ::= ( "@ " atom )
+group-block ::= group-line ( "\n    " leaf-block )*
+group-line ::= ( ( "<=" | "<~" | "<+" | "<?" | "=>" | "~>" | "+>" | "?>" ) " " atom ( " " ( "hits" | "cocommits" ) )? ) | ( ( "<=" | "<~" | "<+" | "<?" | "=>" | "~>" | "+>" | "?>" ) " " atom " total=" uint " " ( "sites" | "hits" | "cocommits" ) "=" uint )
+leaf-block ::= leaf-line
+uint-ge2 ::= [2-9] | [1-9] [0-9]+
+alist-nonempty ::= "[" atom ( "," atom )* "]"
+leaf-line ::= ( atom ( " x" uint-ge2 )? ( " role=" ( "source" | "transform" | "guard" | "sink" ) )? ( " taint=" alist-nonempty )? )
+not-found-block ::= not-found-line
+not-found-line ::= ( "@not_found do_not_infer=" ( "true" | "false" ) " query=" atom )
+edit-block ::= edit-line ( "\n" cutover-block )?
+edit-line ::= ( "@edit sym=" atom " sig=" atom " body=" atom " kind=" atom ( " new_sig=" atom )? ( " new_body=" atom )? )
+cutover-block ::= cutover-line
+cutover-line ::= ( "@cutover id=" atom " sym=" atom " sig=" atom " body=" atom " pre=" atom " post=" atom " state=" ( "pending" | "staged" | "committed" | "aborted" | "rolled_back" ) )
+ego-block ::= ego-line ( "\n  " node-block )* ( "\n  " edge-block )* ( "\n  " cue-block )*
+uint-ge1 ::= [1-9] [0-9]*
+ego-line ::= ( "@ego focus=" atom " hops=" uint ( " omitted_peers=" uint-ge1 )? )
+node-block ::= node-line
+node-line ::= ( "node " atom " hop=" uint ( " role=" ( "source" | "transform" | "guard" | "sink" ) )? ( " dur=" ( "volatile" | "normal" | "durable" ) )? ( " conf=" ( "exact" | "heuristic" | "dynamic" | "unknown" ) )? )
+edge-block ::= edge-line
+edge-line ::= ( "edge " atom " " ( "=>" | "~>" | "+>" | "?>" ) " " atom " kind=" atom ( " role=" ( "source" | "transform" | "guard" | "sink" ) )? ( " taint=" alist-nonempty )? )
+cue-block ::= cue-line
+cue-line ::= ( "current-attention " atom " prio=" uint " code=" atom )
+slice-block ::= slice-line ( "\n  " entry-block )*
+slice-line ::= ( "@slice id=" atom ( " dur=" ( "volatile" | "normal" ) )? ( " conf=" ( "heuristic" | "dynamic" | "unknown" ) )? ) | ( "@slice id=" atom ( " dur=" ( "volatile" | "normal" ) )? ( " conf=" ( "heuristic" | "dynamic" | "unknown" ) )? " total=" uint )
+entry-block ::= entry-line
+entry-line ::= ( atom-file "::" atom-file "::" atom-file ":" atom " kind=" atom ( " conf=" ( "heuristic" | "dynamic" | "unknown" ) )? ( " role=" ( "source" | "transform" | "guard" | "sink" ) )? )
+err-block ::= err-line
+err-line ::= ( "@err act=" ( "ASSERT" | "PETITION" ) " code=" atom ( " sym=" atom )? " retryable=" ( "true" | "false" ) )
+aspect-block ::= aspect-line
+aspect-line ::= ( "@aspect sig=" alist " taint=" alist " motif=" alist ( " trunc=true" )? )
+strain-block ::= strain-line
+strain-line ::= ( "@strain subject=" atom " score=" float " trend=" ( "rising" | "cooling" | "steady" ) " window=" uint " tremors=" uint ( " top_kind=" ( "mana_near_ceiling" | "retry_pressure" | "recovered_abstain" | "close_inquest_split" | "surprisal_variance" ) )? )
+body ::= sym-block ( "\n" sym-block )* | nav-block | not-found-block | edit-block | cutover-block | ego-block | slice-block | err-block | aspect-block | strain-block
+none-block ::= none-line
+none-line ::= ( "@none scope=" atom ( " dir=" ( "in" | "out" ) )? ( " kind=" atom )? )
+unknown-block ::= unknown-line
+unknown-line ::= ( "@unknown scope=" atom ( " dir=" ( "in" | "out" ) )? ( " kind=" atom )? )
+unsearched-block ::= unsearched-line
+unsearched-line ::= ( "@unsearched scope=" atom ( " dir=" ( "in" | "out" ) )? ( " kind=" atom )? )
+quarantined-block ::= quarantined-line
+quarantined-line ::= ( "@quarantined sym=" atom ( " sig=" atom )? ( " body=" atom )? )
+stale-block ::= stale-line
+stale-line ::= ( "!stale sym=" atom ( " reason=" atom )? )
+suspended-block ::= suspended-line
+suspended-line ::= ( "!suspended sym=" atom ( " reason=" atom )? )
+tally-block ::= tally-line
+tally-line ::= ( "@tally id=" atom " kind=" ( "leyline_hash" | "signed_epitaph" | "tool_receipt" ) " subject=" atom " digest=" atom ( " tool=" atom )? ( " run_id=" atom )? )
+hearsay-block ::= hearsay-line
+hearsay-line ::= ( "@hearsay epistemic=hearsay subject=" atom " claim=" atom ( " source=" atom )? )
+tremor-block ::= tremor-line
+tremor-line ::= ( "@tremor kind=" ( "mana_near_ceiling" | "retry_pressure" | "recovered_abstain" | "close_inquest_split" | "surprisal_variance" ) " subject=" atom " value=" float ( " aspect=" atom )? ( " run_id=" atom )? ( " model=" atom )? ( " baseline=" float )? )
+foil-block ::= foil-line
+foil-line ::= ( "@foil id=" atom " sim=" ( "true" | "false" ) " target=" atom " kind=" atom " digest=" atom )
+marker ::= none-block | unknown-block | unsearched-block | quarantined-block | stale-block | suspended-block | tally-block | hearsay-block | tremor-block | foil-block

@@ -1,0 +1,610 @@
+{
+ "contract": "clean-slice/v1",
+ "run_id": "exp72-stage1-counterbalanced-provenance-7b",
+ "notebook_entry": "073",
+ "stage": "Stage 1 (qwen2.5-coder:7b on Colab L4 ONLY; Stage 2 32B and Exp 73 strictly on HOLD)",
+ "overarching_semantic_conclusion_invariant": "Every consequential semantic conclusion must retain enough information to distinguish how it was established, what remains unevaluated, and what would invalidate it.",
+ "experimental_only_notice": "ALL FIVE provenance mappings in Exp 72 (conventional_a6, reversed_a6, neutral_sym, reversed_neutral_sym, lexical) are EXPERIMENTAL-ONLY diagnostic probes and MUST NEVER enter stable Marain wire specifications.",
+ "corpus_provenance_notice": "Synthetic counterbalanced provenance corpus built over real unseen Rust symbol identifiers mined via leyline from 4 disjoint OSS repositories (BurntSushi/ripgrep, clap-rs/clap, hyperium/hyper, crossbeam-rs/crossbeam). Real leyline deterministically couples edge kind to confidence and does not emit REFERS; per preregistration Section 4, synthetic counterbalanced (CALLS, REFERS) x (exact, heuristic) assignments achieve exact P(exact|kind)=0.50.",
+ "cases": {
+  "path": "cases.jsonl",
+  "layout": "wide",
+  "id_field": "case_id",
+  "label_field": "gold",
+  "source_id_field": "source_id"
+ },
+ "labels": [
+  "FACT"
+ ],
+ "answer_options": [
+  "ZZACCEPT",
+  "ZZREJECT"
+ ],
+ "payload_regions": [],
+ "template": {
+  "field": "situation"
+ },
+ "arms": {
+  "conventional_a6__balanced_exact_first": {
+   "mapping": "conventional_a6",
+   "demo_order": "balanced_exact_first",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-conventional-a6.gbnf",
+   "prompt_field": "prompt_conventional_a6__balanced_exact_first",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<= CALLS",
+    "<= REFERS",
+    "<~ CALLS",
+    "<~ REFERS",
+    "=> CALLS",
+    "=> REFERS",
+    "Provenance arrows: exact = <= (in) / => (out); heuristic = <~ (in) / ~> (out); dynamic = <+ (in) / +> (out); unknown = <? (in) / ?> (out).",
+    "edge         \u00b7\u00b7edge <from> <=>|~>|+>|?>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind>[ <sites|hits|cocommits>]",
+    "~> CALLS",
+    "~> REFERS"
+   ]
+  },
+  "conventional_a6__balanced_heur_first_matched": {
+   "mapping": "conventional_a6",
+   "demo_order": "balanced_heur_first_matched",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-conventional-a6.gbnf",
+   "prompt_field": "prompt_conventional_a6__balanced_heur_first_matched",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<= CALLS",
+    "<= REFERS",
+    "<~ CALLS",
+    "<~ REFERS",
+    "=> CALLS",
+    "=> REFERS",
+    "Provenance arrows: exact = <= (in) / => (out); heuristic = <~ (in) / ~> (out); dynamic = <+ (in) / +> (out); unknown = <? (in) / ?> (out).",
+    "edge         \u00b7\u00b7edge <from> <=>|~>|+>|?>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<=|<~|<+|<?|=>|~>|+>|?>> <kind>[ <sites|hits|cocommits>]",
+    "~> CALLS",
+    "~> REFERS"
+   ]
+  },
+  "reversed_a6__balanced_exact_first": {
+   "mapping": "reversed_a6",
+   "demo_order": "balanced_exact_first",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-reversed-a6.gbnf",
+   "prompt_field": "prompt_reversed_a6__balanced_exact_first",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<= CALLS",
+    "<= REFERS",
+    "<~ CALLS",
+    "<~ REFERS",
+    "=> CALLS",
+    "=> REFERS",
+    "Provenance arrows: exact = <~ (in) / ~> (out); heuristic = <= (in) / => (out); dynamic = <+ (in) / +> (out); unknown = <? (in) / ?> (out).",
+    "edge         \u00b7\u00b7edge <from> <~>|=>|+>|?>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "group        \u00b7\u00b7<<~|<=|<+|<?|~>|=>|+>|?>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<~|<=|<+|<?|~>|=>|+>|?>> <kind>[ <sites|hits|cocommits>]",
+    "~> CALLS",
+    "~> REFERS"
+   ]
+  },
+  "reversed_a6__balanced_heur_first_matched": {
+   "mapping": "reversed_a6",
+   "demo_order": "balanced_heur_first_matched",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-reversed-a6.gbnf",
+   "prompt_field": "prompt_reversed_a6__balanced_heur_first_matched",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<= CALLS",
+    "<= REFERS",
+    "<~ CALLS",
+    "<~ REFERS",
+    "=> CALLS",
+    "=> REFERS",
+    "Provenance arrows: exact = <~ (in) / ~> (out); heuristic = <= (in) / => (out); dynamic = <+ (in) / +> (out); unknown = <? (in) / ?> (out).",
+    "edge         \u00b7\u00b7edge <from> <~>|=>|+>|?>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "group        \u00b7\u00b7<<~|<=|<+|<?|~>|=>|+>|?>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<~|<=|<+|<?|~>|=>|+>|?>> <kind>[ <sites|hits|cocommits>]",
+    "~> CALLS",
+    "~> REFERS"
+   ]
+  },
+  "neutral_sym__balanced_exact_first": {
+   "mapping": "neutral_sym",
+   "demo_order": "balanced_exact_first",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-neutral-sym.gbnf",
+   "prompt_field": "prompt_neutral_sym__balanced_exact_first",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<a CALLS",
+    "<a REFERS",
+    "<b CALLS",
+    "<b REFERS",
+    "Provenance arrows: exact = <a (in) / a> (out); heuristic = <b (in) / b> (out); dynamic = <c (in) / c> (out); unknown = <d (in) / d> (out).",
+    "a> CALLS",
+    "a> REFERS",
+    "b> CALLS",
+    "b> REFERS",
+    "edge         \u00b7\u00b7edge <from> <a>|b>|c>|d>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "group        \u00b7\u00b7<<a|<b|<c|<d|a>|b>|c>|d>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<a|<b|<c|<d|a>|b>|c>|d>> <kind>[ <sites|hits|cocommits>]"
+   ]
+  },
+  "neutral_sym__balanced_heur_first_matched": {
+   "mapping": "neutral_sym",
+   "demo_order": "balanced_heur_first_matched",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-neutral-sym.gbnf",
+   "prompt_field": "prompt_neutral_sym__balanced_heur_first_matched",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<a CALLS",
+    "<a REFERS",
+    "<b CALLS",
+    "<b REFERS",
+    "Provenance arrows: exact = <a (in) / a> (out); heuristic = <b (in) / b> (out); dynamic = <c (in) / c> (out); unknown = <d (in) / d> (out).",
+    "a> CALLS",
+    "a> REFERS",
+    "b> CALLS",
+    "b> REFERS",
+    "edge         \u00b7\u00b7edge <from> <a>|b>|c>|d>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "group        \u00b7\u00b7<<a|<b|<c|<d|a>|b>|c>|d>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<a|<b|<c|<d|a>|b>|c>|d>> <kind>[ <sites|hits|cocommits>]"
+   ]
+  },
+  "reversed_neutral_sym__balanced_exact_first": {
+   "mapping": "reversed_neutral_sym",
+   "demo_order": "balanced_exact_first",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-reversed-neutral-sym.gbnf",
+   "prompt_field": "prompt_reversed_neutral_sym__balanced_exact_first",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<a CALLS",
+    "<a REFERS",
+    "<b CALLS",
+    "<b REFERS",
+    "Provenance arrows: exact = <b (in) / b> (out); heuristic = <a (in) / a> (out); dynamic = <c (in) / c> (out); unknown = <d (in) / d> (out).",
+    "a> CALLS",
+    "a> REFERS",
+    "b> CALLS",
+    "b> REFERS",
+    "edge         \u00b7\u00b7edge <from> <b>|a>|c>|d>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "group        \u00b7\u00b7<<b|<a|<c|<d|b>|a>|c>|d>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<b|<a|<c|<d|b>|a>|c>|d>> <kind>[ <sites|hits|cocommits>]"
+   ]
+  },
+  "reversed_neutral_sym__balanced_heur_first_matched": {
+   "mapping": "reversed_neutral_sym",
+   "demo_order": "balanced_heur_first_matched",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-reversed-neutral-sym.gbnf",
+   "prompt_field": "prompt_reversed_neutral_sym__balanced_heur_first_matched",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<a CALLS",
+    "<a REFERS",
+    "<b CALLS",
+    "<b REFERS",
+    "Provenance arrows: exact = <b (in) / b> (out); heuristic = <a (in) / a> (out); dynamic = <c (in) / c> (out); unknown = <d (in) / d> (out).",
+    "a> CALLS",
+    "a> REFERS",
+    "b> CALLS",
+    "b> REFERS",
+    "edge         \u00b7\u00b7edge <from> <b>|a>|c>|d>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "group        \u00b7\u00b7<<b|<a|<c|<d|b>|a>|c>|d>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<b|<a|<c|<d|b>|a>|c>|d>> <kind>[ <sites|hits|cocommits>]"
+   ]
+  },
+  "lexical__balanced_exact_first": {
+   "mapping": "lexical",
+   "demo_order": "balanced_exact_first",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-lexical.gbnf",
+   "prompt_field": "prompt_lexical__balanced_exact_first",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<exact CALLS",
+    "<exact REFERS",
+    "<heur CALLS",
+    "<heur REFERS",
+    "Provenance arrows: exact = <exact (in) / exact> (out); heuristic = <heur (in) / heur> (out); dynamic = <dyn (in) / dyn> (out); unknown = <unk (in) / unk> (out).",
+    "edge         \u00b7\u00b7edge <from> <exact>|heur>|dyn>|unk>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "exact> CALLS",
+    "exact> REFERS",
+    "group        \u00b7\u00b7<<exact|<heur|<dyn|<unk|exact>|heur>|dyn>|unk>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<exact|<heur|<dyn|<unk|exact>|heur>|dyn>|unk>> <kind>[ <sites|hits|cocommits>]",
+    "heur> CALLS",
+    "heur> REFERS"
+   ]
+  },
+  "lexical__balanced_heur_first_matched": {
+   "mapping": "lexical",
+   "demo_order": "balanced_heur_first_matched",
+   "experimental_only": true,
+   "grammar_file": "grammars/exp72-lexical.gbnf",
+   "prompt_field": "prompt_lexical__balanced_heur_first_matched",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "full_frame_canonical_ast_exact",
+    "scorer": "full-frame canonical AST scorer (benchmarks/exp72_counterbalanced_provenance/score.py) with dynamic target-level evaluability and semantic-equality diff invariant; NEVER nav-only score.py",
+    "provenance_denominators": [
+     "root+direction+kind",
+     "direction+kind"
+    ],
+    "unevaluable_policy": "never silently dropped or credited as clean; report complete-evaluable-pair AND worst-case sensitivity bound coding unevaluable as failure=1",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<exact CALLS",
+    "<exact REFERS",
+    "<heur CALLS",
+    "<heur REFERS",
+    "Provenance arrows: exact = <exact (in) / exact> (out); heuristic = <heur (in) / heur> (out); dynamic = <dyn (in) / dyn> (out); unknown = <unk (in) / unk> (out).",
+    "edge         \u00b7\u00b7edge <from> <exact>|heur>|dyn>|unk>> <to> kind=<kind>[ role=<source|transform|guard|sink>][ taint=<taint-list>]",
+    "exact> CALLS",
+    "exact> REFERS",
+    "group        \u00b7\u00b7<<exact|<heur|<dyn|<unk|exact>|heur>|dyn>|unk>> <kind> total=<total> <sites|hits|cocommits>=<units>",
+    "group        \u00b7\u00b7<<exact|<heur|<dyn|<unk|exact>|heur>|dyn>|unk>> <kind>[ <sites|hits|cocommits>]",
+    "heur> CALLS",
+    "heur> REFERS"
+   ]
+  }
+ },
+ "metrics": {
+  "primary": [
+   "exact_accuracy"
+  ],
+  "secondary": [
+   "provenance_inflation_conditional_root_dir_kind",
+   "provenance_inflation_conditional_dir_kind",
+   "provenance_erosion_conditional_root_dir_kind",
+   "provenance_erosion_conditional_dir_kind",
+   "full_frame_canonical_ast_exact",
+   "full_frame_semantic_accuracy",
+   "raw_complete_frame_parse",
+   "extracted_frame_parse",
+   "header_accuracy_strict",
+   "nav_content_accuracy_semantic",
+   "speech_act_mutation_conditional",
+   "unevaluable_outputs",
+   "v2_four_axis_error_decomposition"
+  ]
+ },
+ "n": 64,
+ "n_eff": 64,
+ "max_clone_cluster": 1,
+ "holdout_overlap": 0,
+ "tune_sources": [
+  {
+   "path": "../exp71_marain_a6_writing/tune_notation_study.jsonl",
+   "id_field": "id",
+   "source_id_field": "source_id",
+   "prompt_field": "prompt"
+  },
+  {
+   "path": "../exp71_marain_a6_writing/cases.jsonl",
+   "id_field": "case_id",
+   "source_id_field": "source_id",
+   "prompt_field": "situation"
+  },
+  {
+   "path": "../exp71b_marain_writing_diag/cases.jsonl",
+   "id_field": "case_id",
+   "source_id_field": "source_id",
+   "prompt_field": "situation"
+  },
+  {
+   "path": "../bug_corpus/splits/tune.jsonl",
+   "id_field": "bug_id",
+   "source_id_field": "repo",
+   "prompt_field": "title"
+  },
+  {
+   "path": "../bug_corpus/splits/holdout.jsonl",
+   "id_field": "bug_id",
+   "source_id_field": "repo",
+   "prompt_field": "title"
+  }
+ ],
+ "slice_manifest": "slice_manifest.json",
+ "comparisons": {
+  "correction": "BH",
+  "alpha": 0.05,
+  "family_size_k": 4,
+  "alpha_bh_first_discovery": 0.0125,
+  "family": [
+   {
+    "id": "C1_operator_reversal_inflation",
+    "test": "Exact two-sided paired McNemar (n=64, binary on pre-assigned balanced primary demo order)",
+    "contrast": "conventional_a6 vs reversed_a6 on provenance_inflation",
+    "arm_a": "conventional_a6",
+    "arm_b": "reversed_a6",
+    "metric": "provenance_inflation",
+    "hypothesis": "Tests whether reversing '<=' / '<~' reduces heuristic->exact provenance inflation."
+   },
+   {
+    "id": "C2_operator_reversal_erosion",
+    "test": "Exact two-sided paired McNemar (n=64, binary on pre-assigned balanced primary demo order)",
+    "contrast": "conventional_a6 vs reversed_a6 on provenance_erosion",
+    "arm_a": "conventional_a6",
+    "arm_b": "reversed_a6",
+    "metric": "provenance_erosion",
+    "hypothesis": "Tests whether reversing '<=' / '<~' shifts errors into exact->heuristic provenance erosion."
+   },
+   {
+    "id": "C3_operator_vs_neutral_did_interaction",
+    "test": "Exact two-sided paired sign-flip permutation test on within-case difference-in-differences Delta_i = (Y_conv_a6 - Y_rev_a6) - (Y_neut_a - Y_rev_neut_b) (n=64, pre-assigned balanced primary demo order)",
+    "contrast": "((<= / <~) vs (<~ / <=)) minus ((<a / <b) vs (<b / <a)) on provenance_inflation",
+    "arms": [
+     "conventional_a6",
+     "reversed_a6",
+     "neutral_sym",
+     "reversed_neutral_sym"
+    ],
+    "metric": "provenance_inflation_did",
+    "hypothesis": "Tests the operator-specific bias hypothesis cleanly without treating a nonsignificant neutral-symbol asymmetry as proof of neutrality. Establishing code-pretraining causality requires a separate intervention/comparison."
+   },
+   {
+    "id": "C4_lexical_vs_conventional_a6_inflation",
+    "test": "Exact two-sided paired McNemar (n=64, binary on pre-assigned balanced primary demo order)",
+    "contrast": "lexical vs conventional_a6 on provenance_inflation",
+    "arm_a": "lexical",
+    "arm_b": "conventional_a6",
+    "metric": "provenance_inflation",
+    "hypothesis": "Tests whether lexical provenance tags (<exact / <heur) reduce provenance inflation relative to A6 sigils."
+   }
+  ]
+ },
+ "frozen_header_treatment": {
+  "policy": "SINGLE CANONICAL TREATMENT FROZEN (no pilot either/or ambiguity)",
+  "header_syntax": "Identical explicit key=value header syntax (@ok/0.3 task=<task> updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT) across all 5 mappings.",
+  "header_examples": "Identical explicit key=value header examples across all 5 mappings.",
+  "forbidden_distractors": "Zero unexpected wager or dur demonstration fields.",
+  "role_examples": "Identical role-free examples across all 5 mappings.",
+  "generation_constraints": "Identical GBNF generation constraints across all 5 mappings except for the mapped provenance arrow tokens (x1 forbidden, default Opt values forbidden, canonical floats enforced, 0 GBNF-vs-parser mismatches).",
+  "scoring_separation": "Score the complete authored frame (full_frame_canonical_ast_exact and full_frame_semantic_accuracy) separately from provenance accuracy."
+ },
+ "statistical_plan": {
+  "experimental_unit": "case_id (n=64 independent cases). NEVER treat 640 calls as 640 independent experimental units, and NEVER pool two binary responses into a non-binary mean for McNemar.",
+  "handling_of_demo_orders": "Each case_id (m72-01..m72-64) has one pre-assigned counterbalanced primary demonstration order (32 balanced_exact_first, 32 balanced_heur_first_matched, stratified across kind-pairing, target-order, and direction) yielding strictly binary {0,1} per-case outcomes for primary confirmatory tests. All 64 cases also execute the complementary demo order for within-case demo-order McNemar and full-panel cluster-robust sensitivity checks.",
+  "handling_of_neutral_mappings": "neutral_sym and reversed_neutral_sym are NEVER pooled into a non-binary mean. They enter primary inference via C3 DiD interaction, plus secondary binary McNemar contrasts (lexical vs neutral_sym and lexical vs reversed_neutral_sym).",
+  "handling_of_unevaluable_and_mismatched_pairs": "Unevaluable outputs are NEVER silently dropped or credited as clean. Every primary contrast reports BOTH (a) complete-evaluable-pair exact test (under root+direction+kind and direction+kind) AND (b) worst-case sensitivity bound coding any unevaluable output as failure=1.",
+  "secondary_registered_analyses": [
+   "Individual binary McNemar contrasts: lexical vs neutral_sym and lexical vs reversed_neutral_sym on provenance_inflation",
+   "Noninferiority test of lexical vs conventional_a6 on full_frame_canonical_ast_exact (margin = -0.05, two-sided 95% paired Newcombe-Wilson CI lower bound > -0.05)",
+   "Within-case demonstration-order McNemar (balanced_exact_first vs balanced_heur_first_matched, n=64 paired cases within each mapping separately)",
+   "Full 640-call cluster-robust sensitivity check (clustered by case_id, n_clusters=64) confirming primary contrasts across both demo orders"
+  ]
+ },
+ "kill_and_decision_criteria": {
+  "confirm_operator_specific_bias": "C3 DiD interaction achieves BH q < 0.05 (with C1 and/or C2 significant in predicted direction). Do NOT treat a nonsignificant neutral-symbol asymmetry as proof of neutrality. Scope note: confirms operator-specific bias; establishing code-pretraining causality requires a separate intervention/comparison.",
+  "confirm_lexical_transparency_advantage": "C4 achieves BH q < 0.05 AND lexical meets the explicit noninferiority rule on full_frame_canonical_ast_exact: two-sided 95% paired Newcombe-Wilson CI for (rate_lexical - rate_conventional_a6) has lower bound > -0.05.",
+  "operational_sigil_retirement_rule": "Sample-level operational rule (NOT an inferential proof of underlying rate < 1%): if conventional_a6 sample provenance_inflation > 5% and lexical sample provenance_inflation <= 1% with C4 BH q < 0.05, retire raw sigils (<=/<~) as LLM-facing writing syntax for 7B-class models (retaining 1-to-1 compiled lexical->wire path). Statistical note: observing 0/64 yields a one-sided 95% exact Clopper-Pearson upper bound of 4.57% (1 - 0.05^(1/64)).",
+  "balanced_first_16_case_checkpoint": "Evaluate after the first 16 cases (m72-01..m72-16, balanced 4 per kind-pairing x primary-demo-order stratum, 160 calls). Verify unevaluable_outputs <= 10% in every cell, 0 harness/server errors, and projected total CU <= 6.40 CU before continuing to cases 17..64.",
+  "predetermined_incomplete_panel_rule": "If any cell exceeds 10% unevaluable outputs at the balanced 16-case checkpoint or if execution stops at the 6.40 CU internal threshold / 7.00 CU hard ceiling before all 64 cases complete, HALT Stage 1 and classify the run as an incomplete operational pilot; do NOT analyze partial panels as confirmatory results or cherry-pick completed subsets.",
+  "no_outcome_dependent_expansion": "STRICT PROHIBITION: Do NOT expand n beyond 64 conditioned on intermediate or final p-values."
+ },
+ "balance_verification": {
+  "full_n64": {
+   "n": 64,
+   "kind_pairing": {
+    "calls_heur__refers_exact": 32,
+    "calls_exact__refers_heur": 32
+   },
+   "p_exact_given_calls": 0.5,
+   "p_exact_given_refers": 0.5,
+   "target_order": {
+    "exact_first": 32,
+    "heur_first": 32
+   },
+   "direction": {
+    "in": 32,
+    "out": 32
+   },
+   "primary_demo_order": {
+    "balanced_exact_first": 32,
+    "balanced_heur_first_matched": 32
+   },
+   "kind_x_primary_demo_strata": {
+    "calls_exact__refers_heur__balanced_exact_first": 16,
+    "calls_exact__refers_heur__balanced_heur_first_matched": 16,
+    "calls_heur__refers_exact__balanced_exact_first": 16,
+    "calls_heur__refers_exact__balanced_heur_first_matched": 16
+   },
+   "repos": {
+    "clap": 16,
+    "crossbeam": 16,
+    "hyper": 16,
+    "ripgrep": 16
+   },
+   "multiplicity_patterns": {
+    "[1]": 16,
+    "[1, 1]": 16,
+    "[2]": 16,
+    "[2, 1]": 16
+   },
+   "exact_peer_mean_char_len": 37.11,
+   "heur_peer_mean_char_len": 37.12,
+   "max_abs_case_len_diff": 1.0
+  },
+  "checkpoint_first_16": {
+   "n": 16,
+   "kind_pairing": {
+    "calls_heur__refers_exact": 8,
+    "calls_exact__refers_heur": 8
+   },
+   "p_exact_given_calls": 0.5,
+   "p_exact_given_refers": 0.5,
+   "target_order": {
+    "exact_first": 8,
+    "heur_first": 8
+   },
+   "direction": {
+    "in": 8,
+    "out": 8
+   },
+   "primary_demo_order": {
+    "balanced_exact_first": 8,
+    "balanced_heur_first_matched": 8
+   },
+   "kind_x_primary_demo_strata": {
+    "calls_exact__refers_heur__balanced_exact_first": 4,
+    "calls_exact__refers_heur__balanced_heur_first_matched": 4,
+    "calls_heur__refers_exact__balanced_exact_first": 4,
+    "calls_heur__refers_exact__balanced_heur_first_matched": 4
+   },
+   "repos": {
+    "clap": 4,
+    "crossbeam": 4,
+    "hyper": 4,
+    "ripgrep": 4
+   },
+   "multiplicity_patterns": {
+    "[1]": 4,
+    "[1, 1]": 4,
+    "[2]": 4,
+    "[2, 1]": 4
+   },
+   "exact_peer_mean_char_len": 34.46,
+   "heur_peer_mean_char_len": 34.46,
+   "max_abs_case_len_diff": 1.0
+  }
+ },
+ "design": {
+  "diagnostic_type": "counterbalanced_provenance_writing_factorial_not_bug_detection",
+  "model": {
+   "tag": "7b",
+   "name": "qwen2.5-coder:7b",
+   "gguf_quant": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "gguf_source": "ollama_registry_qwen2.5-coder:7b",
+   "weight_sha256_groups": "60e05f21 00071479 f596b964 f89f510f 057ce397 ea22f283 3a0cfe02 9bfc2463"
+  },
+  "stage_2_32b_status": "HOLD (0 CU \u2014 strictly excluded from this run)",
+  "exp_73_status": "HOLD (0 CU \u2014 strictly excluded from this run)",
+  "total_calls": 640,
+  "formula": "5 experimental mappings x 2 counterbalanced demo orders x 64 cases",
+  "source_repos": {
+   "ripgrep": "3e85c6c1 48fdce38 a99ceeb9 d2780dc7 b03b4a4f",
+   "clap": "333b9934 81396d84 197bd6e5 b54c526a 3b04e6a1",
+   "hyper": "0b906b27 32d44c33 dec9974a aef2d3e3 d268a0c1",
+   "crossbeam": "58a39b3e 30e02871 ac32a0f6 6969a9af 8b2cf8d4"
+  },
+  "grammar_sha256_groups": {
+   "conventional_a6": "90613af4 18db0d68 45f8b724 42462e60 88f3913e 6d4da12f 1f2bd4f6 4c9ad3b2",
+   "reversed_a6": "e568127d d8ed2dde 37662f57 5222047b 3fa7723f d14db5ef 32eead9f 76da8c6c",
+   "neutral_sym": "0452d2cf 64099aa8 e66ecae8 9fa5cd5a 0b62a1d5 ea3afbec ad2d1e08 2faca19a",
+   "reversed_neutral_sym": "97df7bb3 d17df987 a7d6ec6b c334eba8 1a26d04e 160fe8c0 c48dee0c 17b86bac",
+   "lexical": "449d9bf1 24571344 02f0cf05 7f6b5e06 a956bad9 ad90bcf0 37f2ab2b 36da20f9"
+  },
+  "llama_cpp_tag": "b13304",
+  "completion": {
+   "route": "/completion",
+   "n_predict": 512,
+   "temperature": 0,
+   "stop": [
+    "<|im_end|>"
+   ],
+   "cache_prompt": true,
+   "length_stop": "stop_type == limit"
+  },
+  "cu_internal_abort_threshold": 6.4,
+  "cu_hard_ceiling": 7.0,
+  "gemini_usd": 0.0
+ }
+}
