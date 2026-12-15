@@ -22,9 +22,9 @@ ABORT_CU="6.40"
 CUMULATIVE_START_CU="${CUMULATIVE_START_CU:-2543.15}"
 export COLAB_CLI_REQUEST_TIMEOUT=180
 
-# Build IPv4-reconciling colab wrapper in ~/.cache/agent-targets/exp72-colab/
+# Build IPv4-reconciling colab wrapper in XDG cache dir
 COLAB_WRAPPER="$CACHE/colab4"
-COLAB_PY="/home/ozymandias/.local/share/uv/tools/google-colab-cli/bin/python"
+COLAB_PY="${HOME}/.local/share/uv/tools/google-colab-cli/bin/python"
 if [ ! -x "$COLAB_PY" ]; then
   COLAB_PY="$(head -n 1 "$(command -v colab)" | sed 's/^#!//')"
 fi
