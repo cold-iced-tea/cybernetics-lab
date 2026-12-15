@@ -9,10 +9,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SESSION="exp72-stage1-7b"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/agent-targets/exp72-colab"
+rm -rf "$ROOT/remote"
 mkdir -p "$CACHE" "$ROOT/remote"
 BUNDLE="$CACHE/exp72-bundle.tar.gz"
 LOG="$CACHE/exp72-colab.log"
 ABORT_CU="6.40"
+CUMULATIVE_START_CU="${CUMULATIVE_START_CU:-}"
 export COLAB_CLI_REQUEST_TIMEOUT=180
 
 # Build IPv4-reconciling colab wrapper in ~/.cache/agent-targets/exp72-colab/
@@ -162,7 +164,8 @@ if [ "${ACTIVE:-0}" != "0" ]; then
   exit 1
 fi
 echo "$START" > "$CACHE/start_balance.txt"
-echo "[runner] start_balance=$START" | tee -a "$LOG"
+REF_START="${CUMULATIVE_START_CU:-$START}"
+echo "[runner] session_start_balance=$START cumulative_ref_start=$REF_START" | tee -a "$LOG"
 
 for attempt in 1 2 3; do
   if "$COLAB" new -s "$SESSION" --gpu L4 | tee -a "$LOG"; then
@@ -194,8 +197,8 @@ while kill -0 "$EXEC_PID" 2>/dev/null; do
     echo "[runner] tick=$TICK usage unread; still running" | tee -a "$LOG"
     continue
   fi
-  DROP="$(python3 -c "print(round(float('$START') - float('$NOW'), 4))")"
-  echo "[runner] tick=$TICK balance=$NOW drop=$DROP (internal_stop=$ABORT_CU hard_cap=7.00)" | tee -a "$LOG"
+  DROP="$(python3 -c "print(round(float('$REF_START') - float('$NOW'), 4))")"
+  echo "[runner] tick=$TICK balance=$NOW cumulative_drop=$DROP (internal_stop=$ABORT_CU hard_cap=7.00)" | tee -a "$LOG"
   # Periodically checkpoint remote rows every 5 minutes
   if [ $((TICK % 5)) -eq 0 ]; then
     download_remote

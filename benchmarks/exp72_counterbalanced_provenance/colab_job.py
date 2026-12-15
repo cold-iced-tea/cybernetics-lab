@@ -34,10 +34,10 @@ WORK = Path("/content/exp72")
 OUT = WORK / "out"
 BUNDLE = WORK / "bundle.tar.gz"
 BASE_PORT = 8081
-MAX_SERVERS = 3
+MAX_SERVERS = 1
 N_PREDICT = 512
-CU_RATE_PER_HOUR = 2.50
-CU_INTERNAL_STOP = 6.40
+CU_RATE_PER_HOUR = 2.75
+CU_REMAINING_STOP = 5.00  # Accounts for 1.36 CU spent in aborted CPU-fallback run -> total <= 6.36 <= 6.40 CU
 
 
 def cat(parts: list[str]) -> str:
@@ -55,6 +55,13 @@ CUDA_SHA = cat(
 CUDA_URL = (
     "https://github.com/ggml-org/llama.cpp/releases/download/b13304/"
     "llama-b13304-bin-ubuntu-cuda-12.8-x64.tar.gz"
+)
+CUDART_SHA = cat(
+    ["31cce14f", "8f3aa2f7", "dc713271", "8cb456ac", "b3845d3e", "97714828", "47c13b0c", "452c5590"]
+)
+CUDART_URL = (
+    "https://github.com/ggml-org/llama.cpp/releases/download/b13304/"
+    "cudart-llama-b13304-bin-ubuntu-cuda-12.8-x64.tar.gz"
 )
 
 MAPPINGS = (
@@ -139,6 +146,48 @@ def stop_proc(proc: subprocess.Popen | None) -> None:
         proc.wait(timeout=10)
 
 
+def _server_env(binary: Path) -> dict[str, str]:
+    env = os.environ.copy()
+    parts = [str(binary.parent), "/usr/local/cuda/lib64", "/usr/lib/x86_64-linux-gnu"]
+    if env.get("LD_LIBRARY_PATH"):
+        parts.append(env["LD_LIBRARY_PATH"])
+    env["LD_LIBRARY_PATH"] = ":".join(parts)
+    return env
+
+
+def extract_cudart_into(archive: Path, target_dir: Path) -> int:
+    tmp = WORK / "cudart-extract"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir(parents=True)
+    with tarfile.open(archive) as tf:
+        tf.extractall(tmp)
+    copied = 0
+    for p in tmp.rglob("*.so*"):
+        if p.is_file() or p.is_symlink():
+            dst = target_dir / p.name
+            if dst.exists() or dst.is_symlink():
+                dst.unlink()
+            if p.is_symlink():
+                os.symlink(os.readlink(p), dst)
+            else:
+                shutil.copy2(p, dst)
+            copied += 1
+    shutil.rmtree(tmp, ignore_errors=True)
+    return copied
+
+
+def verify_cuda_device(binary: Path) -> str:
+    smi = subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"], capture_output=True, text=True)
+    log(f"nvidia-smi: {(smi.stdout or smi.stderr).strip()}")
+    proc = subprocess.run([str(binary), "--list-devices"], capture_output=True, text=True, env=_server_env(binary))
+    out = (proc.stdout + "\n" + proc.stderr).strip()
+    log(f"llama-server --list-devices:\n{out}")
+    if "CUDA0" not in out:
+        raise RuntimeError(f"CUDA0 not detected by llama-server --list-devices; refusing silent CPU fallback!\n{out}")
+    return out
+
+
 def start_server(binary: Path, model_path: Path, port: int, threads: int, tag: str) -> subprocess.Popen:
     log_path = OUT / f"server_{tag}.log"
     handle = log_path.open("ab")
@@ -158,11 +207,11 @@ def start_server(binary: Path, model_path: Path, port: int, threads: int, tag: s
         str(threads),
         "-ngl",
         "99",
+        "--device",
+        "CUDA0",
         "--no-warmup",
     ]
-    env = os.environ.copy()
-    ld_prev = env.get("LD_LIBRARY_PATH", "")
-    env["LD_LIBRARY_PATH"] = f"{binary.parent}:{ld_prev}" if ld_prev else str(binary.parent)
+    env = _server_env(binary)
     log("start " + " ".join(cmd))
     return subprocess.Popen(cmd, stdout=handle, stderr=subprocess.STDOUT, env=env)
 
@@ -419,7 +468,7 @@ def evaluate_checkpoint16(
     # Conservative CU projection: setup + 4 * stage16_secs (since 64 = 4 * 16) + 120s buffer
     proj_total_secs = setup_secs + 4.0 * stage16_secs + 120.0
     proj_total_cu = (proj_total_secs / 3600.0) * CU_RATE_PER_HOUR
-    cu_ok = proj_total_cu <= CU_INTERNAL_STOP
+    cu_ok = proj_total_cu <= CU_REMAINING_STOP
     passed = all_cells_ok and cu_ok
 
     return {
@@ -433,8 +482,8 @@ def evaluate_checkpoint16(
         "setup_secs": round(setup_secs, 1),
         "stage16_secs": round(stage16_secs, 1),
         "projected_total_secs": round(proj_total_secs, 1),
-        "projected_total_cu": round(proj_total_cu, 3),
-        "cu_internal_stop": CU_INTERNAL_STOP,
+        "projected_session_cu": round(proj_total_cu, 3),
+        "cu_remaining_stop": CU_REMAINING_STOP,
         "cells": cells_report,
     }
 
@@ -461,17 +510,24 @@ def main() -> None:
 
     grammars = {rel: (WORK / rel).read_text(encoding="utf-8") for _, rel in MAPPINGS}
 
-    # Download llama.cpp b13304 CUDA 12.8 and pinned qwen2.5-coder:7b ONLY
+    # Download llama.cpp b13304 CUDA 12.8 + companion cudart 12.8 runtime libs, and pinned qwen2.5-coder:7b ONLY
     cuda_tar = WORK / "llama-cuda.tar.gz"
     download(CUDA_URL, cuda_tar, expect_sha=CUDA_SHA)
     server_bin = extract(cuda_tar, WORK / "llama-cuda")
 
+    cudart_tar = WORK / "llama-cudart.tar.gz"
+    download(CUDART_URL, cudart_tar, expect_sha=CUDART_SHA)
+    n_libs = extract_cudart_into(cudart_tar, server_bin.parent)
+    log(f"installed {n_libs} CUDA 12.8 runtime libs into {server_bin.parent}")
+    devices_out = verify_cuda_device(server_bin)
+
     m7 = WORK / "model_7b.gguf"
     model_meta = {"models": {"7b": download(MODEL_7B_URL, m7, expect_sha=WEIGHT_7B)}}
+    model_meta["cuda_devices"] = devices_out
 
-    # Start up to MAX_SERVERS independent -np 1 servers on L4 (fallback cleanly to fewer if VRAM tight)
+    # Start dedicated CUDA0 -np 1 llama-server on L4
     n_cpus = os.cpu_count() or 8
-    threads_per_srv = max(2, min(4, n_cpus // MAX_SERVERS))
+    threads_per_srv = max(4, min(8, n_cpus))
     procs: list[subprocess.Popen] = []
     healthy_ports: list[int] = []
     try:
@@ -524,7 +580,7 @@ def main() -> None:
             f"CHECKPOINT-16 passed={ckpt_report['passed']} "
             f"errs={ckpt_report['total_transport_errors']} trunc={ckpt_report['total_truncations']} "
             f"parse_err={ckpt_report['total_parse_errors']} "
-            f"stage16={ckpt_report['stage16_secs']}s proj_cu={ckpt_report['projected_total_cu']}"
+            f"stage16={ckpt_report['stage16_secs']}s proj_session_cu={ckpt_report['projected_session_cu']}"
         )
         if not ckpt_report["passed"]:
             raise RuntimeError(f"Balanced first-16-case checkpoint FAILED: {json.dumps(ckpt_report)}")
