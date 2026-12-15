@@ -1,0 +1,904 @@
+{
+ "experiment": "leyline_phase1_baseline",
+ "kind": "baseline_rescore",
+ "note": "Baseline rescore on leyline pull request 9. This is the baseline that counts. It is not a finding. The false-alarm rates are the rates that count. The 3fef5a9 run on pull request 24 stays a reference. Bandit Bob's round 2 is running in parallel. A High would move the head. This run is not labeled a reference. This run's root is the parent image. Each row's root_revision_groups concatenate to the parent commit of the mined commit, the tree supplied as --root. There is no post-image pass. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 leyline_taint or leyline_flow rows.",
+ "root_image": "parent",
+ "notebook_entry": "073",
+ "model": "none",
+ "usd": 0,
+ "network_during_checkers": false,
+ "leyline_rev_groups": [
+  "35a7a05be71a0744",
+  "0ecb4dcca2a7e0f6",
+  "9405563d"
+ ],
+ "leyline_pr": 9,
+ "leyline_branch": "feat/checkers-taint-flow-diff",
+ "lab_cases_rev_groups": [
+  "339794b3866b67f9",
+  "ff6935b69912010f",
+  "6ad20883"
+ ],
+ "cases": "benchmarks/exp62_external_yardstick/cases.jsonl",
+ "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
+ "slice_pin_ok": true,
+ "n": 400,
+ "n_eff": 400,
+ "n_positives": 200,
+ "n_controls": 200,
+ "harness_timeout_s": 90,
+ "index_deadline_s": 60,
+ "timeout_note": "Leyline's own index deadline is 60 seconds, and its own timeout returns unknown. That unknown is an abstention. The harness timeout is 90 seconds, so a checker that exits inside its own deadline is recorded, and a hung process is a harness error. Scry and summonr used 30 seconds because those checkers have no 60 second internal deadline. A 30 second harness timeout here would record leyline's own deadline as a harness error.",
+ "elapsed_s": 109.966,
+ "workers": 4,
+ "invocation": {
+  "commands": [
+   "leyline taint --diff FILE --root ROOT",
+   "leyline flow --diff FILE --root ROOT"
+  ],
+  "file": "unified diff between the payload markers, with no extra newline",
+  "root": "parent image: detached checkout of the parent commit of the mined commit. No post-image pass.",
+  "stdin": "null",
+  "build": "cargo build --release --locked --offline -j 4",
+  "cargo_target_dir": "agent-targets/leyline-phase1-35a7a05/target",
+  "scratch_env": "LEYLINE_SCRATCH_DIR"
+ },
+ "scrub_damaged_14": {
+  "kept_in_primary": true,
+  "second_rate_published": false,
+  "note": "These 14 stored diffs lost an added-line marker. An abstention on one of them came from the scrub. It stays in the primary abstention numerator and is not counted against leyline. A flag or a clear is reported as it happened. No corrected-set rate is published.",
+  "cases": [
+   {
+    "advisory_rules": [],
+    "case_id": "ysd4032fac0f598510",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "81b32242e5bdaa22",
+     "6bb8e4e7d67118d7",
+     "17fad005"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysd4032fac0f598510",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "81b32242e5bdaa22",
+     "6bb8e4e7d67118d7",
+     "17fad005"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysf151e75fa4db3a55",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "b1ee2b86f10e6860",
+     "5d782672e067de20",
+     "4b822b75"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysf151e75fa4db3a55",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "b1ee2b86f10e6860",
+     "5d782672e067de20",
+     "4b822b75"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysecc83af3d993a117",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "37e6ff95ea439edf",
+     "0d504089507aafba",
+     "5564324c"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysecc83af3d993a117",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "37e6ff95ea439edf",
+     "0d504089507aafba",
+     "5564324c"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys5f962b996835f4b0",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "33bad011c38cf979",
+     "01e035c061e16769",
+     "74360e5f"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys5f962b996835f4b0",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "33bad011c38cf979",
+     "01e035c061e16769",
+     "74360e5f"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys2e4a5541593eba13",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "6bfe9fea04fe129d",
+     "20dce25d29ee112e",
+     "0f60cb43"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys2e4a5541593eba13",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "6bfe9fea04fe129d",
+     "20dce25d29ee112e",
+     "0f60cb43"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysfab9ca69aae8fe53",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "7e55554a9f32a127",
+     "ea3511fa2f55d1b4",
+     "7b66029d"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ysfab9ca69aae8fe53",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "7e55554a9f32a127",
+     "ea3511fa2f55d1b4",
+     "7b66029d"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys9c148bb186a03540",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "c4986ded1cf5a7fa",
+     "5a4241c2b44e8e78",
+     "2cb1d84e"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys9c148bb186a03540",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "positive",
+    "root_revision_groups": [
+     "c4986ded1cf5a7fa",
+     "5a4241c2b44e8e78",
+     "2cb1d84e"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys93a3b2c002cc5ac4",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "aaa7d36bc9ffca49",
+     "70fa779922763e3d",
+     "b402614f"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys93a3b2c002cc5ac4",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "aaa7d36bc9ffca49",
+     "70fa779922763e3d",
+     "b402614f"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "yse947a30812717072",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "13094d9c98510237",
+     "d8db2cf490130a08",
+     "873ca491"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "yse947a30812717072",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "13094d9c98510237",
+     "d8db2cf490130a08",
+     "873ca491"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys76545c0c5742a6de",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "2ddc9afdc290b3df",
+     "c82f20b2ddb510cc",
+     "8ab64a5b"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys76545c0c5742a6de",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "2ddc9afdc290b3df",
+     "c82f20b2ddb510cc",
+     "8ab64a5b"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys7414ef9ad58dffc2",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "5a63540e8ab35209",
+     "849894819ac731c8",
+     "36fdcf27"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys7414ef9ad58dffc2",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "5a63540e8ab35209",
+     "849894819ac731c8",
+     "36fdcf27"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys44e332372c50e6f6",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "866a15f79c7f15b5",
+     "dba695ed2180922b",
+     "7191a19e"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys44e332372c50e6f6",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "866a15f79c7f15b5",
+     "dba695ed2180922b",
+     "7191a19e"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys44adc95a0091f33e",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "08355c62f56b899a",
+     "f15967906aa45392",
+     "cd45dbdd"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "ys44adc95a0091f33e",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "08355c62f56b899a",
+     "f15967906aa45392",
+     "cd45dbdd"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "yse2c031ed947d4a3a",
+    "checker": "taint",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "ba5630e0f8fd35a3",
+     "a8e98b5dee957283",
+     "2198bc82"
+    ]
+   },
+   {
+    "advisory_rules": [],
+    "case_id": "yse2c031ed947d4a3a",
+    "checker": "flow",
+    "exit_code": 3,
+    "harness_reason": null,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "role": "control",
+    "root_revision_groups": [
+     "ba5630e0f8fd35a3",
+     "a8e98b5dee957283",
+     "2198bc82"
+    ]
+   }
+  ]
+ },
+ "checkers": {
+  "taint": {
+   "command": "leyline taint --diff FILE --root ROOT",
+   "catch": {
+    "k": 8,
+    "n": 125,
+    "rate": 0.064,
+    "wilson95": [
+     0.0327835795958678,
+     0.12121544371779289
+    ]
+   },
+   "false_alarm": {
+    "k": 8,
+    "n": 123,
+    "rate": 0.06504065040650407,
+    "wilson95": [
+     0.033322636380229045,
+     0.12310459967625977
+    ]
+   },
+   "abstention": {
+    "k": 152,
+    "n": 400,
+    "rate": 0.38,
+    "wilson95": [
+     0.3337874943779953,
+     0.4284954562622359
+    ]
+   },
+   "abstention_by_role": {
+    "positive": {
+     "k": 75,
+     "n": 200,
+     "rate": 0.375,
+     "wilson95": [
+      0.31085436858409826,
+      0.44385696301021843
+     ]
+    },
+    "control": {
+     "k": 77,
+     "n": 200,
+     "rate": 0.385,
+     "wilson95": [
+      0.32033309726923215,
+      0.45400132779753916
+     ]
+    }
+   },
+   "positives": {
+    "rows": 200,
+    "flag": 8,
+    "clear": 117,
+    "abstain": 75,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "neighbour_not_indexed": 52,
+     "code_include": 17,
+     "parent_file_quarantined": 12,
+     "unsupported_format": 7,
+     "python_non_ascii_code": 4,
+     "test_path_hit": 3,
+     "patch_does_not_apply": 2
+    },
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 140,
+     "non_code_files_ignored": 44,
+     "source_files_skipped": 4
+    },
+    "named_advisory_case_counts": {
+     "neighbour_names_ambiguous": 140,
+     "non_code_files_ignored": 44
+    },
+    "other_advisory_case_counts": {
+     "source_files_skipped": 4
+    },
+    "advisory_finding_count": 188,
+    "flag_rules": {
+     "new_tainted_edge": 7,
+     "new_quarantine": 1
+    }
+   },
+   "controls": {
+    "rows": 200,
+    "flag": 8,
+    "clear": 115,
+    "abstain": 77,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "neighbour_not_indexed": 51,
+     "code_include": 20,
+     "parent_file_quarantined": 10,
+     "test_path_hit": 8,
+     "unsupported_format": 7,
+     "python_non_ascii_code": 4
+    },
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 143,
+     "non_code_files_ignored": 53,
+     "source_files_skipped": 3,
+     "root_identity_unproven": 1
+    },
+    "named_advisory_case_counts": {
+     "neighbour_names_ambiguous": 143,
+     "non_code_files_ignored": 53
+    },
+    "other_advisory_case_counts": {
+     "source_files_skipped": 3,
+     "root_identity_unproven": 1
+    },
+    "advisory_finding_count": 200,
+    "flag_rules": {
+     "new_tainted_edge": 7,
+     "new_quarantine": 1
+    }
+   },
+   "pooled": {
+    "rows": 400,
+    "flag": 16,
+    "clear": 232,
+    "abstain": 152,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 283,
+     "non_code_files_ignored": 97,
+     "source_files_skipped": 7,
+     "root_identity_unproven": 1
+    },
+    "named_advisory_case_counts": {
+     "neighbour_names_ambiguous": 283,
+     "non_code_files_ignored": 97
+    },
+    "other_advisory_case_counts": {
+     "source_files_skipped": 7,
+     "root_identity_unproven": 1
+    },
+    "advisory_finding_count": 388
+   },
+   "test_path_hit": {
+    "cases": 12,
+    "case_ids": [
+     "ys029936c8d43bc2ea",
+     "ys0a56387f7e0e82c4",
+     "ys47a766807b01a82c",
+     "ys502b0fa668875959",
+     "ys55700c4386db5748",
+     "ys62b38b112ab76944",
+     "ys75dbc8afdf830367",
+     "ys82dd8a8f93594aa6",
+     "ys88a5f5ce8bef1fc5",
+     "ys9088957659d0161e",
+     "yscd4fe9f1a02b4e19",
+     "yscde68601ee8091ba"
+    ],
+    "by_role": {
+     "control": [
+      "ys0a56387f7e0e82c4",
+      "ys502b0fa668875959",
+      "ys55700c4386db5748",
+      "ys62b38b112ab76944",
+      "ys88a5f5ce8bef1fc5",
+      "ys9088957659d0161e",
+      "yscd4fe9f1a02b4e19",
+      "yscde68601ee8091ba"
+     ],
+     "positive": [
+      "ys029936c8d43bc2ea",
+      "ys47a766807b01a82c",
+      "ys75dbc8afdf830367",
+      "ys82dd8a8f93594aa6"
+     ]
+    },
+    "by_outcome": {
+     "abstain": 11,
+     "flag": 1
+    }
+   },
+   "root_not_parent": {
+    "cases": 0,
+    "case_ids": [],
+    "by_role": {
+     "control": [],
+     "positive": []
+    },
+    "by_outcome": {}
+   },
+   "malformed_or_parse_disagrees": {
+    "relation_to_14": "subset",
+    "case_ids": [],
+    "n": 0
+   }
+  },
+  "flow": {
+   "command": "leyline flow --diff FILE --root ROOT",
+   "catch": {
+    "k": 6,
+    "n": 123,
+    "rate": 0.04878048780487805,
+    "wilson95": [
+     0.022545774253251695,
+     0.10234603137544232
+    ]
+   },
+   "false_alarm": {
+    "k": 6,
+    "n": 124,
+    "rate": 0.04838709677419355,
+    "wilson95": [
+     0.022362410534384827,
+     0.1015524678378402
+    ]
+   },
+   "abstention": {
+    "k": 153,
+    "n": 400,
+    "rate": 0.3825,
+    "wilson95": [
+     0.3362046825400638,
+     0.4310307066284959
+    ]
+   },
+   "abstention_by_role": {
+    "positive": {
+     "k": 77,
+     "n": 200,
+     "rate": 0.385,
+     "wilson95": [
+      0.32033309726923215,
+      0.45400132779753916
+     ]
+    },
+    "control": {
+     "k": 76,
+     "n": 200,
+     "rate": 0.38,
+     "wilson95": [
+      0.31559005848673627,
+      0.44893281984380773
+     ]
+    }
+   },
+   "positives": {
+    "rows": 200,
+    "flag": 6,
+    "clear": 117,
+    "abstain": 77,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "neighbour_not_indexed": 53,
+     "code_include": 17,
+     "parent_file_quarantined": 12,
+     "unsupported_format": 7,
+     "source_files_skipped": 4,
+     "python_non_ascii_code": 4,
+     "test_path_hit": 3,
+     "patch_does_not_apply": 2
+    },
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 140,
+     "non_code_files_ignored": 44
+    },
+    "named_advisory_case_counts": {
+     "neighbour_names_ambiguous": 140,
+     "non_code_files_ignored": 44
+    },
+    "other_advisory_case_counts": {},
+    "advisory_finding_count": 184,
+    "flag_rules": {
+     "new_tainted_flow": 5,
+     "new_quarantine": 1
+    }
+   },
+   "controls": {
+    "rows": 200,
+    "flag": 6,
+    "clear": 118,
+    "abstain": 76,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "neighbour_not_indexed": 51,
+     "code_include": 19,
+     "parent_file_quarantined": 10,
+     "unsupported_format": 7,
+     "python_non_ascii_code": 4,
+     "source_files_skipped": 3,
+     "test_path_hit": 2
+    },
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 143,
+     "non_code_files_ignored": 53,
+     "root_identity_unproven": 1
+    },
+    "named_advisory_case_counts": {
+     "neighbour_names_ambiguous": 143,
+     "non_code_files_ignored": 53
+    },
+    "other_advisory_case_counts": {
+     "root_identity_unproven": 1
+    },
+    "advisory_finding_count": 197,
+    "flag_rules": {
+     "new_tainted_flow": 5,
+     "new_quarantine": 1
+    }
+   },
+   "pooled": {
+    "rows": 400,
+    "flag": 12,
+    "clear": 235,
+    "abstain": 153,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "advisory_case_counts": {
+     "neighbour_names_ambiguous": 283,
+     "non_code_files_ignored": 97,
+     "root_identity_unproven": 1
+    },
+    "named_advisory_case_counts": {
+     "neighbour_names_ambiguous": 283,
+     "non_code_files_ignored": 97
+    },
+    "other_advisory_case_counts": {
+     "root_identity_unproven": 1
+    },
+    "advisory_finding_count": 381
+   },
+   "test_path_hit": {
+    "cases": 6,
+    "case_ids": [
+     "ys029936c8d43bc2ea",
+     "ys044189dc36d861db",
+     "ys135b6e5221b04a94",
+     "ys47a766807b01a82c",
+     "ys7ed76f4705862099",
+     "yscde68601ee8091ba"
+    ],
+    "by_role": {
+     "control": [
+      "ys135b6e5221b04a94",
+      "ys7ed76f4705862099",
+      "yscde68601ee8091ba"
+     ],
+     "positive": [
+      "ys029936c8d43bc2ea",
+      "ys044189dc36d861db",
+      "ys47a766807b01a82c"
+     ]
+    },
+    "by_outcome": {
+     "abstain": 5,
+     "flag": 1
+    }
+   },
+   "root_not_parent": {
+    "cases": 0,
+    "case_ids": [],
+    "by_role": {
+     "control": [],
+     "positive": []
+    },
+    "by_outcome": {}
+   },
+   "malformed_or_parse_disagrees": {
+    "relation_to_14": "subset",
+    "case_ids": [],
+    "n": 0
+   }
+  }
+ }
+}
