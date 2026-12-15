@@ -35,7 +35,7 @@ EXPECTED_PINS = {
     "benchmarks/exp56_scaling_law/frozen_holdout_240.json": "a690d4c56e7294eb",
     "benchmarks/bug_corpus/shards/exp55_redteam_32b_holdout.jsonl": "f48cef315ac5ee06",
     "benchmarks/exp57_native_marain/bench3_holdout_200.json": "5acd0d7d0800d83f",
-    "benchmarks/bug_corpus/splits/holdout.jsonl": "3490afd332495353",
+    "benchmarks/bug_corpus/splits/holdout.jsonl": ("3490afd332495353", "c79163228e5d2946"),
     "benchmarks/exp14_transformers_stage1/heldout_40_commits.json": "22119636877d3878",
     "benchmarks/results/exp14_transformers_stage2_live.json": "35796bdc2f8d7fdd",
     "benchmarks/bug_corpus/shards/hard_stealth_60.jsonl": "2f61be0ad7189dc1",
@@ -128,7 +128,8 @@ class DatasetTests(unittest.TestCase):
     def test_pins_are_the_expected_values_and_match_files(self):
         self.assertEqual(datasets.PINNED_SHA256_16, EXPECTED_PINS)
         for p, pin in EXPECTED_PINS.items():
-            self.assertEqual(self.before[p][:16], pin, p)
+            accepted = (pin,) if isinstance(pin, str) else pin
+            self.assertIn(self.before[p][:16], accepted, p)
 
     def test_row_counts(self):
         s = self.inv["slices"]
@@ -148,7 +149,9 @@ class DatasetTests(unittest.TestCase):
             self.assertEqual(sl["holdout_overlap"], 0, name)
             for path, full in sl["files_sha256"].items():
                 self.assertEqual(len(full), 64)
-                self.assertEqual(full[:16], EXPECTED_PINS[path])
+                expected = EXPECTED_PINS[path]
+                accepted = (expected,) if isinstance(expected, str) else expected
+                self.assertIn(full[:16], accepted)
 
     def test_exp14_holdout_only_no_tune_prs(self):
         sd = datasets.load_exp14()
@@ -181,6 +184,18 @@ class DatasetTests(unittest.TestCase):
         with mock.patch.dict(datasets.PINNED_SHA256_16, {key: "0" * 16}):
             with self.assertRaises(datasets.LeakageError):
                 datasets.load_exp57()
+
+    def test_corpus_holdout_accepts_v38_and_v39_and_rejects_other(self):
+        v38 = "3490afd332495353" + "0" * 48
+        v39 = "c79163228e5d2946" + "0" * 48
+        other = "f" * 64
+        with mock.patch.object(datasets, "sha256_file", return_value=v38):
+            self.assertEqual(datasets.verify_pin(datasets.CORPUS_HOLDOUT), v38)
+        with mock.patch.object(datasets, "sha256_file", return_value=v39):
+            self.assertEqual(datasets.verify_pin(datasets.CORPUS_HOLDOUT), v39)
+        with mock.patch.object(datasets, "sha256_file", return_value=other):
+            with self.assertRaises(datasets.LeakageError):
+                datasets.verify_pin(datasets.CORPUS_HOLDOUT)
 
     def test_exp55_prompts_equalized_and_truncated_420_flagged(self):
         sd = datasets.load_exp55()
