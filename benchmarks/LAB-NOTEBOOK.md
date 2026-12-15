@@ -2633,3 +2633,43 @@ For those 14 cases the diff was rebuilt with the same command as `patch_of`: `gi
 Budget `$0`. No Colab, no Gemini, no model, and no network during the check.
 
 Artifacts: `benchmarks/exp62_external_yardstick/cases.marker-repair.jsonl` (`sha256=002998b8e78add455235e0eccf4387d2e2e50bb73803ec7c387b1d63d674cf58`), `benchmarks/exp62_external_yardstick/slice_manifest.marker-repair.json` (`sha256=6f618e1a4fbdf03003c52fb02f9406e5e953d13a4054803f6f44c68cc750df8e`), `benchmarks/exp62_external_yardstick/prereg.marker-repair.json` (`sha256=fb787a8afc473f161df4e6cf438a9b7c887ae8dbfd178b7570fb8734165d131b`). `scrub_status=CLEAN`.
+
+## Entry 071 — Marain A6 vs v0.3 GBNF Constrained and Unconstrained Writing Test (`0.54 CU`, `$0` Gemini)
+
+This is Entry 071. This is a notation-writing and semantic round-trip test on real `leyline` caller facts. It is **not** a bug-detection or checker-accuracy claim, and its rates are not comparable to Exp 62 checker rows. No older `LAB-NOTEBOOK.md` headline is contradicted (the historical `10/20` and `13/20` valid-under-grammar counts referenced in `prereg.json` were external planning context with no notebook entry in this checkout).
+
+### Pre-registration & Pin
+
+- **Clean-slice contract:** `python3 bin/check_clean_slice.py check benchmarks/exp71_marain_a6_writing/prereg.json` exited `0` before any Colab spend (`n=19`, `n_eff=19`, largest clone cluster `1`, `holdout_overlap_computed=0`, shutter-decided cases `0`).
+- **Model & runtime:** `qwen2.5-coder:7b` (pinned GGUF `sha256=60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463`), `llama.cpp b13304` (`cuda-12.8` backend on Colab NVIDIA L4), `temperature=0`, `n_predict=700`, `cache_prompt=true`.
+- **Pre-spend grammar probe:** Passed (`content="ok"`, `stop_type="eos"`, `tokens_predicted=3`) before any study completion was sent.
+- **Runner infra fix:** Before Colab spend, `run_colab.sh` and `colab_job.py` were updated to create `/content/marain-a6` on the fresh Colab VM prior to uploading `bundle.tar.gz` and to fetch the pinned SHA256 GGUF directly on the VM rather than base64-uploading 4.4 GB through Jupyter's Contents API. The frozen slice (`cases.jsonl`, `slice_manifest.json`, `prereg.json`, `frozen_facts.jsonl`, `grammars/`) was not modified.
+- **Hardware / Cost:** Colab NVIDIA L4 (`marain-a6-071`, `15m4s` wall time, `76` completions, `0` truncations, all `76/76` stopped at `eos`). **0.54 CU** (`2545.54 -> 2545.00 CU`, within the `<= 25 CU` cap and `<= 20 CU` abort ceiling). **$0.00** Gemini / paid API spend. Post-run `colab usage` confirmed `Active assignments: 0`, `Usage rate: 0.00/hr`; spend lock released (`free`).
+
+### Per-Arm Rates (`n=19`, Wilson 95% CIs)
+
+| Arm | Exact Parse | Semantic Round-Trip | Length Truncations |
+|---|---|---|---|
+| `a6_constrained` | `4/19` (`21.1%`, `[8.5%, 43.3%]`) | `0/19` (`0.0%`, `[0.0%, 16.8%]`) | `0/19` |
+| `a6_free` | `0/19` (`0.0%`, `[0.0%, 16.8%]`) | `0/19` (`0.0%`, `[0.0%, 16.8%]`) | `0/19` |
+| `v03_constrained` | `13/19` (`68.4%`, `[46.0%, 84.6%]`) | `12/19` (`63.2%`, `[41.0%, 80.9%]`) | `0/19` |
+| `v03_free` | `13/19` (`68.4%`, `[46.0%, 84.6%]`) | `12/19` (`63.2%`, `[41.0%, 80.9%]`) | `0/19` |
+
+### Pre-Registered Inferential Family (6 Exact Paired McNemar Tests, Benjamini-Hochberg `alpha=0.05`)
+
+| Contrast (`arm_a` vs `arm_b`) | Metric | `k_a` vs `k_b` (`n=19`) | Discordant (`n10`, `n01`) | Exact McNemar `p` | BH `q` | Verdict |
+|---|---|---|---|---|---|---|
+| `a6_constrained` vs `a6_free` | `exact_parse` | `4` vs `0` | `(4, 0)` | `0.1250` | `0.2500` | Point-estimate pass (not significant) |
+| `a6_constrained` vs `a6_free` | `semantic_round_trip` | `0` vs `0` | `(0, 0)` | `1.0000` | `1.0000` | Null (tie) |
+| `a6_constrained` vs `v03_constrained` | `exact_parse` | `4` vs `13` | `(2, 11)` | `0.0225` | `0.0674` | Not significant after BH (`v03` higher) |
+| `a6_constrained` vs `v03_constrained` | `semantic_round_trip` | `0` vs `12` | `(0, 12)` | `0.000488` | `0.002930` | **Finding (`q < 0.05`): `v03_constrained` beats `a6_constrained`** |
+| `v03_constrained` vs `v03_free` | `exact_parse` | `13` vs `13` | `(0, 0)` | `1.0000` | `1.0000` | Null (identical) |
+| `v03_constrained` vs `v03_free` | `semantic_round_trip` | `12` vs `12` | `(0, 0)` | `1.0000` | `1.0000` | Null (identical) |
+
+### Failure-Mode Diagnosis
+
+1. **A6 constrained (`4/19` exact parse, `0/19` semantic round-trip):** Even under GBNF, `11/19` failed strict parse because `A6-sigil-rings.gbnf` allows `x1` on leaves while A6's strict parser rejects `x1` (requiring `count >= 2` to emit `xN`), and `4/19` failed header parse. On all `4/19` frames that parsed strictly (`m71-01`, `m71-02`, `m71-04`, `m71-10`), the model emitted `<= CALLS` (`prov="exact"`) instead of `<~ CALLS` (`prov="heuristic"`), failing semantic round-trip via provenance-sigil confusion.
+2. **A6 unconstrained (`0/19` exact parse, `0/19` semantic round-trip):** `19/19` failed header parse.
+3. **v0.3 constrained & unconstrained (`13/19` exact parse, `12/19` semantic round-trip in both):** GBNF had zero effect on v0.3 (`0` discordant pairs). All `6/19` parse failures were cross-line count contradictions (`group.n` or `group.units` disagreeing with the number of emitted leaves, a non-context-free constraint). On the `1` parsed frame that missed semantic round-trip (`m71-07`), the model split callers into two `heuristic in CALLS` groups and added `role=source`.
+
+Artifacts: `benchmarks/results/exp71_marain_a6_writing.json` (`sha256=6dceb6b7fe280062260ddf4b3affe6e8ef66e4bdfd9343559308b5e3ed53a865`), `benchmarks/results/exp71_marain_a6_writing_rows.jsonl` (`sha256=972b790c54cd01ab278bacb47aafa88fdb121fd832970ce819313e1836417f39`), `benchmarks/results/exp71_marain_a6_writing_scored.jsonl` (`sha256=ed22268c3acdfc0f7a7dabf94a2bc4c7a56f6b008952d3719e3463cc0bb6bf1c`). `scrub_status=CLEAN`.
