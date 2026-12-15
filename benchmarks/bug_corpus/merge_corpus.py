@@ -28,6 +28,13 @@ REQUIRED_FIELDS = {
     "root_cause", "status", "fix_summary", "scrub_status",
 }
 ALLOWED_KINDS = {"live_bug", "test_gap_lapse", "historical_commit_bug", "verified_foil_case"}
+# Standalone experiment slices vendored under shards/ that are not canonical bug_corpus shards
+# (hard_stealth_60 uses a diff-pair schema; exp55_redteam_32b_* are frozen Exp 55 tune/holdout slices).
+EXCLUDED_SHARDS = frozenset({
+    "hard_stealth_60.jsonl",
+    "exp55_redteam_32b_holdout.jsonl",
+    "exp55_redteam_32b_tune.jsonl",
+})
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
@@ -69,6 +76,8 @@ def merge_corpus(corpus_dir: Path | None = None) -> tuple[int, dict[str, Any]]:
     scrub_hits: list[str] = []
 
     for shard_file in sorted(shards_dir.glob("*.jsonl")):
+        if shard_file.name in EXCLUDED_SHARDS:
+            continue
         safe_path = validate_shard_file(shard_file, shards_root)
         added = 0
         for lineno, line in enumerate(safe_path.read_text(encoding="utf-8-sig").splitlines(), 1):
