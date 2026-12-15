@@ -27,12 +27,13 @@
    "by_rule": {}
   }
  },
+ "bandit_bob_high": 6,
  "bandit_bob_round": 3,
  "binary_properties": {
   "git_version": "a report field, not a finding",
   "non_mbox_preambles": "unknown, under the rule string the binary prints",
   "partial_hunks_without_root": "scanned raw; those verify flags stay inside the verify rates",
-  "test_exemptions": "narrower on this binary; this scorer does not re-decide exemptions by reading paths"
+  "test_exemptions": "narrower on this binary; this scorer does not re-decide exemptions by reading paths. The next heads of scry, leyline, and summonr turn a hit on a test path into unknown instead of exempting it. Abstention on this reference is not the comparison for that later change."
  },
  "binary_sha256_16": "7b688d6ca3500077",
  "build": "cargo build --offline --release -j 4 -p scry-core --bin scry-cli",
@@ -354,7 +355,7 @@
   }
  },
  "comparable_to_unpinned_exp62_scry_rows": false,
- "context_policy": "pre-image of files the diff names, local objects only, no fetch; omitted when the parent commit is not local",
+ "context_policy": "pre-image of files the diff names, local objects only, no fetch; omitted when the parent commit is not local. The root is the parent image. This run uses it. Only summonr expects the post-change tree.",
  "context_with_root": 400,
  "context_without_root": 0,
  "cu": 0,
@@ -376,13 +377,13 @@
   "withheld_rows": 0
  },
  "jobs": 4,
- "kind": "baseline_rescore",
+ "kind": "reference_run_not_a_finding",
  "lab_cases_rev_groups": [
   "339794b3866b67f9",
   "ff6935b69912010f",
   "6ad20883"
  ],
- "labeled_reference": false,
+ "labeled_reference": true,
  "model": "none",
  "n": 400,
  "n_controls": 200,
@@ -402,6 +403,13 @@
   "pull request 17",
   "pull request 20"
  ],
+ "root": {
+  "cases_with_parent_root": 400,
+  "cases_without_root": 0,
+  "image": "parent",
+  "post_change_secondary": false,
+  "used": true
+ },
  "scrub_damaged_14": [
   {
    "case_id": "ysd4032fac0f598510",
@@ -913,7 +921,7 @@
  ],
  "slice_hash_checked": true,
  "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
- "statement": "This is the baseline that counts. It is not a finding. The verify false-alarm rate is the rate that counts.",
+ "statement": "This is a reference run. It is not a finding. It is not the baseline that counts. The rates are the rates of this reference. They are not the rates that count. The baseline that counts is the next head of scry pull request 7. Bandit Bob's round 3 found 6 High at this commit, so the head will move.",
  "stdin": "/dev/null",
  "timeout_s": 30,
  "usd": 0,

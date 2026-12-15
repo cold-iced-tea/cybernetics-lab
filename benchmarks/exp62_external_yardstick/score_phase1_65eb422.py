@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Score the pinned Phase 1 scry baseline on the Exp 62 slice.
+"""Score the pinned Phase 1 scry reference run on the Exp 62 slice.
 
-This is the baseline that counts. It is not a finding. The verify false-alarm
-rate is the rate that counts. Abstentions leave the catch and false-alarm
-denominators. Harness errors are counted and left out. A gate-diff clear on a
-change that is not to a manifest is uninformative by design, so this script
-publishes no gate-diff catch rate and no gate-diff false-alarm rate.
+This is a reference run. It is not a finding. It is not the baseline that
+counts. The rates are the rates of this reference. They are not the rates
+that count. The baseline that counts is the next head of scry pull request 7.
+Bandit Bob's round 3 found 6 High at this commit, so the head will move.
+Abstentions leave the catch and false-alarm denominators. Harness errors are
+counted and left out. A gate-diff clear on a change that is not to a manifest
+is uninformative by design, so this script publishes no gate-diff catch rate
+and no gate-diff false-alarm rate. --root is the parent image. This run uses
+it. Only summonr expects the post-change tree.
 """
 from __future__ import annotations
 
@@ -559,6 +563,7 @@ def score_case(case: dict[str, Any], binary: Path) -> list[dict[str, Any]]:
                     "outcome": judged["outcome"],
                     "reason": judged["reason"],
                     "context": root is not None,
+                    "root_revision_groups": groups_of(parent) if root is not None else "none",
                     "gate_verifier_unavailable": "gate_verifier_unavailable" in rules,
                     "rules": rules,
                     "abstain_reasons": deduped,
@@ -951,14 +956,17 @@ def main() -> int:
         prefix_kinds = Counter(r["prefix_kind"] for r in by_command["verify"])
         summary = {
             "experiment": "exp62_phase1_scry_65eb422",
-            "kind": "baseline_rescore",
+            "kind": "reference_run_not_a_finding",
             "statement": (
-                "This is the baseline that counts. It is not a finding. "
-                "The verify false-alarm rate is the rate that counts."
+                "This is a reference run. It is not a finding. It is not the baseline that counts. "
+                "The rates are the rates of this reference. They are not the rates that count. "
+                "The baseline that counts is the next head of scry pull request 7. "
+                "Bandit Bob's round 3 found 6 High at this commit, so the head will move."
             ),
-            "labeled_reference": False,
+            "labeled_reference": True,
             "reference_runs_unchanged": ["pull request 17", "pull request 20"],
             "bandit_bob_round": 3,
+            "bandit_bob_high": 6,
             "comparable_to_unpinned_exp62_scry_rows": False,
             "phase2_count_rule_applied": False,
             "model": "none",
@@ -983,7 +991,19 @@ def main() -> int:
             "slice_hash_checked": True,
             "context_with_root": with_root,
             "context_without_root": 400 - with_root,
-            "context_policy": "pre-image of files the diff names, local objects only, no fetch; omitted when the parent commit is not local",
+            "context_policy": (
+                "pre-image of files the diff names, local objects only, no fetch; "
+                "omitted when the parent commit is not local. "
+                "The root is the parent image. This run uses it. "
+                "Only summonr expects the post-change tree."
+            ),
+            "root": {
+                "image": "parent",
+                "used": with_root > 0,
+                "post_change_secondary": False,
+                "cases_with_parent_root": with_root,
+                "cases_without_root": 400 - with_root,
+            },
             "commands": {"verify": verify, "gate-diff": gate},
             "gate_verifier_unavailable": {
                 command: sum(1 for r in by_command[command] if r["gate_verifier_unavailable"])
@@ -1004,7 +1024,11 @@ def main() -> int:
             "binary_properties": {
                 "non_mbox_preambles": "unknown, under the rule string the binary prints",
                 "partial_hunks_without_root": "scanned raw; those verify flags stay inside the verify rates",
-                "test_exemptions": "narrower on this binary; this scorer does not re-decide exemptions by reading paths",
+                "test_exemptions": (
+                    "narrower on this binary; this scorer does not re-decide exemptions by reading paths. "
+                    "The next heads of scry, leyline, and summonr turn a hit on a test path into unknown "
+                    "instead of exempting it. Abstention on this reference is not the comparison for that later change."
+                ),
                 "git_version": "a report field, not a finding",
             },
         }
