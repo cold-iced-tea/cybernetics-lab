@@ -222,3 +222,34 @@ def test_git_diff_cli_mode_against_repo(
     assert rc == 1
     assert "app.py:2: home_path" in lines
     assert "scrub_diff_status=DIRTY" in lines
+
+
+def test_allowlist_suppresses_only_listed_rule_and_can_be_disabled(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo = _init_repo(tmp_path)
+    leaked_tilde = "~" + "/starship/engine"
+    leaked_home = "/home/" + "alice/private"
+    allow_rel = "benchmarks/exp62_external_yardstick/cases.jsonl"
+    _commit_file(repo, allow_rel, f"ok {leaked_tilde}\n")
+
+    rc = scrub.main(["scrub.py", "--repo", str(repo), "--full-tree"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert out.splitlines() == ["scrub_status=CLEAN"]
+
+    # Disabling the allowlist surfaces the underlying finding.
+    rc_no = scrub.main(["scrub.py", "--repo", str(repo), "--full-tree", "--no-allowlist"])
+    out_no = capsys.readouterr().out.splitlines()
+    assert rc_no == 1
+    assert f"{allow_rel}:1: tilde_path" in out_no
+    assert "scrub_status=DIRTY" in out_no
+
+    # A non-allowlisted rule on the same file still fails even with allowlist enabled.
+    _commit_file(repo, allow_rel, f"ok {leaked_tilde}\nbad {leaked_home}\n")
+    rc_other = scrub.main(["scrub.py", "--repo", str(repo), "--full-tree"])
+    out_other = capsys.readouterr().out.splitlines()
+    assert rc_other == 1
+    assert f"{allow_rel}:2: home_path" in out_other
+    assert f"{allow_rel}:1: tilde_path" not in out_other
+    assert "scrub_status=DIRTY" in out_other

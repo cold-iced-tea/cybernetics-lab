@@ -40,6 +40,131 @@ class Finding:
         return f"{self.path}:{self.line}: {self.rule}"
 
 
+@dataclass(frozen=True)
+class AllowlistEntry:
+    path: str
+    rules: frozenset[str]
+    reason: str
+
+
+# Explicit, auditable allowlist for full-tree mode. Entries only suppress the
+# listed rule(s) for the exact repo-relative path; any other rule violation on
+# the same file (for example a newly introduced local_username or live secret)
+# still fails the scrub.
+ALLOWLIST: tuple[AllowlistEntry, ...] = (
+    # Frozen / SHA-256-pinned benchmark slices (immutable; hashes verified by
+    # slice_manifest*.json, dataset_manifest*.json, or exp61 datasets.py).
+    AllowlistEntry(
+        path="benchmarks/exp62_external_yardstick/cases.jsonl",
+        rules=frozenset({"tilde_path"}),
+        reason=(
+            "Pinned in benchmarks/exp62_external_yardstick/slice_manifest.json; "
+            "mined third-party OSS diffs containing generic home-tilde code examples."
+        ),
+    ),
+    AllowlistEntry(
+        path="benchmarks/bug_corpus/shards/exp55_redteam_32b_holdout.jsonl",
+        rules=frozenset({"email", "home_path"}),
+        reason=(
+            "SHA-256 pinned in benchmarks/exp61_reasoning_levels/datasets.py; "
+            "synthetic /home/<user> fixture and Flask route-decorator diff false positive."
+        ),
+    ),
+    AllowlistEntry(
+        path="benchmarks/bug_corpus/shards/exp55_redteam_32b_tune.jsonl",
+        rules=frozenset({"home_path"}),
+        reason=(
+            "Referenced tune slice in clean-slice prereg.json files; "
+            "synthetic /home/<user> JS fixture."
+        ),
+    ),
+    AllowlistEntry(
+        path="benchmarks/bug_corpus/splits/holdout.jsonl",
+        rules=frozenset({"home_path", "tilde_path"}),
+        reason=(
+            "Frozen calibration holdout split; contains generic cache-dir doc "
+            "example and synthetic /home/<user> privacy-test fixtures."
+        ),
+    ),
+    AllowlistEntry(
+        path="benchmarks/exp57_native_marain/bench3_holdout_200.json",
+        rules=frozenset({"home_path"}),
+        reason=(
+            "SHA-256 pinned in benchmarks/exp57_native_marain/dataset_manifest.json "
+            "and exp61_reasoning_levels/datasets.py; synthetic /home/<user> placeholder."
+        ),
+    ),
+    AllowlistEntry(
+        path="benchmarks/exp57_native_marain/train_sft_tune.jsonl",
+        rules=frozenset({"home_path"}),
+        reason=(
+            "SHA-256 pinned in benchmarks/exp57_native_marain/dataset_manifest.json; "
+            "synthetic /home/<user> JS fixture."
+        ),
+    ),
+    AllowlistEntry(
+        path="benchmarks/exp58_antibody_grpo/train_sft_exp58_tune.jsonl",
+        rules=frozenset({"home_path"}),
+        reason=(
+            "SHA-256 pinned in benchmarks/exp58_antibody_grpo/dataset_manifest_exp58.json; "
+            "synthetic /home/<user> JS fixture."
+        ),
+    ),
+    AllowlistEntry(
+        path="benchmarks/exp58_antibody_grpo/clean_real_diffs_60.jsonl",
+        rules=frozenset({"secret_marker"}),
+        reason=(
+            "Frozen mined real-diff slice referenced by exp56r/exp59 dataset manifests; "
+            "audited: line 19 only mentions the GEMINI API env-var name (no credential)."
+        ),
+    ),
+    # Verified placeholder secret-name docs, CLI/backend defaults, and unit tests
+    # (audited: zero live credentials; only env-var name and synthetic FAKE_KEY).
+    AllowlistEntry(
+        path="benchmarks/exp61_reasoning_levels/README.md",
+        rules=frozenset({"secret_marker"}),
+        reason="Audited docs: CLI --api-key-env example naming the Gemini API env var only.",
+    ),
+    AllowlistEntry(
+        path="benchmarks/exp61_reasoning_levels/backends.py",
+        rules=frozenset({"secret_marker"}),
+        reason="Audited code: docstring and default env-var name parameter only (no credential).",
+    ),
+    AllowlistEntry(
+        path="benchmarks/exp61_reasoning_levels/cli.py",
+        rules=frozenset({"secret_marker"}),
+        reason="Audited code: --api-key-env argparse default env-var name only (no credential).",
+    ),
+    AllowlistEntry(
+        path="benchmarks/exp61_reasoning_levels/tests/test_exp61_reasoning_levels.py",
+        rules=frozenset({"secret_marker"}),
+        reason="Audited tests: synthetic FAKE_KEY and missing-env-var assertion only.",
+    ),
+    # Verbatim upstream third-party benchmark documentation.
+    AllowlistEntry(
+        path="external/tatqa/README.upstream.md",
+        rules=frozenset({"email"}),
+        reason="Verbatim upstream TAT-QA README containing public academic author contact.",
+    ),
+)
+
+ALLOWLIST_MAP: dict[str, frozenset[str]] = {
+    entry.path: entry.rules for entry in ALLOWLIST
+}
+
+
+def is_allowlisted(
+    path: str,
+    rule: str,
+    allowlist: dict[str, frozenset[str]] | None = None,
+) -> bool:
+    """Return True if (repo-relative path, rule) is explicitly allowlisted."""
+    table = ALLOWLIST_MAP if allowlist is None else allowlist
+    normalized = path.replace("\\", "/")
+    rules = table.get(normalized)
+    return bool(rules and rule in rules)
+
+
 def _secret_re() -> re.Pattern[str]:
     # Fragments, so this file does not contain the markers it searches for.
     parts = [
@@ -297,6 +422,8 @@ def scan_tracked_tree(
     *,
     home_dir: str | None = None,
     usernames: Sequence[str] | None = None,
+    use_allowlist: bool = True,
+    allowlist: dict[str, frozenset[str]] | None = None,
 ) -> list[Finding]:
     """Audit every tracked file returned by `git ls-files` in `repo`."""
     findings: list[Finding] = []
@@ -304,14 +431,17 @@ def scan_tracked_tree(
         full = repo / rel
         if full.is_symlink() or not full.is_file():
             continue
-        findings.extend(
-            scan_file(
-                full,
-                display_path=rel,
-                home_dir=home_dir,
-                usernames=usernames,
-            )
+        file_findings = scan_file(
+            full,
+            display_path=rel,
+            home_dir=home_dir,
+            usernames=usernames,
         )
+        if use_allowlist:
+            file_findings = [
+                f for f in file_findings if not is_allowlisted(f.path, f.rule, allowlist)
+            ]
+        findings.extend(file_findings)
     return findings
 
 
@@ -380,6 +510,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Additional local username to flag (repeatable).",
     )
     parser.add_argument(
+        "--no-allowlist",
+        action="store_true",
+        help="Disable the built-in allowlist in full-tree mode.",
+    )
+    parser.add_argument(
         "files",
         nargs="*",
         help="Explicit file paths to scan (does not emit scrub_status=CLEAN).",
@@ -428,7 +563,11 @@ def main(argv: list[str] | None = None) -> int:
         status_key = "scrub_files_status"
     else:
         try:
-            findings = scan_tracked_tree(args.repo, usernames=usernames)
+            findings = scan_tracked_tree(
+                args.repo,
+                usernames=usernames,
+                use_allowlist=not args.no_allowlist,
+            )
         except subprocess.CalledProcessError as exc:
             print(f"error: git ls-files failed: {exc}", file=sys.stderr)
             return 2
