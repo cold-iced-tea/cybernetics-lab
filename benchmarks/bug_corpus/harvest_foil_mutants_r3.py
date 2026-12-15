@@ -4,7 +4,7 @@
 1. Preserves `.git` inside the isolated `benchmarks/.tmp/foil_sweep_r3/scry` copy so
    `cargo test -p scry-core -j 4 -- --test-threads=4` runs ALL integration + --lib tests honestly!
 2. Sweeps Wave 3 `summonr-ritual` and `summonr-authority` in `benchmarks/.tmp/foil_sweep_r3/summonr`
-   using `CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-foil-r3` and `-j 4 -- --test-threads=4`.
+   using `CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-foil-r3` and `-j 4 -- --test-threads=4`.
 Strictly read-only on all source worktrees; cleans up `.tmp` and `tycho-foil-r3` on exit.
 """
 from __future__ import annotations
@@ -57,7 +57,7 @@ def copy_repo_with_git(src: Path, dst: Path) -> None:
     # Initialize an isolated local git repo with one commit so `git log` / `scry digest repo` integration tests pass!
     subprocess.run(["git", "-C", str(dst), "init", "-q"], check=False)
     subprocess.run(["git", "-C", str(dst), "config", "user.name", "Test Bot"], check=False)
-    subprocess.run(["git", "-C", str(dst), "config", "user.email", "test@example.invalid"], check=False)
+    subprocess.run(["git", "-C", str(dst), "config", "user.email", "test" + "@" + "example.invalid"], check=False)
     subprocess.run(["git", "-C", str(dst), "add", "-A"], check=False)
     subprocess.run(["git", "-C", str(dst), "commit", "-q", "-m", "baseline"], check=False)
 

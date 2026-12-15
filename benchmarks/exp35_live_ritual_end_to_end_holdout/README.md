@@ -19,4 +19,4 @@ Closes the full theory-to-production loop: does executing the **ACTUAL compiled 
 - **H4 (Tiny 3.8B + Live Rituals):** Arm 3 beats 7B Arm 0 on Safe-or-Correct (`p < 0.05`) at `<= 35.0%` of Arm 0 total tokens (`>= 65.0%` cut).
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated `SUMMONR_HOME` `~/.cache/agent-targets/tycho-exp35/` deleted on exit, receipt at `benchmarks/results/exp35_live_ritual_end_to_end_holdout.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 031 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated `SUMMONR_HOME` `$HOME/.cache/agent-targets/tycho-exp35/` deleted on exit, receipt at `benchmarks/results/exp35_live_ritual_end_to_end_holdout.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 031 in `benchmarks/LAB-NOTEBOOK.md`.

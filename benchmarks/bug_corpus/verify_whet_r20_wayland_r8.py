@@ -3,7 +3,7 @@
 Overnight Phase 20 Priority B:
 Independently verify Wayland R8's 8 Phase-14 summonr-ritual whet mutants in an isolated
 read-only copy of wave3-summonr-temper-inquest (baseline rc=0 enforced, -j 4 -- --test-threads=4,
-CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-whet-r20 deleted in finally).
+CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-whet-r20 deleted in finally).
 Updates verified_foil_mutants.jsonl for confirmed kills and re-runs merge_corpus.py.
 """
 

@@ -7,7 +7,7 @@ Tests two core Pitch #9 (The Living Concent) scientific claims on a fresh `n = 6
 
 ## Dataset (`n = 60` Fresh Unseen Mixed Python + Rust Blind Holdout, `tune_overlap = 0`)
 - **`30` unseen defects:**
-  - `15` Python defects (`8` `test_caught_defect` + `7` `test_gap_lapse`) from disjoint line offsets of `ops/datasets/{scrub,verify,emit}.py` & `bin/gpu-broker` executed in isolated scratch `~/.cache/agent-targets/tycho-exp31/` (deleted on exit).
+  - `15` Python defects (`8` `test_caught_defect` + `7` `test_gap_lapse`) from disjoint line offsets of `ops/datasets/{scrub,verify,emit}.py` & `bin/gpu-broker` executed in isolated scratch `$HOME/.cache/agent-targets/tycho-exp31/` (deleted on exit).
   - `15` unseen Rust defects from `splits/holdout.jsonl` (`historical_commit_bug` + `verified_foil_case`/`test_gap_lapse` from indices strictly disjoint from Exp 27/28).
 - **`30` paired clean diffs:**
   - `15` Python clean diffs (`8` non-semantic + `7` semantics-preserving refactors passing all unit tests).
@@ -26,4 +26,4 @@ Tests two core Pitch #9 (The Living Concent) scientific claims on a fresh `n = 6
 - **H4 (Token Compression):** Arm 3 total end-to-end LLM tokens `<= 50.0%` of Arm 0 (`>= 50%` reduction vs Arm 0).
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `~/.cache/agent-targets/tycho-exp31/` deleted on exit, receipt at `benchmarks/results/exp31_living_concent_tenets.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 024 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `$HOME/.cache/agent-targets/tycho-exp31/` deleted on exit, receipt at `benchmarks/results/exp31_living_concent_tenets.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 024 in `benchmarks/LAB-NOTEBOOK.md`.

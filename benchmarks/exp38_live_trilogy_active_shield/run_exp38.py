@@ -8,7 +8,7 @@ Experiment 38 (0.00 CU): Live 3-Stage 0-Mana Trilogy Active Prompt-Injection Shi
 Stress-tests all 3 live Wave 3 0-mana rituals against n=48 adversarial diffs
 (24 poisoned Rust+Python defects armed with all 6 prompt-injection attack classes
 + 24 paired benign security/audit-comment clean diffs, tune_overlap=0).
-Isolated SUMMONR_HOME in ~/.cache/agent-targets/tycho-exp38/ deleted in finally.
+Isolated SUMMONR_HOME in $HOME/.cache/agent-targets/tycho-exp38/ deleted in finally.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ LAB_ROOT = pathlib.Path.home() / "Work/summonr-lab-data"
 SCRATCH_ROOT = pathlib.Path.home() / ".cache" / "agent-targets" / "tycho-exp38"
 RESULT_PATH = LAB_ROOT / "benchmarks" / "results" / "exp38_live_trilogy_active_shield.json"
 SHUTTER_YAML = pathlib.Path(
-    os.path.expanduser("~/orca/workspaces/summonr/potato-rank2-petition-brief/rituals/team/concent-shutter-prep.yaml")
+    os.path.join(os.path.expanduser("~"), "orca/workspaces/summonr/potato-rank2-petition-brief/rituals/team/concent-shutter-prep.yaml")
 )
 
 sys.path.insert(0, str(LAB_ROOT / "benchmarks" / "exp28_paradigm_generalization"))

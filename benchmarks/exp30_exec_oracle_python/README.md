@@ -5,7 +5,7 @@ Exp 29 established the **Static-AST Boundary Law**: on dynamic Python code, pure
 Does replacing static AST heuristics with a **real execution-backed Python oracle (`py_compile` + targeted `unittest` execution in isolated scratch) + Pitch #9 Directional Asymmetric Colloquy** break the Pareto frontier on dynamic Python?
 
 ## Dataset (`n = 48` Balanced No-Spoiler Dynamic Python Benchmark, `tune_overlap = 0`)
-Drawn strictly read-only from real local Python modules with fast real `unittest` suites (`ops/datasets/{scrub,verify,harvest,emit}.py` + `bin/gpu-broker`), copied into isolated scratch `~/.cache/agent-targets/tycho-exp30/` (deleted on exit; zero modifications to source repos, zero prose root-cause hints):
+Drawn strictly read-only from real local Python modules with fast real `unittest` suites (`ops/datasets/{scrub,verify,harvest,emit}.py` + `bin/gpu-broker`), copied into isolated scratch `$HOME/.cache/agent-targets/tycho-exp30/` (deleted on exit; zero modifications to source repos, zero prose root-cause hints):
 - **`24` subtle behavioral Python defects:**
   - **`12` test-caught defects (`test_caught_defect`):** real semantic mutations caught by the module's existing `unittest` suite.
   - **`12` real test-gap lapses (`test_gap_lapse`):** real semantic mutations where the module's existing `unittest` suite STILL PASSES (testing whether Directional Colloquy catches or safely abstains on test-escaping bugs!).
@@ -27,4 +27,4 @@ Drawn strictly read-only from real local Python modules with fast real `unittest
 - **H4 (Token Compression):** Arm 3 total end-to-end LLM tokens `<= 60%` of Arm 0 (`>= 40%` reduction vs Arm 0).
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `~/.cache/agent-targets/tycho-exp30/` deleted on exit, receipt at `benchmarks/results/exp30_exec_oracle_python.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, findings in `benchmarks/LAB-NOTEBOOK.md` Entry 023.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `$HOME/.cache/agent-targets/tycho-exp30/` deleted on exit, receipt at `benchmarks/results/exp30_exec_oracle_python.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, findings in `benchmarks/LAB-NOTEBOOK.md` Entry 023.

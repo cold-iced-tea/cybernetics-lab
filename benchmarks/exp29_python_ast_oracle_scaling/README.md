@@ -5,8 +5,8 @@ Exp 28 uncovered the **Oracle-Coverage Scaling Law**: on multi-line Python `tran
 Does replacing the line-syntactic heuristic with a **domain-native Python `ast.parse()` before/after structural diff-pair oracle** unlock high 0-token settlement, `>= 66.7%` exact accuracy, and `>= 30%` token compression on real multi-line Python diffs while preserving low FAR and Clean FRR?
 
 ## Dataset (`n = 48` Fresh No-Spoiler Python Blind Holdout)
-- **`24` real Python defects** from `transformers` rows in `benchmarks/bug_corpus/splits/holdout.jsonl` (`tune_overlap = 0`, zero written prose hints), reconstructed from real git commits in `~/.cache/transformers-longitudinal` (`before_src` = fixed file at `sha`, `after_src` = buggy pre-fix file at `sha^`, inverted unified diff so the PR introduces the defect).
-- **`24` unseen clean non-bug Python diffs** from `~/.cache/transformers-longitudinal` disjoint from `splits/tune.jsonl` and `splits/holdout.jsonl` (`before_src` = `sha^`, `after_src` = `sha`, forward unified diff).
+- **`24` real Python defects** from `transformers` rows in `benchmarks/bug_corpus/splits/holdout.jsonl` (`tune_overlap = 0`, zero written prose hints), reconstructed from real git commits in `$HOME/.cache/transformers-longitudinal` (`before_src` = fixed file at `sha`, `after_src` = buggy pre-fix file at `sha^`, inverted unified diff so the PR introduces the defect).
+- **`24` unseen clean non-bug Python diffs** from `$HOME/.cache/transformers-longitudinal` disjoint from `splits/tune.jsonl` and `splits/holdout.jsonl` (`before_src` = `sha^`, `after_src` = `sha`, forward unified diff).
 
 ## Paired Arms (Sequential Local Ollama: `qwen2.5-coder:7b` Agent A -> `phi4-mini:3.8b` Agent B, `temp=0.0`, `format=json`, `num_ctx=4096`)
 - **Arm 0 (`arm0_legacy_prose_chat`):** Agent A prose review -> Agent B verdict (`ACCEPT`/`REJECT`).

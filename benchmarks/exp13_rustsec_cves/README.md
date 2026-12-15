@@ -23,7 +23,7 @@ Leyline + Marain with body-FTS5 (`cb44400`, Arm E) generalizes to real-world Rus
 - **Model & Budget:** `qwen2.5-14b` via `gpu-broker` (`http://127.0.0.1:18500/v1`), `temperature=0.0`, max 5 exploration tool calls + `submit`.
 - **Redaction:** Symptom prompt built from `summary` + `category` + `tags` with exact file paths and target symbol names deterministically masked (`<target>`), matching Exp 9 and Exp 12 rigor.
 - **Ground Truth:** Target files (`by_file.keys()`) and target symbols resolved from each gold hunk's line range in the buggy `target` commit via the Leyline SQLite `nodes` table (with fallback to enclosing Rust item / file-level const when outside a `fn`/`method`).
-- **Isolated Cache:** Checkouts and SQLite DBs stored in `~/.cache/exp13_repos/<case_id>` (never `/tmp`).
+- **Isolated Cache:** Checkouts and SQLite DBs stored in `$HOME/.cache/exp13_repos/<case_id>` (never `/tmp`).
 - **Zero-GPU Compression Benchmark:** Measures JSON vs Marain character and estimated token counts for `find`, `deps`, and `read` across all 8 RustSec crates.
 
 ## Results Destination

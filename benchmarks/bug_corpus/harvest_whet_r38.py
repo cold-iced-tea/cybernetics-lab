@@ -4,7 +4,7 @@ Overnight Phase 38a (Fast Sprint, 0.00 CU):
 Fresh Whet Harvest R38 (>= 52 fresh surviving test_gap_lapse mutants AND >= 52 killed mutants)
 -> Corpus v36 SHATTERING 2,700+ CLEAN AND 2,000+ fixed_reverified (0 invalid, 0 quarantined, 2x merge determinism)
 + exact SHA-256 digests of corpus.jsonl, splits/tune.jsonl, and splits/holdout.jsonl for MANIFEST sync.
-Isolated scratch in ~/.cache/agent-targets/tycho-p38a/ deleted in finally.
+Isolated scratch in $HOME/.cache/agent-targets/tycho-p38a/ deleted in finally.
 """
 import hashlib
 import json
@@ -15,11 +15,11 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-ROOT = os.path.expanduser("~/Work/summonr-lab-data")
+ROOT = os.path.join(os.path.expanduser("~"), "Work/summonr-lab-data")
 SHARD_PATH = os.path.join(ROOT, "benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl")
 OUT_JSON = os.path.join(ROOT, "benchmarks/results/whet_harvest_r38.json")
 MERGE_SCRIPT = os.path.join(ROOT, "benchmarks/bug_corpus/merge_corpus.py")
-SCRATCH = os.path.expanduser("~/.cache/agent-targets/tycho-p38a")
+SCRATCH = os.path.join(os.path.expanduser("~"), ".cache/agent-targets/tycho-p38a")
 
 CANON = [
     "bug_id", "kind", "repo", "branch_or_commit", "component", "severity",
@@ -27,7 +27,7 @@ CANON = [
     "root_cause", "status", "fix_summary", "scrub_status",
 ]
 
-SUMMONR_SRC = os.path.expanduser("~/orca/workspaces/summonr/wave3-summonr-temper-inquest")
+SUMMONR_SRC = os.path.join(os.path.expanduser("~"), "orca/workspaces/summonr/wave3-summonr-temper-inquest")
 
 TARGETS = [
     {
@@ -95,7 +95,7 @@ TARGETS = [
     {
         "repo": "scry",
         "pkg": "scry-core",
-        "src_root": os.path.expanduser("~/orca/workspaces/scry/wave3-scry-pierce-inquest"),
+        "src_root": os.path.join(os.path.expanduser("~"), "orca/workspaces/scry/wave3-scry-pierce-inquest"),
         "copy_git": True,
         "files": [
             "scry-core/src/taint.rs",
@@ -117,7 +117,7 @@ TARGETS = [
     {
         "repo": "marain",
         "pkg": "marain",
-        "src_root": os.path.expanduser("~/orca/workspaces/marain/wave3-marain-tally"),
+        "src_root": os.path.join(os.path.expanduser("~"), "orca/workspaces/marain/wave3-marain-tally"),
         "copy_git": False,
         "files": [
             "src/binary.rs",
@@ -130,8 +130,8 @@ TARGETS = [
     {
         "repo": "leyline",
         "pkg": "leyline-core",
-        "src_root": os.path.expanduser("~/orca/workspaces/leyline/wave3-leyline-aspect-tally"),
-        "sibling_marain": os.path.expanduser("~/orca/workspaces/marain/wave3-marain-tally"),
+        "src_root": os.path.join(os.path.expanduser("~"), "orca/workspaces/leyline/wave3-leyline-aspect-tally"),
+        "sibling_marain": os.path.join(os.path.expanduser("~"), "orca/workspaces/marain/wave3-marain-tally"),
         "copy_git": False,
         "files": [
             "crates/leyline-core/src/query.rs",

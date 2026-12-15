@@ -115,7 +115,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", default="http://127.0.0.1:18491/v1")
     ap.add_argument("--model", default="qwen2.5-3b")
-    ap.add_argument("--scry-bin", default="/home/ozymandias/Work/scry/target/release/scry")
+    ap.add_argument("--scry-bin", default="/home/<user>/Work/scry/target/release/scry")
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--out", default="")
     args = ap.parse_args()

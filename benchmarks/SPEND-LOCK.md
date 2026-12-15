@@ -29,7 +29,7 @@ python3 bin/spend_lock.py release --run-id exp62-pilot --holder erasmus --stale 
 python3 -m unittest tests.test_spend_lock
 ```
 
-The lock file is `$LAB_SPEND_LOCK` if that is set, otherwise `~/.cache/cybernetics-lab/spend-lock.json`. That path is machine-local and outside every worktree, so all bots and workers on this machine share one lock. It is never committed. Every change happens under an exclusive `flock` on `<lock file>.flock` and is written atomically (temp file, fsync, rename). A lock file that is corrupt or has an unknown schema fails closed: the helper refuses to touch it instead of treating it as empty. The file keeps the last 200 claim and release events in `history`.
+The lock file is `$LAB_SPEND_LOCK` if that is set, otherwise `$HOME/.cache/cybernetics-lab/spend-lock.json`. That path is machine-local and outside every worktree, so all bots and workers on this machine share one lock. It is never committed. Every change happens under an exclusive `flock` on `<lock file>.flock` and is written atomically (temp file, fsync, rename). A lock file that is corrupt or has an unknown schema fails closed: the helper refuses to touch it instead of treating it as empty. The file keeps the last 200 claim and release events in `history`.
 
 A run script can call the helper the same way, or import it:
 

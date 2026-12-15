@@ -9,7 +9,7 @@ Full LIVE Living Concent Architecture (n=64: 16 Rust + 16 Python + 16 TypeScript
   Stage 4: concent-ledger-audit.yaml
 
 Brand-new n=64 balanced multi-hunk blind holdout (tune_overlap=0, zero overlap with Exp 33-41).
-Isolated SUMMONR_HOME in ~/.cache/agent-targets/tycho-exp42/ deleted in finally.
+Isolated SUMMONR_HOME in $HOME/.cache/agent-targets/tycho-exp42/ deleted in finally.
 """
 
 from __future__ import annotations

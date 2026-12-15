@@ -20,4 +20,4 @@ Exp 31b tests BOTH causal predictions on the exact same `n = 60` mixed Python + 
 - **H4:** Arm 3d total tokens `<= 35.0%` of Arm 0.
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `~/.cache/agent-targets/tycho-exp31b/` deleted on exit, receipt at `benchmarks/results/exp31b_sparse_tenet_tiny_concent.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 025 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `$HOME/.cache/agent-targets/tycho-exp31b/` deleted on exit, receipt at `benchmarks/results/exp31b_sparse_tenet_tiny_concent.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 025 in `benchmarks/LAB-NOTEBOOK.md`.

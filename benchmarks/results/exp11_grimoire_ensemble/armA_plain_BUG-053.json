@@ -92,7 +92,7 @@
       "step_num": 8,
       "kind": "Auto",
       "title": "T7: run_cargo_test",
-      "detail": "path= query=\nCARGO TEST FAILED:\nCompiling summonr-authority v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-053/crates/summonr-authority)\nerror: unexpected closing delimiter: `}`\n   --> crates/summonr-authority/src/scope.rs:282:1\n    |\n256 | pub fn normalize_path_patter",
+      "detail": "path= query=\nCARGO TEST FAILED:\nCompiling summonr-authority v0.5.0 (/home/<user>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-053/crates/summonr-authority)\nerror: unexpected closing delimiter: `}`\n   --> crates/summonr-authority/src/scope.rs:282:1\n    |\n256 | pub fn normalize_path_patter",
       "tethers": [
         "op_cargo"
       ],

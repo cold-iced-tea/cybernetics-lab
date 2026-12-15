@@ -1,6 +1,6 @@
 # Area 2 review: ritual language, compiler and checker
 
-Scope: src/ritual.rs, src/grammar.rs, src/pure.rs, src/stdlib.rs, src/schema.rs, schemas/, the schema and authoring scripts, rituals/repo, examples. Reviewed at master f7779ab. The repository was not modified. Repro files are in `/tmp/claude-1000/-home-ozymandias/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area2/`. Every runtime repro ran on a throwaway `SUMMONR_HOME`, and those cores were stopped afterwards. `cargo clippy` is clean for these files. The 47 unit tests for the language modules pass. Every shipped ritual in rituals/repo and examples compiles.
+Scope: src/ritual.rs, src/grammar.rs, src/pure.rs, src/stdlib.rs, src/schema.rs, schemas/, the schema and authoring scripts, rituals/repo, examples. Reviewed at master f7779ab. The repository was not modified. Repro files are in `/tmp/claude-1000/-home-<user>/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area2/`. Every runtime repro ran on a throwaway `SUMMONR_HOME`, and those cores were stopped afterwards. `cargo clippy` is clean for these files. The 47 unit tests for the language modules pass. Every shipped ritual in rituals/repo and examples compiles.
 
 Findings are ranked by severity, then by confidence.
 

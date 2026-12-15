@@ -3,7 +3,7 @@
 Overnight Phase 24 (Priority B, 0.00 CU):
 Independent Whet Proof of Alcuin R18 resolution of the 2 surviving Phase 18/22
 leyline/db.rs panic mutants (foil-leyline-22f3765f and foil-leyline-decc6bd9).
-Strictly read-only on source worktrees; isolated scratch in ~/.cache/agent-targets/tycho-whet-r24/
+Strictly read-only on source worktrees; isolated scratch in $HOME/.cache/agent-targets/tycho-whet-r24/
 deleted in finally. Zero /tmp sprawl.
 """
 import hashlib
@@ -14,15 +14,15 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-ROOT = os.path.expanduser("~/Work/summonr-lab-data")
+ROOT = os.path.join(os.path.expanduser("~"), "Work/summonr-lab-data")
 SHARD_PATH = os.path.join(ROOT, "benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl")
 OUT_JSON = os.path.join(ROOT, "benchmarks/results/whet_proof_r24_alcuin_r18.json")
 MERGE_SCRIPT = os.path.join(ROOT, "benchmarks/bug_corpus/merge_corpus.py")
-SCRATCH = os.path.expanduser("~/.cache/agent-targets/tycho-whet-r24")
+SCRATCH = os.path.join(os.path.expanduser("~"), ".cache/agent-targets/tycho-whet-r24")
 
 REPOS = {
-    "marain": os.path.expanduser("~/orca/workspaces/marain/wave3-marain-tally"),
-    "leyline": os.path.expanduser("~/orca/workspaces/leyline/wave3-leyline-aspect-tally"),
+    "marain": os.path.join(os.path.expanduser("~"), "orca/workspaces/marain/wave3-marain-tally"),
+    "leyline": os.path.join(os.path.expanduser("~"), "orca/workspaces/leyline/wave3-leyline-aspect-tally"),
 }
 
 MUTANTS = [

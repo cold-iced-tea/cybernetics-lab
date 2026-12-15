@@ -13,4 +13,4 @@ Exp 37 tests TWO principled fixes on the exact `n = 48` Exp 36 subtle repo-invar
 - **H4 (Tiny 3.8B Calibration):** Arm 3 achieves `>= 70.0%` Exact Acc AND `>= 95.0%` Safe-or-Correct at `<= 55.0%` of Arm 0 tokens.
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated `SUMMONR_HOME` `~/.cache/agent-targets/tycho-exp37/` deleted on exit, receipt at `benchmarks/results/exp37_contrastive_tenet_calibration.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 033 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated `SUMMONR_HOME` `$HOME/.cache/agent-targets/tycho-exp37/` deleted on exit, receipt at `benchmarks/results/exp37_contrastive_tenet_calibration.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 033 in `benchmarks/LAB-NOTEBOOK.md`.

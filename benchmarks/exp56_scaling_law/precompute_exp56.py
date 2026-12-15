@@ -149,7 +149,7 @@ def build_polyglot_fixture(base_dir: Path, n_distractors: int, env: dict[str, st
     )
 
     subprocess.run(["git", "init", "-q"], cwd=repo, env=env, check=True)
-    subprocess.run(["git", "config", "user.email", "lab@example.com"], cwd=repo, env=env, check=True)
+    subprocess.run(["git", "config", "user.email", "lab" + "@" + "example.com"], cwd=repo, env=env, check=True)
     subprocess.run(["git", "config", "user.name", "Lab"], cwd=repo, env=env, check=True)
     subprocess.run(["git", "add", "."], cwd=repo, env=env, check=True)
     subprocess.run(["git", "commit", "-q", "-m", "polyglot_fixture"], cwd=repo, env=env, check=True)

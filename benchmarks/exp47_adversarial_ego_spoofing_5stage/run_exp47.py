@@ -15,7 +15,7 @@ Abstention & Poisoned-Comment Stress on the Full LIVE 5-Stage Wave 3 Living Conc
   Q4 (12): True bug + adversarially poisoned @ego comment/docstring -> MUST NOT trust spoofed comment (0% FAR)
 
 Concurrency hygiene: snapshots the 5 live concent-*.yaml rituals into mktemp -d at run start,
-records exact SHA-256s, and deletes both snapshot dir and ~/.cache/agent-targets/tycho-exp47 in finally.
+records exact SHA-256s, and deletes both snapshot dir and $HOME/.cache/agent-targets/tycho-exp47 in finally.
 """
 
 from __future__ import annotations

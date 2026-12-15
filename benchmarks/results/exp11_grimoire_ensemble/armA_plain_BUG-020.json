@@ -31,7 +31,7 @@
       "step_num": 2,
       "kind": "Auto",
       "title": "T1: rg_search",
-      "detail": "path=/home/user/repos/scry-core query=parse_lean_source\n./scry/src/main.rs:16:    layout_proof_compare, layout_proof_with_clay, parse_lean_search_json, parse_lean_source,\n./scry/src/main.rs:1575:                Ok(parse_lean_source(label, &text))\n./scry-core/tests/lean.rs:3:    layout_proof_compare, parse_lean_search_json, parse_lean_source, Camera, Fold",
+      "detail": "path=/home/<user>/repos/scry-core query=parse_lean_source\n./scry/src/main.rs:16:    layout_proof_compare, layout_proof_with_clay, parse_lean_search_json, parse_lean_source,\n./scry/src/main.rs:1575:                Ok(parse_lean_source(label, &text))\n./scry-core/tests/lean.rs:3:    layout_proof_compare, parse_lean_search_json, parse_lean_source, Camera, Fold",
       "tethers": [
         "op_target"
       ]

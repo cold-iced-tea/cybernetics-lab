@@ -31,7 +31,7 @@
       "step_num": 2,
       "kind": "Auto",
       "title": "T1: rg_search",
-      "detail": "path=/home/user/repos/scry-core query=grimoire_repro_bug023\n./scry-core/src/house.rs:1079:mod grimoire_repro_bug023_mod {\n./scry-core/src/house.rs:1083:    fn grimoire_repro_bug023() {",
+      "detail": "path=/home/<user>/repos/scry-core query=grimoire_repro_bug023\n./scry-core/src/house.rs:1079:mod grimoire_repro_bug023_mod {\n./scry-core/src/house.rs:1083:    fn grimoire_repro_bug023() {",
       "tethers": [
         "op_target"
       ]
@@ -110,7 +110,7 @@
       "step_num": 10,
       "kind": "Auto",
       "title": "T9: run_cargo_test",
-      "detail": "path= query=grimoire_repro_bug023\nCARGO TEST FAILED:\nCompiling scry-core v0.1.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-023/scry-core)\nwarning: variable does not need to be mutable\n   --> scry-core/src/house.rs:250:9\n    |\n250 |     let mut adjusted_rest = rest[end_idx..].to_string();\n    ",
+      "detail": "path= query=grimoire_repro_bug023\nCARGO TEST FAILED:\nCompiling scry-core v0.1.0 (/home/<user>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-023/scry-core)\nwarning: variable does not need to be mutable\n   --> scry-core/src/house.rs:250:9\n    |\n250 |     let mut adjusted_rest = rest[end_idx..].to_string();\n    ",
       "tethers": [
         "op_cargo"
       ],

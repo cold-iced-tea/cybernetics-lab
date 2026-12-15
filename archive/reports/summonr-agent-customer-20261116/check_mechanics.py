@@ -14,7 +14,7 @@ import tempfile
 import time
 
 HERE = Path(__file__).resolve().parent
-REPO = Path('/home/ozymandias/Work/summonr')
+REPO = Path('/home/<user>/Work/summonr')
 with tempfile.TemporaryDirectory(prefix='summonr-practitioner-') as scratch:
     scratch = Path(scratch)
     shutil.copytree(REPO / 'src', scratch / 'src')

@@ -3,7 +3,7 @@
 Scope: `src/epitaph.rs`, `src/core/epitaphs.rs`, `src/core/witness.rs`, `src/tsa.rs`, `src/pact.rs`, `src/core/pacts.rs`, their tests, and `scripts/check_pacts_remote.py`.
 
 The repository was not modified. The repros live in a scratch copy:
-`/tmp/claude-1000/-home-ozymandias/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area5/repo/src/core/review_repro_tests.rs`. Run them with
+`/tmp/claude-1000/-home-<user>/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area5/repo/src/core/review_repro_tests.rs`. Run them with
 `CARGO_TARGET_DIR=…/area5/target cargo test --offline review_repro -- --nocapture --test-threads=1`. All 7 pass, which means each bad behaviour described below actually happens.
 
 Things I checked and found sound:

@@ -8,7 +8,7 @@ Enclosing-Hunk L2 + Contrastive @tenet L3 on the LIVE 4-Stage Wave 3 Pipeline:
   Stage 4: concent-ledger-audit.yaml
 
 Brand-new n=48 balanced blind holdout (tune_overlap=0, zero overlap with Exp 33-39).
-Isolated SUMMONR_HOME in ~/.cache/agent-targets/tycho-exp40/ deleted in finally.
+Isolated SUMMONR_HOME in $HOME/.cache/agent-targets/tycho-exp40/ deleted in finally.
 """
 
 from __future__ import annotations

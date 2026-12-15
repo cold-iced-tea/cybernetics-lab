@@ -16,7 +16,7 @@ claim to release); 2 bad arguments or unreadable lock file; 3 refused because a
 *stale* claim holds the resource (it is reported, never taken over: release it
 explicitly with ``release --stale``).
 
-Lock file: ``$LAB_SPEND_LOCK`` if set, else ``~/.cache/cybernetics-lab/spend-lock.json``.
+Lock file: ``$LAB_SPEND_LOCK`` if set, else ``$HOME/.cache/cybernetics-lab/spend-lock.json``.
 Every change happens under an exclusive ``flock`` on ``<lock file>.flock`` and is
 written with a temp file + fsync + rename. Standard library only, $0.
 """
@@ -228,7 +228,7 @@ def _fmt(d: dict[str, Any]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Claim, release or inspect the lab spend lock.")
-    ap.add_argument("--lock-file", type=Path, default=None, help="default: $LAB_SPEND_LOCK or ~/.cache/cybernetics-lab/spend-lock.json")
+    ap.add_argument("--lock-file", type=Path, default=None, help="default: $LAB_SPEND_LOCK or $HOME/.cache/cybernetics-lab/spend-lock.json")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("claim")
     c.add_argument("--holder", required=True)

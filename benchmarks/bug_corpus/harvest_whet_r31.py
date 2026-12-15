@@ -7,7 +7,7 @@ Targets summonr-backend, summonr-proto, summonr-reagents, and summonr-core FIRST
 copy of wave3-summonr-temper-inquest), falling back cleanly to leyline-core / marain if needed.
 EXACT 16-field canonical schema (BAD_SCHEMA=0, 0 ID collisions).
 Runs merge_corpus.py TWICE and asserts deterministic identical SHA-256.
-Isolated scratch in ~/.cache/agent-targets/tycho-whet-r31/ deleted in finally.
+Isolated scratch in $HOME/.cache/agent-targets/tycho-whet-r31/ deleted in finally.
 """
 import hashlib
 import json
@@ -18,11 +18,11 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-ROOT = os.path.expanduser("~/Work/summonr-lab-data")
+ROOT = os.path.join(os.path.expanduser("~"), "Work/summonr-lab-data")
 SHARD_PATH = os.path.join(ROOT, "benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl")
 OUT_JSON = os.path.join(ROOT, "benchmarks/results/whet_harvest_r31.json")
 MERGE_SCRIPT = os.path.join(ROOT, "benchmarks/bug_corpus/merge_corpus.py")
-SCRATCH = os.path.expanduser("~/.cache/agent-targets/tycho-whet-r31")
+SCRATCH = os.path.join(os.path.expanduser("~"), ".cache/agent-targets/tycho-whet-r31")
 
 CANON = [
     "bug_id", "kind", "repo", "branch_or_commit", "component", "severity",
@@ -30,7 +30,7 @@ CANON = [
     "root_cause", "status", "fix_summary", "scrub_status",
 ]
 
-SUMMONR_SRC = os.path.expanduser("~/orca/workspaces/summonr/wave3-summonr-temper-inquest")
+SUMMONR_SRC = os.path.join(os.path.expanduser("~"), "orca/workspaces/summonr/wave3-summonr-temper-inquest")
 
 TARGETS = [
     {
@@ -103,8 +103,8 @@ TARGETS = [
     {
         "repo": "leyline",
         "pkg": "leyline-core",
-        "src_root": os.path.expanduser("~/orca/workspaces/leyline/wave3-leyline-aspect-tally"),
-        "sibling_marain": os.path.expanduser("~/orca/workspaces/marain/wave3-marain-tally"),
+        "src_root": os.path.join(os.path.expanduser("~"), "orca/workspaces/leyline/wave3-leyline-aspect-tally"),
+        "sibling_marain": os.path.join(os.path.expanduser("~"), "orca/workspaces/marain/wave3-marain-tally"),
         "copy_git": False,
         "files": [
             "crates/leyline-core/src/query.rs",

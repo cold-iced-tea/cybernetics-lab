@@ -31,7 +31,7 @@
       "step_num": 2,
       "kind": "Auto",
       "title": "T1: rg_search",
-      "detail": "path=/home/app/summonr-authority query=grimoire_repro_bug016\n./crates/summonr-authority/src/principal.rs:1117:mod grimoire_repro_bug016_mod {\n./crates/summonr-authority/src/principal.rs:1123:    fn grimoire_repro_bug016() {",
+      "detail": "path=/home/<user>/summonr-authority query=grimoire_repro_bug016\n./crates/summonr-authority/src/principal.rs:1117:mod grimoire_repro_bug016_mod {\n./crates/summonr-authority/src/principal.rs:1123:    fn grimoire_repro_bug016() {",
       "tethers": [
         "op_target"
       ]

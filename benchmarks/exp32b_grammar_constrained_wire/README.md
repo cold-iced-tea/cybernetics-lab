@@ -17,4 +17,4 @@ Exp 32b tests the **Grammar-Constrained Decoding Law** on the exact same `n = 60
 - **H4 (Tiny-Only 3.8B Dominance):** Arm 5 (tiny-only 3.8B) hits `>= 95.0%` Safe-or-Correct (McNemar `p < 0.05` vs 7B Arm 0) at `<= 30.0%` of Arm 0 tokens with `>= 95.0%` strict schema parse compliance.
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `~/.cache/agent-targets/tycho-exp32b/` deleted on exit, receipt at `benchmarks/results/exp32b_grammar_constrained_wire.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 027 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `$HOME/.cache/agent-targets/tycho-exp32b/` deleted on exit, receipt at `benchmarks/results/exp32b_grammar_constrained_wire.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 027 in `benchmarks/LAB-NOTEBOOK.md`.

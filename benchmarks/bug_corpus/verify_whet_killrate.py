@@ -4,7 +4,7 @@
 Re-tests previously surviving test_gap_lapse mutants from shards/verified_foil_mutants.jsonl
 against the latest read-only Wave 3 wave3-marain-tally and wave3-leyline-aspect-tally test suites
 (Alcuin R2/R4 whet tests!) using benchmarks/.tmp/whet_verify_r4 and
-CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-whet-r4 (-j 4 -- --test-threads=4, cleaned on exit).
+CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-whet-r4 (-j 4 -- --test-threads=4, cleaned on exit).
 Updates flipped lapses (test_gap_lapse -> verified_foil_case) in verified_foil_mutants.jsonl.
 """
 from __future__ import annotations

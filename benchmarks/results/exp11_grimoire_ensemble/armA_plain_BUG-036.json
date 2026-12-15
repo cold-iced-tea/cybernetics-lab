@@ -61,7 +61,7 @@
       "step_num": 5,
       "kind": "Auto",
       "title": "T4: run_cargo_test",
-      "detail": "path=./crates/summonr-backend query=grimoire_repro_bug036\nCARGO TEST FAILED:\n/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-036/crates/summonr-proto)\n   Compiling summonr-ritual v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-036/crates/summonr-ritual)\n   Compiling summonr-test-support v0.5.0 (",
+      "detail": "path=./crates/summonr-backend query=grimoire_repro_bug036\nCARGO TEST FAILED:\n/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-036/crates/summonr-proto)\n   Compiling summonr-ritual v0.5.0 (/home/<user>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-036/crates/summonr-ritual)\n   Compiling summonr-test-support v0.5.0 (",
       "tethers": [
         "op_cargo"
       ],

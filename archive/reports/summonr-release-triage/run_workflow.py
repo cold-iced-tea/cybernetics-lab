@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-BIN = "/home/ozymandias/Work/summonr/target/debug/summonr"
+BIN = "/home/<user>/Work/summonr/target/debug/summonr"
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT / "repo"
 

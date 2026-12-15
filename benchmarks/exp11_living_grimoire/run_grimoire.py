@@ -34,8 +34,8 @@ from common.llm_client import LLMClient, extract_json_object
 from common.stats import mcnemar_exact, summarize_numeric, wilson_ci
 from tasks import TASKS, GrimoireTask
 
-LEYLINE_BIN = Path("/home/ozymandias/Work/leyline/target/release/leyline")
-SCRY_BIN = Path("/home/ozymandias/Work/scry/target/release/scry")
+LEYLINE_BIN = Path("/home/<user>/Work/leyline/target/release/leyline")
+SCRY_BIN = Path("/home/<user>/Work/scry/target/release/scry")
 TMP_ROOT = BENCH_ROOT / ".tmp" / "grimoire"
 CARGO_TARGET = Path.home() / ".cache" / "agent-targets" / "grimoire"
 ENSEMBLE_DIR = BENCH_ROOT / "results" / "exp11_grimoire_ensemble"

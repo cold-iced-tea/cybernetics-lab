@@ -7,7 +7,7 @@ Overnight Phase 10 Priority B:
 3. Re-merge Corpus v9 via merge_corpus.py.
 
 Strictly read-only on source worktree; isolated copy in benchmarks/.tmp/whet_r10;
-CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-whet-r10 (deleted in finally);
+CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-whet-r10 (deleted in finally);
 -j 4 -- --test-threads=4; 0.00 Colab CU; scrub_status=CLEAN.
 """
 

@@ -15,4 +15,4 @@ Does the **4-Pillar Grand Unification** (3-Layer Oracle + Cognitive Optics Fovea
 - **H4 (Tiny-Only 3.8B Dominance):** Arm 2 (tiny-only `phi4-mini:3.8b`) beats Arm 0 (7B prose) on Safe-or-Correct (exact paired McNemar `p < 0.05`) at `<= 25.0%` of Arm 0 tokens (`>= 75.0%` reduction).
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `zero_overlap_with_exp27_30_31_32 = true`, `scrub_status = CLEAN`, isolated scratch `~/.cache/agent-targets/tycho-exp32c/` deleted on exit, receipt at `benchmarks/results/exp32c_fresh_replication.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 028 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `zero_overlap_with_exp27_30_31_32 = true`, `scrub_status = CLEAN`, isolated scratch `$HOME/.cache/agent-targets/tycho-exp32c/` deleted on exit, receipt at `benchmarks/results/exp32c_fresh_replication.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 028 in `benchmarks/LAB-NOTEBOOK.md`.

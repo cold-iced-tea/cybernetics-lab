@@ -4,7 +4,7 @@ Scope: src/main.rs, tui.rs, workbench.rs, theme.rs, grammar.rs (CLI UX), scripts
 
 **Incident to disclose:** I followed first-ritual.md step 1 literally. `make_fixtures.py` ignored its argument and wrote `tests/fixtures/mailbox/` into the repo (finding 1). It also rewrote `tests/fixtures/inbox-set.yaml` with identical bytes. I deleted the untracked mailbox directory straight away, and `git status` is clean again.
 
-What passed: `cargo clippy -D warnings`, `scripts/check_workbench.py`, `check_jobs.py`, `check_offline.py` and the SDK unittest suite. `summonr demo`, the README's route-form run and drill, examples 01, 02 (mock), 04 (including the touchstone drill) and 06 all work. The SDK README flow works, and so does the MCP familiar setup. No internal link or anchor is broken, and no email addresses or account names leaked; the only home paths in the docs are placeholders like `/home/you`.
+What passed: `cargo clippy -D warnings`, `scripts/check_workbench.py`, `check_jobs.py`, `check_offline.py` and the SDK unittest suite. `summonr demo`, the README's route-form run and drill, examples 01, 02 (mock), 04 (including the touchstone drill) and 06 all work. The SDK README flow works, and so does the MCP familiar setup. No internal link or anchor is broken, and no email addresses or account names leaked; the only home paths in the docs are placeholders like `/home/<user>`.
 
 ---
 

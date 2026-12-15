@@ -3,7 +3,7 @@
 Exp 27 Priority B: Uncontaminated Blind Holdout Audit of bug-bane-cantrip/1 (0 mana, 0.00 CU).
 
 Evaluates Paracelsus's Thymic-tempered bug-bane-cantrip.yaml (strictly read-only,
-isolated SUMMONR_HOME inside ~/.cache/agent-targets/tycho-cantrip-r8 deleted on exit) on:
+isolated SUMMONR_HOME inside $HOME/.cache/agent-targets/tycho-cantrip-r8 deleted on exit) on:
   1. Blind in-family holdout defects from benchmarks/bug_corpus/splits/holdout.jsonl
      (verified tune_overlap == 0).
   2. 30 unseen clean historical diffs disjoint from splits/tune.jsonl, splits/holdout.jsonl,
@@ -33,7 +33,7 @@ CORPUS_DIR = LAB_ROOT / "benchmarks" / "bug_corpus"
 TUNE_PATH = CORPUS_DIR / "splits" / "tune.jsonl"
 HOLDOUT_PATH = CORPUS_DIR / "splits" / "holdout.jsonl"
 CANTRIP_PATH = pathlib.Path(
-    os.path.expanduser("~/orca/workspaces/summonr/potato-rank2-petition-brief/rituals/team/bug-bane-cantrip.yaml")
+    os.path.join(os.path.expanduser("~"), "orca/workspaces/summonr/potato-rank2-petition-brief/rituals/team/bug-bane-cantrip.yaml")
 )
 RESULTS_PATH = LAB_ROOT / "benchmarks" / "results" / "exp27_bug_bane_cantrip_blind_audit.json"
 ISOLATED_HOME = pathlib.Path.home() / ".cache" / "agent-targets" / "tycho-cantrip-r8"

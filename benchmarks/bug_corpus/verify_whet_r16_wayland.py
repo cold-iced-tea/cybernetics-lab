@@ -6,7 +6,7 @@ Independently verify Wayland R6's 26 summonr whet mutants:
   - R10 residual foil-summonr-166d413c
   - 6 Phase 11 summonr-ritual test_gap_lapse mutants
 Strictly read-only on source worktree; isolated copy in benchmarks/.tmp/whet_r16;
-CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-whet-r16 (deleted in finally);
+CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-whet-r16 (deleted in finally);
 -j 4 -- --test-threads=4; baseline rc=0 enforced; 0.00 CU; scrub_status=CLEAN.
 Then run merge_corpus.py for Corpus v15.
 """

@@ -11,7 +11,7 @@ Ashby Requisite Variety of Cognitive Optics 1-Hop @ego Fold vs Raw Diff (n=48):
 Brand-new n=48 balanced blind holdout (24 paired non-local cross-file scenarios across
 Rust+Python where bug & clean share the EXACT SAME diff hunk; ONLY the 1-hop caller/callee
 @ego contract distinguishes bug from clean, tune_overlap=0, zero overlap with Exp 33-44).
-Isolated SUMMONR_HOME in ~/.cache/agent-targets/tycho-exp45/ deleted in finally.
+Isolated SUMMONR_HOME in $HOME/.cache/agent-targets/tycho-exp45/ deleted in finally.
 """
 
 from __future__ import annotations

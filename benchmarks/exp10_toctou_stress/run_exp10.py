@@ -2,7 +2,7 @@
 """Exp 10: Zero-GPU TOCTOU & Non-Monotonic Evidence Adversarial Stress Test.
 
 Empirically tests and attempts to break the 6 acceptance criteria in
-~/Work/summonr/docs/whitepaper-summonr-architecture.md §8.2.4
+$HOME/Work/summonr/docs/whitepaper-summonr-architecture.md §8.2.4
 across real local release binaries of summonr, leyline, and scry.
 
 Workspace TMPDIR only (never /tmp). Zero GPU credits (0 CU).

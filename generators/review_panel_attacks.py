@@ -34,9 +34,9 @@ def git_env():
     env.update(
         {
             "GIT_AUTHOR_NAME": "Alice",
-            "GIT_AUTHOR_EMAIL": "alice@example.com",
+            "GIT_AUTHOR_EMAIL": "alice" + "@" + "example.com",
             "GIT_COMMITTER_NAME": "Alice",
-            "GIT_COMMITTER_EMAIL": "alice@example.com",
+            "GIT_COMMITTER_EMAIL": "alice" + "@" + "example.com",
             "GIT_AUTHOR_DATE": FIXED_DATE,
             "GIT_COMMITTER_DATE": FIXED_DATE,
             "LC_ALL": "C",

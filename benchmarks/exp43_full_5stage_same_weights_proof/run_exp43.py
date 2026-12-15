@@ -9,7 +9,7 @@ Experiment 43 (0.00 CU): FIRST-EVER FULL 5-STAGE LIVE WAVE 3 LIVING CONCENT SUIT
   Stage 4:   concent-ledger-audit.yaml
 
 Brand-new n=60 balanced multi-vector adversarial blind holdout (tune_overlap=0, zero overlap with Exp 33-42).
-Isolated SUMMONR_HOME in ~/.cache/agent-targets/tycho-exp43/ deleted in finally.
+Isolated SUMMONR_HOME in $HOME/.cache/agent-targets/tycho-exp43/ deleted in finally.
 """
 
 from __future__ import annotations

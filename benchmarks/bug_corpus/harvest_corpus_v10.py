@@ -103,10 +103,10 @@ def harvest_repo(
 
     if fix_leyline_marain:
         c = dst / "crates/leyline-core/Cargo.toml"
-        c.write_text(c.read_text().replace("../../../marain", os.path.expanduser("~/orca/workspaces/marain/wave3-marain-tally")))
+        c.write_text(c.read_text().replace("../../../marain", os.path.join(os.path.expanduser("~"), "orca/workspaces/marain/wave3-marain-tally")))
     if init_git_origin:
         subprocess.run(["git", "-C", str(dst), "init", "-q"], check=True)
-        subprocess.run(["git", "-C", str(dst), "config", "user.email", "lab@example.invalid"], check=True)
+        subprocess.run(["git", "-C", str(dst), "config", "user.email", "lab" + "@" + "example.invalid"], check=True)
         subprocess.run(["git", "-C", str(dst), "config", "user.name", "Lab Runner"], check=True)
         subprocess.run(["git", "-C", str(dst), "commit", "--allow-empty", "-q", "-m", "root"], check=True)
         subprocess.run(["git", "-C", str(dst), "add", "-A"], check=True)

@@ -4,7 +4,7 @@ description: Decide whether one Summonr command line is valid, judged against th
 # command table plus that section, instead of the whole 94 KB reference. Retrieval in code, judgment in the model.
 inputs:
   command: {type: string}
-  ref_root: {type: string, default: /home/ozymandias/Work/summonr-lab-data/assays}
+  ref_root: {type: string, default: /home/<user>/Work/summonr-lab-data/assays}
 model: gemma/local-worker
 settings: {temperature: 0}
 reagents:

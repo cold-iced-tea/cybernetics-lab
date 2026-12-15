@@ -2,8 +2,8 @@
 """Independent summonr Whet Verification (0 CU).
 
 Re-tests 25 previously surviving summonr test_gap_lapse mutants from shards/verified_foil_mutants.jsonl
-against updated read-only /home/.../wave3-summonr-temper-inquest (summonr-proto + summonr-reagents)
-using benchmarks/.tmp/whet_summonr_r7 and CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-whet-r7
+against updated read-only /home/<user>/wave3-summonr-temper-inquest (summonr-proto + summonr-reagents)
+using benchmarks/.tmp/whet_summonr_r7 and CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-whet-r7
 (-j 4 -- --test-threads=4, cleaned on exit). Updates verified_foil_mutants.jsonl for confirmed kills.
 """
 from __future__ import annotations

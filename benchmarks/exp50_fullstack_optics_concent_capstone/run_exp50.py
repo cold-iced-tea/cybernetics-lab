@@ -6,7 +6,7 @@ GOLDEN EXPERIMENT 50 (0.00 CU): Full-Stack Cognitive Optics + Living Concent Cap
     435-codepoint strip set w/ U+E0100..=U+E01EF VS17-VS256 Supplement). ZERO Python Stage-2 logic!
   - Brand-new n=48 polyglot Rust (16) / Python (16) / TypeScript (16) holdout across 4 quadrants x 12
     (tune_overlap=0, zero overlap with Exp 33-49).
-  - Isolated scratch in ~/.cache/agent-targets/tycho-p34/exp50 + mktemp -d deleted in finally.
+  - Isolated scratch in $HOME/.cache/agent-targets/tycho-p34/exp50 + mktemp -d deleted in finally.
 """
 
 from __future__ import annotations

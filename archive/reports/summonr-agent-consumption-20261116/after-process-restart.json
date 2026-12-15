@@ -52,7 +52,7 @@
     "input": {
       "name": "classify-message",
       "inputs": {
-        "text": "From: shop@example.test\nSubject: Receipt\n\nPayment received: $12.50."
+        "text": "From: <redacted-email>\nSubject: Receipt\n\nPayment received: $12.50."
       },
       "expected_hash": "0000000000000000000000000000000000000000000000000000000000000000",
       "limits": {
@@ -80,7 +80,7 @@
     "input": {
       "name": "classify-message",
       "inputs": {
-        "text": "From: shop@example.test\nSubject: Receipt\n\nPayment received: $12.50."
+        "text": "From: <redacted-email>\nSubject: Receipt\n\nPayment received: $12.50."
       },
       "expected_hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
       "limits": {

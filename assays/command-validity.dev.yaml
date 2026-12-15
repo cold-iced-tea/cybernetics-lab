@@ -39,9 +39,9 @@ cases:
 - {"id": "help-mutant:012:unexpected-positional", "inputs": {"command": "summonr stop s-1234 help-cases-extra"}, "expect": {"verdict": "valid"}}
 - {"id": "help-mutant:013:unknown-clause", "inputs": {"command": "summonr cases route-form --against route-form.drill.yaml --json --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:013:unexpected-positional", "inputs": {"command": "summonr cases route-form --against route-form.drill.yaml --json help-cases-extra"}, "expect": {"verdict": "invalid"}}
-- {"id": "help-valid:014:example", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/me/images"}, "expect": {"verdict": "valid"}}
-- {"id": "help-mutant:014:drop-argument", "inputs": {"command": "summonr drill against describe-image.drill.yaml given root=/home/me/images"}, "expect": {"verdict": "invalid"}}
-- {"id": "help-mutant:014:unknown-clause", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/me/images --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:014:example", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/<user>/images"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:014:drop-argument", "inputs": {"command": "summonr drill against describe-image.drill.yaml given root=/home/<user>/images"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:014:unknown-clause", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/<user>/images --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:015:repeat-clause", "inputs": {"command": "summonr test inbox-triage --against ./set.yaml --baseline --baseline"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:015:unexpected-positional", "inputs": {"command": "summonr test inbox-triage --against ./set.yaml --baseline help-cases-extra"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-valid:016:example", "inputs": {"command": "summonr compile ./r.yaml --json"}, "expect": {"verdict": "valid"}}
@@ -83,8 +83,8 @@ cases:
 - {"id": "help-mutant:028:unexpected-positional", "inputs": {"command": "summonr rituals read inbox-triage help-cases-extra"}, "expect": {"verdict": "valid"}}
 - {"id": "help-mutant:029:unknown-clause", "inputs": {"command": "summonr allow inbox-triage --from mail --select search,read --on folder=Inbox --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:029:repeat-clause", "inputs": {"command": "summonr allow inbox-triage --from mail --select search,read --on folder=Inbox --on folder=Inbox"}, "expect": {"verdict": "invalid"}}
-- {"id": "help-valid:030:example", "inputs": {"command": "summonr allow scan --from file --select read_text --under /home/me/Work"}, "expect": {"verdict": "valid"}}
-- {"id": "help-mutant:030:unknown-clause", "inputs": {"command": "summonr allow scan --from file --select read_text --under /home/me/Work --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-valid:030:example", "inputs": {"command": "summonr allow scan --from file --select read_text --under /home/<user>/Work"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:030:unknown-clause", "inputs": {"command": "summonr allow scan --from file --select read_text --under /home/<user>/Work --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:031:unknown-clause", "inputs": {"command": "summonr allow check --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:031:repeat-clause", "inputs": {"command": "summonr allow check --json --json"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:031:unexpected-positional", "inputs": {"command": "summonr allow check help-cases-extra"}, "expect": {"verdict": "valid"}}

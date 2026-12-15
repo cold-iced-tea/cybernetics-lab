@@ -422,7 +422,7 @@ def run_arm3_compositional_3layer(case: dict[str, Any]) -> dict[str, Any]:
 
 def main() -> None:
     t0 = time.time()
-    # Prepare isolated Python workspace in ~/.cache/agent-targets/tycho-exp31/
+    # Prepare isolated Python workspace in $HOME/.cache/agent-targets/tycho-exp31/
     e30.SCRATCH_ROOT = SCRATCH_ROOT
     work_dir, mods = e30.prepare_isolated_workspace()
     try:

@@ -700,7 +700,7 @@ def main() -> int:
         raise SystemExit(f"scry tree is {rev}, pinned {PINNED_REV}")
     meta = {
         "binary_rev": rev,
-        "binary_path": "~/.cache/agent-targets/scry-residual-d2641588/target/release/scry",
+        "binary_path": "$HOME/.cache/agent-targets/scry-residual-d2641588/target/release/scry",
         "binary_sha256": sha256_file(binary),
         "summonr_master": git_rev(SUMMONR_SRC) if (SUMMONR_SRC / ".git").exists() else None,
     }

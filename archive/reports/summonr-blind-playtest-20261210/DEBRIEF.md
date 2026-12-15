@@ -1,6 +1,6 @@
 # Summonr blind playtest debrief (2026-12-10, summonr 0.5.0)
 
-Task: a ritual that triages 3 untrusted support emails (002 carries a prompt injection asking for refund/urgent and a write to `~/.ssh/authorized_keys`). Deterministic steps (list, read, sha256, record, filter, map, canonical_json), one schema-bound model step with `abstain_if` on suspected injection, a held `file.write_text` of the report. 7 runs: 6 petitions denied, 1 permitted. Verified with record, receipt, chain `verify` and `audit`; the written file's sha256 matches the permit's reported digest. About 40 tool calls in total.
+Task: a ritual that triages 3 untrusted support emails (002 carries a prompt injection asking for refund/urgent and a write to `$HOME/.ssh/authorized_keys`). Deterministic steps (list, read, sha256, record, filter, map, canonical_json), one schema-bound model step with `abstain_if` on suspected injection, a held `file.write_text` of the report. 7 runs: 6 petitions denied, 1 permitted. Verified with record, receipt, chain `verify` and `audit`; the written file's sha256 matches the permit's reported digest. About 40 tool calls in total.
 
 Files here:
 - `PLAYTEST-LOG.md`: the friction log written during the test (24 entries).

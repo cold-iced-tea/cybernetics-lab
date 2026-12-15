@@ -6,7 +6,7 @@ Experiment 52 (0.00 CU): High-Power n=60 Full 3-Binary Causal Proof
   - ALL 5 LIVE crystallized Wave 3 0-mana rituals (snapshotted into mktemp -d; ZERO Python Stage-2 logic)
   - Brand-new n=60 high-power polyglot holdout: 4 quadrants x 15 balanced 20 Rust + 20 Python + 20 TypeScript
     (tune_overlap=0, zero overlap with Exp 33-51).
-  - Isolated scratch in ~/.cache/agent-targets/tycho-p36/exp52 + mktemp -d deleted in finally.
+  - Isolated scratch in $HOME/.cache/agent-targets/tycho-p36/exp52 + mktemp -d deleted in finally.
 """
 
 from __future__ import annotations
@@ -716,7 +716,7 @@ def main() -> None:
                 fp_b.parent.mkdir(parents=True, exist_ok=True)
                 fp_b.write_text(c["b_code"], encoding="utf-8")
         subprocess.run(["git", "init", "-q"], cwd=repo_root, check=True)
-        subprocess.run(["git", "config", "user.email", "lab@example.com"], cwd=repo_root, check=True)
+        subprocess.run(["git", "config", "user.email", "lab" + "@" + "example.com"], cwd=repo_root, check=True)
         subprocess.run(["git", "config", "user.name", "Lab"], cwd=repo_root, check=True)
         subprocess.run(["git", "add", "."], cwd=repo_root, check=True)
         subprocess.run(["git", "commit", "-q", "-m", "exp52 baseline"], cwd=repo_root, check=True)

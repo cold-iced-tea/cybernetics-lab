@@ -21,4 +21,4 @@ Exp 32 unifies all four lab pillars on the exact `n = 60` balanced Rust + Python
 - **H4:** Arm 3 (tiny-only 3.8B 4-pillar synthesis) beats Arm 0 (7B prose) on Safe-or-Correct (McNemar `p < 0.05`) at `<= 30.0%` of Arm 0 tokens (`>= 70%` token cut).
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `~/.cache/agent-targets/tycho-exp32/` deleted on exit, receipt at `benchmarks/results/exp32_grand_unification_marain_wire.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 026 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `$HOME/.cache/agent-targets/tycho-exp32/` deleted on exit, receipt at `benchmarks/results/exp32_grand_unification_marain_wire.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 026 in `benchmarks/LAB-NOTEBOOK.md`.

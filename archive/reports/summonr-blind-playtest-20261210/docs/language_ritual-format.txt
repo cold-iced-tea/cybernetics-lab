@@ -57,11 +57,11 @@ Calls one deterministic or external tool (reagent.tool):
 
 - id: save
   operation: file.write_text
-  arguments: {root: /home/me/tidy, path: "${inputs.name}", text: "${steps.tidy.output.text}"}
+  arguments: {root: /home/<user>/tidy, path: "${inputs.name}", text: "${steps.tidy.output.text}"}
   hold: true
   verify:
     observe: file.stat
-    arguments: {root: /home/me/tidy, path: "${inputs.name}"}
+    arguments: {root: /home/<user>/tidy, path: "${inputs.name}"}
     expect: {exists: true}
 
 hold: allowed only on write operations (true, false, or a boolean reference). Compile-time taint check: hold may not depend on model output—an untrusted model reply cannot disable an approval gate.
