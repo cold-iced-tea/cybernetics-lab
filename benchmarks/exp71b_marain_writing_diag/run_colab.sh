@@ -11,6 +11,7 @@ mkdir -p "$CACHE" "$ROOT/remote"
 BUNDLE="$CACHE/exp71b-bundle.tar.gz"
 LOG="$CACHE/exp71b-colab.log"
 ABORT_CU="1.70"
+export COLAB_CLI_REQUEST_TIMEOUT=180
 COLAB="${COLAB_BIN:-colab}"
 if [ -x "${XDG_CACHE_HOME:-$HOME/.cache}/wave3-bins/colab4" ]; then
   COLAB="${XDG_CACHE_HOME:-$HOME/.cache}/wave3-bins/colab4"
@@ -30,6 +31,11 @@ download_remote() {
 cleanup() {
   echo "[runner] stopping session $SESSION" | tee -a "$LOG"
   "$COLAB" stop -s "$SESSION" || true
+  # Also stop any orphaned [?] assignment left behind if colab new dropped mid-allocation
+  for orphan in $("$COLAB" sessions 2>/dev/null | awk '/^\[\?\] / {print $2}'); do
+    echo "[runner] stopping orphaned assignment $orphan" | tee -a "$LOG"
+    "$COLAB" stop -s "$orphan" || true
+  done
   echo "[runner] usage after stop" | tee -a "$LOG"
   timeout 90 "$COLAB" usage | tee -a "$LOG" || true
   timeout 90 "$COLAB" sessions | tee -a "$LOG" || true
