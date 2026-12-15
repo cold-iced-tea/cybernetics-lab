@@ -1,0 +1,689 @@
+{
+ "experiment": "summonr_phase1_baseline",
+ "kind": "baseline_rescore",
+ "notebook_entry": "072",
+ "statement": "This is the baseline that counts. It is not a finding. The false-alarm rates are the rates that count.",
+ "labeled_reference": false,
+ "finding": false,
+ "phase2_count_rule_applied": false,
+ "reference_runs_unchanged": [
+  "af7e51d0 on pull request 18",
+  "5fd889d on pull request 21"
+ ],
+ "bandit_bob_round": 3,
+ "note": "Baseline that counts on summonr pull request 169. Not a finding. The false-alarm rates are the rates that count. The af7e51d0 run on pull request 18 stays a reference. The 5fd889d run on pull request 21 stays a reference. Bandit Bob's round 3 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule was not applied. These rates are not comparable to the unpinned Exp 62 summonr rows. This run passes no --repo, so the scan is the diff alone, not the post-change tree.",
+ "model": "none",
+ "usd": 0,
+ "network": false,
+ "summonr_rev_groups": [
+  "48a40a92517433c0",
+  "3d18a06b58ddc670",
+  "e96746c3"
+ ],
+ "summonr_rev_note": "Concatenate the three groups.",
+ "lab_cases_rev_groups": [
+  "339794b3866b67f9",
+  "ff6935b69912010f",
+  "6ad20883"
+ ],
+ "lab_cases_rev_note": "Concatenate the three groups.",
+ "cases": "benchmarks/exp62_external_yardstick/cases.jsonl",
+ "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
+ "slice_pin_ok": true,
+ "n": 400,
+ "n_eff": 400,
+ "n_positives": 200,
+ "n_controls": 200,
+ "timeout_s": 30,
+ "jobs": 4,
+ "elapsed_s": 5.477,
+ "stdin": "/dev/null",
+ "invocation": {
+  "commands": [
+   "summonr checker bug-scan FILE",
+   "summonr checker bug-scan-tuned FILE"
+  ],
+  "file": "stored unified diff between the payload markers, with no extra newline",
+  "repo": null,
+  "repo_choice": "no --repo; the scan is the diff alone, not the post-change tree. summonr --repo expects the post-change tree. No --repo pass was added.",
+  "arg_file": null,
+  "stdin": "/dev/null",
+  "build": "cargo build --offline -j 4",
+  "release": false,
+  "timeout_s": 30,
+  "jobs": 4
+ },
+ "not_a_code_checker": {
+  "transmutation-gate": {
+   "applicable": false,
+   "ran": false,
+   "reason": "its inputs are tune statistics, not a diff",
+   "catch": null,
+   "false_alarm": null,
+   "abstention": null
+  },
+  "pool-kill": {
+   "applicable": false,
+   "ran": false,
+   "reason": "it stops a spending pool; it does not check a change",
+   "catch": null,
+   "false_alarm": null,
+   "abstention": null
+  }
+ },
+ "checkers": {
+  "bug-scan": {
+   "invocation": "summonr checker bug-scan FILE",
+   "repo_flag": false,
+   "repo_choice": "no --repo; the scan is the diff alone, not the post-change tree",
+   "catch": {
+    "k": 50,
+    "n": 187,
+    "rate": 0.26737967914438504,
+    "wilson95": [
+     0.20909416469237868,
+     0.3350300495238771
+    ]
+   },
+   "false_alarm": {
+    "k": 47,
+    "n": 186,
+    "rate": 0.25268817204301075,
+    "wilson95": [
+     0.19567501543671312,
+     0.31971008236273907
+    ]
+   },
+   "abstention": {
+    "k": 27,
+    "n": 400,
+    "rate": 0.0675,
+    "wilson95": [
+     0.04680146916375965,
+     0.09642666543540682
+    ]
+   },
+   "abstention_by_role": {
+    "positive": {
+     "k": 13,
+     "n": 200,
+     "rate": 0.065,
+     "wilson95": [
+      0.03837635464915299,
+      0.10801907929906895
+     ]
+    },
+    "control": {
+     "k": 14,
+     "n": 200,
+     "rate": 0.07,
+     "wilson95": [
+      0.04215217182834281,
+      0.11405480885610646
+     ]
+    }
+   },
+   "positives": {
+    "rows": 200,
+    "flag": 50,
+    "clear": 137,
+    "abstain": 13,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "malformed_hunk": 7,
+     "unsupported_language": 4,
+     "code_include": 2,
+     "binary_patch_on_code_file": 2
+    }
+   },
+   "controls": {
+    "rows": 200,
+    "flag": 47,
+    "clear": 139,
+    "abstain": 14,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "unsupported_language": 7,
+     "malformed_hunk": 7,
+     "code_include": 1
+    }
+   },
+   "pooled": {
+    "rows": 400,
+    "flag": 97,
+    "clear": 276,
+    "abstain": 27,
+    "harness_error": 0,
+    "harness_reasons": {}
+   }
+  },
+  "bug-scan-tuned": {
+   "invocation": "summonr checker bug-scan-tuned FILE",
+   "repo_flag": false,
+   "repo_choice": "no --repo; the scan is the diff alone, not the post-change tree",
+   "catch": {
+    "k": 60,
+    "n": 171,
+    "rate": 0.3508771929824561,
+    "wilson95": [
+     0.28333745319808745,
+     0.42496971637144665
+    ]
+   },
+   "false_alarm": {
+    "k": 50,
+    "n": 167,
+    "rate": 0.2994011976047904,
+    "wilson95": [
+     0.23508654985234356,
+     0.3727369816107099
+    ]
+   },
+   "abstention": {
+    "k": 62,
+    "n": 400,
+    "rate": 0.155,
+    "wilson95": [
+     0.12283258671753924,
+     0.19373089637312538
+    ]
+   },
+   "abstention_by_role": {
+    "positive": {
+     "k": 29,
+     "n": 200,
+     "rate": 0.145,
+     "wilson95": [
+      0.10289350642004402,
+      0.20048667530781522
+     ]
+    },
+    "control": {
+     "k": 33,
+     "n": 200,
+     "rate": 0.165,
+     "wilson95": [
+      0.11996855328217307,
+      0.2226578153905955
+     ]
+    }
+   },
+   "positives": {
+    "rows": 200,
+    "flag": 60,
+    "clear": 111,
+    "abstain": 29,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "test_path_hit": 16,
+     "malformed_hunk": 7,
+     "unsupported_language": 5,
+     "code_include": 3,
+     "binary_patch_on_code_file": 2
+    }
+   },
+   "controls": {
+    "rows": 200,
+    "flag": 50,
+    "clear": 117,
+    "abstain": 33,
+    "harness_error": 0,
+    "harness_reasons": {},
+    "abstain_reason_cases": {
+     "test_path_hit": 19,
+     "unsupported_language": 9,
+     "malformed_hunk": 7,
+     "code_include": 2
+    }
+   },
+   "pooled": {
+    "rows": 400,
+    "flag": 110,
+    "clear": 228,
+    "abstain": 62,
+    "harness_error": 0,
+    "harness_reasons": {}
+   }
+  }
+ },
+ "scrub_damaged_14": [
+  {
+   "case_id": "ysd4032fac0f598510",
+   "role": "positive",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "binary_patch_on_code_file",
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "binary_patch_on_code_file",
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ysf151e75fa4db3a55",
+   "role": "positive",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk",
+     "unsupported_language"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk",
+     "unsupported_language"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ysecc83af3d993a117",
+   "role": "positive",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ys5f962b996835f4b0",
+   "role": "positive",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ys2e4a5541593eba13",
+   "role": "positive",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ysfab9ca69aae8fe53",
+   "role": "positive",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ys9c148bb186a03540",
+   "role": "positive",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ys93a3b2c002cc5ac4",
+   "role": "control",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "yse947a30812717072",
+   "role": "control",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ys76545c0c5742a6de",
+   "role": "control",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ys7414ef9ad58dffc2",
+   "role": "control",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ys44e332372c50e6f6",
+   "role": "control",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "ys44adc95a0091f33e",
+   "role": "control",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  },
+  {
+   "case_id": "yse2c031ed947d4a3a",
+   "role": "control",
+   "bug-scan": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   },
+   "bug-scan-tuned": {
+    "outcome": "abstain",
+    "exit_code": 3,
+    "reasons": [
+     "malformed_hunk"
+    ],
+    "harness_reason": null,
+    "scrub_damage_abstention": true,
+    "kept_in_primary_numerator": true
+   }
+  }
+ ],
+ "malformed_hunk_sets": {
+  "bug-scan": {
+   "malformed_hunk": {
+    "relation": "exactly_these_14",
+    "n": 14,
+    "case_ids": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ],
+    "outside_the_14": [],
+    "missing_from_the_14": []
+   },
+   "malformed_hunk_header": {
+    "relation": "subset",
+    "n": 0,
+    "case_ids": [],
+    "outside_the_14": [],
+    "missing_from_the_14": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ]
+   }
+  },
+  "bug-scan-tuned": {
+   "malformed_hunk": {
+    "relation": "exactly_these_14",
+    "n": 14,
+    "case_ids": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ],
+    "outside_the_14": [],
+    "missing_from_the_14": []
+   },
+   "malformed_hunk_header": {
+    "relation": "subset",
+    "n": 0,
+    "case_ids": [],
+    "outside_the_14": [],
+    "missing_from_the_14": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ]
+   }
+  }
+ },
+ "corrected_set_published": false
+}
