@@ -13,7 +13,7 @@ LOG="$CACHE/exp71b-colab.log"
 ABORT_CU="1.70"
 export COLAB_CLI_REQUEST_TIMEOUT=180
 COLAB="${COLAB_BIN:-colab}"
-if [ -x "${XDG_CACHE_HOME:-$HOME/.cache}/wave3-bins/colab4" ]; then
+if [ -z "${COLAB_BIN:-}" ] && [ -x "${XDG_CACHE_HOME:-$HOME/.cache}/wave3-bins/colab4" ]; then
   COLAB="${XDG_CACHE_HOME:-$HOME/.cache}/wave3-bins/colab4"
 fi
 
