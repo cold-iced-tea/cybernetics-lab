@@ -37,7 +37,7 @@ BASE_PORT = 8081
 MAX_SERVERS = 1
 N_PREDICT = 512
 CU_RATE_PER_HOUR = 2.75
-CU_REMAINING_STOP = 5.00  # Accounts for 1.36 CU spent in aborted CPU-fallback run -> total <= 6.36 <= 6.40 CU
+CU_REMAINING_STOP = 4.65  # Accounts for 1.65 CU spent before clean CUDA run -> total <= 6.30 <= 6.40 CU
 
 
 def cat(parts: list[str]) -> str:
@@ -488,9 +488,27 @@ def evaluate_checkpoint16(
     }
 
 
+def write_status(state: str, **extra) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    doc = {"state": state, "pid": os.getpid(), "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **extra}
+    tmp = OUT / "status.json.tmp"
+    tmp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(OUT / "status.json")
+
+
 def main() -> None:
     job_start = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
+    write_status("starting", stage="init")
+    try:
+        _run_main(job_start)
+    except Exception as exc:
+        log(f"FATAL: {type(exc).__name__}: {exc}")
+        write_status("failed", error=f"{type(exc).__name__}: {exc}"[:500])
+        raise
+
+
+def _run_main(job_start: float) -> None:
     if not BUNDLE.is_file():
         raise SystemExit(f"missing bundle {BUNDLE}")
     with tarfile.open(BUNDLE) as tf:
@@ -511,6 +529,7 @@ def main() -> None:
     grammars = {rel: (WORK / rel).read_text(encoding="utf-8") for _, rel in MAPPINGS}
 
     # Download llama.cpp b13304 CUDA 12.8 + companion cudart 12.8 runtime libs, and pinned qwen2.5-coder:7b ONLY
+    write_status("running", stage="download_llama")
     cuda_tar = WORK / "llama-cuda.tar.gz"
     download(CUDA_URL, cuda_tar, expect_sha=CUDA_SHA)
     server_bin = extract(cuda_tar, WORK / "llama-cuda")
@@ -521,6 +540,7 @@ def main() -> None:
     log(f"installed {n_libs} CUDA 12.8 runtime libs into {server_bin.parent}")
     devices_out = verify_cuda_device(server_bin)
 
+    write_status("running", stage="download_model_7b")
     m7 = WORK / "model_7b.gguf"
     model_meta = {"models": {"7b": download(MODEL_7B_URL, m7, expect_sha=WEIGHT_7B)}}
     model_meta["cuda_devices"] = devices_out
@@ -551,6 +571,7 @@ def main() -> None:
         (OUT / "model_meta.json").write_text(json.dumps(model_meta, indent=1) + "\n", encoding="utf-8")
 
         # 1. Run 1-case grammar probes across all 5 mappings
+        write_status("running", stage="probes")
         probes = {"7b": probe_mappings(healthy_ports[0], cases[0], grammars)}
         (OUT / "probe.json").write_text(json.dumps(probes, indent=1) + "\n", encoding="utf-8")
 
@@ -564,6 +585,7 @@ def main() -> None:
         rows_ckpt.write_text("", encoding="utf-8")
 
         # 2. Balanced first-16-case checkpoint (160 calls)
+        write_status("running", stage="ckpt16", setup_secs=round(setup_secs, 1))
         t16 = time.time()
         rows_16 = run_batch(
             healthy_ports,
@@ -586,6 +608,7 @@ def main() -> None:
             raise RuntimeError(f"Balanced first-16-case checkpoint FAILED: {json.dumps(ckpt_report)}")
 
         # 3. Remaining 48 cases (480 calls -> 640 total)
+        write_status("running", stage="rest48", ckpt16_passed=True, stage16_secs=round(stage16_secs, 1))
         t48 = time.time()
         run_batch(
             healthy_ports,
@@ -610,6 +633,7 @@ def main() -> None:
             "total_wall_secs": round(total_secs, 1),
         }
         (OUT / "run_meta.json").write_text(json.dumps(run_meta, indent=2) + "\n", encoding="utf-8")
+        write_status("complete", total_rows=640, total_wall_secs=round(total_secs, 1))
         log(f"ALL DONE (640/640 rows in {total_secs:.1f}s)")
     finally:
         for p in procs:

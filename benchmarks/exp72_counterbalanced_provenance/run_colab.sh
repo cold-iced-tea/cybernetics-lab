@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Colab L4 runner for Exp 72 Stage 1 (qwen2.5-coder:7b ONLY; 32B & Exp 73 strictly on HOLD).
-# Hard ceiling <= 7.00 CU; automatic internal abort threshold at 6.40 CU spent.
-# Uses an IPv4-reconciling colab wrapper in ~/.cache/agent-targets/exp72-colab/
-# and enforces an EXIT trap that downloads completed rows, stops/deletes the VM,
-# and verifies Active assignments: 0 (0.00/hr).
+# Hard ceiling <= 7.00 CU; automatic internal abort threshold at 6.40 CU cumulative spent.
+# Hardened against hung sockets/websockets:
+#   - Every colab4 invocation is wrapped in OS-level `timeout --kill-after=10 <N>s`.
+#   - Background CU watchdog starts BEFORE `colab new` / `exec` and kills/stops the VM
+#     immediately if cumulative drop reaches 6.40 CU.
+#   - colab_job.py is uploaded and launched DETACHED via nohup on the VM (short 45s exec)
+#     and monitored via short timeout-bounded downloads of status.json / job.log / rows.jsonl.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -13,8 +16,10 @@ rm -rf "$ROOT/remote"
 mkdir -p "$CACHE" "$ROOT/remote"
 BUNDLE="$CACHE/exp72-bundle.tar.gz"
 LOG="$CACHE/exp72-colab.log"
+ABORT_FLAG="$CACHE/aborted.flag"
+rm -f "$ABORT_FLAG"
 ABORT_CU="6.40"
-CUMULATIVE_START_CU="${CUMULATIVE_START_CU:-}"
+CUMULATIVE_START_CU="${CUMULATIVE_START_CU:-2543.15}"
 export COLAB_CLI_REQUEST_TIMEOUT=180
 
 # Build IPv4-reconciling colab wrapper in ~/.cache/agent-targets/exp72-colab/
@@ -78,7 +83,6 @@ def _reconciling_assign(self, notebook_hash, variant=None, accelerator=None, sha
             retryable = isinstance(
                 e, (requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError)
             ) or status in (500, 502, 503, 504)
-            # Always reconcile before retrying or giving up, in case Google allocated mid-drop
             delay = min(30.0, backoff * (attempt + 1))
             print(
                 f"[colab4] assign attempt {attempt+1} error ({type(e).__name__}: {e}); "
@@ -118,40 +122,49 @@ PYEOF
 chmod +x "$COLAB_WRAPPER"
 COLAB="${COLAB_BIN:-$COLAB_WRAPPER}"
 
+colab_to() {
+  local secs="$1"
+  shift
+  timeout --kill-after=10 "$secs" "$COLAB" "$@"
+}
+
 balance() {
-  timeout 90 "$COLAB" usage | awk '/^Current balance:/ {print $3; exit}'
+  colab_to 45 usage | awk '/^Current balance:/ {print $3; exit}'
 }
 
 download_remote() {
   mkdir -p "$ROOT/remote"
-  for f in rows.jsonl rows_checkpoint16.jsonl checkpoint16.json probe.json model_meta.json run_meta.json; do
-    "$COLAB" download -s "$SESSION" "content/exp72/out/$f" "$ROOT/remote/$f" >> "$LOG" 2>&1 || true
+  for f in status.json job.log rows.jsonl rows_checkpoint16.jsonl checkpoint16.json probe.json model_meta.json run_meta.json; do
+    colab_to 60 download -s "$SESSION" "content/exp72/out/$f" "$ROOT/remote/$f" >> "$LOG" 2>&1 || true
   done
 }
 
+WATCHDOG_PID=""
 cleanup() {
+  if [ -n "$WATCHDOG_PID" ]; then
+    kill "$WATCHDOG_PID" 2>/dev/null || true
+  fi
   echo "[runner] downloading completed rows before VM stop" | tee -a "$LOG"
   download_remote
   echo "[runner] stopping session $SESSION" | tee -a "$LOG"
-  "$COLAB" stop -s "$SESSION" || true
-  # Also stop any orphaned [?] assignment left behind if colab new dropped mid-allocation
-  for orphan in $("$COLAB" sessions 2>/dev/null | awk '/^\[\?\] / {print $2}'); do
+  colab_to 60 stop -s "$SESSION" || true
+  for orphan in $(colab_to 45 sessions 2>/dev/null | awk '/^\[\?\] / {print $2}'); do
     echo "[runner] stopping orphaned assignment $orphan" | tee -a "$LOG"
-    "$COLAB" stop -s "$orphan" || true
+    colab_to 60 stop -s "$orphan" || true
   done
   echo "[runner] usage after stop" | tee -a "$LOG"
-  timeout 90 "$COLAB" usage | tee -a "$LOG" || true
-  timeout 90 "$COLAB" sessions | tee -a "$LOG" || true
+  colab_to 45 usage | tee -a "$LOG" || true
+  colab_to 45 sessions | tee -a "$LOG" || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-tar -C "$ROOT" -czf "$BUNDLE" cases.jsonl grammars codec
+tar -C "$ROOT" -czf "$BUNDLE" cases.jsonl grammars codec colab_job.py
 echo "[runner] bundle $(wc -c < "$BUNDLE") bytes" | tee "$LOG"
 
 echo "[runner] verifying 0 active assignments and reading start balance" | tee -a "$LOG"
-USAGE_PRE="$(timeout 90 "$COLAB" usage)"
+USAGE_PRE="$(colab_to 45 usage)"
 echo "$USAGE_PRE" | tee -a "$LOG"
 START="$(printf '%s\n' "$USAGE_PRE" | awk '/^Current balance:/ {print $3; exit}')"
 ACTIVE="$(printf '%s\n' "$USAGE_PRE" | awk '/^Active assignments:/ {print $3; exit}')"
@@ -167,8 +180,33 @@ echo "$START" > "$CACHE/start_balance.txt"
 REF_START="${CUMULATIVE_START_CU:-$START}"
 echo "[runner] session_start_balance=$START cumulative_ref_start=$REF_START" | tee -a "$LOG"
 
+# Start CU watchdog BEFORE colab new / exec so even a hung allocation or setup is bounded!
+MAIN_PID="$$"
+(
+  WTICK=0
+  while kill -0 "$MAIN_PID" 2>/dev/null; do
+    sleep 45
+    WTICK=$((WTICK + 1))
+    NOW="$(timeout --kill-after=10 45 "$COLAB" usage 2>/dev/null | awk '/^Current balance:/ {print $3; exit}' || true)"
+    if [ -z "$NOW" ]; then
+      echo "[watchdog] tick=$WTICK usage unread" >> "$LOG"
+      continue
+    fi
+    DROP="$(python3 -c "print(round(float('$REF_START') - float('$NOW'), 4))")"
+    echo "[watchdog] tick=$WTICK balance=$NOW cumulative_drop=$DROP (internal_stop=$ABORT_CU hard_cap=7.00)" >> "$LOG"
+    if python3 -c "import sys; sys.exit(0 if float('$DROP') >= float('$ABORT_CU') else 1)"; then
+      echo "[watchdog] internal abort threshold $ABORT_CU CU reached; triggering stop" >> "$LOG"
+      touch "$ABORT_FLAG"
+      kill -TERM "$MAIN_PID" 2>/dev/null || true
+      exit 0
+    fi
+  done
+) &
+WATCHDOG_PID=$!
+
+# Allocate L4 VM (bounded by OS timeout)
 for attempt in 1 2 3; do
-  if "$COLAB" new -s "$SESSION" --gpu L4 | tee -a "$LOG"; then
+  if colab_to 180 new -s "$SESSION" --gpu L4 | tee -a "$LOG"; then
     break
   fi
   echo "[runner] colab new attempt $attempt failed; retrying in 5s" | tee -a "$LOG"
@@ -178,49 +216,121 @@ for attempt in 1 2 3; do
   sleep 5
 done
 
-# Create remote directories BEFORE colab upload
-printf 'import os; os.makedirs("/content/exp72/out", exist_ok=True)\n' | "$COLAB" exec -s "$SESSION" --timeout 60 | tee -a "$LOG"
-"$COLAB" upload -s "$SESSION" "$BUNDLE" content/exp72/bundle.tar.gz | tee -a "$LOG"
-
-set +e
-"$COLAB" exec -s "$SESSION" --timeout 0 -f "$ROOT/colab_job.py" >> "$LOG" 2>&1 &
-EXEC_PID=$!
-set -e
-
-ABORTED=0
-TICK=0
-while kill -0 "$EXEC_PID" 2>/dev/null; do
-  sleep 60
-  TICK=$((TICK + 1))
-  NOW="$(balance || true)"
-  if [ -z "$NOW" ]; then
-    echo "[runner] tick=$TICK usage unread; still running" | tee -a "$LOG"
-    continue
-  fi
-  DROP="$(python3 -c "print(round(float('$REF_START') - float('$NOW'), 4))")"
-  echo "[runner] tick=$TICK balance=$NOW cumulative_drop=$DROP (internal_stop=$ABORT_CU hard_cap=7.00)" | tee -a "$LOG"
-  # Periodically checkpoint remote rows every 5 minutes
-  if [ $((TICK % 5)) -eq 0 ]; then
-    download_remote
-  fi
-  if python3 -c "import sys; sys.exit(0 if float('$DROP') >= float('$ABORT_CU') else 1)"; then
-    echo "[runner] internal abort threshold $ABORT_CU CU reached; downloading rows and stopping VM" | tee -a "$LOG"
-    ABORTED=1
-    download_remote
-    "$COLAB" stop -s "$SESSION" || true
-    kill "$EXEC_PID" 2>/dev/null || true
+# Create remote directories BEFORE colab upload (short timeout-bounded exec with retry)
+for attempt in 1 2 3; do
+  if printf 'import os; os.makedirs("/content/exp72/out", exist_ok=True); print("MKDIR_OK")\n' \
+      | colab_to 45 exec -s "$SESSION" --timeout 30 | tee -a "$LOG"; then
     break
+  fi
+  echo "[runner] mkdir exec attempt $attempt failed; retrying in 5s" | tee -a "$LOG"
+  if [ "$attempt" -eq 3 ]; then
+    exit 1
+  fi
+  sleep 5
+done
+
+# Upload bundle (timeout-bounded with retry)
+for attempt in 1 2 3; do
+  if colab_to 120 upload -s "$SESSION" "$BUNDLE" content/exp72/bundle.tar.gz | tee -a "$LOG"; then
+    break
+  fi
+  echo "[runner] upload attempt $attempt failed; retrying in 5s" | tee -a "$LOG"
+  if [ "$attempt" -eq 3 ]; then
+    exit 1
+  fi
+  sleep 5
+done
+
+# Launch colab_job.py DETACHED via nohup inside a short 45s exec so no websocket can ever hang!
+LAUNCH_PY='
+import os, subprocess, tarfile
+os.makedirs("/content/exp72/out", exist_ok=True)
+with tarfile.open("/content/exp72/bundle.tar.gz") as tf:
+    tf.extractall("/content/exp72")
+logf = open("/content/exp72/out/job.log", "wb")
+proc = subprocess.Popen(
+    ["python3", "-u", "/content/exp72/colab_job.py"],
+    stdout=logf,
+    stderr=subprocess.STDOUT,
+    start_new_session=True,
+)
+with open("/content/exp72/out/job.pid", "w") as f:
+    f.write(str(proc.pid) + "\n")
+print("LAUNCHED_PID", proc.pid)
+'
+for attempt in 1 2 3; do
+  if printf '%s\n' "$LAUNCH_PY" | colab_to 60 exec -s "$SESSION" --timeout 40 | tee -a "$LOG"; then
+    break
+  fi
+  echo "[runner] detached launch attempt $attempt failed; retrying in 5s" | tee -a "$LOG"
+  if [ "$attempt" -eq 3 ]; then
+    exit 1
+  fi
+  sleep 5
+done
+
+# Poll detached remote job via short timeout-bounded downloads of status.json / job.log / rows.jsonl
+POLL=0
+EXEC_CODE=0
+STALE_TICKS=0
+LAST_LOG_SIZE=0
+while true; do
+  if [ -f "$ABORT_FLAG" ]; then
+    echo "[runner] abort flag set by CU watchdog; stopping" | tee -a "$LOG"
+    EXEC_CODE=124
+    break
+  fi
+  sleep 30
+  POLL=$((POLL + 1))
+
+  colab_to 45 download -s "$SESSION" content/exp72/out/status.json "$ROOT/remote/status.json" >> "$LOG" 2>&1 || true
+  colab_to 45 download -s "$SESSION" content/exp72/out/job.log "$ROOT/remote/job.log" >> "$LOG" 2>&1 || true
+  if [ $((POLL % 2)) -eq 0 ]; then
+    colab_to 60 download -s "$SESSION" content/exp72/out/rows.jsonl "$ROOT/remote/rows.jsonl" >> "$LOG" 2>&1 || true
+    colab_to 45 download -s "$SESSION" content/exp72/out/checkpoint16.json "$ROOT/remote/checkpoint16.json" >> "$LOG" 2>&1 || true
+  fi
+
+  STATE="$(python3 -c "import json,pathlib; p=pathlib.Path('$ROOT/remote/status.json'); print(json.loads(p.read_text()).get('state','') if p.is_file() else '')" 2>/dev/null || true)"
+  STAGE="$(python3 -c "import json,pathlib; p=pathlib.Path('$ROOT/remote/status.json'); print(json.loads(p.read_text()).get('stage','') if p.is_file() else '')" 2>/dev/null || true)"
+  NROWS="$(wc -l < "$ROOT/remote/rows.jsonl" 2>/dev/null || echo 0)"
+  LOG_SIZE="$(wc -c < "$ROOT/remote/job.log" 2>/dev/null || echo 0)"
+  echo "[runner] poll=$POLL state=${STATE:-unknown} stage=${STAGE:-?} rows=$NROWS job_log_bytes=$LOG_SIZE" | tee -a "$LOG"
+
+  if [ "$STATE" = "complete" ]; then
+    echo "[runner] remote job reported state=complete" | tee -a "$LOG"
+    EXEC_CODE=0
+    break
+  elif [ "$STATE" = "failed" ]; then
+    echo "[runner] remote job reported state=failed:" | tee -a "$LOG"
+    cat "$ROOT/remote/status.json" | tee -a "$LOG" || true
+    tail -n 30 "$ROOT/remote/job.log" | tee -a "$LOG" || true
+    EXEC_CODE=1
+    break
+  fi
+
+  if [ "$LOG_SIZE" -gt "$LAST_LOG_SIZE" ]; then
+    LAST_LOG_SIZE="$LOG_SIZE"
+    STALE_TICKS=0
+  else
+    STALE_TICKS=$((STALE_TICKS + 1))
+    # If log hasn't grown for 5 minutes (10 polls), verify remote PID is still alive
+    if [ "$STALE_TICKS" -ge 10 ]; then
+      ALIVE="$(printf 'import os; pid=int(open("/content/exp72/out/job.pid").read().strip()); os.kill(pid, 0); print("ALIVE")\n' \
+        | colab_to 45 exec -s "$SESSION" --timeout 30 2>/dev/null || true)"
+      if ! printf '%s' "$ALIVE" | grep -q "ALIVE"; then
+        echo "[runner] remote PID is no longer alive (state=$STATE); aborting" | tee -a "$LOG"
+        tail -n 40 "$ROOT/remote/job.log" | tee -a "$LOG" || true
+        EXEC_CODE=1
+        break
+      fi
+      STALE_TICKS=0
+    fi
   fi
 done
 
-set +e
-wait "$EXEC_PID"
-EXEC_CODE=$?
-set -e
-echo "[runner] exec_exit=$EXEC_CODE aborted=$ABORTED" | tee -a "$LOG"
-
 download_remote
 END="$(balance || true)"
-echo "[runner] start_balance=$START end_balance=$END" | tee -a "$LOG"
-printf "start_balance=%s\nend_balance=%s\naborted=%s\n" "$START" "$END" "$ABORTED" > "$ROOT/remote/usage.txt"
+echo "[runner] session_start=$START cumulative_ref=$REF_START end_balance=$END exec_exit=$EXEC_CODE" | tee -a "$LOG"
+printf "cumulative_ref_start=%s\nsession_start_balance=%s\nend_balance=%s\nexec_exit=%s\n" \
+  "$REF_START" "$START" "$END" "$EXEC_CODE" > "$ROOT/remote/usage.txt"
 exit "$EXEC_CODE"
