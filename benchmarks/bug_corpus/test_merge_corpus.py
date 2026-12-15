@@ -80,6 +80,23 @@ class TestMergeCorpusHardening(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "escaping"):
                 merge_corpus.validate_shard_file(outside, shards.resolve())
 
+    def test_excludes_standalone_experiment_slices(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="tycho-mc-excl-") as td:
+            root = Path(td)
+            shards = root / "shards"
+            shards.mkdir()
+            (shards / "valid.jsonl").write_text(
+                json.dumps(_sample_record("v1", "valid record")) + "\n", encoding="utf-8"
+            )
+            (shards / "hard_stealth_60.jsonl").write_text(
+                json.dumps({"case_id": "hs_01", "label": "REJECT"}) + "\n", encoding="utf-8"
+            )
+            rc, summary = merge_corpus.merge_corpus(root)
+            self.assertEqual(rc, 0)
+            self.assertEqual(summary["total_merged"], 1)
+            self.assertEqual(summary["skipped_invalid"], 0)
+            self.assertEqual(summary["scrub_status"], "CLEAN")
+
 
 if __name__ == "__main__":
     unittest.main()
