@@ -1,0 +1,198 @@
+{
+ "experiment": "exp62_residual_rescore",
+ "model": "none",
+ "usd": 0,
+ "n_cases": 400,
+ "binary_rev": "d2641588c7679bee3f65c9d44d75c484d9c1d2da",
+ "binary_path": "~/.cache/agent-targets/scry-residual-d2641588/target/release/scry",
+ "binary_sha256": "8f3c8c1fd744c0acd56495f17653f6d151cdc54547e528857aeaa281c0e1c80b",
+ "invocation": "scry residual --forecast FORECAST.json --head COMMIT",
+ "jobs": 4,
+ "index_commits": 120,
+ "summonr_master": "aaa7773ca9e332f14aa92a048a98e3ff7ac002e7",
+ "scry_residual": {
+  "catch": {
+   "k": 1,
+   "n": 1,
+   "cannot_run": 0,
+   "harness_error": 0,
+   "rate": 1.0,
+   "wilson95": [
+    0.20654931437723745,
+    1.0
+   ],
+   "abstention": {
+    "k": 199,
+    "n": 200,
+    "rate": 0.995,
+    "wilson95": [
+     0.9722262956021069,
+     0.9991168312843989
+    ]
+   }
+  },
+  "false_alarm": {
+   "k": 0,
+   "n": 2,
+   "cannot_run": 0,
+   "harness_error": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.6576197724933469
+   ],
+   "abstention": {
+    "k": 198,
+    "n": 200,
+    "rate": 0.99,
+    "wilson95": [
+     0.9642782382838231,
+     0.9972533418664555
+    ]
+   }
+  },
+  "abstention_positive": {
+   "k": 199,
+   "n": 200,
+   "rate": 0.995,
+   "wilson95": [
+    0.9722262956021069,
+    0.9991168312843989
+   ]
+  },
+  "abstention_control": {
+   "k": 198,
+   "n": 200,
+   "rate": 0.99,
+   "wilson95": [
+    0.9642782382838231,
+    0.9972533418664555
+   ]
+  },
+  "reasons": {
+   "zero_matches": 387,
+   "clean": 2,
+   "surprise": 1,
+   "vacuous": 10
+  }
+ },
+ "largest_file_fallback": {
+  "in_primary_rates": false,
+  "catch": {
+   "k": 29,
+   "n": 54,
+   "cannot_run": 0,
+   "harness_error": 0,
+   "rate": 0.5370370370370371,
+   "wilson95": [
+    0.40605356021011496,
+    0.6631009888201891
+   ],
+   "abstention": {
+    "k": 146,
+    "n": 200,
+    "rate": 0.73,
+    "wilson95": [
+     0.6645656480133157,
+     0.7867655018531416
+    ]
+   }
+  },
+  "false_alarm": {
+   "k": 35,
+   "n": 61,
+   "cannot_run": 0,
+   "harness_error": 0,
+   "rate": 0.5737704918032787,
+   "wilson95": [
+    0.4489523044494656,
+    0.6898477806147472
+   ],
+   "abstention": {
+    "k": 139,
+    "n": 200,
+    "rate": 0.695,
+    "wilson95": [
+     0.6280144790202163,
+     0.7546358436926496
+    ]
+   }
+  },
+  "reasons": {
+   "vacuous": 285,
+   "clean": 51,
+   "surprise": 64
+  }
+ },
+ "timing": {
+  "binary": "d2641588c7679bee3f65c9d44d75c484d9c1d2da",
+  "jobs": 4,
+  "p95": "nearest-rank ceil(0.95*n)",
+  "median": "statistics.median",
+  "wall_clock": "repeat",
+  "residual_timer": "timing_ms.total from the original invocation",
+  "first_touch_note": "blind_ms and rescan_ms are a second pass of the same commands. The first jobs-4 pass is stored as *_first_touch. That pass read cold git history and did not repeat. The verdict uses the repeat. A fresh re-scan is a new process that re-indexes. It is not a dropped page cache.",
+  "samples": {
+   "yardstick_invoked": {
+    "n": 13,
+    "n_residual": 13,
+    "n_blind": 13,
+    "n_rescan": 13,
+    "residual_median": 7.916,
+    "residual_p95": 503.238,
+    "blind_median": 6.48874300532043,
+    "blind_p95": 17.15000899275765,
+    "rescan_median": 95.25739998207428,
+    "rescan_p95": 1089.2864119959995,
+    "rescan_timeouts": 0,
+    "n_first_touch": 13,
+    "blind_median_first_touch": 5.037574010202661,
+    "blind_p95_first_touch": 14.621868001995608,
+    "rescan_median_first_touch": 32467.209819995333,
+    "rescan_p95_first_touch": 44056.69070899603
+   },
+   "summonr_master_50": {
+    "n": 4,
+    "n_residual": 4,
+    "n_blind": 50,
+    "n_rescan": 50,
+    "residual_median": 16.561,
+    "residual_p95": 19.476,
+    "blind_median": 4.267374009941705,
+    "blind_p95": 14.76143900072202,
+    "rescan_median": 3389.165098502417,
+    "rescan_p95": 11255.490982992342,
+    "rescan_timeouts": 0,
+    "n_first_touch": 4,
+    "blind_median_first_touch": 3.727357994648628,
+    "blind_p95_first_touch": 10.50841499818489,
+    "rescan_median_first_touch": 3286.8653219920816,
+    "rescan_p95_first_touch": 10503.828165994491,
+    "n_commits": 50,
+    "n_invoked": 4,
+    "blind_median_all": 4.940992992487736,
+    "blind_p95_all": 24.384571996051818,
+    "rescan_median_all": 2495.059394976124,
+    "rescan_p95_all": 15546.203769976273,
+    "blind_median_all_first_touch": 4.625504501746036,
+    "blind_p95_all_first_touch": 16.626572993118316,
+    "rescan_median_all_first_touch": 2211.6879435052397,
+    "rescan_p95_all_first_touch": 15354.413067019777
+   }
+  }
+ },
+ "verdict": {
+  "verdict": "strip",
+  "applies_to": [
+   "scry_residual",
+   "largest_file_fallback"
+  ],
+  "reasons": [
+   "slower_than_blind:yardstick_invoked",
+   "slower_than_blind:summonr_master_50"
+  ],
+  "catch_above_false_alarm": true
+ },
+ "family_recomputed": false,
+ "note": "Catch, false alarm, and abstention only. Not compared with the Exp 62 scry_verify or scry_gate_diff rows. Those used an unpinned binary."
+}
