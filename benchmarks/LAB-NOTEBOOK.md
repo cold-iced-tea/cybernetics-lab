@@ -2450,15 +2450,15 @@ This null does not void Entry 060 or Entry 061. Those headlines are about model 
 
 Artifacts: `benchmarks/results/exp62_external_yardstick.json` (`sha256=c460e4916f94544fa07d5aa048f7bc03bd9f40f2982331e00c0006abaa6eebc7`), `benchmarks/results/exp62_external_yardstick_rows.jsonl` (`sha256=23315f232c72eb68164e97fca5faa54276312343bef2b9748bb320c762e09ec4`), `benchmarks/results/exp62_residual_timing.json`. `scrub_status=CLEAN`. A null is a null.
 
-## Entry 063 — Phase 1 scry baseline re-score on the pinned Exp 62 set (`$0`)
+## Entry 063 — Phase 1 scry reference run on the pinned Exp 62 set (`$0`)
 
-This is a baseline re-score, not a finding. The Phase 2 count rule is not applied. These rates are the previous false-alarm rates for later detection pull requests. They are not comparable to the Exp 62 `scry_verify` or `scry_gate_diff` rows. Those used an unpinned binary from `feat/advanced-logic-gates`. The other checkers stay as published in Entry 062. `scry residual` was not rerun. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the score.
+This is a reference run, not a finding. The scored revision is a reference only. A Stage 4 fix will move the head, and that later revision is the baseline that counts. The Phase 2 count rule is not applied. The verify rates are not comparable to the Exp 62 `scry_verify` or `scry_gate_diff` rows. Those used an unpinned binary from `feat/advanced-logic-gates`. The other checkers stay as published in Entry 062. `scry residual` was not rerun. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the score. The score was not rerun for this correction.
 
 ### Pin and invocations
 
 The scored revision is the concatenation of `175ae8bf6d6f141f`, `e9c235fa31c5f918`, and `9215677f` (scry pull request 7). The subject is `feat(checkers): scry verify --diff and gate-diff --diff on the shared verdict contract`. Its parent, the base pin, is the concatenation of `0a2c50ae898788a2`, `f56e9f6241e38623`, and `3dbb560f`. The binary is `scry-cli` from `cargo build --offline --release -j 4 -p scry-core --bin scry-cli`. Its SHA-256 prefix is `59b56999d37e373e`.
 
-The slice is the Exp 62 manifest already on `origin/master`: 200 positives and 200 controls, `n=400`, `n_eff=400`. Each case's canonical JSON hash matches `benchmarks/exp62_external_yardstick/slice_manifest.json`. On each case both commands ran: `scry-cli verify --diff FILE --root CHECKOUT` and `scry-cli gate-diff --diff FILE --root CHECKOUT`. `FILE` is the case unified diff. `CHECKOUT` is a read-only directory that holds only the pre-image of the files the diff names, read from local objects of the case parent. Nothing was fetched. All `400` cases had that checkout.
+The slice is the Exp 62 manifest already on `origin/master`: 200 positives and 200 controls, `n=400`, `n_eff=400`. Each case's canonical JSON hash matches `benchmarks/exp62_external_yardstick/slice_manifest.json`. On each case both commands ran: `scry-cli verify --diff FILE --root CHECKOUT` and `scry-cli gate-diff --diff FILE --root CHECKOUT`. `FILE` is the case unified diff. `CHECKOUT` is a read-only directory that holds only the pre-image of the files the diff names, read from local objects of the case parent. Nothing was fetched. All `400` cases had that checkout. Neither command was passed `--wards`. `gate-diff` ran with `--root` and no `--wards`.
 
 Verdict `flag` with exit 1 is a flag. Verdict `clear` with exit 0 is clear. Verdict `unknown` with exit 3 is an abstention, including `gate_verifier_unavailable`. Exit 2, a verdict that disagrees with the exit code, unparseable stdout, and a timeout are harness errors. Harness errors are counted and left out of the rates. Abstentions leave the catch and false-alarm denominators and have their own Wilson 95% interval. A command that abstains on every case in a denominator has no catch rate. That rate is null. A null is a null.
 
@@ -2466,17 +2466,17 @@ Verdict `flag` with exit 1 is a flag. Verdict `clear` with exit 0 is clear. Verd
 
 Harness errors are `0` for both commands. Cases whose findings include `gate_verifier_unavailable`: `verify` `0`, `gate-diff` `0`.
 
-Catch is flags among decided positives. False alarm is flags among decided controls. Abstention is abstentions among cases that are not harness errors. Decided means `flag` or `clear`. Wilson intervals are 95%.
+Catch is flags among decided positives. False alarm is flags among decided controls. Abstention is abstentions among cases that are not harness errors. Decided means `flag` or `clear`. Wilson intervals are 95%. A `gate-diff` clear on a change that is not to a manifest is uninformative by design, so this run has no `gate-diff` catch rate and no `gate-diff` false-alarm rate.
 
 | Command | Catch | False alarm | Abstention |
 |---|---:|---:|---:|
 | `verify` | `5/190` (`2.6%`, `[1.1%, 6.0%]`) | `10/181` (`5.5%`, `[3.0%, 9.9%]`) | `29/400` (`7.25%`, `[5.1%, 10.2%]`) |
-| `gate-diff` | `0/180` (`0.0%`, `[0.0%, 2.1%]`) | `0/180` (`0.0%`, `[0.0%, 2.1%]`) | `40/400` (`10.0%`, `[7.4%, 13.3%]`) |
+| `gate-diff` | uninformative | uninformative | `40/400` (`10.0%`, `[7.4%, 13.3%]`) |
 
 `verify` decided `190` positives (`10` abstentions) and `181` controls (`19` abstentions). Abstention by role is positives `10/200` (`5.0%`, `[2.7%, 9.0%]`) and controls `19/200` (`9.5%`, `[6.2%, 14.4%]`). The `15` flags are hazard rules on added lines. Case counts, and a case can carry more than one: `rust.unsafe` `7`, `rust.test_ignored` `4`, `py.bare_except` `2`, and one each of `py.os_system`, `py.shell_true`, `rust.placeholder_macro`, `rust.transmute`, and `rust.uninit_memory`. The `29` abstentions are `unsupported_language` on `16` cases and `malformed_hunk_line` on `14` cases, with one case carrying both. Two positive flags also carry `unsupported_language`; the hazard keeps the verdict at flag, so those two stay in the catch denominator. One control flag also carries `binary_patch` beside `rust.unsafe`.
 
-`gate-diff` decided `180` positives and `180` controls, with `20` abstentions on each role (`20/200`, `10.0%`, `[6.6%, 14.9%]`). It flagged none. The abstentions are `manifest_context_unavailable` `26` and `malformed_hunk_line` `14`. Two control clears carry the advisory `policy_file_touched`, which does not change the verdict.
+`gate-diff` abstained on `20` positives and `20` controls (`20/200`, `10.0%`, `[6.6%, 14.9%]`). The abstentions are `manifest_context_unavailable` `26` and `malformed_hunk_line` `14`. The `360` decided clears are changes that are not to a manifest, and that group is uninformative by design. The no-policy clears are their own uninformative group: `358` cases, `180` positives and `178` controls. Two control clears carry the advisory `policy_file_touched`, which does not change the verdict. Those two sit outside the no-policy group.
 
-Neither command is a finding. The rates above are the baseline.
+Neither command is a finding. This entry records the reference run. The baseline that counts is the later revision, after a Stage 4 fix moves the head.
 
-Artifacts: `benchmarks/results/exp62_phase1_scry_baseline.json` (`sha256[:32]=d76f9e31375f96f1e1b733a466a4f89f`), `benchmarks/results/exp62_phase1_scry_baseline_rows.jsonl` (`sha256[:32]=339f1be26cab7836881abb15dad664e5`). Harness: `benchmarks/exp62_external_yardstick/rescore_phase1.py`. `scrub_status=CLEAN` on the new result files and on this entry.
+Artifacts: `benchmarks/results/exp62_phase1_scry_baseline.json` (`sha256[:32]=e0afb9e14487d1a756428f19691a2549`), `benchmarks/results/exp62_phase1_scry_baseline_rows.jsonl` (`sha256[:32]=339f1be26cab7836881abb15dad664e5`). Harness: `benchmarks/exp62_external_yardstick/rescore_phase1.py`. `scrub_status=CLEAN` on the new result files and on this entry. The rows file was not rewritten. The result JSON kind is `reference_run_not_a_finding`.

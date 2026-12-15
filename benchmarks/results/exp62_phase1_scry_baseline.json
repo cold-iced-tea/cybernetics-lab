@@ -1,4 +1,5 @@
 {
+ "baseline_that_counts": "the later revision after a Stage 4 fix moves the head",
  "binary_sha256_16": "59b56999d37e373e",
  "commands": {
   "gate-diff": {
@@ -52,29 +53,36 @@
     }
    },
    "catch": {
-    "k": 0,
-    "n": 180,
-    "rate": 0.0,
-    "wilson95": [
-     0.0,
-     0.02089549792161305
-    ]
+    "status": "uninformative",
+    "why": "a clear on a change that is not to a manifest is uninformative by design; gate-diff ran with --root and no --wards"
+   },
+   "decided_clears": {
+    "n": 360,
+    "non_manifest": 360,
+    "uninformative_by_design": true
    },
    "false_alarm": {
-    "k": 0,
-    "n": 180,
-    "rate": 0.0,
-    "wilson95": [
-     0.0,
-     0.02089549792161305
-    ]
+    "status": "uninformative",
+    "why": "a clear on a change that is not to a manifest is uninformative by design; gate-diff ran with --root and no --wards"
    },
    "harness_error_reasons": {},
+   "policy_file_touched_clears": {
+    "control": 2,
+    "n": 2,
+    "positive": 0
+   },
    "rules": {
     "malformed_hunk_line": 14,
     "manifest_context_unavailable": 26,
     "policy_file_touched": 2
-   }
+   },
+   "uninformative_no_policy_clears": {
+    "control": 178,
+    "kind": "uninformative",
+    "n": 358,
+    "positive": 180
+   },
+   "wards": false
   },
   "verify": {
    "abstention": {
@@ -170,7 +178,7 @@
   "gate-diff": 0,
   "verify": 0
  },
- "kind": "baseline_rescore_not_a_finding",
+ "kind": "reference_run_not_a_finding",
  "model": "none",
  "n": 400,
  "n_controls": 200,
@@ -178,6 +186,7 @@
  "n_positives": 200,
  "network_during_score": false,
  "phase2_count_rule_applied": false,
+ "reference_only": true,
  "scry_base_groups": [
   "0a2c50ae898788a2",
   "f56e9f6241e38623",
