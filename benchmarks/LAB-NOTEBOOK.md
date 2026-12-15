@@ -2519,3 +2519,38 @@ Catch `1/1` is strictly above false alarm `0/2`. On both paired samples the resi
 `residual_disposition` records `applies_to` as both `scry_residual` and `largest_file_fallback`. That list is the frozen function. The catch comparison inside it is `scry_residual` only. `largest_file_fallback` stays outside that comparison. On its own counts, its catch rate is below its false-alarm rate.
 
 Artifacts: `benchmarks/results/exp62_residual_rescore.json` (`sha256=a6eb865a89df7651a7d7e705b5735b05185c7d9d9aa21c847b9090adbfe6b690`), `benchmarks/results/exp62_residual_rescore_rows.jsonl` (`sha256=0d6b36aca6c300e94012315750f83aff37b16e9a1d1ddc1ed411f609d568c31b`), `benchmarks/results/exp62_residual_rescore_timing.jsonl` (`sha256=4f77561fcffd6ec86031c11763a85daa42a87f1e150cdab41a5b9373a3ede563`). `scrub_status=CLEAN`. A null is a null.
+
+## Entry 066 — Phase 1 summonr baseline on the pinned Exp 62 set (`$0`)
+
+This is the baseline that counts. It is not a finding. The false-alarm rates in the table are the rates that count. The `af7e51d0` run on pull request 18 stays a reference. Bandit Bob's round 2 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule is not applied. These rates are not comparable to the Exp 62 `summonr_bug_scan` or `summonr_bug_scan_tuned` rows. Those rows could not score a diff. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the score. This run spends nothing, so no spend lock was taken.
+
+### Pin and invocations
+
+The scored revision is the concatenation of `5fd889d58aab47d2`, `09f747ab6f7d0bd8`, and `5b9c7be5` (summonr pull request 169). The subject is `fix(checkers): close round-2 diff parser shapes; allowlist spoof fixtures`. The binary is `summonr` from `cargo build --offline -j 4` in a cache checkout of that commit. The offline build exited 0. No crates were fetched.
+
+The slice is the Exp 62 manifest already on `origin/master` `339794b`: 200 positives and 200 controls, `n=400`, `n_eff=400`. Each case's canonical JSON hash matches `benchmarks/exp62_external_yardstick/slice_manifest.json`. `python3 bin/check_clean_slice.py check benchmarks/exp62_external_yardstick/prereg.json` exits 0. On each case both commands ran: `summonr checker bug-scan FILE` and `summonr checker bug-scan-tuned FILE`. `FILE` is the case unified diff. `--repo` was not passed. The diff is the whole input.
+
+Verdict `flag` with exit 1 is a flag. Verdict `clear` with exit 0 is clear. Verdict `unknown` with exit 3 is an abstention. Exit 2, a verdict that disagrees with the exit code, unparseable stdout, and a timeout (30 seconds) are harness errors. Harness errors are counted and left out of the rates. Abstentions leave the catch and false-alarm denominators and have their own Wilson 95% interval. A command that abstains on every case in a denominator has no catch rate. That rate is null. A null is a null.
+
+`transmutation-gate` and `pool-kill` were not run. They are not code checkers. `transmutation-gate` takes tune statistics, not a diff. `pool-kill` stops a spending pool and does not check a change. Their catch, false-alarm, and abstention rates are null. They are not scored as 0%.
+
+### Results (`2026-12-15T05:18:23Z`, `$0`)
+
+Harness errors are `0` for both commands.
+
+Catch is flags among decided positives. False alarm is flags among decided controls. Abstention is abstentions among cases that are not harness errors. Decided means `flag` or `clear`. Wilson intervals are 95%.
+
+| Command | Catch | False alarm | Abstention |
+|---|---:|---:|---:|
+| `bug-scan` | `50/189` (`26.5%`, `[20.7%, 33.2%]`) | `47/186` (`25.3%`, `[19.6%, 32.0%]`) | `25/400` (`6.25%`, `[4.3%, 9.1%]`) |
+| `bug-scan-tuned` | `55/188` (`29.3%`, `[23.2%, 36.1%]`) | `43/183` (`23.5%`, `[17.9%, 30.1%]`) | `29/400` (`7.25%`, `[5.1%, 10.2%]`) |
+
+`bug-scan` decided `189` positives (`11` abstentions) and `186` controls (`14` abstentions). Abstention by role is positives `11/200` (`5.5%`, `[3.1%, 9.6%]`) and controls `14/200` (`7.0%`, `[4.2%, 11.4%]`). The abstention tags, and a case can carry more than one, are positives `malformed_hunk` `7`, `unsupported_language` `4`, `binary_patch_on_code_file` `2`, and controls `unsupported_language` `7`, `malformed_hunk` `7`.
+
+`bug-scan-tuned` decided `188` positives (`12` abstentions) and `183` controls (`17` abstentions). Abstention by role is positives `12/200` (`6.0%`, `[3.5%, 10.2%]`) and controls `17/200` (`8.5%`, `[5.4%, 13.2%]`). The tags are positives `malformed_hunk` `7`, `unsupported_language` `5`, `test_file_excluded` `4`, `binary_patch_on_code_file` `2`, and controls `unsupported_language` `10`, `malformed_hunk` `7`, `test_file_excluded` `4`.
+
+Neither command is a finding. The false-alarm rates above are the rates that count. The `af7e51d0` run on pull request 18 stays a reference. This run is the baseline that counts. Scry, leyline, shutter, and scry residual were not rerun.
+
+Master ends at Entry 063, the residual rescore merged in pull request 19. Open pull request 17 also uses 063, for the Phase 1 scry reference. Pull request 18 uses 064, for the summonr reference on `af7e51d0`. Pull request 20 uses 065, for the scry reference on `760a3d08`. This entry is 066. Those pull requests are not renumbered and are not edited.
+
+Artifacts: `benchmarks/results/summonr_phase1_5fd889d_baseline.json` (`sha256[:32]=4ad49b10adca8263b0c9c29dc80c725c`), `benchmarks/results/summonr_phase1_5fd889d_baseline_rows.jsonl` (`sha256[:32]=ad125fccbb7f5f80d6f1c22fe0a11692`). Harness: `benchmarks/exp62_external_yardstick/score_summonr_5fd889d.py`. `scrub_status=CLEAN` on the new result files and on this entry.
