@@ -34,19 +34,17 @@ ucn.allowed_gai_family = lambda: socket.AF_INET
 import requests
 from colab_cli.client import (
     Assignment,
-    ColabClient,
+    COLAB_XSRF_TOKEN_HEADER,
+    Client,
     ColabRequestError,
     PostAssignmentResponse,
     TooManyAssignmentsError,
-    get_status_code,
 )
+from colab_cli.utils import get_status_code
 from colab_cli.cli import main
-
-_orig_post = ColabClient._post_assignment
 
 def _post_fresh(self, notebook_hash, xsrf_token, variant=None, accelerator=None, shape=None):
     url = self._build_assign_url(notebook_hash, variant, accelerator, shape)
-    from colab_cli.constants import COLAB_XSRF_TOKEN_HEADER
     headers = {
         COLAB_XSRF_TOKEN_HEADER["key"]: xsrf_token,
         "Connection": "close",
@@ -110,7 +108,7 @@ def _reconciling_assign(self, notebook_hash, variant=None, accelerator=None, sha
             if not retryable or attempt >= retries:
                 raise
 
-ColabClient.assign = _reconciling_assign
+Client.assign = _reconciling_assign
 
 if __name__ == "__main__":
     sys.exit(main())
