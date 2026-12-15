@@ -49,10 +49,13 @@ def summarize_cells(rows: list[dict]) -> dict:
     for cell in CELLS:
         got = by_cell[cell]
         n = len(got)
-        cell_stats: dict = {"n": n}
+        if n == 0:
+            out[cell] = {"n": 0, "status": "unrun_budget_ceiling"}
+            continue
+        cell_stats: dict = {"n": n, "status": "complete"}
         for metric in METRICS:
             k = sum(1 for r in got if r[metric])
-            point, lo, hi = wilson_ci(k, n) if n else (0.0, 0.0, 0.0)
+            point, lo, hi = wilson_ci(k, n)
             cell_stats[metric] = {"k": k, "n": n, "rate": point, "wilson95": [lo, hi]}
 
         # Per-edge provenance metrics
@@ -93,11 +96,28 @@ def run_family(rows: list[dict], prereg_path: Path) -> list[dict]:
     family = prereg["comparisons"]["family"]
     ids = sorted({r["case_id"] for r in rows})
     grid = {(r["case_id"], r["cell"]): r for r in rows}
+    present_cells = {r["cell"] for r in rows}
     raw = []
     for item in family:
         arm_a = item["arm_a"]
         arm_b = item["arm_b"]
         metric = item["metric"]
+        if arm_a not in present_cells or arm_b not in present_cells:
+            raw.append(
+                {
+                    "id": item["id"],
+                    "contrast": item["contrast"],
+                    "arm_a": arm_a,
+                    "arm_b": arm_b,
+                    "metric": metric,
+                    "status": "unrun_budget_ceiling",
+                    "p_value": None,
+                    "q_value_completed": None,
+                    "q_value_full_family": None,
+                    "finding": False,
+                }
+            )
+            continue
         a_ok = [bool(grid[(cid, arm_a)][metric]) for cid in ids]
         b_ok = [bool(grid[(cid, arm_b)][metric]) for cid in ids]
         stat = mcnemar_exact(a_ok, b_ok)
@@ -110,6 +130,7 @@ def run_family(rows: list[dict], prereg_path: Path) -> list[dict]:
                 "arm_a": arm_a,
                 "arm_b": arm_b,
                 "metric": metric,
+                "status": "complete",
                 "k_a": ka,
                 "k_b": kb,
                 "n": len(ids),
@@ -118,10 +139,21 @@ def run_family(rows: list[dict], prereg_path: Path) -> list[dict]:
                 "p_value": stat["p_value"],
             }
         )
-    q_values = benjamini_hochberg([t["p_value"] for t in raw])
-    for test, q in zip(raw, q_values):
-        test["q_value"] = q
-        test["finding"] = q < ALPHA
+
+    # BH across completed tests
+    comp_idx = [i for i, t in enumerate(raw) if t["status"] == "complete"]
+    if comp_idx:
+        q_comp = benjamini_hochberg([raw[i]["p_value"] for i in comp_idx])
+        for i, q in zip(comp_idx, q_comp):
+            raw[i]["q_value_completed"] = q
+
+    # Conservative BH across full pre-registered family (unrun tests treated as p=1.0)
+    full_p = [t["p_value"] if t["status"] == "complete" else 1.0 for t in raw]
+    q_full = benjamini_hochberg(full_p)
+    for t, q in zip(raw, q_full):
+        if t["status"] == "complete":
+            t["q_value_full_family"] = q
+            t["finding"] = q < ALPHA
     return raw
 
 
