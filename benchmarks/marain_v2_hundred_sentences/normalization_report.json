@@ -1,0 +1,42 @@
+{
+  "timestamp_utc": "2026-12-15T10:02:51.547855+00:00",
+  "suite_schema": "hundred-sentences/1.1",
+  "corpus_version": "v1.1",
+  "verbatim_integration": true,
+  "diogenes_files_modified": 0,
+  "gold_answers_altered": 0,
+  "design_sha256": "449b99299de56d00371cb8810a6ff3a08cdfc9894c08027a177ac4e820c3912b",
+  "blind_sha256": "1a6bcc69222f2ae3841fe7785abfff8c95911f4958e08f2b322b9f9a96832631",
+  "rubric_md_sha256": "f535e65182eadb61d29116233a9e2a772afb9eca1f512a7807d3db7639cfb352",
+  "errata_md_sha256": "e69f4c2b969656edc9c7a05c5472c59fe63380364cca9c02ef0a305e26db6c01",
+  "design_count": 80,
+  "blind_count": 20,
+  "provenance_history": [
+    {
+      "version": "v1.0",
+      "timestamp_utc": "2026-12-15T09:34:03.313716+00:00",
+      "design_sha256": "6324ead7be3ad13d1af0d502ff10c58bca55f56255f5954063ffc9753b38e9f3",
+      "blind_sha256": "14b68495e85e38a036449d2fc6b80cb967dd9d7e86308ad072218d918d1ecf4b",
+      "rubric_md_sha256": "00ffc4824775388ff1ea0bfa3e3d6aef5ac9c84969315322557ef613b11d1665",
+      "design_count": 80,
+      "blind_count": 20
+    }
+  ],
+  "schema_adaptation_notes": [
+    "Stage 1A scaffold schema/validator/harness adapted natively to Diogenes's hundred-sentences/1 schema.",
+    "Zero bytes of cases_design_80.jsonl, cases_blind_20.jsonl, or RUBRIC.md were modified.",
+    "clean_slice_cases_design_80.jsonl is a derived clean-slice/v1 wide projection over design_80 only; blind_20 prose is never duplicated.",
+    "Overlap audit is a normalized textual overlap check only (digit/whitespace folding) and does not establish semantic independence or non-isomorphism."
+  ],
+  "overlap_audit": {
+    "check_kind": "normalized_textual_overlap",
+    "overlap_methodology_note": "Normalized textual overlap check (digits folded to '<N>', whitespace collapsed, lowercased, SHA-256 hashed). Normalized textual overlap is a lexical hygiene screen only and does NOT establish semantic independence or non-isomorphism.",
+    "normalized_textual_overlap": 0,
+    "holdout_overlap": 0,
+    "design_vs_blind_shared_ids": [],
+    "design_vs_blind_shared_case_numbers": [],
+    "design_vs_blind_shared_normalized_templates": [],
+    "design_vs_blind_shared_templates": [],
+    "prior_slice_overlaps": []
+  }
+}

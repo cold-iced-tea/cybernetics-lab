@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cybernetics-lab.local/schemas/hundred-sentences/v1.1.json",
+  "title": "The Hundred Sentences Semantic Conformance Case (hundred-sentences/1.1)",
+  "description": "Machine-readable schema for Diogenes's independent hundred-sentences/1.1 semantic conformance cases (cases_design_80.jsonl + cases_blind_20.jsonl). Models four orthogonal state axes (EvidenceState + EvidenceAssessment, ArgumentStatus, EvaluationStatus, AuthorityStatus + AuthorityAssessment), typed disjoint PropId/EventId/DerivationId registries, perspective-bounded KNOWS_FACTIVE with zero logical omniscience, CRUX independent predicates + precedence + diagnostics, 3 distinct boundary/abstention outcomes, required_witnesses, coverage_mode, minimal-pair contrasts, dynamic updates/invalidations with typed_invariants, and hard-fail prohibited inferences with typed_predicate.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "case_id",
+    "case_number",
+    "category",
+    "category_index",
+    "split",
+    "domain",
+    "stress_tags",
+    "situation",
+    "intended_interpretation",
+    "inquiries",
+    "contrast_pair",
+    "update_or_invalidation",
+    "prohibited_inferences"
+  ],
+  "$defs": {
+    "EvidenceState": {
+      "type": "string",
+      "enum": [
+        "NEITHER (0,0)",
+        "SUPPORTED_ONLY (1,0)",
+        "REFUTED_ONLY (0,1)",
+        "CONTESTED (1,1)",
+        "PARTIAL(NOT_EVALUATED, NOT_EVALUATED)",
+        "PARTIAL(FOUND, NOT_EVALUATED)",
+        "PARTIAL(NOT_EVALUATED, FOUND)",
+        "PARTIAL(NOT_FOUND, NOT_EVALUATED)",
+        "PARTIAL(NOT_EVALUATED, NOT_FOUND)"
+      ]
+    },
+    "ArgumentStatus": {
+      "type": "string",
+      "enum": [
+        "IN",
+        "OUT",
+        "UNDECIDED"
+      ]
+    },
+    "EvaluationStatus": {
+      "type": "string",
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE",
+        "BUDGET_EXCEEDED",
+        "UNSUPPORTED_SEMANTICS"
+      ]
+    },
+    "AuthorityStatus": {
+      "type": "string",
+      "enum": [
+        "PERMITTED",
+        "HELD",
+        "DENIED",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "CruxClass": {
+      "type": "string",
+      "enum": [
+        "SENSITIVE",
+        "RECONCILING",
+        "DECISIVE",
+        "AXIOMATIC",
+        "UNRESOLVED",
+        "NO_EMPIRICAL_RECONCILIATION_FOUND"
+      ]
+    },
+    "BoundaryOutcome": {
+      "type": "string",
+      "enum": [
+        "INSUFFICIENT_INFORMATION",
+        "AMBIGUOUS_INTERPRETATION",
+        "UNSUPPORTED_SEMANTICS"
+      ]
+    },
+    "CategoryId": {
+      "type": "string",
+      "enum": [
+        "absence_uncertainty_incomplete_search",
+        "evidence_testimony_attribution",
+        "shared_provenance_scoped_independence",
+        "nested_belief_perspective_factivity",
+        "temporal_scope_expiration",
+        "authority_capability_obligation",
+        "contradiction_defeasible_argumentation",
+        "retraction_alternative_justification",
+        "counterfactuals_hypothetical_contexts",
+        "cross_domain_compositional"
+      ]
+    },
+    "PropId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9_]*$",
+      "description": "Content identity (PropId), strictly disjoint from EventId and DerivationId."
+    },
+    "EventId": {
+      "type": "string",
+      "pattern": "^E[A-Za-z0-9_]+$",
+      "description": "Historical occurrence identity (EventId), strictly disjoint from PropId and DerivationId."
+    },
+    "DerivationId": {
+      "type": "string",
+      "pattern": "^[WJL][A-Za-z0-9_]+$",
+      "description": "Evidence/warrant/derivation identity (DerivationId), strictly disjoint from PropId and EventId."
+    },
+    "StateVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_state",
+        "argument_status",
+        "evaluation_status",
+        "authority_status"
+      ],
+      "properties": {
+        "evidence_state": { "$ref": "#/$defs/EvidenceState" },
+        "argument_status": { "$ref": "#/$defs/ArgumentStatus" },
+        "evaluation_status": { "$ref": "#/$defs/EvaluationStatus" },
+        "authority_status": { "$ref": "#/$defs/AuthorityStatus" },
+        "evidence_assessment": {
+          "type": "object",
+          "properties": {
+            "support_P": { "type": "string", "enum": ["FOUND", "NOT_FOUND", "NOT_EVALUATED"] },
+            "support_not_P": { "type": "string", "enum": ["FOUND", "NOT_FOUND", "NOT_EVALUATED"] },
+            "completed_belnap": { "type": ["string", "null"] }
+          }
+        },
+        "authority_assessment": {
+          "type": "object",
+          "properties": {
+            "status": { "type": "string", "enum": ["NotApplicable", "NotEvaluated", "Evaluated"] },
+            "decision": { "$ref": "#/$defs/AuthorityStatus" },
+            "principal": { "type": "string" },
+            "action_or_claim": { "type": "string" },
+            "scope": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "enum": ["hundred-sentences/1", "hundred-sentences/1.1"] },
+    "case_id": { "type": "string", "pattern": "^HS-[0-9]{3}$" },
+    "case_number": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "category": { "$ref": "#/$defs/CategoryId" },
+    "category_index": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "split": { "type": "string", "enum": ["design_80", "blind_20"] },
+    "domain": { "type": "string", "minLength": 1 },
+    "stress_tags": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "situation": { "type": "string", "minLength": 1 },
+    "intended_interpretation": {
+      "type": "object",
+      "required": [
+        "propositions",
+        "historical_occurrences",
+        "actors",
+        "perspectives",
+        "temporal_intervals",
+        "evidence_and_warrants",
+        "authority_context",
+        "state_vector",
+        "semantic_notes"
+      ],
+      "properties": {
+        "propositions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["prop_id", "content"],
+            "properties": {
+              "prop_id": { "$ref": "#/$defs/PropId" },
+              "content": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "historical_occurrences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["event_id", "actor", "speech_act", "prop_id", "timestamp"],
+            "properties": {
+              "event_id": { "$ref": "#/$defs/EventId" },
+              "actor": { "type": "string" },
+              "speech_act": { "type": "string" },
+              "prop_id": { "type": ["string", "null"] },
+              "timestamp": { "type": "string" },
+              "audience": { "type": "string" },
+              "institutional_capacity": { "type": "string" },
+              "content_summary": { "type": "string" }
+            }
+          }
+        },
+        "actors": { "type": "array" },
+        "perspectives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["perspective_id", "holder", "attitude", "target", "bounded_factivity", "logical_omniscience"],
+            "properties": {
+              "perspective_id": { "type": "string" },
+              "holder": { "type": "string" },
+              "attitude": { "type": "string" },
+              "target": { "type": "string" },
+              "bounded_factivity": { "type": "boolean" },
+              "logical_omniscience": { "type": "boolean" }
+            }
+          }
+        },
+        "temporal_intervals": { "type": "array" },
+        "evidence_and_warrants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["item_id", "kind", "polarity", "target", "basis"],
+            "properties": {
+              "item_id": { "$ref": "#/$defs/DerivationId" },
+              "kind": { "type": "string" },
+              "polarity": { "type": "string" },
+              "target": { "type": "string" },
+              "basis": { "type": "string" },
+              "provenance_ancestors": { "type": "array", "items": { "type": "string" } },
+              "searched_dimensions": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "authority_context": {
+          "type": "object",
+          "required": ["authority_status"],
+          "properties": {
+            "authority_status": { "$ref": "#/$defs/AuthorityStatus" }
+          }
+        },
+        "state_vector": { "$ref": "#/$defs/StateVector" },
+        "semantic_notes": { "type": "string", "minLength": 1 },
+        "crux_analysis": {
+          "type": "object",
+          "required": ["classification"],
+          "properties": {
+            "classification": { "$ref": "#/$defs/CruxClass" }
+          }
+        }
+      }
+    },
+    "inquiries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["inquiry_id", "query_kind", "question", "acceptable_answers", "rationale"],
+        "properties": {
+          "inquiry_id": { "type": "string", "minLength": 1 },
+          "query_kind": { "type": "string", "minLength": 1 },
+          "question": { "type": "string", "minLength": 1 },
+          "acceptable_answers": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "rationale": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "contrast_pair": {
+      "type": "object",
+      "required": ["contrast_id", "minimal_change", "contrasting_situation", "flipped_inquiries"],
+      "properties": {
+        "contrast_id": { "type": "string", "minLength": 1 },
+        "minimal_change": { "type": "string", "minLength": 1 },
+        "contrasting_situation": { "type": "string", "minLength": 1 },
+        "flipped_inquiries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["inquiry_id", "original_answer", "contrasting_answer", "semantic_reason"],
+            "properties": {
+              "inquiry_id": { "type": "string", "minLength": 1 },
+              "original_answer": { "type": "string", "minLength": 1 },
+              "contrasting_answer": { "type": "string", "minLength": 1 },
+              "semantic_reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "update_or_invalidation": {
+      "type": "object",
+      "required": ["update_id", "mechanism", "update_description", "post_update_expected_answers", "preserved_invariants"],
+      "properties": {
+        "update_id": { "type": "string", "minLength": 1 },
+        "mechanism": { "type": "string", "minLength": 1 },
+        "update_description": { "type": "string", "minLength": 1 },
+        "post_update_expected_answers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "preserved_invariants": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "prohibited_inferences": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["prohibited_id", "invalid_conclusion", "violation_reason"],
+        "properties": {
+          "prohibited_id": { "type": "string", "minLength": 1 },
+          "invalid_conclusion": { "type": "string", "minLength": 1 },
+          "violation_reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
