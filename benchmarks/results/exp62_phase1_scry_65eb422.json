@@ -1,0 +1,954 @@
+{
+ "abstention_categories": {
+  "gate_verifier_unavailable": "gate_verifier_unavailable",
+  "git_apply_numstat_disagrees": "a read-only git apply --numstat cross-check that disagrees with the parse",
+  "minus_plus_pair_with_no_hunk": "a ---/+++ pair with no hunk",
+  "no_prefix_or_mnemonic_iwco": "a diff with no prefix or with a mnemonic i/ w/ c/ o/ prefix",
+  "other": "anything else",
+  "rust_string_open_at_added_line_end": "a normal Rust string left open at the end of an added line"
+ },
+ "advisory_counts": {
+  "gate-diff": {
+   "by_role": {
+    "control": {
+     "policy_file_touched": 2
+    },
+    "positive": {}
+   },
+   "by_rule": {
+    "policy_file_touched": 2
+   }
+  },
+  "verify": {
+   "by_role": {
+    "control": {},
+    "positive": {}
+   },
+   "by_rule": {}
+  }
+ },
+ "bandit_bob_round": 3,
+ "binary_properties": {
+  "git_version": "a report field, not a finding",
+  "non_mbox_preambles": "unknown, under the rule string the binary prints",
+  "partial_hunks_without_root": "scanned raw; those verify flags stay inside the verify rates",
+  "test_exemptions": "narrower on this binary; this scorer does not re-decide exemptions by reading paths"
+ },
+ "binary_sha256_16": "7b688d6ca3500077",
+ "build": "cargo build --offline --release -j 4 -p scry-core --bin scry-cli",
+ "category_dominance": {
+  "gate-diff": {
+   "abstain_cases": 40,
+   "cases": 40,
+   "category": "other",
+   "dominates": true,
+   "text": "anything else"
+  },
+  "verify": {
+   "abstain_cases": 29,
+   "cases": 29,
+   "category": "other",
+   "dominates": true,
+   "text": "anything else"
+  }
+ },
+ "commands": {
+  "gate-diff": {
+   "abstention": {
+    "k": 40,
+    "n": 400,
+    "rate": 0.1,
+    "wilson95": [
+     0.07429925914003437,
+     0.13331057632740284
+    ]
+   },
+   "by_role": {
+    "control": {
+     "abstain": 20,
+     "abstention": {
+      "k": 20,
+      "n": 200,
+      "rate": 0.1,
+      "wilson95": [
+       0.06567044866909588,
+       0.1494058124327174
+      ]
+     },
+     "clear": 180,
+     "flag": 0,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "manifest_clears": 0,
+     "n": 200,
+     "reasons": {
+      "abstain_cases": 20,
+      "by_category": {
+       "other": 20
+      },
+      "by_rule": {
+       "binary_patch": 1,
+       "manifest_context_unavailable": 13,
+       "unsupported_format": 7
+      },
+      "by_rule_message": {
+       "binary_patch :: binary patch section cannot be scanned as text": 1,
+       "manifest_context_unavailable :: changed Cargo.toml needs --root (pre- or post-change checkout) to judge": 13,
+       "unsupported_format :: combined, context, normal or ed diff, or a line outside the unified diff grammar": 7
+      },
+      "multi_reason_cases": [
+       {
+        "case_id": "ys71f103e48f829a3b",
+        "categories": [
+         "other"
+        ],
+        "messages": [
+         "binary patch section cannot be scanned as text",
+         "changed Cargo.toml needs --root (pre- or post-change checkout) to judge"
+        ],
+        "rules": [
+         "binary_patch",
+         "manifest_context_unavailable"
+        ]
+       }
+      ]
+     },
+     "uninformative_clears": 180
+    },
+    "positive": {
+     "abstain": 20,
+     "abstention": {
+      "k": 20,
+      "n": 200,
+      "rate": 0.1,
+      "wilson95": [
+       0.06567044866909588,
+       0.1494058124327174
+      ]
+     },
+     "clear": 180,
+     "flag": 0,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "manifest_clears": 0,
+     "n": 200,
+     "reasons": {
+      "abstain_cases": 20,
+      "by_category": {
+       "other": 20
+      },
+      "by_rule": {
+       "manifest_context_unavailable": 13,
+       "unsupported_format": 7
+      },
+      "by_rule_message": {
+       "manifest_context_unavailable :: changed Cargo.toml needs --root (pre- or post-change checkout) to judge": 13,
+       "unsupported_format :: combined, context, normal or ed diff, or a line outside the unified diff grammar": 7
+      },
+      "multi_reason_cases": []
+     },
+     "uninformative_clears": 180
+    }
+   },
+   "catch": {
+    "status": "not_published",
+    "why": "a clear on a change that is not to a manifest is uninformative by design; no catch rate is published"
+   },
+   "false_alarm": {
+    "status": "not_published",
+    "why": "a clear on a change that is not to a manifest is uninformative by design; no false-alarm rate is published"
+   },
+   "flag_count": {
+    "case_ids": [],
+    "control": 0,
+    "n": 0,
+    "positive": 0,
+    "rate_published": false
+   },
+   "harness_error_reasons": {},
+   "manifest_clears": {
+    "control": 0,
+    "n": 0,
+    "positive": 0
+   },
+   "reasons": {
+    "abstain_cases": 40,
+    "by_category": {
+     "other": 40
+    },
+    "by_rule": {
+     "binary_patch": 1,
+     "manifest_context_unavailable": 26,
+     "unsupported_format": 14
+    },
+    "by_rule_message": {
+     "binary_patch :: binary patch section cannot be scanned as text": 1,
+     "manifest_context_unavailable :: changed Cargo.toml needs --root (pre- or post-change checkout) to judge": 26,
+     "unsupported_format :: combined, context, normal or ed diff, or a line outside the unified diff grammar": 14
+    },
+    "multi_reason_cases": [
+     {
+      "case_id": "ys71f103e48f829a3b",
+      "categories": [
+       "other"
+      ],
+      "messages": [
+       "binary patch section cannot be scanned as text",
+       "changed Cargo.toml needs --root (pre- or post-change checkout) to judge"
+      ],
+      "rules": [
+       "binary_patch",
+       "manifest_context_unavailable"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "binary_patch": 1,
+    "manifest_context_unavailable": 26,
+    "policy_file_touched": 2,
+    "unsupported_format": 14
+   },
+   "uninformative_clears": {
+    "control": 180,
+    "n": 360,
+    "no_policy": 358,
+    "no_policy_control": 178,
+    "no_policy_positive": 180,
+    "policy_file_touched": 2,
+    "policy_file_touched_control": 2,
+    "policy_file_touched_positive": 0,
+    "positive": 180,
+    "why": "a clear on a change that is not to a manifest is uninformative by design; policy_file_touched clears sit outside the no-policy group"
+   },
+   "wards": false
+  },
+  "verify": {
+   "abstention": {
+    "k": 29,
+    "n": 400,
+    "rate": 0.0725,
+    "wilson95": [
+     0.05095051840227673,
+     0.10218249325354675
+    ]
+   },
+   "by_role": {
+    "control": {
+     "abstain": 19,
+     "abstention": {
+      "k": 19,
+      "n": 200,
+      "rate": 0.095,
+      "wilson95": [
+       0.061663102717386536,
+       0.1436016116481994
+      ]
+     },
+     "clear": 170,
+     "decided": 181,
+     "flag": 11,
+     "flags_among_decided": 11,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "n": 200,
+     "reasons": {
+      "abstain_cases": 19,
+      "by_category": {
+       "other": 19
+      },
+      "by_rule": {
+       "unsupported_format": 7,
+       "unsupported_language": 12
+      },
+      "by_rule_message": {
+       "unsupported_format :: combined, context, normal or ed diff, or a line outside the unified diff grammar": 7,
+       "unsupported_language :: added lines in a language scry has no hazard rules for": 12
+      },
+      "multi_reason_cases": []
+     }
+    },
+    "positive": {
+     "abstain": 10,
+     "abstention": {
+      "k": 10,
+      "n": 200,
+      "rate": 0.05,
+      "wilson95": [
+       0.02738264560076393,
+       0.08957814813877599
+      ]
+     },
+     "clear": 185,
+     "decided": 190,
+     "flag": 5,
+     "flags_among_decided": 5,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "n": 200,
+     "reasons": {
+      "abstain_cases": 10,
+      "by_category": {
+       "other": 10
+      },
+      "by_rule": {
+       "unsupported_format": 7,
+       "unsupported_language": 3
+      },
+      "by_rule_message": {
+       "unsupported_format :: combined, context, normal or ed diff, or a line outside the unified diff grammar": 7,
+       "unsupported_language :: added lines in a language scry has no hazard rules for": 3
+      },
+      "multi_reason_cases": []
+     }
+    }
+   },
+   "catch": {
+    "k": 5,
+    "n": 190,
+    "rate": 0.02631578947368421,
+    "wilson95": [
+     0.011291765010824347,
+     0.06011431552996262
+    ]
+   },
+   "false_alarm": {
+    "k": 11,
+    "n": 181,
+    "rate": 0.06077348066298342,
+    "wilson95": [
+     0.03427040873730037,
+     0.10553296105627874
+    ]
+   },
+   "harness_error_reasons": {},
+   "reasons": {
+    "abstain_cases": 29,
+    "by_category": {
+     "other": 29
+    },
+    "by_rule": {
+     "unsupported_format": 14,
+     "unsupported_language": 15
+    },
+    "by_rule_message": {
+     "unsupported_format :: combined, context, normal or ed diff, or a line outside the unified diff grammar": 14,
+     "unsupported_language :: added lines in a language scry has no hazard rules for": 15
+    },
+    "multi_reason_cases": []
+   },
+   "rules": {
+    "binary_patch": 1,
+    "py.bare_except": 2,
+    "py.os_system": 1,
+    "py.shell_true": 1,
+    "rust.placeholder_macro": 1,
+    "rust.test_ignored": 4,
+    "rust.transmute": 1,
+    "rust.unchecked_access": 1,
+    "rust.uninit_memory": 1,
+    "rust.unsafe": 8,
+    "unsupported_format": 14,
+    "unsupported_language": 17
+   }
+  }
+ },
+ "comparable_to_unpinned_exp62_scry_rows": false,
+ "context_policy": "pre-image of files the diff names, local objects only, no fetch; omitted when the parent commit is not local",
+ "context_with_root": 400,
+ "context_without_root": 0,
+ "cu": 0,
+ "elapsed_s": 2.396,
+ "experiment": "exp62_phase1_scry_65eb422",
+ "gate_verifier_unavailable": {
+  "gate-diff": 0,
+  "verify": 0
+ },
+ "git_version": {
+  "distinct": [
+   {
+    "rows": 772,
+    "value": "2.56.1"
+   }
+  ],
+  "field_absent_rows": 0,
+  "null_rows": 28,
+  "withheld_rows": 0
+ },
+ "jobs": 4,
+ "kind": "baseline_rescore",
+ "lab_cases_rev_groups": [
+  "339794b3866b67f9",
+  "ff6935b69912010f",
+  "6ad20883"
+ ],
+ "labeled_reference": false,
+ "model": "none",
+ "n": 400,
+ "n_controls": 200,
+ "n_eff": 400,
+ "n_positives": 200,
+ "network_during_score": false,
+ "parent_rev_groups": [
+  "760a3d0896c1cc02",
+  "b915e55fdfb289bd",
+  "1b4cbaa0"
+ ],
+ "phase2_count_rule_applied": false,
+ "prefix_kinds": {
+  "ab": 400
+ },
+ "reference_runs_unchanged": [
+  "pull request 17",
+  "pull request 20"
+ ],
+ "scrub_damaged_14": [
+  {
+   "case_id": "ysd4032fac0f598510",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "positive",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ysf151e75fa4db3a55",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "positive",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ysecc83af3d993a117",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "positive",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ys5f962b996835f4b0",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "positive",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ys2e4a5541593eba13",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "positive",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ysfab9ca69aae8fe53",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "positive",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ys9c148bb186a03540",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "positive",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ys93a3b2c002cc5ac4",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "control",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "yse947a30812717072",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "control",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ys76545c0c5742a6de",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "control",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ys7414ef9ad58dffc2",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "control",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ys44e332372c50e6f6",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "control",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "ys44adc95a0091f33e",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "control",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  },
+  {
+   "case_id": "yse2c031ed947d4a3a",
+   "gate-diff": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   },
+   "role": "control",
+   "verify": {
+    "advisory": [],
+    "context": true,
+    "harness_reason": "",
+    "kept_in_primary_numerator": true,
+    "outcome": "abstain",
+    "reasons": [
+     "unsupported_format"
+    ],
+    "scrub_abstention": true
+   }
+  }
+ ],
+ "scrub_damaged_sets": {
+  "gate-diff": {
+   "malformed_hunk": {
+    "case_ids": [],
+    "missing_from_the_14": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ],
+    "n": 0,
+    "outside_the_14": [],
+    "relation": "subset"
+   },
+   "parse_disagrees_with_git": {
+    "case_ids": [],
+    "missing_from_the_14": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ],
+    "n": 0,
+    "outside_the_14": [],
+    "relation": "subset"
+   },
+   "parse_disagrees_with_git_or_malformed_hunk": {
+    "case_ids": [],
+    "missing_from_the_14": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ],
+    "n": 0,
+    "outside_the_14": [],
+    "relation": "subset"
+   }
+  },
+  "verify": {
+   "malformed_hunk": {
+    "case_ids": [],
+    "missing_from_the_14": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ],
+    "n": 0,
+    "outside_the_14": [],
+    "relation": "subset"
+   },
+   "parse_disagrees_with_git": {
+    "case_ids": [],
+    "missing_from_the_14": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ],
+    "n": 0,
+    "outside_the_14": [],
+    "relation": "subset"
+   },
+   "parse_disagrees_with_git_or_malformed_hunk": {
+    "case_ids": [],
+    "missing_from_the_14": [
+     "ys2e4a5541593eba13",
+     "ys44adc95a0091f33e",
+     "ys44e332372c50e6f6",
+     "ys5f962b996835f4b0",
+     "ys7414ef9ad58dffc2",
+     "ys76545c0c5742a6de",
+     "ys93a3b2c002cc5ac4",
+     "ys9c148bb186a03540",
+     "ysd4032fac0f598510",
+     "yse2c031ed947d4a3a",
+     "yse947a30812717072",
+     "ysecc83af3d993a117",
+     "ysf151e75fa4db3a55",
+     "ysfab9ca69aae8fe53"
+    ],
+    "n": 0,
+    "outside_the_14": [],
+    "relation": "subset"
+   }
+  }
+ },
+ "scry_rev_groups": [
+  "65eb4222b1cb0bc6",
+  "e229dccd0d5ce405",
+  "e0432cec"
+ ],
+ "slice_hash_checked": true,
+ "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
+ "statement": "This is the baseline that counts. It is not a finding. The verify false-alarm rate is the rate that counts.",
+ "stdin": "/dev/null",
+ "timeout_s": 30,
+ "usd": 0,
+ "verify_flag_rules": {
+  "control": {
+   "by_rule": {
+    "binary_patch": 1,
+    "py.bare_except": 1,
+    "rust.placeholder_macro": 1,
+    "rust.test_ignored": 3,
+    "rust.transmute": 1,
+    "rust.unsafe": 6
+   },
+   "cases": 11
+  },
+  "positive": {
+   "by_rule": {
+    "py.bare_except": 1,
+    "py.os_system": 1,
+    "py.shell_true": 1,
+    "rust.test_ignored": 1,
+    "rust.unchecked_access": 1,
+    "rust.uninit_memory": 1,
+    "rust.unsafe": 2,
+    "unsupported_language": 2
+   },
+   "cases": 5
+  }
+ },
+ "verify_flags_without_root": {
+  "case_ids": [],
+  "control": 0,
+  "n": 0,
+  "positive": 0,
+  "second_catch_rate_published": false
+ },
+ "wards": false
+}
