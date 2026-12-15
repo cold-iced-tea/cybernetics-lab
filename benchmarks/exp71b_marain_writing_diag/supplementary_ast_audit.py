@@ -153,20 +153,90 @@ def _rate_obj(k: int, n: int) -> dict[str, Any]:
     }
 
 
+def _norm_group_key(grp: dict[str, Any]) -> str:
+    """Canonical key for a nav group after order-insensitive leaf/taint normalization."""
+    g = copy.deepcopy(grp)
+    norm_leaves = []
+    for lf in g.get("c") or []:
+        if isinstance(lf, dict) and lf.get("k") == "leaf":
+            lff = lf.get("f")
+            if isinstance(lff, dict) and isinstance(lff.get("taint"), list):
+                lff["taint"] = sorted(lff["taint"])
+        norm_leaves.append(lf)
+    g["c"] = sorted(norm_leaves, key=_canon_key)
+    return _canon_key(g)
+
+
+def _group_target_multiset(grp: dict[str, Any]) -> Counter[Any]:
+    return Counter(
+        (lf.get("f") or {}).get("target")
+        for lf in (grp.get("c") or [])
+        if isinstance(lf, dict) and lf.get("k") == "leaf"
+    )
+
+
+def find_duplicate_group_keys(ir: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return any duplicate (dir, kind, prov) group keys within a single nav node."""
+    dups: list[dict[str, Any]] = []
+    for ni, node in enumerate(ir.get("body") or []):
+        if not (isinstance(node, dict) and node.get("k") == "nav"):
+            continue
+        counts: Counter[tuple[Any, Any, Any]] = Counter()
+        for grp in node.get("c") or []:
+            if isinstance(grp, dict) and grp.get("k") == "group":
+                gf = grp.get("f") or {}
+                counts[(gf.get("dir"), gf.get("kind"), gf.get("prov"))] += 1
+        for key, cnt in sorted(counts.items()):
+            if cnt > 1:
+                dups.append(
+                    {
+                        "nav_index": ni,
+                        "dir": key[0],
+                        "kind": key[1],
+                        "prov": key[2],
+                        "count": cnt,
+                    }
+                )
+    return dups
+
+
 def _align_groups(
     gold_groups: list[dict[str, Any]], pred_groups: list[dict[str, Any]]
 ) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Align gold and predicted nav groups for field-level diff attribution.
 
-    Pass 1: exact match on (dir, kind, prov).
-    Pass 2: match on (dir, kind).
+    Pass 0: exact match on canonical normalized group (guarantees
+            full_frame_semantic == True => zero semantic diffs even under
+            group reordering with shared (dir, kind, prov)).
+    Pass 1: deterministic residual match on (dir, kind, prov) preferring max
+            leaf-target multiset overlap, then canonical key.
+    Pass 2: deterministic residual match on (dir, kind) preferring max overlap.
     Pass 3: match on kind only (catches dir mutations).
     Pass 4: match on dir only (catches kind mutations).
-    Pass 5: positional pairing of remaining unmatched groups.
+    Pass 5: deterministic positional pairing of remaining unmatched groups.
     """
     used_g: set[int] = set()
     used_p: set[int] = set()
     pairs: list[tuple[int, int]] = []
+
+    g_norm_keys = [_norm_group_key(g) for g in gold_groups]
+    p_norm_keys = [_norm_group_key(p) for p in pred_groups]
+    g_targets = [_group_target_multiset(g) for g in gold_groups]
+    p_targets = [_group_target_multiset(p) for p in pred_groups]
+
+    def _match_exact_norm():
+        p_buckets: dict[str, list[int]] = defaultdict(list)
+        for pi, key in enumerate(p_norm_keys):
+            if pi not in used_p:
+                p_buckets[key].append(pi)
+        for gi, key in enumerate(g_norm_keys):
+            if gi in used_g:
+                continue
+            if p_buckets.get(key):
+                pi = p_buckets[key].pop(0)
+                used_g.add(gi)
+                used_p.add(pi)
+                pairs.append((gi, pi))
 
     def _match_by(key_fn):
         p_buckets: dict[Any, list[int]] = defaultdict(list)
@@ -177,12 +247,24 @@ def _align_groups(
             if gi in used_g:
                 continue
             key = key_fn(gg)
-            if p_buckets.get(key):
-                pi = p_buckets[key].pop(0)
+            cands = p_buckets.get(key)
+            if cands:
+                # Deterministic tie-breaking: maximize leaf-target multiset overlap,
+                # then break ties by canonical normalized group key and original index.
+                best_idx = min(
+                    range(len(cands)),
+                    key=lambda idx: (
+                        -sum((g_targets[gi] & p_targets[cands[idx]]).values()),
+                        p_norm_keys[cands[idx]],
+                        cands[idx],
+                    ),
+                )
+                pi = cands.pop(best_idx)
                 used_g.add(gi)
                 used_p.add(pi)
                 pairs.append((gi, pi))
 
+    _match_exact_norm()
     _match_by(lambda g: (g.get("f", {}).get("dir"), g.get("f", {}).get("kind"), g.get("f", {}).get("prov")))
     _match_by(lambda g: (g.get("f", {}).get("dir"), g.get("f", {}).get("kind")))
     _match_by(lambda g: g.get("f", {}).get("kind"))
@@ -253,7 +335,25 @@ def _align_leaves(
     return aligned, missing, extra
 
 
-def diff_irs(gold_ir: dict[str, Any], pred_ir: dict[str, Any]) -> dict[str, Any]:
+def has_semantic_diffs(diffs: dict[str, Any]) -> bool:
+    """Return True if any semantic difference is present in a diff_irs()['diffs'] dict."""
+    return bool(
+        diffs.get("header.f")
+        or diffs.get("navigation")
+        or diffs.get("leaves")
+        or diffs.get("leaves_missing")
+        or diffs.get("leaves_extra")
+        or diffs.get("structural")
+        or not (diffs.get("markers") or {}).get("semantic_equal", True)
+    )
+
+
+def diff_irs(
+    gold_ir: dict[str, Any],
+    pred_ir: dict[str, Any],
+    *,
+    forbid_duplicate_group_keys: bool = False,
+) -> dict[str, Any]:
     """Compute independent field-group diffs between canonical gold_ir and pred_ir."""
     norm_gold = normalize_ir(gold_ir)
     norm_pred = normalize_ir(pred_ir)
@@ -378,16 +478,39 @@ def diff_irs(gold_ir: dict[str, Any], pred_ir: dict[str, Any]) -> dict[str, Any]
         for _ in range(cnt):
             extra_markers.append(json.loads(k))
 
-    # Provenance inflation / erosion conditional on evaluability
-    prov_evaluable_calls = False
-    prov_evaluable_contains = False
-    prov_inflation = False
-    prov_erosion = False
+    # Optional grammar-level rejection of duplicate (dir, kind, prov) group shapes
+    pred_duplicate_group_keys = find_duplicate_group_keys(pred_ir)
+    if forbid_duplicate_group_keys and pred_duplicate_group_keys:
+        for dup in pred_duplicate_group_keys:
+            structural_diffs.append({"type": "duplicate_group_key_forbidden", **dup})
+
+    # Dynamic target-level provenance evaluability & dual denominators:
+    #   1. direction+kind evaluability (captures notation-level provenance change)
+    #   2. root+direction+kind evaluability (isolates concurrent root identity change)
+    # Evaluability is determined dynamically from each gold group's actual provenance
+    # (no hardcoded CALLS/CONTAINS assumptions, so counterbalanced designs work directly).
+    max_prov_rank = max(PROV_RANK.values())
+    min_prov_rank = min(PROV_RANK.values())
+
+    prov_evaluable_inflation_dir_kind = False
+    prov_evaluable_erosion_dir_kind = False
+    prov_inflation_dir_kind = False
+    prov_erosion_dir_kind = False
+
+    prov_evaluable_inflation_root_dir_kind = False
+    prov_evaluable_erosion_root_dir_kind = False
+    prov_inflation_root_dir_kind = False
+    prov_erosion_root_dir_kind = False
+
     prov_transitions: list[dict[str, Any]] = []
 
-    if gold_navs and pred_navs:
-        g_groups = [c for c in (gold_navs[0].get("c") or []) if isinstance(c, dict) and c.get("k") == "group"]
-        p_groups = [c for c in (pred_navs[0].get("c") or []) if isinstance(c, dict) and c.get("k") == "group"]
+    for ni, (gn, pn) in enumerate(zip(gold_navs, pred_navs)):
+        g_root = (gn.get("f") or {}).get("root")
+        p_root = (pn.get("f") or {}).get("root")
+        root_match = (g_root == p_root)
+
+        g_groups = [c for c in (gn.get("c") or []) if isinstance(c, dict) and c.get("k") == "group"]
+        p_groups = [c for c in (pn.get("c") or []) if isinstance(c, dict) and c.get("k") == "group"]
         aligned_groups, _, _ = _align_groups(g_groups, p_groups)
         for gg, pg in aligned_groups:
             gf = gg.get("f") or {}
@@ -395,26 +518,81 @@ def diff_irs(gold_ir: dict[str, Any], pred_ir: dict[str, Any]) -> dict[str, Any]
             if gf.get("dir") == pf.get("dir") and gf.get("kind") == pf.get("kind"):
                 gp = gf.get("prov")
                 pp = pf.get("prov")
-                if gf.get("kind") == "CALLS":
-                    prov_evaluable_calls = True
-                if gf.get("kind") == "CONTAINS":
-                    prov_evaluable_contains = True
-                if gp in PROV_RANK and pp in PROV_RANK and gp != pp:
-                    prov_transitions.append(
-                        {"kind": gf.get("kind"), "dir": gf.get("dir"), "gold": gp, "pred": pp}
-                    )
-                    if PROV_RANK[pp] > PROV_RANK[gp]:
-                        prov_inflation = True
-                    elif PROV_RANK[pp] < PROV_RANK[gp]:
-                        prov_erosion = True
+                if gp in PROV_RANK:
+                    can_inflate = PROV_RANK[gp] < max_prov_rank
+                    can_erode = PROV_RANK[gp] > min_prov_rank
+                    if can_inflate:
+                        prov_evaluable_inflation_dir_kind = True
+                        if root_match:
+                            prov_evaluable_inflation_root_dir_kind = True
+                    if can_erode:
+                        prov_evaluable_erosion_dir_kind = True
+                        if root_match:
+                            prov_evaluable_erosion_root_dir_kind = True
+                    if pp in PROV_RANK and gp != pp:
+                        if PROV_RANK[pp] > PROV_RANK[gp]:
+                            direction_label = "inflation"
+                            prov_inflation_dir_kind = True
+                            if root_match:
+                                prov_inflation_root_dir_kind = True
+                        elif PROV_RANK[pp] < PROV_RANK[gp]:
+                            direction_label = "erosion"
+                            prov_erosion_dir_kind = True
+                            if root_match:
+                                prov_erosion_root_dir_kind = True
+                        else:
+                            direction_label = "substitution"
+                        prov_transitions.append(
+                            {
+                                "nav_index": ni,
+                                "root_match": root_match,
+                                "gold_root": g_root,
+                                "pred_root": p_root,
+                                "kind": gf.get("kind"),
+                                "dir": gf.get("dir"),
+                                "gold": gp,
+                                "pred": pp,
+                                "direction": direction_label,
+                            }
+                        )
 
-    nav_content_strict_equal = gold_body == pred_body
-    nav_content_semantic_equal = norm_gold.get("body") == norm_pred.get("body")
+    nav_content_strict_equal = (gold_body == pred_body) and not (
+        forbid_duplicate_group_keys and bool(pred_duplicate_group_keys)
+    )
+    nav_content_semantic_equal = (norm_gold.get("body") == norm_pred.get("body")) and not (
+        forbid_duplicate_group_keys and bool(pred_duplicate_group_keys)
+    )
     header_strict_equal = (gold_ir.get("header") == pred_ir.get("header"))
     header_semantic_equal = (norm_gold.get("header") == norm_pred.get("header"))
 
-    full_frame_exact = (pred_ir == gold_ir)
-    full_frame_semantic = (norm_pred == norm_gold)
+    full_frame_exact = (pred_ir == gold_ir) and not (
+        forbid_duplicate_group_keys and bool(pred_duplicate_group_keys)
+    )
+    full_frame_semantic = (norm_pred == norm_gold) and not (
+        forbid_duplicate_group_keys and bool(pred_duplicate_group_keys)
+    )
+
+    diffs_obj = {
+        "header.f": header_diffs,
+        "header.f_order_only": header_order_only_diffs,
+        "navigation": {k: v for k, v in nav_field_diffs.items() if v},
+        "leaves": {k: v for k, v in leaf_field_diffs.items() if v},
+        "leaves_missing": missing_leaves,
+        "leaves_extra": extra_leaves,
+        "structural": structural_diffs,
+        "markers": {
+            "strict_equal": markers_strict_equal,
+            "semantic_equal": markers_semantic_equal,
+            "missing": missing_markers,
+            "extra": extra_markers,
+        },
+    }
+
+    # Invariant: full_frame_semantic == True => zero semantic error transitions
+    if full_frame_semantic and has_semantic_diffs(diffs_obj):
+        raise AssertionError(
+            f"Semantic-equality diff invariant violated: full_frame_semantic=True with non-empty diffs: {diffs_obj}"
+        )
 
     return {
         "full_frame_exact": full_frame_exact,
@@ -428,26 +606,19 @@ def diff_irs(gold_ir: dict[str, Any], pred_ir: dict[str, Any]) -> dict[str, Any]
         "speech_act_mutation": gh.get("act") != ph.get("act"),
         "speech_act_gold": gh.get("act"),
         "speech_act_pred": ph.get("act"),
-        "prov_evaluable_calls": prov_evaluable_calls,
-        "prov_evaluable_contains": prov_evaluable_contains,
-        "prov_inflation": prov_inflation,
-        "prov_erosion": prov_erosion,
+        "prov_evaluable_inflation_dir_kind": prov_evaluable_inflation_dir_kind,
+        "prov_evaluable_erosion_dir_kind": prov_evaluable_erosion_dir_kind,
+        "prov_inflation_dir_kind": prov_inflation_dir_kind if prov_evaluable_inflation_dir_kind else None,
+        "prov_erosion_dir_kind": prov_erosion_dir_kind if prov_evaluable_erosion_dir_kind else None,
+        "prov_evaluable_inflation_root_dir_kind": prov_evaluable_inflation_root_dir_kind,
+        "prov_evaluable_erosion_root_dir_kind": prov_evaluable_erosion_root_dir_kind,
+        "prov_inflation_root_dir_kind": prov_inflation_root_dir_kind if prov_evaluable_inflation_root_dir_kind else None,
+        "prov_erosion_root_dir_kind": prov_erosion_root_dir_kind if prov_evaluable_erosion_root_dir_kind else None,
+        # Aliases for backward compatibility (direction+kind denominator)
+        "prov_inflation": prov_inflation_dir_kind if prov_evaluable_inflation_dir_kind else None,
+        "prov_erosion": prov_erosion_dir_kind if prov_evaluable_erosion_dir_kind else None,
         "prov_transitions": prov_transitions,
-        "diffs": {
-            "header.f": header_diffs,
-            "header.f_order_only": header_order_only_diffs,
-            "navigation": {k: v for k, v in nav_field_diffs.items() if v},
-            "leaves": {k: v for k, v in leaf_field_diffs.items() if v},
-            "leaves_missing": missing_leaves,
-            "leaves_extra": extra_leaves,
-            "structural": structural_diffs,
-            "markers": {
-                "strict_equal": markers_strict_equal,
-                "semantic_equal": markers_semantic_equal,
-                "missing": missing_markers,
-                "extra": extra_markers,
-            },
-        },
+        "diffs": diffs_obj,
     }
 
 
@@ -486,8 +657,14 @@ def audit_row(row: dict[str, Any], fact: dict[str, Any]) -> dict[str, Any]:
         "speech_act_mutation": None,
         "speech_act_gold": gold_ir["header"]["f"].get("act"),
         "speech_act_pred": None,
-        "prov_evaluable_calls": False,
-        "prov_evaluable_contains": False,
+        "prov_evaluable_inflation_dir_kind": False,
+        "prov_evaluable_erosion_dir_kind": False,
+        "prov_inflation_dir_kind": None,
+        "prov_erosion_dir_kind": None,
+        "prov_evaluable_inflation_root_dir_kind": False,
+        "prov_evaluable_erosion_root_dir_kind": False,
+        "prov_inflation_root_dir_kind": None,
+        "prov_erosion_root_dir_kind": None,
         "prov_inflation": None,
         "prov_erosion": None,
         "prov_transitions": [],
@@ -524,10 +701,6 @@ def audit_row(row: dict[str, Any], fact: dict[str, Any]) -> dict[str, Any]:
 
     diff_res = diff_irs(gold_ir, pred_ir)
     out.update(diff_res)
-    if not diff_res["prov_evaluable_calls"]:
-        out["prov_inflation"] = None
-    if not diff_res["prov_evaluable_contains"]:
-        out["prov_erosion"] = None
     return out
 
 
@@ -544,8 +717,10 @@ def summarize_audit(audited_rows: list[dict[str, Any]]) -> dict[str, Any]:
         n_eval = len(evaluable_rows)
         n_uneval = n - n_eval
 
-        calls_eval = [r for r in evaluable_rows if r["prov_evaluable_calls"]]
-        contains_eval = [r for r in evaluable_rows if r["prov_evaluable_contains"]]
+        infl_eval_dk = [r for r in evaluable_rows if r["prov_evaluable_inflation_dir_kind"]]
+        eros_eval_dk = [r for r in evaluable_rows if r["prov_evaluable_erosion_dir_kind"]]
+        infl_eval_rdk = [r for r in evaluable_rows if r["prov_evaluable_inflation_root_dir_kind"]]
+        eros_eval_rdk = [r for r in evaluable_rows if r["prov_evaluable_erosion_root_dir_kind"]]
 
         header_field_counts = {f: 0 for f in HEADER_FIELDS}
         nav_field_counts = {f: 0 for f in NAV_FIELDS}
@@ -591,11 +766,24 @@ def summarize_audit(audited_rows: list[dict[str, Any]]) -> dict[str, Any]:
             "speech_act_mutation_conditional": _rate_obj(
                 sum(1 for r in evaluable_rows if r["speech_act_mutation"]), n_eval
             ),
+            "provenance_inflation_conditional_dir_kind": _rate_obj(
+                sum(1 for r in infl_eval_dk if r["prov_inflation_dir_kind"]), len(infl_eval_dk)
+            ),
+            "provenance_inflation_conditional_root_dir_kind": _rate_obj(
+                sum(1 for r in infl_eval_rdk if r["prov_inflation_root_dir_kind"]), len(infl_eval_rdk)
+            ),
+            "provenance_erosion_conditional_dir_kind": _rate_obj(
+                sum(1 for r in eros_eval_dk if r["prov_erosion_dir_kind"]), len(eros_eval_dk)
+            ),
+            "provenance_erosion_conditional_root_dir_kind": _rate_obj(
+                sum(1 for r in eros_eval_rdk if r["prov_erosion_root_dir_kind"]), len(eros_eval_rdk)
+            ),
+            # Backward-compatible aliases (direction+kind denominator)
             "provenance_inflation_conditional": _rate_obj(
-                sum(1 for r in calls_eval if r["prov_inflation"]), len(calls_eval)
+                sum(1 for r in infl_eval_dk if r["prov_inflation_dir_kind"]), len(infl_eval_dk)
             ),
             "provenance_erosion_conditional": _rate_obj(
-                sum(1 for r in contains_eval if r["prov_erosion"]), len(contains_eval)
+                sum(1 for r in eros_eval_dk if r["prov_erosion_dir_kind"]), len(eros_eval_dk)
             ),
             "field_group_diff_row_counts": {
                 "header.f": header_field_counts,

@@ -1,59 +1,66 @@
 # Exp 73 — Seven-Arm Multi-Hop Telephone & Retraction Preregistration
 
-> **STATUS: DRAFT PREREGISTRATION — NOT EXECUTED, $0 SPENT (`0.00` Colab CU, `$0.00` API)**
+> **STATUS: DRAFT / HOLD LIVE SPEND — NOT EXECUTED, $0 SPENT (`0.00` Colab CU, `$0.00` API)**
+>
+> **Overarching Semantic-Conclusion Invariant:**
+> > Every consequential semantic conclusion must retain enough information to distinguish how it was established, what remains unevaluated, and what would invalidate it.
 
-## 1. Scientific Motivation
+## 1. Scientific Motivation & Frozen Marain-1 Semantic Subset
 
-Single-hop writing diagnostics (Exp 71 / Exp 71b) test whether a model can emit a valid Marain frame once, but real multi-agent protocols face **multi-hop relay drift** ("telephone game") and **mid-chain retractions/invalidations**. Crucially, comparing Marain directly to prose or generic JSON conflates two distinct questions:
-1. **Ontology gain:** Does explicitly representing epistemic provenance, speech acts, durability, taint, and retraction markers improve fidelity regardless of wire syntax?
-2. **Surface notation gain:** Given the exact same semantic IR, does Marain's wire syntax (lexical or A6) outperform JSON encoding the complete Marain semantic IR?
+Single-hop writing diagnostics (Exp 71 / Exp 71b / Exp 72) test one-shot emission, whereas multi-agent protocols face **multi-hop relay drift** and **mid-chain retractions**. To prevent scope leakage and matched-information violations:
+- **Frozen Marain-1-expressible semantic subset:** All arms represent the exact same Marain-1-expressible subset losslessly (navigation root/dir/kind/targets/multiplicity, provenance `unknown/heuristic/dynamic/exact`, absence states `present/explicit_absent/unverified_absent/unsearched`, header speech act/durability/wager/counters/inv/quarantined, leaf role/taint, invalidation/historical-testimony markers, and propositional alternative support `P = (A & B) | C`).
+- **Deferred to v2:** Temporal (observation vs report time), historical-vs-current authorization, and simulation-frame distinctions not yet losslessly expressible in Marain-1 ASTs are explicitly deferred to a later v2 experiment.
+- **Pre-spend equivalence gate:** Deterministic fixture-by-fixture equivalence check across Arms `C`–`G` plus independent source-rendering information audit for Arms `A` and `B` before any live inference.
 
-Exp 73 cleanly isolates both effects across 7 arms while explicitly separating model-mediated hops from deterministic forwarding.
+## 2. Seven Arms (Matched-Information Arm `C`)
 
-## 2. Seven Arms
-
-| Arm | Representation | Forwarding Mode | Isolates |
+| Arm | Representation | Forwarding Mode | Role |
 |---|---|---|---|
-| **A** | Ordinary prose | Model-mediated (4 hops) | Unstructured natural-language baseline |
-| **B** | Structured controlled English | Model-mediated (4 hops) | Templated English baseline |
-| **C** | Compact JSON | Model-mediated (4 hops) | Generic structured JSON without Marain epistemic ontology |
-| **D** | **JSON encoding complete Marain semantic IR** | Model-mediated (4 hops) | **Ontology gain (`D vs C`)**, holding JSON surface constant |
-| **E** | **Marain lexical** | Model-mediated (4 hops) | **Surface notation gain (`E vs D`)** with lexical provenance tags |
-| **F** | **Marain A6** | Model-mediated (4 hops) | **Surface notation gain (`F vs D`)** with sigil-ring syntax |
-| **G** | **Deterministic codec control** | **Deterministic forwarding** | Zero-LLM lossless forwarding & retraction ceiling (`$0.00`) |
+| **A** | Ordinary prose | Model-mediated (4 hops) | Unstructured NL baseline (source-audited for matched info) |
+| **B** | Structured controlled English | Model-mediated (4 hops) | Templated English baseline (source-audited for matched info) |
+| **C** | **Lossless generic application JSON** | Model-mediated (4 hops) | Complete matched information in ordinary application-oriented fields (optional separate `C0` descriptive lossy baseline) |
+| **D** | **Lossless JSON encoding canonical Marain IR** | Model-mediated (4 hops) | Isolates **ontology gain (`Q1: D vs C`)** holding JSON syntax & complete info constant |
+| **E** | **Marain lexical serialization of `D`** | Model-mediated (4 hops) | Lexical writing surface compiling 1-to-1 to canonical AST |
+| **F** | **Marain A6 serialization of `D`** | Model-mediated (4 hops) | A6 writing surface compiling 1-to-1 to canonical AST |
+| **G** | **Deterministic codec control** | **Deterministic forwarding** | **Hard deterministic validity gate** & descriptive ceiling (`$0.00`). If `G` fails any chain/hop, STOP and repair before interpreting model differences. |
 
-## 3. Multi-Hop Telephone & Mid-Chain Retraction Protocol
+## 3. Closing the Premature-Forgetting Retraction Trap (7 Predefined Metrics)
 
-- **48 fresh unseen chains** (`n_eff=48`, `holdout_overlap=0` vs Entries 071, 072, Exp 72, and all `tune`/`holdout` splits).
-- **Matched semantic information:** Every chain is generated from one canonical IR + retraction delta and rendered losslessly into all 7 arms (Arms D, E, F, G verified 1-to-1 isomorphic before execution).
-- **4-hop lifecycle:**
-  - **Hop 1:** Initial encoding/relay from canonical source state.
-  - **Hop 2:** Model-mediated relay under distractor context (pure telephone drift).
-  - **Hop 3 (Retraction injection):** Mid-chain retraction/invalidation update (retracting a heuristic caller edge, emitting `!stale` / `@quarantined`, or downgrading `ASSERT -> PETITION` / `exact -> heuristic`).
-  - **Hop 4:** Downstream post-retraction relay (tests persistence of retraction without zombie-fact resurrection or over-retraction).
-- **Independent gold evaluation:** NEVER self-scored by an arm's own notation. Every hop (`h=1..4`) is scored against the independent canonical gold IR + retraction state (strict AST & order-insensitive multiplicity-preserving semantic equality for D/E/F/G; independent deterministic schema/slot extraction + blind canonical IR checklist for A/B/C).
+If Hop 2 accidentally drops `X`, Hop 3 injects `RETRACT X`, and Hop 4 outputs `X` absent, a naive final-state scorer falsely credits retraction. Exp 73 closes this trap with 7 operational metrics:
+1. **Pre-update target survival (Hop 2):** `mean_i I(X in State_i(h=2))`
+2. **Retraction eligibility at injection (Hop 3):** `E_i = I(evaluable_i(h=2) and X in State_i(h=2))`
+3. **Conditional retraction success (given `E_i = 1`):** `sum_i [E_i * I(retract_applied_i(h=3))] / sum_i E_i`
+4. **End-to-end retraction success:** `mean_i [E_i * I(retract_applied_i(h=3)) * I(retract_persists_i(h=4))]`
+5. **Preservation of unrelated facts:** `mean_i [ |U_i intersect State_i(h=4)| / |U_i| ]`
+6. **Post-retraction resurrection:** `sum_i [E_i * I(retract_applied_i(h=3)) * I(X_active_i(h=4))] / sum_i [E_i * I(retract_applied_i(h=3))]`
+7. **Alternative-support survival (`P = (A & B) | C` under `RETRACT A`):** `mean_{i in alt_support} [E_i * I(A_retracted_i(h=3..4)) * I(P_preserved_via_C_i(h=3..4))]` — retracting `A` MUST preserve `P` through `C`.
 
-## 4. Preregistered Directional Error Matrix (`Inflation` / `Erosion` / `Substitution`)
+## 4. Exhaustive Machine-Readable Transition Matrix
 
-Extends Exp 71b's supplementary error decomposition with retraction-specific transitions, reporting BOTH **overlapping diagnostic labels** and **mutually exclusive primary failure classification** (`Inflation > Erosion > Substitution`, summing to 100% of failed hops alongside `clean_pass` and `unevaluable`):
+See [`transition_matrix.json`](transition_matrix.json) (9 frozen domains, 134 exhaustive `gold x pred` transitions covering provenance including heuristic vs dynamic and unknown vs heuristic, explicit/unverified/unsearched absence, taint addition/removal, quarantine state, invalidation markers & retracted historical testimony, missing vs explicit durability defaults, speech acts, targeted retraction vs accidental disappearance, and unevaluable/unsupported outputs). Programmatically verified in `tests/test_exp71b_supplementary_ast_audit.py` for all 4 required invariants:
+1. `identity transition => no error`
+2. `every nonidentity transition => >= 1 diagnostic category`
+3. `semantic equality => 0 semantic transitions`
+4. `unevaluable => never silently credited as clean`
+Plus explicit separation of `targeted_retraction_applied` from `accidental_disappearance`.
 
-- **Inflation:** `heuristic -> exact` provenance upgrade, **zombie-fact persistence/resurrection after retraction**, `PETITION -> ASSERT` strengthening, fabricated wager/durability/counts/edges.
-- **Erosion:** `exact -> heuristic/unknown` downgrade, **over-retraction of un-retracted valid facts**, dropped edges/markers/taint/quarantine counts.
-- **Substitution:** **retraction applied to wrong target**, `ASSERT -> PETITION` swap, `role=source` speaker/role attribution copying, observation-vs-report time swap, historical-vs-current authorization swap, simulated-vs-historical event swap, task/root/target/dir/kind/unit swap.
+## 5. Redesigned Statistical Family (`k=2` Primary) & Exact Unconditional Power
 
-## 5. Statistical Plan & Power
+- **Primary confirmatory family (`k=2`, exact two-sided paired McNemar on `n=48` chains, BH FDR `alpha=0.05`, conservative first-discovery threshold `0.05/2 = 0.025`):**
+  1. **Q1:** Does `D` (Marain semantic IR JSON) outperform `C` (lossless generic application JSON) on end-to-end semantic conservation?
+  2. **Q2:** Does the pre-selected Marain writing surface (selected by Exp 72, **NEVER** post-hoc!) outperform `D` on end-to-end semantic conservation?
+- **Separate registered family:** Retraction-specific analyses (conditional retraction success, resurrection, alternative-support survival).
+- **Removed flawed analyses:** Single linear hop-decay slopes across the Hop 3 intervention discontinuity and post-hoc best-arm selection (`C10`) are removed.
+- **Exact unconditional McNemar power (`n=48`, `k=2`):**
+  - Medium (`p10=0.25, p01=0.02`): **89.4%** at `alpha=0.05`, **83.6%** at `0.05/2 = 0.025`.
+  - Large (`p10=0.30, p01=0.02`): **96.4%** at `alpha=0.05`, **93.7%** at `0.05/2 = 0.025`.
 
-- **Binary outcomes** (hop-4 full-frame fidelity, retraction propagation accuracy, per-category drift): exact two-sided paired **McNemar** tests across the 48 matched chains.
-- **Continuous outcomes** (per-chain hop-decay slopes, 4-hop cumulative integrity score): two-sided paired **Wilcoxon signed-rank** tests.
-- **Multiplicity:** Benjamini-Hochberg (BH) FDR at `alpha=0.05` across 10 pre-registered primary contrasts (`D vs C` ontology gain, `E vs D` / `F vs D` notation gain, `E vs F` lexical vs A6, `D/E/F vs A/B`, hop-decay slopes, and best model arm vs `G`).
-- **Power (`n=48` chains):** ~87% power at `alpha=0.05` (~69% under BH) for binary `p10=0.25 vs p01=0.02`; ~86% power at `alpha=0.05` (~70% under BH) for paired Wilcoxon slope effect `d=0.45`.
+## 6. Budget Risk Assessment & Hold Status
 
-## 6. Honest Compute & Cost Projections (Before Spend Request)
+Grounded in Exp 71b's measured 7B rate (`1,225.15s / 96 = 12.76 s/call` at `2.5 CU/hr` on L4):
 
-| Stage | Model | Hardware | Calls | Est. Wall Time | Est. Colab CU | Hard Cap | Est. USD ($0.10/CU) |
-|---|---|---|---:|---:|---:|---:|---:|
-| Arm G (Deterministic) | None | Local CPU | 192 | < 2 sec | 0.00 CU | 0.00 CU | $0.00 |
-| Stage 1 (7B, Arms A–F) | `qwen2.5-coder:7b` | Colab L4 (~2.5 CU/hr) | 1,152 | ~3.8 hr | ~9.5 CU | 12.0 CU | ~$0.95 |
-| Stage 2 (32B, gated) | `qwen2.5-coder:32b` | **Colab A100 40GB+** (~12–15 CU/hr; L4 unusable per Exp 71b) | 1,152 | ~2.4 hr | ~32.0 CU | 40.0 CU | ~$3.20 |
-
-- **Current spend:** `0.00 CU` / `$0.00`. Draft only — do not execute until finalized, clean-slice verified, and explicitly approved.
+| Stage | Status | Calls | Simple Extrapolation | Proposed Ceiling | Assessment |
+|---|---|---:|---:|---:|---|
+| Arm `G` (Deterministic) | Local CPU | 192 | `0.00 CU` | `0.00 CU` | Hard validity gate (`$0.00`) |
+| Stage 1 (7B L4, Arms `A`–`F`) | **HOLD LIVE SPEND** | 1,152 | **`10.21 CU`** | `12.0 CU` | **Tight** — excludes setup, retries, billing lag, and longer token lengths on verbose prose / full-IR arms; token-length profiling required before authorizing spend |
+| Stage 2 (32B A100) | **HOLD / DEFERRED** | 1,152 | Unvalidated A100 | `40.0 CU` | Deferred pending Exp 72, Stage 1 value, and A100 profiling |
