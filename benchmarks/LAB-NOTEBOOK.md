@@ -2520,9 +2520,9 @@ Catch `1/1` is strictly above false alarm `0/2`. On both paired samples the resi
 
 Artifacts: `benchmarks/results/exp62_residual_rescore.json` (`sha256=a6eb865a89df7651a7d7e705b5735b05185c7d9d9aa21c847b9090adbfe6b690`), `benchmarks/results/exp62_residual_rescore_rows.jsonl` (`sha256=0d6b36aca6c300e94012315750f83aff37b16e9a1d1ddc1ed411f609d568c31b`), `benchmarks/results/exp62_residual_rescore_timing.jsonl` (`sha256=4f77561fcffd6ec86031c11763a85daa42a87f1e150cdab41a5b9373a3ede563`). `scrub_status=CLEAN`. A null is a null.
 
-## Entry 066 — Phase 1 summonr baseline on the pinned Exp 62 set (`$0`)
+## Entry 066 — Phase 1 summonr reference run on the pinned Exp 62 set (`$0`)
 
-This is the baseline that counts. It is not a finding. The false-alarm rates in the table are the rates that count. The `af7e51d0` run on pull request 18 stays a reference. Bandit Bob's round 2 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule is not applied. These rates are not comparable to the Exp 62 `summonr_bug_scan` or `summonr_bug_scan_tuned` rows. Those rows could not score a diff. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the score. This run spends nothing, so no spend lock was taken.
+This is a reference run. It is not a finding. It is not the baseline that counts. Bandit Bob's round 2 found 7 High, so this head will move. The false-alarm rates in the table are the measured rates of this reference. They are not the rates that count. The `af7e51d0` run on pull request 18 stays a reference. The baseline that counts is the next head of summonr pull request 169. The Phase 2 count rule is not applied. These rates are not comparable to the Exp 62 `summonr_bug_scan` or `summonr_bug_scan_tuned` rows. Those rows could not score a diff. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the score. This run spends nothing, so no spend lock was taken.
 
 ### Pin and invocations
 
@@ -2549,8 +2549,8 @@ Catch is flags among decided positives. False alarm is flags among decided contr
 
 `bug-scan-tuned` decided `188` positives (`12` abstentions) and `183` controls (`17` abstentions). Abstention by role is positives `12/200` (`6.0%`, `[3.5%, 10.2%]`) and controls `17/200` (`8.5%`, `[5.4%, 13.2%]`). The tags are positives `malformed_hunk` `7`, `unsupported_language` `5`, `test_file_excluded` `4`, `binary_patch_on_code_file` `2`, and controls `unsupported_language` `10`, `malformed_hunk` `7`, `test_file_excluded` `4`.
 
-Neither command is a finding. The false-alarm rates above are the rates that count. The `af7e51d0` run on pull request 18 stays a reference. This run is the baseline that counts. Scry, leyline, shutter, and scry residual were not rerun.
+Neither command is a finding. The false-alarm rates above are the measured rates of this reference. They are not the rates that count. The `af7e51d0` run on pull request 18 stays a reference. The baseline that counts is the next head of summonr pull request 169. Bandit Bob's round 2 found 7 High, so this head will move, and this run is a reference. Scry, leyline, shutter, and scry residual were not rerun.
 
 Master ends at Entry 063, the residual rescore merged in pull request 19. Open pull request 17 also uses 063, for the Phase 1 scry reference. Pull request 18 uses 064, for the summonr reference on `af7e51d0`. Pull request 20 uses 065, for the scry reference on `760a3d08`. This entry is 066. Those pull requests are not renumbered and are not edited.
 
-Artifacts: `benchmarks/results/summonr_phase1_5fd889d_baseline.json` (`sha256[:32]=4ad49b10adca8263b0c9c29dc80c725c`), `benchmarks/results/summonr_phase1_5fd889d_baseline_rows.jsonl` (`sha256[:32]=ad125fccbb7f5f80d6f1c22fe0a11692`). Harness: `benchmarks/exp62_external_yardstick/score_summonr_5fd889d.py`. `scrub_status=CLEAN` on the new result files and on this entry.
+Artifacts: `benchmarks/results/summonr_phase1_5fd889d_baseline.json` (`sha256[:32]=1df991ff841d13aa53cfe29bdce3b078`), `benchmarks/results/summonr_phase1_5fd889d_baseline_rows.jsonl` (`sha256[:32]=ad125fccbb7f5f80d6f1c22fe0a11692`). Harness: `benchmarks/exp62_external_yardstick/score_summonr_5fd889d.py`. `scrub_status=CLEAN` on the new result files and on this entry.

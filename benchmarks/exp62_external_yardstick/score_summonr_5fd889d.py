@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Phase 1 baseline of summonr bug-scan and bug-scan-tuned.
+"""Phase 1 reference run of summonr bug-scan and bug-scan-tuned.
 
-This is the baseline that counts. It is not a finding. The false-alarm
-rates are the rates that count. The earlier reference on pull request 18
-stays a reference. Bandit Bob's round 2 is running in parallel. A High
-would move the head. This run is not labeled a reference. The Phase 2
-count rule is not applied. Abstentions leave the catch and false-alarm
-denominators. A zero decided denominator is a null rate. Harness errors
-are counted and left out of the rates. transmutation-gate and pool-kill
-are not code checkers and are not run.
+This is a reference run. It is not a finding and not the baseline that
+counts. Bandit Bob's round 2 found 7 High, so this head will move. The
+false-alarm rates are the measured rates of this reference. They are not
+the rates that count. The earlier reference on pull request 18 stays a
+reference. The baseline that counts is the next head of summonr pull
+request 169. The Phase 2 count rule is not applied. Abstentions leave
+the catch and false-alarm denominators. A zero decided denominator is a
+null rate. Harness errors are counted and left out of the rates.
+transmutation-gate and pool-kill are not code checkers and are not run.
 """
 from __future__ import annotations
 
@@ -250,8 +251,8 @@ def main() -> int:
 
     summary = {
         "experiment": "summonr_phase1_baseline",
-        "kind": "baseline_rescore",
-        "note": "Baseline that counts on summonr pull request 169. Not a finding. The false-alarm rates are the rates that count. The af7e51d0 reference on pull request 18 stays a reference. Bandit Bob's round 2 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 summonr rows, which could not score a diff.",
+        "kind": "reference_run_not_a_finding",
+        "note": "Reference run on summonr pull request 169. Not a finding. Not the baseline that counts. Bandit Bob's round 2 found 7 High, so this head will move. The false-alarm rates are the measured rates of this reference. They are not the rates that count. The af7e51d0 reference on pull request 18 stays a reference. The baseline that counts is the next head of summonr pull request 169. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 summonr rows, which could not score a diff.",
         "model": "none",
         "usd": 0,
         "network": False,

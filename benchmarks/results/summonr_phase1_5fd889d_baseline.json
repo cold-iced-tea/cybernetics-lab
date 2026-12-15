@@ -1,7 +1,7 @@
 {
  "experiment": "summonr_phase1_baseline",
- "kind": "baseline_rescore",
- "note": "Baseline that counts on summonr pull request 169. Not a finding. The false-alarm rates are the rates that count. The af7e51d0 reference on pull request 18 stays a reference. Bandit Bob's round 2 is running in parallel. A High would move the head. This run is not labeled a reference. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 summonr rows, which could not score a diff.",
+ "kind": "reference_run_not_a_finding",
+ "note": "Reference run on summonr pull request 169. Not a finding. Not the baseline that counts. Bandit Bob's round 2 found 7 High, so this head will move. The false-alarm rates are the measured rates of this reference. They are not the rates that count. The af7e51d0 reference on pull request 18 stays a reference. The baseline that counts is the next head of summonr pull request 169. The Phase 2 count rule was not applied. These rows are not comparable to the unpinned Exp 62 summonr rows, which could not score a diff.",
  "model": "none",
  "usd": 0,
  "network": false,
