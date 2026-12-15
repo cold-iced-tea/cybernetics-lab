@@ -219,11 +219,11 @@
 <p>Calls one deterministic or external tool (<code>reagent.tool</code>):</p>
 <pre><code class="language-yaml">- id: save
   operation: file.write_text
-  arguments: {root: /home/me/tidy, path: "${inputs.name}", text: "${steps.tidy.output.text}"}
+  arguments: {root: /home/<user>/tidy, path: "${inputs.name}", text: "${steps.tidy.output.text}"}
   hold: true
   verify:
     observe: file.stat
-    arguments: {root: /home/me/tidy, path: "${inputs.name}"}
+    arguments: {root: /home/<user>/tidy, path: "${inputs.name}"}
     expect: {exists: true}
 </code></pre>
 <ul>

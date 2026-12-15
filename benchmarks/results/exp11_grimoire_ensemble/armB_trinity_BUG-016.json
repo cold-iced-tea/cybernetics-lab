@@ -113,7 +113,7 @@
       "step_num": 7,
       "kind": "Auto",
       "title": "T6: verify_and_argue",
-      "detail": "sym=crates/summonr-authority/src/principal.rs:op_allowed query=crates/summonr-authority/src/principal.rs:op_allow\nGLAMOUR GATE REJECTED (data.arg_grounded: H_fix=OUT, attacks=[('E_cargo', 'H_fix'), ('E_sigil', 'H_fix')]).\nCARGO TAIL:\nCompiling summonr-proto v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_full_trinity_BUG-016/crates/summonr-proto)\n   Compiling summonr-ritual v0.5.0 (/h",
+      "detail": "sym=crates/summonr-authority/src/principal.rs:op_allowed query=crates/summonr-authority/src/principal.rs:op_allow\nGLAMOUR GATE REJECTED (data.arg_grounded: H_fix=OUT, attacks=[('E_cargo', 'H_fix'), ('E_sigil', 'H_fix')]).\nCARGO TAIL:\nCompiling summonr-proto v0.5.0 (/home/<user>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_full_trinity_BUG-016/crates/summonr-proto)\n   Compiling summonr-ritual v0.5.0 (/h",
       "tethers": [
         "op_cargo",
         "op_dung"
@@ -177,7 +177,7 @@
       "step_num": 11,
       "kind": "Auto",
       "title": "T10: verify_and_argue",
-      "detail": "sym=crates/summonr-authority/src/principal.rs:op_allowed query=crates/summonr-authority/src/principal.rs:op_allow\nGLAMOUR GATE REJECTED (data.arg_grounded: H_fix=OUT, attacks=[('E_cargo', 'H_fix'), ('E_sigil', 'H_fix')]).\nCARGO TAIL:\nCompiling summonr-authority v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_full_trinity_BUG-016/crates/summonr-authority)\nerror: this file contains an u",
+      "detail": "sym=crates/summonr-authority/src/principal.rs:op_allowed query=crates/summonr-authority/src/principal.rs:op_allow\nGLAMOUR GATE REJECTED (data.arg_grounded: H_fix=OUT, attacks=[('E_cargo', 'H_fix'), ('E_sigil', 'H_fix')]).\nCARGO TAIL:\nCompiling summonr-authority v0.5.0 (/home/<user>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_full_trinity_BUG-016/crates/summonr-authority)\nerror: this file contains an u",
       "tethers": [
         "op_cargo",
         "op_dung"

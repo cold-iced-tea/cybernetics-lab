@@ -1,5 +1,5 @@
 import os,json,pathlib,subprocess,time,sqlite3,copy,shlex,hashlib,socket
-BASE=pathlib.Path('/tmp/summonr-audit.TTvcZz'); H=BASE/'home'; H.mkdir(exist_ok=True); OUT=pathlib.Path('/home/ozymandias/summonr-verification-ca42301'); B=str(pathlib.Path.home()/'.cargo/bin/summonr'); E=dict(os.environ,SUMMONR_HOME=str(H)); log=open(OUT/'transcript.jsonl','w'); results=[]
+BASE=pathlib.Path('/tmp/summonr-audit.TTvcZz'); H=BASE/'home'; H.mkdir(exist_ok=True); OUT=pathlib.Path('/home/<user>/summonr-verification-ca42301'); B=str(pathlib.Path.home()/'.cargo/bin/summonr'); E=dict(os.environ,SUMMONR_HOME=str(H)); log=open(OUT/'transcript.jsonl','w'); results=[]
 def record(x): log.write(json.dumps(x)+'\n');log.flush()
 def cli(*a):
  p=subprocess.run([B,*map(str,a),'--json'],env=E,text=True,capture_output=True,timeout=30);record(dict(command=shlex.join([B,*map(str,a),'--json']),exit=p.returncode,stdout=p.stdout,stderr=p.stderr));
@@ -31,7 +31,7 @@ for line in sys.stdin:
 ''')
 config={'mcp_reagents':{'calc':{'command':['python3',str(server)],'env':{'CALL_LOG':str(H/'calls.jsonl')},'tools':{'add':{'effect':'read'}}}},'mail_root':str(H/'mail')};(H/'config/config.yaml').write_text(json.dumps(config));record({'config':config,'server':server.read_text()})
 for f in ['Inbox','Receipts']:(H/'mail'/f).mkdir(parents=True,exist_ok=True)
-for i in ['001','002']:(H/'mail/Inbox'/f'{i}.eml').write_text('From: shop@example.com\nSubject: receipt\n\nTotal 12')
+for i in ['001','002']:(H/'mail/Inbox'/f'{i}.eml').write_text('From: <redacted-email>\nSubject: receipt\n\nTotal 12')
 try:
  a=data(cli('core','restart'));b=data(cli('core','restart'));check('restart stopped/running/new PID',a.get('was_running')==False and b.get('was_running')==True and a.get('pid')!=b.get('pid'),[a,b])
  compact={'inputs':{'name':'string'},'steps':[{'assert':'inputs.name != ""','message':'name empty'},{'id':'p','operation':'data.parse_json','arguments':{'text':'{"nums":[1,2],"tag":"yes"}','schema':{'nums':'list<integer>','tag':['yes','no'],'opt?':'string'}}},{'id':'s','operation':'data.sum_integers','arguments':{'values':'$steps.p.nums'}}], 'output_schema':{'name':'string','total':'integer','price':'string','tags':'list<string>','opt?':'string'},'return':{'name':'$inputs.name','total':'$steps.s.output','price':'$100','tags':['a']}}

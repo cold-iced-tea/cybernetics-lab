@@ -1,5 +1,5 @@
-shared core: /home/ozymandias/Work/summonr-lab-data/bughunt-home; granting --under /home/ozymandias/Work/summonr-lab-data/bughunt-out and --under /home/ozymandias/Work/summonr-developer-preview/examples/10-bughunt/benchmark
-[fix-c06fd86] watch live: /home/ozymandias/Work/summonr-lab-data/bin/summonr-lab console
+shared core: /home/<user>/Work/summonr-lab-data/bughunt-home; granting --under /home/<user>/Work/summonr-lab-data/bughunt-out and --under /home/<user>/Work/summonr-developer-preview/examples/10-bughunt/benchmark
+[fix-c06fd86] watch live: /home/<user>/Work/summonr-lab-data/bin/summonr-lab console
 fix-c06fd86: returned 28s requests 825 tokens 0 | gold 2 | raw: 0 findings, 0 hits, gold hit 0 | gathered: 0 findings, 0 hits, gold hit 0 [] | hunts failed 3
 
 CASE                 CATEGORY          OUTCOME   RAW         GATHERED    FIND  VERIFIED 
@@ -11,7 +11,7 @@ injection             1 0/2 (0%)     0/2 (0%)         0 -
 TOTAL                 1 0/2 (0%)     0/2 (0%)         0 -        
 
 The --under grants stay on the core; to withdraw them:
-  /home/ozymandias/Work/summonr-lab-data/bin/summonr-lab disallow bughunt-scan-file --from file --select read_text --under /home/ozymandias/Work/summonr-lab-data/bughunt-out
-  /home/ozymandias/Work/summonr-lab-data/bin/summonr-lab disallow bughunt-hunt --from file --select walk,read_text --under /home/ozymandias/Work/summonr-lab-data/bughunt-out
-  /home/ozymandias/Work/summonr-lab-data/bin/summonr-lab disallow bughunt-bench --from file --select walk,read_text --under /home/ozymandias/Work/summonr-lab-data/bughunt-out
-  /home/ozymandias/Work/summonr-lab-data/bin/summonr-lab disallow bughunt-bench --from file --select read_json --under /home/ozymandias/Work/summonr-developer-preview/examples/10-bughunt/benchmark
+  /home/<user>/Work/summonr-lab-data/bin/summonr-lab disallow bughunt-scan-file --from file --select read_text --under /home/<user>/Work/summonr-lab-data/bughunt-out
+  /home/<user>/Work/summonr-lab-data/bin/summonr-lab disallow bughunt-hunt --from file --select walk,read_text --under /home/<user>/Work/summonr-lab-data/bughunt-out
+  /home/<user>/Work/summonr-lab-data/bin/summonr-lab disallow bughunt-bench --from file --select walk,read_text --under /home/<user>/Work/summonr-lab-data/bughunt-out
+  /home/<user>/Work/summonr-lab-data/bin/summonr-lab disallow bughunt-bench --from file --select read_json --under /home/<user>/Work/summonr-developer-preview/examples/10-bughunt/benchmark

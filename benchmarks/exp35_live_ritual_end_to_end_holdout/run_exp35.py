@@ -4,7 +4,7 @@ Experiment 35 (0.00 CU): End-to-End Live summonr Ritual Execution
 (concent-tenet-compile/1 -> concent-adjudicate/1) on n=60 Unseen Holdout Diffs.
 
 Executes the ACTUAL Wave 3 summonr binary and ACTUAL Scry-proved 0-mana rituals
-inside an isolated temporary SUMMONR_HOME (~/.cache/agent-targets/tycho-exp35/home,
+inside an isolated temporary SUMMONR_HOME ($HOME/.cache/agent-targets/tycho-exp35/home,
 deleted in finally). Zero edits to any code repo; scrub_status=CLEAN.
 """
 

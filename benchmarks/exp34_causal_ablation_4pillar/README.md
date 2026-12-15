@@ -23,4 +23,4 @@ Exp 34 answers the #1 peer-reviewer question via a **strict causal leave-one-out
 - **H4 (Non-Degeneracy & Schema Stability):** Arm 4 holds Clean FRR `<= 5.6%` (`<= 1/18`) AND `>= 98.0%` GBNF schema compliance.
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `~/.cache/agent-targets/tycho-exp34/` deleted on exit, receipt at `benchmarks/results/exp34_causal_ablation_4pillar.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 030 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `$HOME/.cache/agent-targets/tycho-exp34/` deleted on exit, receipt at `benchmarks/results/exp34_causal_ablation_4pillar.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 030 in `benchmarks/LAB-NOTEBOOK.md`.

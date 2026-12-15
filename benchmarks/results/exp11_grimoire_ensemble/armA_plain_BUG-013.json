@@ -50,7 +50,7 @@
       "step_num": 4,
       "kind": "Auto",
       "title": "T3: rg_search",
-      "detail": "path=/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-013/scry-core query=clip_half_plane\n./scry-core/src/voronoi.rs:145:fn clip_half_plane(poly: &[[f64; 2]], nx: f64, ny: f64, b: f64, out: &mut Vec<[f64; 2]>) {\n./scry-core/src/voronoi.rs:226:        clip_half_plane(out, nx, ny, b, scratch);\n./scry-core/src/voronoi.rs:582:        clip_half_plane(&poly, nx, ny, b, &mut out);",
+      "detail": "path=/home/<user>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-013/scry-core query=clip_half_plane\n./scry-core/src/voronoi.rs:145:fn clip_half_plane(poly: &[[f64; 2]], nx: f64, ny: f64, b: f64, out: &mut Vec<[f64; 2]>) {\n./scry-core/src/voronoi.rs:226:        clip_half_plane(out, nx, ny, b, scratch);\n./scry-core/src/voronoi.rs:582:        clip_half_plane(&poly, nx, ny, b, &mut out);",
       "tethers": [
         "op_target"
       ]

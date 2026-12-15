@@ -3,7 +3,7 @@
 Overnight Phase 22 (Priority B, 0.00 CU):
 Independent Whet Proof for Alcuin Round 15 resolution of all 16 Phase-18 mutants
 (8 marain src/codec.rs + 8 leyline crates/leyline-core/src/db.rs).
-Strictly read-only on source worktrees; isolated scratch in ~/.cache/agent-targets/tycho-whet-r22/
+Strictly read-only on source worktrees; isolated scratch in $HOME/.cache/agent-targets/tycho-whet-r22/
 deleted on exit. Zero /tmp sprawl.
 """
 import hashlib
@@ -15,18 +15,18 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-ROOT = os.path.expanduser("~/Work/summonr-lab-data")
+ROOT = os.path.join(os.path.expanduser("~"), "Work/summonr-lab-data")
 HARVEST_JSON = os.path.join(ROOT, "benchmarks/results/whet_harvest_r18_leyline_marain.json")
 SHARD_PATH = os.path.join(ROOT, "benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl")
 OUT_JSON = os.path.join(ROOT, "benchmarks/results/whet_verification_r22_alcuin_r15.json")
 MERGE_SCRIPT = os.path.join(ROOT, "benchmarks/bug_corpus/merge_corpus.py")
 
 REPOS = {
-    "marain": os.path.expanduser("~/orca/workspaces/marain/wave3-marain-tally"),
-    "leyline": os.path.expanduser("~/orca/workspaces/leyline/wave3-leyline-aspect-tally"),
+    "marain": os.path.join(os.path.expanduser("~"), "orca/workspaces/marain/wave3-marain-tally"),
+    "leyline": os.path.join(os.path.expanduser("~"), "orca/workspaces/leyline/wave3-leyline-aspect-tally"),
 }
 
-SCRATCH = os.path.expanduser("~/.cache/agent-targets/tycho-whet-r22")
+SCRATCH = os.path.join(os.path.expanduser("~"), ".cache/agent-targets/tycho-whet-r22")
 
 
 def parse_trigger(trigger: str):

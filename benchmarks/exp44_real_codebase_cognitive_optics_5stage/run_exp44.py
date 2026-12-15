@@ -11,7 +11,7 @@ vs Raw Diff on the Full LIVE 5-Stage Wave 3 Living Concent Suite (n=48):
 
 Brand-new n=48 real-codebase blind holdout (zero spoiler comments, zero bug_id leaks,
 tune_overlap=0, zero overlap with Exp 33-43, scrub_status=CLEAN).
-Isolated SUMMONR_HOME in ~/.cache/agent-targets/tycho-exp44/ deleted in finally.
+Isolated SUMMONR_HOME in $HOME/.cache/agent-targets/tycho-exp44/ deleted in finally.
 """
 
 from __future__ import annotations

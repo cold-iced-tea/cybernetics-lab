@@ -4,7 +4,7 @@
     "exit": 2,
     "expected_exit": 2,
     "elapsed_seconds": 0.013348285981919616,
-    "stdout": "{\"data\":{\"diagnostics\":[{\"code\":\"invalid_definition\",\"file\":\"/home/ozymandias/Work/reports/summonr-agent-customer-20261116/invalid-reference.json\",\"message\":\"step #2/pieces: `input.source` is ambiguous; references start with `inputs.`, `steps.`, or a loop item, not `input`\"}]},\"error\":{\"code\":\"invalid_invocation\",\"message\":\"definition does not satisfy its contract\"},\"ok\":false,\"schema_version\":1,\"warnings\":[]}\n",
+    "stdout": "{\"data\":{\"diagnostics\":[{\"code\":\"invalid_definition\",\"file\":\"/home/<user>/Work/reports/summonr-agent-customer-20261116/invalid-reference.json\",\"message\":\"step #2/pieces: `input.source` is ambiguous; references start with `inputs.`, `steps.`, or a loop item, not `input`\"}]},\"error\":{\"code\":\"invalid_invocation\",\"message\":\"definition does not satisfy its contract\"},\"ok\":false,\"schema_version\":1,\"warnings\":[]}\n",
     "stderr": ""
   },
   {

@@ -72,7 +72,7 @@ def ensure_clean_repos_and_indexes(
     leyline_v3_bin: Path | None = None,
     need_v3: bool = False,
 ) -> dict[str, tuple[Path, Path, Path | None]]:
-    """Export exact commits to ~/.cache/exp9_repos and ensure Leyline SQLite indexes.
+    """Export exact commits to $HOME/.cache/exp9_repos and ensure Leyline SQLite indexes.
 
     CRITICAL: v3 body-FTS binary migrates SQLite to schema v3 and v0.1 refuses v3 DBs,
     so v3 uses its own separate `{name}_v3.sqlite` database path.

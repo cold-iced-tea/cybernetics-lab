@@ -2,7 +2,7 @@
 """
 Overnight Phase 18 Priority B:
 Probe Alcuin's post-R13 leyline-core and marain codepaths in strictly isolated read-only copies
-(CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-whet-r18 deleted in finally, -j 4 -- --test-threads=4,
+(CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-whet-r18 deleted in finally, -j 4 -- --test-threads=4,
 baseline rc=0 enforced) to harvest 12-16 genuine surviving non-equivalent test_gap_lapse whet mutants.
 Appends all new executed compiling mutants to verified_foil_mutants.jsonl, saves
 benchmarks/results/whet_harvest_r18_leyline_marain.json, and re-runs merge_corpus.py.

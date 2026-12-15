@@ -4,7 +4,7 @@ Overnight Phase 23 (Priority B, 0.00 CU):
 Fresh Post-R15 scry-core & Post-R10 summonr-core Whet Mutant Harvest.
 Probes watch.rs, lean_search.rs, divination.rs in scry-core and
 rites.rs, cantrips.rs, drills.rs, proposals.rs, drill.rs, rite.rs in summonr-core.
-Strictly read-only on source worktrees; isolated scratch in ~/.cache/agent-targets/tycho-whet-r23/
+Strictly read-only on source worktrees; isolated scratch in $HOME/.cache/agent-targets/tycho-whet-r23/
 deleted in finally. Zero /tmp sprawl.
 """
 import hashlib
@@ -16,17 +16,17 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-ROOT = os.path.expanduser("~/Work/summonr-lab-data")
+ROOT = os.path.join(os.path.expanduser("~"), "Work/summonr-lab-data")
 SHARD_PATH = os.path.join(ROOT, "benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl")
 OUT_JSON = os.path.join(ROOT, "benchmarks/results/whet_harvest_r23_summonr_scry.json")
 MERGE_SCRIPT = os.path.join(ROOT, "benchmarks/bug_corpus/merge_corpus.py")
-SCRATCH = os.path.expanduser("~/.cache/agent-targets/tycho-whet-r23")
+SCRATCH = os.path.join(os.path.expanduser("~"), ".cache/agent-targets/tycho-whet-r23")
 
 TARGETS = [
     {
         "repo": "scry",
         "pkg": "scry-core",
-        "src_root": os.path.expanduser("~/orca/workspaces/scry/wave3-scry-pierce-inquest"),
+        "src_root": os.path.join(os.path.expanduser("~"), "orca/workspaces/scry/wave3-scry-pierce-inquest"),
         "files": [
             "scry-core/src/watch.rs",
             "scry-core/src/lean_search.rs",
@@ -38,7 +38,7 @@ TARGETS = [
     {
         "repo": "summonr",
         "pkg": "summonr-core",
-        "src_root": os.path.expanduser("~/orca/workspaces/summonr/wave3-summonr-temper-inquest"),
+        "src_root": os.path.join(os.path.expanduser("~"), "orca/workspaces/summonr/wave3-summonr-temper-inquest"),
         "files": [
             "crates/summonr-core/src/core/rites.rs",
             "crates/summonr-core/src/core/cantrips.rs",

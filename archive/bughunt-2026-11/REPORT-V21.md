@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-23 (15:17 – 21:20 MST)
 **Branch / commit:** `master` at `4bf3021` (v2.1 `d9ff798` + `agy -p` stdin fix `4bf3021`)
-**Binary:** `~/Work/summonr/target/release/summonr`
+**Binary:** `$HOME/Work/summonr/target/release/summonr`
 
 ---
 

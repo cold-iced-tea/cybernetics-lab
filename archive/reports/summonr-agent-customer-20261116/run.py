@@ -12,7 +12,7 @@ import time
 
 HERE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--binary', default='/home/ozymandias/Work/summonr/target/debug/summonr')
+parser.add_argument('--binary', default='/home/<user>/Work/summonr/target/debug/summonr')
 parser.add_argument('--model')
 parser.add_argument('--execute', action='store_true')
 parser.add_argument('--limit', type=int, default=8)

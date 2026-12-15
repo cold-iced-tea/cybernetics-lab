@@ -3,7 +3,7 @@
 
 Strictly read-only `git log` mining of genuine bug-fix commits across:
   - summonr, scry, leyline, marain, summonr-team
-  - ~/.cache/transformers-longitudinal (huggingface/transformers)
+  - $HOME/.cache/transformers-longitudinal (huggingface/transformers)
 Enforces canonical bug_corpus schema and strict scrub_status=CLEAN (zero personal
 names, emails, or local home paths).
 """

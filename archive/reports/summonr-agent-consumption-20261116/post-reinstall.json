@@ -93,7 +93,7 @@
       "input": {
         "name": "classify-message",
         "inputs": {
-          "text": "From: shop@example.test\nSubject: Receipt\n\nPayment received: $12.50."
+          "text": "From: <redacted-email>\nSubject: Receipt\n\nPayment received: $12.50."
         },
         "expected_hash": "0000000000000000000000000000000000000000000000000000000000000000",
         "limits": {
@@ -162,7 +162,7 @@
         "content": [
           {
             "type": "text",
-            "text": "{\"events\":[{\"kind\":\"summon.start\",\"seq\":1,\"text\":\"classify-message version 1 invoked\",\"ts\":1794870176730},{\"kind\":\"model\",\"seq\":2,\"text\":\"classify through ollama/qwen36-lite: 249 tokens in, 37 out, 3.6s\",\"ts\":1794870180361},{\"kind\":\"release\",\"seq\":3,\"text\":\"ollama/qwen36-lite: unload requested\",\"ts\":1794870180362},{\"kind\":\"summon.end\",\"seq\":4,\"text\":\"returned\",\"ts\":1794870180362}],\"next_after\":null,\"run\":{\"cleanup\":[{\"model\":\"ollama/qwen36-lite\",\"result\":\"unload requested\"}],\"done\":0,\"ended\":1794870180362,\"error\":null,\"essence\":{\"requests\":1,\"time\":\"5m\",\"tokens\":20000},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"id\":\"s-41fb7894\",\"inputs\":{\"text\":\"From: shop@example.test\\nSubject: Receipt\\n\\nPayment received: $12.50.\"},\"model\":\"ollama/qwen36-lite\",\"outcome\":\"returned\",\"parent\":null,\"requests\":1,\"result\":{\"folder\":\"Receipts\",\"reason\":\"The email confirms that a payment has been received, serving as proof of a financial transaction.\"},\"ritual\":\"classify-message\",\"series\":null,\"started\":1794870176728,\"status\":\"ended\",\"tokens\":286,\"total\":0,\"version\":1}}"
+            "text": "{\"events\":[{\"kind\":\"summon.start\",\"seq\":1,\"text\":\"classify-message version 1 invoked\",\"ts\":1794870176730},{\"kind\":\"model\",\"seq\":2,\"text\":\"classify through ollama/qwen36-lite: 249 tokens in, 37 out, 3.6s\",\"ts\":1794870180361},{\"kind\":\"release\",\"seq\":3,\"text\":\"ollama/qwen36-lite: unload requested\",\"ts\":1794870180362},{\"kind\":\"summon.end\",\"seq\":4,\"text\":\"returned\",\"ts\":1794870180362}],\"next_after\":null,\"run\":{\"cleanup\":[{\"model\":\"ollama/qwen36-lite\",\"result\":\"unload requested\"}],\"done\":0,\"ended\":1794870180362,\"error\":null,\"essence\":{\"requests\":1,\"time\":\"5m\",\"tokens\":20000},\"hash\":\"89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35\",\"id\":\"s-41fb7894\",\"inputs\":{\"text\":\"From: <redacted-email>\\nSubject: Receipt\\n\\nPayment received: $12.50.\"},\"model\":\"ollama/qwen36-lite\",\"outcome\":\"returned\",\"parent\":null,\"requests\":1,\"result\":{\"folder\":\"Receipts\",\"reason\":\"The email confirms that a payment has been received, serving as proof of a financial transaction.\"},\"ritual\":\"classify-message\",\"series\":null,\"started\":1794870176728,\"status\":\"ended\",\"tokens\":286,\"total\":0,\"version\":1}}"
           }
         ],
         "structuredContent": {
@@ -211,7 +211,7 @@
             "hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
             "id": "s-41fb7894",
             "inputs": {
-              "text": "From: shop@example.test\nSubject: Receipt\n\nPayment received: $12.50."
+              "text": "From: <redacted-email>\nSubject: Receipt\n\nPayment received: $12.50."
             },
             "model": "ollama/qwen36-lite",
             "outcome": "returned",

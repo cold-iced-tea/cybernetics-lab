@@ -64,10 +64,10 @@ Inkling hit its token limit (runaway generation) **3 times** across the 517 tota
 
 ## Post-Run Gemma Restoration
 
-- Stopped Inkling's `b13004` `llama-server` and deleted its temporary API key file (`~/.local/state/summonr-lab/inkling-api-key`).
+- Stopped Inkling's `b13004` `llama-server` and deleted its temporary API key file (`$HOME/.local/state/summonr-lab/inkling-api-key`).
 - Restored Gemma via `./gemma-server.sh start` (`healthy`; `./gemma-server.sh status` -> `active`, `{"status":"ok"}`).
 - Verified live completion through `./lab.sh run label-review --arg text="Fast shipping and works great." --wait --json` (`outcome: "returned"`, `sentiment: "positive"`, `113` tokens, `344 ms`).
-- Released `~/.local/state/summonr-lab/gpu.lock`.
+- Released `$HOME/.local/state/summonr-lab/gpu.lock`.
 
 ## Artifacts
 

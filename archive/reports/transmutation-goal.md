@@ -1,6 +1,6 @@
 # Goal: Transmutation Phase 1 — Evidence-Backed Revision Proposals & Model → Code Crystallization
 
-Target repository: `/home/ozymandias/Work/summonr` (`master`)
+Target repository: `/home/<user>/Work/summonr` (`master`)
 
 Build **Transmutation Phase 1: Evidence-Backed Revision Proposals & Model → Code Crystallization** end-to-end in Summonr, turning the roadmap items in `book/src/schools/transmutation/index.md` and `book/src/not-built-yet.md` into a complete, security-audited, production-grade capability.
 
@@ -31,8 +31,8 @@ Build first-class **Revision Proposals & Offline Crystallization Proofs** so an 
    - Add **Schema Migration 18** cleanly in `crates/summonr-core/src/core.rs` for any new `ritual_proposals` columns (preserving upgrade paths from v1–v17 and `no_principal_gains_an_act_on_upgrade`).
 4. **Build/Test Safety & Privacy:**
    - **Never run parallel `cargo` commands** (prevents OOM); always pass `-j 4 -- --test-threads=4`.
-   - Never touch `~/.config/summonr` or live daemons during tests; use isolated temp homes (`Home` / `CliHome`).
-   - Git author: `cold-iced-tea <38836932+cold-iced-tea@users.noreply.github.com>` (zero personal names, emails, or local host paths).
+   - Never touch `$HOME/.config/summonr` or live daemons during tests; use isolated temp homes (`Home` / `CliHome`).
+   - Git author: `cold-iced-tea <<redacted-email>>` (zero personal names, emails, or local host paths).
 
 ---
 

@@ -302,7 +302,7 @@ def main() -> None:
     ap.add_argument("--model-14b", default="qwen2.5-14b")
     ap.add_argument("--base-url-3b", default="http://127.0.0.1:18491/v1")
     ap.add_argument("--model-3b", default="qwen2.5-3b")
-    ap.add_argument("--scry-bin", default="/home/ozymandias/Work/scry/target/release/scry")
+    ap.add_argument("--scry-bin", default="/home/<user>/Work/scry/target/release/scry")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--gens", default="gen0_pure_14b,gen1_bounded_14b,gen2_crystallized_14b,gen3_stepdown_3b,gen4_overcrystallized_0b")
     ap.add_argument("--merge-from", default="")

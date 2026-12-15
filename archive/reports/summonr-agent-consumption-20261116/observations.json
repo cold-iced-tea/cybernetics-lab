@@ -93,7 +93,7 @@
       "input": {
         "name": "classify-message",
         "inputs": {
-          "message": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+          "message": "From: <redacted-email>\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
         }
       },
       "elapsed_ms": 247953,
@@ -116,7 +116,7 @@
       "input": {
         "name": "classify-message",
         "inputs": {
-          "text": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+          "text": "From: <redacted-email>\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
         }
       },
       "elapsed_ms": 604084,
@@ -124,7 +124,7 @@
         "content": [
           {
             "type": "text",
-            "text": "{\"effects\":[{\"determinism\":\"probabilistic\",\"effect\":\"read\",\"kind\":\"model\",\"notes\":[\"output is a model's claim; its structure is checked\"],\"step\":\"classify\",\"what\":\"ollama/qwen36-lite\"}],\"inputs\":{\"text\":\"From: shop@example.test\\nSubject: Purchase receipt\\n\\nYour order was paid. Total: $12.50.\"},\"missing_permissions\":[],\"note\":\"No inference, tool call, or external action was performed. Model decisions and live tool results stay unresolved.\",\"ritual\":\"classify-message\",\"warnings\":[]}"
+            "text": "{\"effects\":[{\"determinism\":\"probabilistic\",\"effect\":\"read\",\"kind\":\"model\",\"notes\":[\"output is a model's claim; its structure is checked\"],\"step\":\"classify\",\"what\":\"ollama/qwen36-lite\"}],\"inputs\":{\"text\":\"From: <redacted-email>\\nSubject: Purchase receipt\\n\\nYour order was paid. Total: $12.50.\"},\"missing_permissions\":[],\"note\":\"No inference, tool call, or external action was performed. Model decisions and live tool results stay unresolved.\",\"ritual\":\"classify-message\",\"warnings\":[]}"
           }
         ],
         "structuredContent": {
@@ -141,7 +141,7 @@
             }
           ],
           "inputs": {
-            "text": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+            "text": "From: <redacted-email>\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
           },
           "missing_permissions": [],
           "note": "No inference, tool call, or external action was performed. Model decisions and live tool results stay unresolved.",
@@ -156,7 +156,7 @@
       "input": {
         "name": "classify-message",
         "inputs": {
-          "text": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+          "text": "From: <redacted-email>\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
         },
         "expected_hash": "0000000000000000000000000000000000000000000000000000000000000000",
         "limits": {
@@ -245,7 +245,7 @@
       "input": {
         "name": "classify-message",
         "inputs": {
-          "text": "From: shop@example.test\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
+          "text": "From: <redacted-email>\nSubject: Purchase receipt\n\nYour order was paid. Total: $12.50."
         },
         "expected_hash": "89c7490621da65e489da16e58ff2ac9de58b41af5621cc5beca744b985b0ee35",
         "idempotency_key": "agent-consumer-20261116-zero-budget",

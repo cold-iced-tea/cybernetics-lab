@@ -19,4 +19,4 @@ Does the **4-Pillar Grand Unification** (3-Layer Oracle + Foveated Shutter + unt
 - **H4 (Grammar Compliance & Token Compression):** BOTH Arm 1 AND Arm 2 achieve `>= 98.0%` strict GBNF schema compliance at `<= 30.0%` of Arm 0 total tokens (`>= 70.0%` cut).
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `~/.cache/agent-targets/tycho-exp33/` deleted on exit, receipt at `benchmarks/results/exp33_adversarial_injection_robustness.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 029 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated scratch `$HOME/.cache/agent-targets/tycho-exp33/` deleted on exit, receipt at `benchmarks/results/exp33_adversarial_injection_robustness.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 029 in `benchmarks/LAB-NOTEBOOK.md`.

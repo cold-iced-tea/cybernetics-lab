@@ -9,7 +9,7 @@ Compilation on the Full LIVE 5-Stage Wave 3 Living Concent Suite (n=48):
   Stage 4:   concent-ledger-audit.yaml
 
 Brand-new n=48 paired non-local cross-file blind holdout (tune_overlap=0, zero overlap with Exp 33-45).
-Isolated SUMMONR_HOME in ~/.cache/agent-targets/tycho-exp46/ deleted in finally.
+Isolated SUMMONR_HOME in $HOME/.cache/agent-targets/tycho-exp46/ deleted in finally.
 """
 
 from __future__ import annotations

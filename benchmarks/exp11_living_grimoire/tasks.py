@@ -11,9 +11,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-SCRY_REPO = "/home/ozymandias/Work/scry"
+SCRY_REPO = "/home/<user>/Work/scry"
 SCRY_COMMIT = "cbebb31b7159ea80aef874847eb346f1698307db"
-SUMMONR_REPO = "/home/ozymandias/Work/summonr"
+SUMMONR_REPO = "/home/<user>/Work/summonr"
 SUMMONR_COMMIT = "c85986822215d5802b5fd93d9ff9ca453e863078"
 
 

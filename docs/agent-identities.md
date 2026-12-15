@@ -8,7 +8,7 @@ what agents may call on your real core.
 | Agent | Summonr connection today |
 | --- | --- |
 | Claude (`launch-review`) | `summonr mcp --name claude` on the real core; familiar `claude` is allowed the six `rituals/repo/` rituals |
-| Codex (`w6:p1`) | `summonr mcp` **anonymous**, with `SUMMONR_HOME=~/Work/summonr/demo/home` (the demo home, not the real core) |
+| Codex (`w6:p1`) | `summonr mcp` **anonymous**, with `SUMMONR_HOME=$HOME/Work/summonr/demo/home` (the demo home, not the real core) |
 | Gemini / agy (`preview-ux`) | no MCP servers configured |
 | pi (`local-worker`) | retired 2026-12-04; its model now serves Summonr assays directly |
 
@@ -23,14 +23,14 @@ summonr familiar allow gemini repo-status
 
 # 2. Codex: replace the anonymous demo-home connection with its own identity on the real core.
 codex mcp remove summonr
-codex mcp add summonr -- /home/ozymandias/.cargo/bin/summonr mcp --name codex
+codex mcp add summonr -- /home/<user>/.cargo/bin/summonr mcp --name codex
 
 # 3. Gemini (Antigravity CLI): flags go before the name; -- before args that begin with '-'.
-agy mcp add summonr /home/ozymandias/.cargo/bin/summonr mcp --name gemini
+agy mcp add summonr /home/<user>/.cargo/bin/summonr mcp --name gemini
 ```
 
 If you would rather keep Codex on the demo home, skip step 2's `remove` and add `--name codex` there
-instead; familiars are per home, so run step 1 with `--home ~/Work/summonr/demo/home` as well.
+instead; familiars are per home, so run step 1 with `--home $HOME/Work/summonr/demo/home` as well.
 
 ## Verify
 

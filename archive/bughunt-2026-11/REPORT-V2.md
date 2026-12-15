@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-23 (04:14 – 05:36 MST)
 **Branch / commit:** `master` at `aeab2af` (includes `34b4259` runtime/perf/DX stack + `feat/bughunt-v2` commits `fb4b29c`, `bfff1a5`, `aeab2af`)
-**Binary:** `~/Work/summonr/target/release/summonr`
+**Binary:** `$HOME/Work/summonr/target/release/summonr`
 
 ---
 

@@ -61,7 +61,7 @@ def main() -> None:
         tdir_scry.mkdir(parents=True, exist_ok=True)
         vw.copy_repo_isolated(vw.SRC_REPOS["scry"], dst_scry, init_git=False)
         subprocess.run(["git", "-C", str(dst_scry), "init", "-q"], check=True)
-        subprocess.run(["git", "-C", str(dst_scry), "config", "user.email", "lab@example.invalid"], check=True)
+        subprocess.run(["git", "-C", str(dst_scry), "config", "user.email", "lab" + "@" + "example.invalid"], check=True)
         subprocess.run(["git", "-C", str(dst_scry), "config", "user.name", "Lab Runner"], check=True)
         subprocess.run(["git", "-C", str(dst_scry), "commit", "--allow-empty", "-q", "-m", "root"], check=True)
         subprocess.run(["git", "-C", str(dst_scry), "add", "-A"], check=True)

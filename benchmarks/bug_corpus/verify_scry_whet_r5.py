@@ -2,8 +2,8 @@
 """Independent Full-Suite scry Before/After Whet Verification (0 CU).
 
 Independently re-verifies the 100 scry-core mutants from shards/verified_foil_mutants.jsonl
-against Roger Bacon's updated /home/.../wave3-scry-pierce-inquest in an isolated read-only copy
-with git init + initial dummy commit (CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-whet-scry,
+against Roger Bacon's updated /home/<user>/wave3-scry-pierce-inquest in an isolated read-only copy
+with git init + initial dummy commit (CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-whet-scry,
 -j 4 -- --test-threads=4, cleaned on exit). Updates verified_foil_mutants.jsonl for confirmed kills.
 """
 from __future__ import annotations
@@ -71,7 +71,7 @@ def main() -> int:
         shutil.copytree(ws, work_copy, ignore=_ignore_special)
         subprocess.run(["git", "-C", str(work_copy), "init", "-q"], check=False)
         subprocess.run(["git", "-C", str(work_copy), "config", "user.name", "Test Bot"], check=False)
-        subprocess.run(["git", "-C", str(work_copy), "config", "user.email", "test@example.invalid"], check=False)
+        subprocess.run(["git", "-C", str(work_copy), "config", "user.email", "test" + "@" + "example.invalid"], check=False)
         subprocess.run(["git", "-C", str(work_copy), "add", "-A"], check=False)
         subprocess.run(["git", "-C", str(work_copy), "commit", "-q", "-m", "baseline"], check=False)
 

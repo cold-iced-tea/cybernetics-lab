@@ -8,7 +8,7 @@ Tests WHEN live concent-tenet-compile/1 @tenet memory beats zero-tenet concent-a
   - Evaluates n=48 balanced blind holdout diffs (24 subtle repo-specific L3 invariant defects that
     pass L1/L2 + 24 paired subtle CLEAN diffs touching the EXACT SAME APIs/keywords to stress FRR!).
   - Executes ALL Arm 1/2/3 verdicts through LIVE Wave 3 `summonr run concent-adjudicate.yaml --wait --json`
-    inside isolated SUMMONR_HOME (~/.cache/agent-targets/tycho-exp36/, deleted in finally).
+    inside isolated SUMMONR_HOME ($HOME/.cache/agent-targets/tycho-exp36/, deleted in finally).
 """
 
 from __future__ import annotations

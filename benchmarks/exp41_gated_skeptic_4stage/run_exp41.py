@@ -8,7 +8,7 @@ Contrastive @tenets on the LIVE 4-Stage Wave 3 Living Concent Pipeline:
   Stage 4: concent-ledger-audit.yaml
 
 Brand-new n=48 balanced blind holdout (tune_overlap=0, zero overlap with Exp 33-40).
-Isolated SUMMONR_HOME in ~/.cache/agent-targets/tycho-exp41/ deleted in finally.
+Isolated SUMMONR_HOME in $HOME/.cache/agent-targets/tycho-exp41/ deleted in finally.
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@
 Independently re-tests ALL remaining test_gap_lapse mutants for marain and leyline
 in shards/verified_foil_mutants.jsonl against FULL `cargo test` (not just --lib!)
 in isolated read-only copies under benchmarks/.tmp/whet_r6 with
-CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-whet-r6 (-j 4 -- --test-threads=4, cleaned on exit).
+CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-whet-r6 (-j 4 -- --test-threads=4, cleaned on exit).
 """
 from __future__ import annotations
 

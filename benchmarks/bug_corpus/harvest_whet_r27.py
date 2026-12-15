@@ -5,7 +5,7 @@ Fresh Post-R20 leyline & marain Whet Harvest (EXACT 16-field canonical schema, B
 Probes untouched modules in wave3-leyline-aspect-tally (aspect.rs, foil.rs, marain.rs,
 parse.rs, query.rs, sigil.rs, strain.rs, writ.rs) and wave3-marain-tally (atom.rs,
 binary.rs, limits.rs, model.rs, scry.rs).
-Strictly read-only on source worktrees; isolated scratch in ~/.cache/agent-targets/tycho-whet-r27/
+Strictly read-only on source worktrees; isolated scratch in $HOME/.cache/agent-targets/tycho-whet-r27/
 deleted in finally. Zero /tmp sprawl.
 """
 import hashlib
@@ -16,11 +16,11 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-ROOT = os.path.expanduser("~/Work/summonr-lab-data")
+ROOT = os.path.join(os.path.expanduser("~"), "Work/summonr-lab-data")
 SHARD_PATH = os.path.join(ROOT, "benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl")
 OUT_JSON = os.path.join(ROOT, "benchmarks/results/whet_harvest_r27.json")
 MERGE_SCRIPT = os.path.join(ROOT, "benchmarks/bug_corpus/merge_corpus.py")
-SCRATCH = os.path.expanduser("~/.cache/agent-targets/tycho-whet-r27")
+SCRATCH = os.path.join(os.path.expanduser("~"), ".cache/agent-targets/tycho-whet-r27")
 
 CANON = [
     "bug_id", "kind", "repo", "branch_or_commit", "component", "severity",
@@ -29,8 +29,8 @@ CANON = [
 ]
 
 REPOS_SRC = {
-    "marain": os.path.expanduser("~/orca/workspaces/marain/wave3-marain-tally"),
-    "leyline": os.path.expanduser("~/orca/workspaces/leyline/wave3-leyline-aspect-tally"),
+    "marain": os.path.join(os.path.expanduser("~"), "orca/workspaces/marain/wave3-marain-tally"),
+    "leyline": os.path.join(os.path.expanduser("~"), "orca/workspaces/leyline/wave3-leyline-aspect-tally"),
 }
 
 TARGETS = [

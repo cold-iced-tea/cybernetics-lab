@@ -216,8 +216,8 @@
 <li>Required <code>on</code>: exactly one of <code>on: {root: DIR}</code> (exact directory) or <code>on: {under: DIR}</code> (any directory beneath <code>DIR</code>, useful when <code>root</code> comes from an input).</li>
 <li>Destination <code>into</code>: must be empty.</li>
 </ul>
-<pre><code class="language-bash">summonr allow my-ritual --from file --select list,read_text --on root=/home/me/notes
-summonr allow my-ritual --from file --select read_text --on under=/home/me/projects
+<pre><code class="language-bash">summonr allow my-ritual --from file --select list,read_text --on root=/home/<user>/notes
+summonr allow my-ritual --from file --select read_text --on under=/home/<user>/projects
 </code></pre>
 <h2 id="held-write-binding"><a class="header" href="#held-write-binding">Held-write binding</a></h2>
 <p>All three write operations (<code>file.write_text</code>, <code>file.append_jsonl</code>, <code>file.delete</code>) are bound to the target file’s SHA-256 digest at hold time (or <code>missing</code> if the file did not exist). The digest is computed by streaming, so a target of any size can be bound; it is the same SHA-256 that <code>file.stat</code> reports. Permitting the petition re-checks the digest right before writing; if the file changed or appeared/disappeared, approval is refused as <code>stale</code> (exit 5).</p>

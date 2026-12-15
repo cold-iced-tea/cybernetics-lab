@@ -2,7 +2,7 @@
 
 Scope: src/core.rs, src/exec.rs, src/io.rs, src/backend.rs, src/requests.rs, src/cassette.rs, src/drill.rs, src/touchstone.rs, src/jobs.rs, src/core/{job_service,sessions,assays,drills,experiments,petitions}.rs, src/records.rs, src/store.rs, src/outcome.rs, src/plan.rs, src/rpc.rs, src/util.rs.
 Baseline: `cargo test --offline` passes (524 passed, 1 ignored); `cargo clippy --offline --all-targets` is clean.
-Repro rituals and isolated homes are under `/tmp/claude-1000/-home-ozymandias/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area1/` (each with its own SUMMONR_HOME; every core was stopped afterwards).
+Repro rituals and isolated homes are under `/tmp/claude-1000/-home-<user>/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area1/` (each with its own SUMMONR_HOME; every core was stopped afterwards).
 
 ---
 

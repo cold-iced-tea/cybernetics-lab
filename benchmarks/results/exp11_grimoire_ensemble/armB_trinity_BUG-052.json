@@ -159,7 +159,7 @@
       "step_num": 11,
       "kind": "Auto",
       "title": "T10: verify_and_argue",
-      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=crates/summonr-backend/src/io.rs:Recording\nGLAMOUR GATE REJECTED (data.arg_grounded: H_fix=OUT, attacks=[('E_cargo', 'H_fix')]).\nCARGO TAIL:\n.tmp/grimoire/wt_full_trinity_BUG-052/crates/summonr-ritual)\n   Compiling summonr-test-support v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_full_trinity_BUG-052/crates/summ",
+      "detail": "sym=crates/summonr-backend/src/io.rs:Recording query=crates/summonr-backend/src/io.rs:Recording\nGLAMOUR GATE REJECTED (data.arg_grounded: H_fix=OUT, attacks=[('E_cargo', 'H_fix')]).\nCARGO TAIL:\n.tmp/grimoire/wt_full_trinity_BUG-052/crates/summonr-ritual)\n   Compiling summonr-test-support v0.5.0 (/home/<user>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_full_trinity_BUG-052/crates/summ",
       "tethers": [
         "op_cargo",
         "op_dung"

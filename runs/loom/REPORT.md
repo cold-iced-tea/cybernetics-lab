@@ -5,7 +5,7 @@
 - **Model & weights (identical file for both engines):** `Qwen/Qwen3-4B-Instruct-2507`, `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` (`2.33 GiB`, `unsloth/Qwen3-4B-Instruct-2507-GGUF` rev `a06e946bb6b655725eafa393f4a9745d460374c9`).
 - **Context & decoding parity:** `context = 4096`, `rows / parallel = 1`, `temperature = 0`, `seed = 42`, explicit `max_tokens = 1024` passed to both engines via `generators/engine_tatqa_run.py`.
 - **Ritual & isolated home:** `tatqa-summonr` v1 (`rituals/tatqa/summonr.yaml`, untouched) in `loom-home/`.
-- **Engines (run one at a time alongside Gemma under `~/.local/state/summonr-lab/gpu.lock`):**
+- **Engines (run one at a time alongside Gemma under `$HOME/.local/state/summonr-lab/gpu.lock`):**
   - **Loom:** `external/loom-venv/bin/loom-serve` (`hrx-loom 0.2.0`), `--device=amdgpu`, `model-4k.json` (`chat-4k`), `127.0.0.1:18491`, with `RLIMIT_MEMLOCK` raised to `unlimited` via owner `sudo prlimit`.
   - **llama.cpp:** `/mnt/vault/@vault/colony/runtime/llama.cpp/dl/llama-b12336/llama-server`, `--device Vulkan0`, `--ctx-size 4096 --parallel 1 --no-ui`, `127.0.0.1:18492`.
 - **Benchmark:** 5-repeat determinism check on case 0 (`040fbb37`) + all 150 cases in `cases/tatqa-dev.jsonl`, scored once with `generators/tatqa_score.py`.
@@ -67,7 +67,7 @@ Recorded from the initial `loom-phase-b` attempt before the owner raised `RLIMIT
 
 - **Gemma (`127.0.0.1:18482`):** Untouched and healthy throughout (`GET /health` returned `{"status":"ok"}`; PID `24300`, `local-worker`).
 - **VRAM (`card1`):** `19,503,087,616 / 25,753,026,560` bytes (~18.16 GiB / 24.0 GiB).
-- **Cleanup:** Both `loom-serve` and `llama-server` (port `18492`) stopped, `loom-home` Summonr core stopped, `~/.local/state/summonr-lab/gpu.lock` removed.
+- **Cleanup:** Both `loom-serve` and `llama-server` (port `18492`) stopped, `loom-home` Summonr core stopped, `$HOME/.local/state/summonr-lab/gpu.lock` removed.
 
 ## Artifacts
 

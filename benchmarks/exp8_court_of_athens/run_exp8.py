@@ -6,7 +6,7 @@ for 6 turns per debate across 24 seeded runs:
   - Per turn: generate utterance -> extract claims + verbatim quotes + attacks (code-anchored
     `thesis`) -> prune unverified quotes -> solve with Dung grounded semantics (`data.arg_grounded`).
   - Export every run as `scry-trace/1` into `benchmarks/results/exp8_ensemble/` (or mock dir).
-  - Verify every trace with `~/Work/scry/target/release/scry`:
+  - Verify every trace with `$HOME/Work/scry/target/release/scry`:
       1. `scry digest --compact trace <file>`
       2. `scry query detect-cycles <file>`
       3. `scry query counterfactual <file> --poison <fork_node>` on the Euthyphro dilemma fork

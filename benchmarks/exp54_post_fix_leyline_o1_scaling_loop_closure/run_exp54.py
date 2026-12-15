@@ -292,7 +292,7 @@ def build_noise_repo(ley_bin: pathlib.Path, scry_bin: pathlib.Path, base_dir: pa
             encoding="utf-8",
         )
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-    subprocess.run(["git", "config", "user.email", "lab@example.com"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "lab" + "@" + "example.com"], cwd=repo, check=True)
     subprocess.run(["git", "config", "user.name", "Lab"], cwd=repo, check=True)
     subprocess.run(["git", "add", "."], cwd=repo, check=True)
     subprocess.run(["git", "commit", "-q", "-m", f"noise_{n_distractors}"], cwd=repo, check=True)

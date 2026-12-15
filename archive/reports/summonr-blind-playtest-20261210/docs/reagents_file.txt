@@ -49,8 +49,8 @@ Required on: exactly one of on: {root: DIR} (exact directory) or on: {under: DIR
 
 Destination into: must be empty.
 
-summonr allow my-ritual --from file --select list,read_text --on root=/home/me/notes
-summonr allow my-ritual --from file --select read_text --on under=/home/me/projects
+summonr allow my-ritual --from file --select list,read_text --on root=/home/<user>/notes
+summonr allow my-ritual --from file --select read_text --on under=/home/<user>/projects
 
 ## Held-write binding
 

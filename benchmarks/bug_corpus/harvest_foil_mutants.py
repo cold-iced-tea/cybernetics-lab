@@ -2,12 +2,12 @@
 """Verified Foil Mutant & Lapse Harvester (Round 2) -> benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl.
 
 Strictly read-only on source repositories: copies source files (excluding target/.git)
-into benchmarks/.tmp/foil_sweep_r2/<repo>, builds with CARGO_TARGET_DIR=~/.cache/agent-targets/tycho-foil-r2
+into benchmarks/.tmp/foil_sweep_r2/<repo>, builds with CARGO_TARGET_DIR=$HOME/.cache/agent-targets/tycho-foil-r2
 and `-j 4 -- --test-threads=4`, executes bounded real semantic mutations on production Rust code
 across all 4 Wave 3 repos (marain, leyline, scry, summonr), and classifies compiling executed mutants:
   - Survived cargo test (rc == 0) -> kind="test_gap_lapse", status="catalogued"
   - Killed by cargo test (test failure, not compile error) -> kind="verified_foil_case", status="fixed_reverified"
-Cleans up benchmarks/.tmp/foil_sweep_r2 and ~/.cache/agent-targets/tycho-foil-r2 on exit.
+Cleans up benchmarks/.tmp/foil_sweep_r2 and $HOME/.cache/agent-targets/tycho-foil-r2 on exit.
 """
 from __future__ import annotations
 

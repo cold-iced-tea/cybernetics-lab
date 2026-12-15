@@ -11,7 +11,7 @@ Unicode-Obfuscated Spoofing (U+061C / U+E0041 / U+3164) & Multi-Hop @ego Folds (
 
 4 Quadrants x 12 = 48 brand-new blind holdout scenarios (tune_overlap=0, zero overlap with Exp 33-48).
 Concurrency hygiene: snapshots the 5 live concent-*.yaml rituals into mktemp -d at run start,
-records exact SHA-256s, and deletes both snapshot dir and ~/.cache/agent-targets/tycho-exp49 in finally.
+records exact SHA-256s, and deletes both snapshot dir and $HOME/.cache/agent-targets/tycho-exp49 in finally.
 """
 
 from __future__ import annotations

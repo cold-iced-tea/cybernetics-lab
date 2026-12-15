@@ -33,9 +33,9 @@ cases:
 - {"id": "help-valid:013:example", "inputs": {"command": "summonr cases route-form --against route-form.drill.yaml --json"}, "expect": {"verdict": "valid"}}
 - {"id": "help-mutant:013:drop-argument", "inputs": {"command": "summonr cases --against route-form.drill.yaml --json"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:013:repeat-clause", "inputs": {"command": "summonr cases route-form --against route-form.drill.yaml --json --json"}, "expect": {"verdict": "invalid"}}
-- {"id": "help-mutant:014:keyword-to-flag", "inputs": {"command": "summonr drill describe-image --against describe-image.drill.yaml given root=/home/me/images"}, "expect": {"verdict": "valid"}}
-- {"id": "help-mutant:014:repeat-clause", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/me/images given root=/home/me/images"}, "expect": {"verdict": "invalid"}}
-- {"id": "help-mutant:014:unexpected-positional", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/me/images help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:014:keyword-to-flag", "inputs": {"command": "summonr drill describe-image --against describe-image.drill.yaml given root=/home/<user>/images"}, "expect": {"verdict": "valid"}}
+- {"id": "help-mutant:014:repeat-clause", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/<user>/images given root=/home/<user>/images"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:014:unexpected-positional", "inputs": {"command": "summonr drill describe-image against describe-image.drill.yaml given root=/home/<user>/images help-cases-extra"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-valid:015:example", "inputs": {"command": "summonr test inbox-triage --against ./set.yaml --baseline"}, "expect": {"verdict": "valid"}}
 - {"id": "help-mutant:015:drop-argument", "inputs": {"command": "summonr test --against ./set.yaml --baseline"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:015:unknown-clause", "inputs": {"command": "summonr test inbox-triage --against ./set.yaml --baseline --help-cases-unknown"}, "expect": {"verdict": "invalid"}}
@@ -72,9 +72,9 @@ cases:
 - {"id": "help-valid:029:example", "inputs": {"command": "summonr allow inbox-triage --from mail --select search,read --on folder=Inbox"}, "expect": {"verdict": "valid"}}
 - {"id": "help-mutant:029:drop-argument", "inputs": {"command": "summonr allow --from mail --select search,read --on folder=Inbox"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-mutant:029:unexpected-positional", "inputs": {"command": "summonr allow inbox-triage --from mail --select search,read --on folder=Inbox help-cases-extra"}, "expect": {"verdict": "invalid"}}
-- {"id": "help-mutant:030:drop-argument", "inputs": {"command": "summonr allow --from file --select read_text --under /home/me/Work"}, "expect": {"verdict": "invalid"}}
-- {"id": "help-mutant:030:repeat-clause", "inputs": {"command": "summonr allow scan --from file --select read_text --under --under /home/me/Work"}, "expect": {"verdict": "invalid"}}
-- {"id": "help-mutant:030:unexpected-positional", "inputs": {"command": "summonr allow scan --from file --select read_text --under /home/me/Work help-cases-extra"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:030:drop-argument", "inputs": {"command": "summonr allow --from file --select read_text --under /home/<user>/Work"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:030:repeat-clause", "inputs": {"command": "summonr allow scan --from file --select read_text --under --under /home/<user>/Work"}, "expect": {"verdict": "invalid"}}
+- {"id": "help-mutant:030:unexpected-positional", "inputs": {"command": "summonr allow scan --from file --select read_text --under /home/<user>/Work help-cases-extra"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-valid:031:example", "inputs": {"command": "summonr allow check"}, "expect": {"verdict": "valid"}}
 - {"id": "help-mutant:031:drop-argument", "inputs": {"command": "summonr allow"}, "expect": {"verdict": "invalid"}}
 - {"id": "help-valid:032:example", "inputs": {"command": "summonr disallow inbox-triage --from mail --select move"}, "expect": {"verdict": "valid"}}

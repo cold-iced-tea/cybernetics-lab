@@ -8,15 +8,15 @@
 ## Launch the 3D/4D Scry Theater
 
 ```bash
-/home/ozymandias/Work/scry/target/release/scry lean \
-  --ensemble /home/ozymandias/Work/summonr-lab-data/benchmarks/results/exp11_grimoire_ensemble/
+/home/<user>/Work/scry/target/release/scry lean \
+  --ensemble /home/<user>/Work/summonr-lab-data/benchmarks/results/exp11_grimoire_ensemble/
 ```
 
 Or open the single flagship trace directly:
 
 ```bash
-/home/ozymandias/Work/scry/target/release/scry lean \
-  /home/ozymandias/Work/summonr-lab-data/benchmarks/results/exp11_grimoire_ensemble/armB_trinity_BUG-013.json
+/home/<user>/Work/scry/target/release/scry lean \
+  /home/<user>/Work/summonr-lab-data/benchmarks/results/exp11_grimoire_ensemble/armB_trinity_BUG-013.json
 ```
 
 ---

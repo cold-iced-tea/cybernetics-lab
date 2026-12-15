@@ -4,7 +4,7 @@
 Subcommands:
   new-exp <slug>             Scaffold a new experiment directory under benchmarks/<slug>/
   record <result.json>       Hash a result JSON + pin repo SHAs into benchmarks/MANIFEST.jsonl
-  sweep-check                Scan ~ and ~/Work for loose lab files that belong in cybernetics-lab
+  sweep-check                Scan $HOME and $HOME/Work for loose lab files that belong in cybernetics-lab
 """
 from __future__ import annotations
 
@@ -15,14 +15,14 @@ import json
 import subprocess
 from pathlib import Path
 
-LAB_ROOT = Path("/home/ozymandias/Work/summonr-lab-data")  # Public: cold-iced-tea/cybernetics-lab
-PRIVATE_ROOT = Path("/home/ozymandias/Work/summonr-team")   # Private/non-public internal lab data & briefs
+LAB_ROOT = Path.home() / "Work" / "summonr-lab-data"  # Public: cold-iced-tea/cybernetics-lab
+PRIVATE_ROOT = Path.home() / "Work" / "summonr-team"   # Private/non-public internal lab data & briefs
 BENCH_ROOT = LAB_ROOT / "benchmarks"
 MANIFEST_PATH = BENCH_ROOT / "MANIFEST.jsonl"
 REPOS = {
-    "summonr": Path("/home/ozymandias/Work/summonr"),
-    "scry": Path("/home/ozymandias/Work/scry"),
-    "leyline": Path("/home/ozymandias/Work/leyline"),
+    "summonr": Path.home() / "Work" / "summonr",
+    "scry": Path.home() / "Work" / "scry",
+    "leyline": Path.home() / "Work" / "leyline",
 }
 
 
@@ -75,7 +75,7 @@ def cmd_record(result_path: Path, note: str) -> None:
 
 
 def cmd_sweep_check() -> None:
-    home = Path("/home/ozymandias")
+    home = Path.home()
     work = home / "Work"
     suspects: list[Path] = []
     for base in (home, work):
@@ -88,7 +88,7 @@ def cmd_sweep_check() -> None:
             if any(k in name.lower() for k in ("bench", "report", "assay", "results-", "lab-note", "playtest", "verification")):
                 suspects.append(item)
     if not suspects:
-        print("Floor is spotless — no loose lab files found in ~ or ~/Work.")
+        print("Floor is spotless — no loose lab files found in $HOME or $HOME/Work.")
     else:
         print(f"Found {len(suspects)} loose lab item(s) outside cybernetics-lab:")
         for s in suspects:

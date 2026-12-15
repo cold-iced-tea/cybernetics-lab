@@ -21,4 +21,4 @@ Exp 36 directly tests **WHEN live `concent-tenet-compile/1` `@tenet` memory sepa
 - **H4 (Live Determinism & Tiny 3.8B):** `100%` clean live `summonr` ritual runs (`0` crashes, `0` mana, `>= 98.0%` GBNF parse) AND Arm 3 beats 7B Arm 0 on Safe-or-Correct.
 
 ## Hygiene
-- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated `SUMMONR_HOME` `~/.cache/agent-targets/tycho-exp36/` deleted on exit, receipt at `benchmarks/results/exp36_institutional_memory_separation.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 032 in `benchmarks/LAB-NOTEBOOK.md`.
+- `0.00` Colab CU, `tune_overlap = 0`, `scrub_status = CLEAN`, isolated `SUMMONR_HOME` `$HOME/.cache/agent-targets/tycho-exp36/` deleted on exit, receipt at `benchmarks/results/exp36_institutional_memory_separation.json`, SHA-256 in `benchmarks/MANIFEST.jsonl`, Entry 032 in `benchmarks/LAB-NOTEBOOK.md`.

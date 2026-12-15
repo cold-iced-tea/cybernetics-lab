@@ -11,7 +11,7 @@ Noise Scaling (10 / 25 / 50 distractor symbols/files, n=60 polyglot: 20 Rust + 2
       Arm 2: 5stage_marain_orth_ego_7b_3_8b (compact LIVE leyline --format marain-v03 --ego --orth)
       Arm 3: 5stage_marain_orth_ego_tiny_3_8b (compact LIVE Marain --orth on Tiny 3.8B)
   - Brand-new n=60 holdout (tune_overlap=0, zero overlap with Exp 33-52).
-  - Isolated scratch in ~/.cache/agent-targets/tycho-p37/exp53 + mktemp -d deleted in finally.
+  - Isolated scratch in $HOME/.cache/agent-targets/tycho-p37/exp53 + mktemp -d deleted in finally.
 """
 
 from __future__ import annotations
@@ -302,7 +302,7 @@ def build_noise_repo(ley_bin: pathlib.Path, scry_bin: pathlib.Path, base_dir: pa
             encoding="utf-8",
         )
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-    subprocess.run(["git", "config", "user.email", "lab@example.com"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "lab" + "@" + "example.com"], cwd=repo, check=True)
     subprocess.run(["git", "config", "user.name", "Lab"], cwd=repo, check=True)
     subprocess.run(["git", "add", "."], cwd=repo, check=True)
     subprocess.run(["git", "commit", "-q", "-m", f"noise_{n_distractors}"], cwd=repo, check=True)

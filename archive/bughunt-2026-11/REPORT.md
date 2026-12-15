@@ -1,7 +1,7 @@
 # Bughunt Overnight Benchmark Report & v2 Improvement Design
 
 **Date:** 2026-11-22 – 2026-11-23
-**Baseline binary:** `~/Work/summonr-feat-bughunt/target/release/summonr` (`feat/bughunt` at `d5b9a3a`, built on `5fb6bbe`)
+**Baseline binary:** `$HOME/Work/summonr-feat-bughunt/target/release/summonr` (`feat/bughunt` at `d5b9a3a`, built on `5fb6bbe`)
 **Perf re-timing binary:** `master` / `feat/cancel-and-types` at `34b4259`
 **Hardware:** RX 7900-class GPU, btrfs `/home`
 

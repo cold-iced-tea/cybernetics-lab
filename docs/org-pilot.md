@@ -54,7 +54,7 @@ summonr core status
 
 ### 1. Create the offline root key and `kash`'s device key
 
-Put the root private key on removable media (or an offline encrypted volume) so it never lives on the core host. Put `kash.key` in `$CONFIG_DIR/kash.key` (`~/.config/summonr/kash.key` by default, mode `0600`):
+Put the root private key on removable media (or an offline encrypted volume) so it never lives on the core host. Put `kash.key` in `$CONFIG_DIR/kash.key` (`$HOME/.config/summonr/kash.key` by default, mode `0600`):
 
 ```bash
 # Replace /mnt/offline with your removable media mount point
@@ -134,7 +134,7 @@ summonr org activate --json
 
 ### 6. Enable `SUMMONR_SIGNER` in your shell profile
 
-From this point on, unsigned requests on the local socket are refused (except `ping`, `identity`, `chain_verify`, `audit_verify`). Add this to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.):
+From this point on, unsigned requests on the local socket are refused (except `ping`, `identity`, `chain_verify`, `audit_verify`). Add this to your shell profile (`$HOME/.bashrc`, `$HOME/.zshrc`, etc.):
 
 ```bash
 export SUMMONR_SIGNER="$HOME/.config/summonr/kash.key"

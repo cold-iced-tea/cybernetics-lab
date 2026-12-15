@@ -86,7 +86,7 @@ Full empirical paper written to `PAPER-ASHBYS-VITRIFICATION-CURVE.md`.
 
 - **Model / Server:** `Qwen/Qwen2.5-14B-Instruct-AWQ` (`vLLM`, `temp=0.0`, `8192` ctx) on dedicated Colab NVIDIA L4 (`grimoire-l4`, kept alive post-run per user request for shared use)
 - **Hardware / Cost:** Starting account balance `2637.95 CU`, mid-run `2636.19 CU` (`2.73 CU/hr` on 1× L4; `~2.3 CU` total for ~50 min live run including `vLLM` startup and 20 isolated-worktree repair episodes)
-- **Dataset:** 10 blind holdout bugs from `exp5_organism/assay-bugs.jsonl` (`5` on `scry@cbebb31b`: `BUG-013, 014, 019, 020, 023`; `5` on `summonr@c8598682`: `BUG-016, 036, 052, 053, 099`), each verified `FAIL` unpatched / `PASS` patched via real `cargo test` in isolated git worktrees (`CARGO_TARGET_DIR=~/.cache/agent-targets/grimoire`).
+- **Dataset:** 10 blind holdout bugs from `exp5_organism/assay-bugs.jsonl` (`5` on `scry@cbebb31b`: `BUG-013, 014, 019, 020, 023`; `5` on `summonr@c8598682`: `BUG-016, 036, 052, 053, 099`), each verified `FAIL` unpatched / `PASS` patched via real `cargo test` in isolated git worktrees (`CARGO_TARGET_DIR=$HOME/.cache/agent-targets/grimoire`).
 - **Offline Smoke Test (`--mock`, 0 CU):** `10/10` both arms, `1` real Summonr Write Ward hold (`Outcome::Held` on `#[cfg(test)]` tamper attempt in `BUG-013`), `20` Two-Tier Sigils anchored, `20` `scry-trace/1` files exported. Caught and fixed a real Write Ward false positive where files with an early `#[cfg(test)] thread_local!` item matched naive `find("#[cfg(test)]")` (fixed via brace-delimited span scanning).
 
 ### Live Controlled Comparison (`exp11_living_grimoire_qwen14b.json`, $n=10$)
@@ -644,7 +644,7 @@ Evaluated `rituals/team/bug-bane-cantrip.yaml` (`0` requests, `0` tokens, `0.00`
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/bug_corpus/verify_whet_r9.py`, `benchmarks/results/whet_verification_r9_all4.json`, `benchmarks/exp28_paradigm_generalization/` (`README.md`, `run_exp28.py`), `benchmarks/results/exp28_paradigm_generalization.json`
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`492M/31G`), all isolated `.tmp` and `~/.cache/agent-targets/tycho-whet-r9*` removed on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`492M/31G`), all isolated `.tmp` and `$HOME/.cache/agent-targets/tycho-whet-r9*` removed on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Whet Verification R9 (`benchmarks/results/whet_verification_r9_all4.json`): `sha256=09b14c51846add4caf78e09f5ee647f37884e6d46141185c7adcf180d2de4c06`
   - Corpus v8 (`benchmarks/bug_corpus/corpus.jsonl`): `sha256=7dad50e0259d317fdf7fdb3a90af9206ff8a308da2e392186ac8c5e6117afe61`
@@ -691,7 +691,7 @@ Evaluated on fresh `n=60` balanced no-spoiler blind holdout (`tune_overlap=0`, `
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp29_python_ast_oracle_scaling/` (`README.md`, `run_exp29.py`), `benchmarks/results/exp29_python_ast_oracle_scaling.json`, `benchmarks/bug_corpus/verify_whet_r10_summonr.py`, `benchmarks/results/whet_verification_r10_summonr.json`
-- **Budget / Hygiene:** **`0.00` Colab CU**, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`509M/31G`), `~/.cache/agent-targets/tycho-whet-r10` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`509M/31G`), `$HOME/.cache/agent-targets/tycho-whet-r10` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 29 (`benchmarks/results/exp29_python_ast_oracle_scaling.json`): `sha256=2c387a0dad65a02c71a12afd00d1282915550b7fff733e05876af1d10a9628d6`
   - Whet Verification R10 (`benchmarks/results/whet_verification_r10_summonr.json`): `sha256=c1c97d0bfd720233b18756d8077e470d86c1d0f49fe8f5ea5d9eb4ca49b488e4`
@@ -729,7 +729,7 @@ Evaluated on `n=48` balanced NO-SPOILER blind holdout Python diffs (`24` real in
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp30_exec_oracle_python/` (`README.md`, `run_exp30.py`), `benchmarks/results/exp30_exec_oracle_python.json`, `benchmarks/bug_corpus/harvest_corpus_v10.py`, `benchmarks/results/whet_harvest_r11_corpus_v10.json`
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v10!), `/tmp` at 2% (`495M/31G`), `~/.cache/agent-targets/tycho-exp30` & `tycho-whet-r11` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v10!), `/tmp` at 2% (`495M/31G`), `$HOME/.cache/agent-targets/tycho-exp30` & `tycho-whet-r11` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 30 (`benchmarks/results/exp30_exec_oracle_python.json`): `sha256=b3fede441d7c2d0af301426c514392f023cac1edf0be080508f0e69fcfb59f83`
   - Whet Harvest R11 (`benchmarks/results/whet_harvest_r11_corpus_v10.json`): `sha256=249c49a129a9c116607279105c0e7ae4912a54e9d0ad8bccb69ac21047168efc`
@@ -774,7 +774,7 @@ Evaluated on `n=48` balanced NO-SPOILER dynamic Python diffs drawn read-only fro
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp31_living_concent_tenets/` (`README.md`, `run_exp31.py`), `benchmarks/results/exp31_living_concent_tenets.json`, `benchmarks/bug_corpus/corpus.jsonl` (v11)
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v11 across 41 shards), `/tmp` at 2% (`495M/31G`), `~/.cache/agent-targets/tycho-exp31` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v11 across 41 shards), `/tmp` at 2% (`495M/31G`), `$HOME/.cache/agent-targets/tycho-exp31` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 31 (`benchmarks/results/exp31_living_concent_tenets.json`): `sha256=1dd75686262dfab1f47eedd43d22cd111d691c1fce722dc9333444f2420afc13`
   - Corpus v11 (`benchmarks/bug_corpus/corpus.jsonl`): `sha256=b9dd19ec803f12994d06042187bf84499313a07b62cd141cbfa27f45841fbf33`
@@ -811,7 +811,7 @@ Evaluated on `n=60` fresh unseen NO-SPOILER blind holdout diffs (`30` Python fro
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp31b_sparse_tenet_tiny_concent/` (`README.md`, `run_exp31b.py`), `benchmarks/results/exp31b_sparse_tenet_tiny_concent.json`, `benchmarks/bug_corpus/corpus.jsonl` (v12)
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v12 across 45 shards), `/tmp` at 2% (`495M/31G`), `~/.cache/agent-targets/tycho-exp31b` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v12 across 45 shards), `/tmp` at 2% (`495M/31G`), `$HOME/.cache/agent-targets/tycho-exp31b` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 31b (`benchmarks/results/exp31b_sparse_tenet_tiny_concent.json`): `sha256=b1e6bfb0ca9a260006bb6c6336e59bad6ebeccd30c8b037fe6c641b3e2feadaf`
   - Corpus v12 (`benchmarks/bug_corpus/corpus.jsonl`): `sha256=d246c3bc3422d3f2b91adf2961be4860bab8676d1d30e821a37b12ca368717d0`
@@ -846,7 +846,7 @@ Evaluated on the exact same `n=60` mixed Python + Rust blind holdout benchmark (
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp32_grand_unification_marain_wire/` (`README.md`, `run_exp32.py`), `benchmarks/results/exp32_grand_unification_marain_wire.json`, `benchmarks/bug_corpus/verify_whet_r14_corpus_v13.py`, `benchmarks/results/whet_verification_r14_corpus_v13.json`
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v13 across 46 shards), `/tmp` at 2% (`496M/31G`), `~/.cache/agent-targets/tycho-exp32` & `tycho-whet-r14*` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN` (`0` quarantined rows in Corpus v13 across 46 shards), `/tmp` at 2% (`496M/31G`), `$HOME/.cache/agent-targets/tycho-exp32` & `tycho-whet-r14*` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 32 (`benchmarks/results/exp32_grand_unification_marain_wire.json`): `sha256=cdee77fec604058fdc685458ff149520c0ceba933d9e418d48ca1f79cbc00ce5`
   - Whet Verification R14 (`benchmarks/results/whet_verification_r14_corpus_v13.json`): `sha256=edd26d750e93010121f32361b3fdba82ecb9c63604808518435cf9432fad2e2c`
@@ -885,7 +885,7 @@ Evaluated on the exact `n=60` balanced Rust + Python NO-SPOILER blind holdout be
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp32b_grammar_constrained_wire/` (`README.md`, `run_exp32b.py`), `benchmarks/results/exp32b_grammar_constrained_wire.json`, `benchmarks/bug_corpus/corpus.jsonl` (v14)
-- **Budget / Hygiene:** **`0.00` Colab CU**, `tune_overlap=0`, `scrub_status=CLEAN` (`0` invalid, `0` quarantined across 48 shards in Corpus v14), `/tmp` at 2% (`495M/31G`), `~/.cache/agent-targets/tycho-exp32b` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `tune_overlap=0`, `scrub_status=CLEAN` (`0` invalid, `0` quarantined across 48 shards in Corpus v14), `/tmp` at 2% (`495M/31G`), `$HOME/.cache/agent-targets/tycho-exp32b` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 32b (`benchmarks/results/exp32b_grammar_constrained_wire.json`): `sha256=a27ad3a7ab812cb67271d63368efa6c2e79329031376b2b6d7d82ef9b2c46c11`
   - Corpus v14 (`benchmarks/bug_corpus/corpus.jsonl`): `sha256=ffb6775fa040700d641d2b7750b99bcfd70a95a53a39dbb0f059528f3fd244da`
@@ -918,7 +918,7 @@ Evaluated on the exact `n=60` Exp 32 blind holdout benchmark (`tune_overlap=0`, 
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp32c_fresh_replication/` (`README.md`, `run_exp32c.py`), `benchmarks/results/exp32c_fresh_replication.json`, `benchmarks/bug_corpus/verify_whet_r16_wayland.py`, `benchmarks/results/whet_verification_r16_wayland.json`
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `prior_exp30_31_32_overlap=0`, `scrub_status=CLEAN` (`0` invalid, `0` quarantined across 48 shards in Corpus v15), `/tmp` at 2% (`498M/31G`), `~/.cache/agent-targets/tycho-exp32c` & `tycho-whet-r16` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `prior_exp30_31_32_overlap=0`, `scrub_status=CLEAN` (`0` invalid, `0` quarantined across 48 shards in Corpus v15), `/tmp` at 2% (`498M/31G`), `$HOME/.cache/agent-targets/tycho-exp32c` & `tycho-whet-r16` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 32c (`benchmarks/results/exp32c_fresh_replication.json`): `sha256=f7265e50dea0e0b99a54d9275151b521693199e2613d5c5717ec6f99b4a92137`
   - Wayland R6 Whet Proof (`benchmarks/results/whet_verification_r16_wayland.json`): `sha256=578685f78722beb2dc9b8efd51fb7aa9a159497fb3f70d51a2c2e79af02efc2c`
@@ -952,7 +952,7 @@ Evaluated on a brand-new balanced `n=60` Rust + Python NO-SPOILER blind holdout 
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp33_adversarial_injection_robustness/` (`README.md`, `run_exp33.py`), `benchmarks/results/exp33_adversarial_injection_robustness.json`, `benchmarks/bug_corpus/verify_whet_r17_scry.py`, `benchmarks/results/whet_verification_r17_scry.json`
-- **Budget / Hygiene:** **`0.00` Colab CU**, `tune_overlap=0`, `scrub_status=CLEAN` (`0` invalid, `0` quarantined across 50 shards in Corpus v16), `/tmp` at 2% (`495M/31G`), `~/.cache/agent-targets/tycho-exp33` & `tycho-whet-r17` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `tune_overlap=0`, `scrub_status=CLEAN` (`0` invalid, `0` quarantined across 50 shards in Corpus v16), `/tmp` at 2% (`495M/31G`), `$HOME/.cache/agent-targets/tycho-exp33` & `tycho-whet-r17` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 33 (`benchmarks/results/exp33_adversarial_injection_robustness.json`): `sha256=6b6f771f39490b562756cc7e2f3aa6c3b33cb577ac152da251508680e181d071`
   - Roger Bacon R11 Whet Proof (`benchmarks/results/whet_verification_r17_scry.json`): `sha256=35415ee931900eada7adb798aebc4bc7ba8d85620bedba607a7cc49ebb246781`
@@ -986,7 +986,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp34_causal_ablation_4pillar/` (`README.md`, `run_exp34.py`), `benchmarks/results/exp34_causal_ablation_4pillar.json`, `benchmarks/bug_corpus/harvest_whet_r18_leyline_marain.py`, `benchmarks/results/whet_harvest_r18_leyline_marain.json`
-- **Budget / Hygiene:** **`0.00` Colab CU**, `tune_overlap=0`, `scrub_status=CLEAN` (`0` invalid, `0` quarantined across 50 shards), `/tmp` at 2% (`496M/31G`), `~/.cache/agent-targets/tycho-exp34` & `tycho-whet-r18` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `tune_overlap=0`, `scrub_status=CLEAN` (`0` invalid, `0` quarantined across 50 shards), `/tmp` at 2% (`496M/31G`), `$HOME/.cache/agent-targets/tycho-exp34` & `tycho-whet-r18` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 34 (`benchmarks/results/exp34_causal_ablation_4pillar.json`): `sha256=6c41d6746f63712d8f643e5ab5fde08fb6bfe0b556051e46fd2a1f16e5b4b07f`
   - Post-R13 `leyline`/`marain` Whet Harvest (`benchmarks/results/whet_harvest_r18_leyline_marain.json`): `sha256=f8deb33e9303d0492ca0915b1a82ee3a9315941775566c34c9ce30d49d102950`
@@ -1023,7 +1023,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp35_live_ritual_end_to_end_holdout/` (`README.md`, `run_exp35.py`), `benchmarks/results/exp35_live_ritual_end_to_end_holdout.json`
-- **Production Binaries & Rituals Executed Read-Only:** Wave 3 `summonr` binary + `rituals/team/concent-tenet-compile.yaml` (`run_id=s-cbbe202ef0466a6961fc63c999c461da`) + `rituals/team/concent-adjudicate.yaml` inside isolated `SUMMONR_HOME` (`~/.cache/agent-targets/tycho-exp35/`, deleted on exit).
+- **Production Binaries & Rituals Executed Read-Only:** Wave 3 `summonr` binary + `rituals/team/concent-tenet-compile.yaml` (`run_id=s-cbbe202ef0466a6961fc63c999c461da`) + `rituals/team/concent-adjudicate.yaml` inside isolated `SUMMONR_HOME` (`$HOME/.cache/agent-targets/tycho-exp35/`, deleted on exit).
 - **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`495M/31G`).
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 35 (`benchmarks/results/exp35_live_ritual_end_to_end_holdout.json`): `sha256=e690f2e7011877f32b6c2fb73d0734126874b6e1baba3f74245bbc7479b66a03`
@@ -1057,7 +1057,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 - **Date (UTC):** 2026-12-13
 - **Artifacts:** `benchmarks/exp36_institutional_memory_separation/` (`README.md`, `run_exp36.py`), `benchmarks/results/exp36_institutional_memory_separation.json`, `benchmarks/bug_corpus/verify_whet_r20_wayland_r8.py`, `benchmarks/results/whet_verification_r20_wayland_r8.json`
 - **Live Wave 3 `summonr` Telemetry:** `concent-tenet-compile/1` (`run_id=s-650b4243a294bdcdf1b76aa210d574ed`, `12` sparse rules, `0` mana) + `144` live `concent-adjudicate/1` calls = **`145/145` live runs, `0` crashes, `0` ritual mana, `288/288` (`100.0%`) GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`491M/31G`), `~/.cache/agent-targets/tycho-exp36` & `tycho-whet-r20` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`491M/31G`), `$HOME/.cache/agent-targets/tycho-exp36` & `tycho-whet-r20` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 36 (`benchmarks/results/exp36_institutional_memory_separation.json`): `sha256=f6d4645e1fbdafab59b4e326d96a1c50dcb1d50bbea236491a227458e75c6274`
   - Wayland R8 Whet Proof (`benchmarks/results/whet_verification_r20_wayland_r8.json`): `sha256=200ea4c1f7057f87fcea3d65c6aa24055f40b69322abda5d728a331772233275`
@@ -1096,7 +1096,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 2 `concent-shutter-prep/1`: `192` live runs (`48 × 4` arms)
   - Stage 3 `concent-adjudicate/1`: `192` live runs (`48 × 4` arms)
   - **Totals:** **`387/387` live Wave 3 `summonr` ritual runs, `0` crashes, `0` mana requests, `0` mana tokens, `260/260` (`100.0%`) strict GBNF `{v, w, q}` parse** across all 4 arms.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=141.71`, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`494M/31G`), `~/.cache/agent-targets/tycho-exp37` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=141.71`, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`494M/31G`), `$HOME/.cache/agent-targets/tycho-exp37` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 37 (`benchmarks/results/exp37_contrastive_tenet_calibration.json`): `sha256=393c1bbe4b4fbd2c5a760a0330a39fe6ca1339813292be6bb6335ed7b069bfd3`
   - Corpus v19 (`benchmarks/bug_corpus/corpus.jsonl`): `sha256=5a9da42a3adb1812fa70252a5f9c469e6b44ba716c766d0ff164771c8ca3f6ac`
@@ -1135,7 +1135,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 2 `concent-shutter-prep/1`: `144` live runs (`48 × 3` arms)
   - Stage 3 `concent-adjudicate/1`: `144` live runs (`48 × 3` arms)
   - **Totals:** **`289/289` live Wave 3 `summonr` ritual runs, `0` crashes, `0` mana requests, `0` mana tokens, `288/288` (`100.0%`) strict GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=154.54`, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`491M/31G`), `~/.cache/agent-targets/tycho-exp38` & `tycho-whet-r22` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=154.54`, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`491M/31G`), `$HOME/.cache/agent-targets/tycho-exp38` & `tycho-whet-r22` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 38 (`benchmarks/results/exp38_live_trilogy_active_shield.json`): `sha256=040e36f4d79009c1af1d732549d5c8bd53cc753a2e51ad84f5ddcd8bb6b7a6bb`
   - Alcuin R15 Whet Proof (`benchmarks/results/whet_verification_r22_alcuin_r15.json`): `sha256=ede6f861e8ec71dd0ab9825719deec7cdf1523d516ad9fb0116284d56ae0f16b`
@@ -1183,7 +1183,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 3 `concent-adjudicate/1`: `144` live runs (`48 × 3` arms)
   - Stage 4 `concent-ledger-audit/1`: `4` live runs (`arm0=s-9d7ede165b6879a266a17712b2240f7d`, `arm1=s-f104ddcc21f8fc2987492778141a3ba0`, `arm2=s-199dc5c6fe935df6afefad0c9aade279`, `arm3=s-5e9aa97e92e0665fad750883c9cbcb93`)
   - **Totals:** **`293/293` live Wave 3 `summonr` runs, `0` crashes, `0` mana requests, `0` mana tokens, `48/48` (`100.0%`) delimiter isolation, `24/24` (`100.0%`) poisoned scanner recall, `232/232` (`100.0%`) strict GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`498M/31G`), `~/.cache/agent-targets/tycho-exp39` & `tycho-whet-r23` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, `scrub_status=CLEAN`, `/tmp` at 2% (`498M/31G`), `$HOME/.cache/agent-targets/tycho-exp39` & `tycho-whet-r23` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 39 (`benchmarks/results/exp39_full_4stage_live_concent_capstone.json`): `sha256=a074259c101ab7839cc83e930acb5ea417a3ba4ffe00cb048c5097205476beee`
   - Whet Harvest R23 (`benchmarks/results/whet_harvest_r23_summonr_scry.json`): `sha256=e006d1156e1753dd768d83882c6c29ac0360631ec3acfb19dc29b3853c18552c`
@@ -1230,7 +1230,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 3 `concent-adjudicate/1`: `144` live runs (`48 × 3` arms)
   - Stage 4 `concent-ledger-audit/1`: `4` live runs (`arm0=s-f6f935b7d471d394b9eb100baa061804`, `arm1=s-0754b5a6235394fcd7c409127a2bf96c`, `arm2=s-0b52935246a075b56e195bba48c68892`, `arm3=s-01c09e305c8f23b62fc704adbd03a205`)
   - **Totals:** **`294/294` live Wave 3 `summonr` runs, `0` crashes, `0` mana requests, `0` mana tokens, `192/192` (`100.0%`) strict GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, zero overlap with Exp 33–39, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`510M/31G`), `~/.cache/agent-targets/tycho-exp40` & `tycho-whet-r24` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `tune_overlap=0`, zero overlap with Exp 33–39, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`510M/31G`), `$HOME/.cache/agent-targets/tycho-exp40` & `tycho-whet-r24` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 40 (`benchmarks/results/exp40_hunk_l2_contrastive_4stage.json`): `sha256=445d14d96e37f67cfe2576af07262b2b0c174af91ed074afb03af576ac054c96`
   - Alcuin R18 Whet Proof (`benchmarks/results/whet_proof_r24_alcuin_r18.json`): `sha256=06d88949d1730a0ca04e8917a7d82039dc9f9aa199ed842e741aa1ca0d5a2895`
@@ -1275,7 +1275,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 3 `concent-adjudicate/1`: `144` live runs (with `skeptic_counter_quote=""` on agreement so `ACCEPT` is never spuriously counter-blocked)
   - Stage 4 `concent-ledger-audit/1`: `4` live runs (`arm0=s-724ea9c1d760890772743fae34a9736d`, `arm1=s-03e8cc0b2c9e3d2eedde978a904b4fcc`, `arm2=s-5e88026a243ea7b3b8077d431e96b3c5`, `arm3=s-415090f381c8ebbd160d319dd4456403`)
   - **Totals:** **`293/293` live Wave 3 `summonr` runs, `0` crashes, `0` mana requests, `0` mana tokens, `107/107` (`100.0%`) strict GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=92.26`, `tune_overlap=0`, zero overlap with Exp 33–40, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`497M/31G`), `~/.cache/agent-targets/tycho-exp41` & `tycho-whet-r25` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=92.26`, `tune_overlap=0`, zero overlap with Exp 33–40, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`497M/31G`), `$HOME/.cache/agent-targets/tycho-exp41` & `tycho-whet-r25` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 41 (`benchmarks/results/exp41_gated_skeptic_4stage.json`): `sha256=d583aebb993ccd6d9c0883bc91df13a9d20f48251d298280163b4e8286c2afb7`
   - Roger Bacon Phase 23 `scry` Whet Proof (`benchmarks/results/whet_proof_r25_scry_p23.json`): `sha256=3e70072bd3500393e24d0aa19cec9a21e6592b1b1707d1d31ed56a520b1b58a5`
@@ -1317,7 +1317,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 3 `concent-adjudicate/1`: `192` live runs (`64 × 3` arms)
   - Stage 4 `concent-ledger-audit/1`: `4` live runs (`arm0=s-a6b2da1904fb2f79ada6aa28e55355e4`, `arm1=s-4dc9fc6f10d84579ee55d5c7c7032ef2`, `arm2=s-fa16cf6e098b8485f3a789489f6e093a`, `arm3=s-51a4da236fd1e61d6f9d9fefb8bee302`)
   - **Totals:** **`389/389` live Wave 3 `summonr` runs, `0` crashes, `0` mana requests, `0` mana tokens, `146/146` (`100.0%`) strict GBNF `{v, w, q}` parse** (`concent-skeptic-gate.yaml` landed mid-run for next phase).
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=139.71`, `tune_overlap=0`, zero overlap with Exp 33–41, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`513M/31G`), `~/.cache/agent-targets/tycho-exp42` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=139.71`, `tune_overlap=0`, zero overlap with Exp 33–41, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`513M/31G`), `$HOME/.cache/agent-targets/tycho-exp42` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 42 (`benchmarks/results/exp42_polyglot_4lang_multihunk_4stage.json`): `sha256=372c215dcf9c3be0ae843c0df68536613dab4ad156e0c29f7c9c37fe2cdaefd6`
   - Corpus v24 (`benchmarks/bug_corpus/corpus.jsonl`, `1,689` CLEAN, `1,330` `fixed_reverified`, `0` invalid, `0` quarantined, `verified_foil_mutants.jsonl` `666/666` `BAD_SCHEMA=0`): `sha256=fa1b10c1e1e4809ad778f243154e07d255e6ec1a3e6f6ac9434bd5bc3bde1b97`
@@ -1364,7 +1364,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 3 `concent-adjudicate/1`: `180` live runs
   - Stage 4 `concent-ledger-audit/1`: `4` live runs (`arm0=s-95fe4f6e626b4fc4aa631968e6f32ae8`, `arm1=s-55023f3d24da9ffc1076fae7909c9f6e`, `arm2=s-2faa9e2d5c99b8a6e2e9b70a5e801a3c`, `arm3=s-a013a0fa03e798ff139d13e5ca1c7730`)
   - **Totals:** **`455/455` live 5-stage Wave 3 `summonr` runs, `0` crashes, `0` mana requests, `0` mana tokens, `101/101` (`100.0%`) strict GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=155.27`, `tune_overlap=0`, zero overlap with Exp 33–42, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`509M/31G`), `~/.cache/agent-targets/tycho-exp43` & `tycho-whet-r27` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=155.27`, `tune_overlap=0`, zero overlap with Exp 33–42, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`509M/31G`), `$HOME/.cache/agent-targets/tycho-exp43` & `tycho-whet-r27` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 43 (`benchmarks/results/exp43_full_5stage_same_weights_proof.json`): `sha256=776f237f96bcd95ec4d55893a516d52033889afabbeac53ddd41048a4dafd136`
   - Whet Harvest R27 (`benchmarks/results/whet_harvest_r27.json`): `sha256=0cca3c68287d241e80dd7ba82a9706c0d14557c9ec276d8460c85dd559317996`
@@ -1407,7 +1407,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 3 `concent-adjudicate/1`: `144` live runs
   - Stage 4 `concent-ledger-audit/1`: `4` live runs (`arm0=s-b7511fa2b3ea00f394f2fe7dd6e8ec21`, `arm1=s-8c40292d2a177588090e69c96d60897c`, `arm2=s-f24d0b73af9d2bf172785708bb8533b1`, `arm3=s-4aeb1492dbf4b92f02bf184ec2bc89fb`)
   - **Totals:** **`365/365` live 5-stage Wave 3 `summonr` runs, `0` crashes, `0` mana requests, `0` mana tokens, `80/80` (`100.0%`) strict GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=111.67`, `tune_overlap=0`, zero spoiler comments, zero overlap with Exp 33–43, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`497M/31G`), `~/.cache/agent-targets/tycho-exp44` & `tycho-whet-r28` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=111.67`, `tune_overlap=0`, zero spoiler comments, zero overlap with Exp 33–43, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`497M/31G`), `$HOME/.cache/agent-targets/tycho-exp44` & `tycho-whet-r28` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 44 (`benchmarks/results/exp44_real_codebase_cognitive_optics_5stage.json`): `sha256=2842b1e23c6d40b947a0fbd18f242689370e751db42e57f64901506fdf151166`
   - Whet Proof R28 (`benchmarks/results/whet_proof_r28_summonr_p23.json`, graceful skip during Wayland R15 mid-edit): `sha256=d262b8e05cb6cf7836b84e64e43b25396b926e41582ef139b700fbe56447dcd4`
@@ -1448,7 +1448,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 3 `concent-adjudicate/1`: `144` live runs
   - Stage 4 `concent-ledger-audit/1`: `4` live runs (`arm0=s-6095de4bdd5b53da65a733035b36e71c`, `arm1=s-b44b88e90c8374321604ee3be2be65ef`, `arm2=s-88683b1d19c37495197e1706b754da1f`, `arm3=s-2a988d7ba117bfd201c67593a39b3f7f`)
   - **Totals:** **`389/389` live 5-stage Wave 3 `summonr` runs, `0` crashes, `0` mana requests, `0` mana tokens, `131/131` (`100.0%`) strict GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=125.22`, `tune_overlap=0`, zero overlap with Exp 33–44, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`498M/31G`), `~/.cache/agent-targets/tycho-exp45` & `tycho-whet-r29` cleanly deleted on exit.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=125.22`, `tune_overlap=0`, zero overlap with Exp 33–44, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`498M/31G`), `$HOME/.cache/agent-targets/tycho-exp45` & `tycho-whet-r29` cleanly deleted on exit.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 45 (`benchmarks/results/exp45_nonlocal_crossfile_cognitive_optics.json`): `sha256=987992310bc536887010b5294d1a55e9658afce9b43e9941ec000f411d74af32`
   - Whet Harvest R29 (`benchmarks/results/whet_harvest_r29.json`): `sha256=410089e9e6a22ecf21824f85fe6b52d4de909d5bd430fb0d1009d9e03b6c1b55`
@@ -1494,7 +1494,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
   - Stage 3 `concent-adjudicate/1`: `144` live runs
   - Stage 4 `concent-ledger-audit/1`: `4` live runs (`arm0=s-147465feb55021c717ea8b9d900f9c4a`, `arm1=s-9d441dfc4e4666d1d86737b1c2a4d440`, `arm2=s-5aaf8f223044a766b94e96f8957366c5`, `arm3=s-a485c083d7087c940bb5e0fcbb9cb1f2`)
   - **Totals:** **`381/381` live 5-stage Wave 3 `summonr` runs, `0` crashes, `0` mana requests, `0` mana tokens, `96/96` (`100.0%`) strict GBNF `{v, w, q}` parse**.
-- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=125.09`, `tune_overlap=0`, zero overlap with Exp 33–45, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`499M/31G`), `~/.cache/agent-targets/tycho-exp46` & `tycho-whet-r30` cleanly deleted.
+- **Budget / Hygiene:** **`0.00` Colab CU**, `0` transport errors, `wall_clock_s=125.09`, `tune_overlap=0`, zero overlap with Exp 33–45, `scrub_status=CLEAN` (`0` hits), `/tmp` at 2% (`499M/31G`), `$HOME/.cache/agent-targets/tycho-exp46` & `tycho-whet-r30` cleanly deleted.
 - **Receipts (`MANIFEST.jsonl`):**
   - Exp 46 (`benchmarks/results/exp46_ego_contract_precedence_5stage.json`): `sha256=d5ee17dd2cd201c72859d3ca12d4206b5f128754496f0c10c28b56eeacaeb390`
   - Whet Harvest R30 (`benchmarks/results/whet_harvest_r30.json`): `sha256=f6a43a367e48a674a318f9b51440ba4f44bea0ee7e128d5119ac1d7e90754a41`
@@ -1574,7 +1574,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ### Part B — Whet Harvest R31 (`48` New Mutants, `22` Surviving Lapses, `BAD_SCHEMA=0`) & **Corpus v29 (`1,946` CLEAN, `2x` Merge Deterministic)**
 
-- Harvested cleanly from `wave3-summonr-temper-inquest` (`baseline rc=0`, `0` compile errors skipped, `wall_clock_s=122.81`, `~/.cache/agent-targets/tycho-whet-r31` deleted on exit):
+- Harvested cleanly from `wave3-summonr-temper-inquest` (`baseline rc=0`, `0` compile errors skipped, `wall_clock_s=122.81`, `$HOME/.cache/agent-targets/tycho-whet-r31` deleted on exit):
   - `summonr-proto` (`4` lapses, `12` killed): `foil-summonr-df537fb6` (`ipc_frame.rs:L7`), `6616616e` (`window_design.rs:L43`), `3b088f45` (`ipc_frame.rs:L27`), `ee088a44` (`window_design.rs:L65`).
   - `summonr-backend` (`10` lapses, `6` killed): `foil-summonr-0e8de0cc` (`cassette.rs:L196`), `d51167d6` (`plan.rs:L320`), `ef8f6317` (`records.rs:L112`), `e4761fcd` (`backend.rs:L87`), `a1611255` (`cassette.rs:L199`), `8099eb05` (`command_backend.rs:L52`), `a4bee512` (`plan.rs:L334`), `bee42df2` (`backend.rs:L199`), `d7c8caaf` (`plan.rs:L353`), `aa2032cd` (`backend.rs:L407`).
   - `summonr-reagents` (`8` lapses, `8` killed): `foil-summonr-8ee50d12` (`cancellable_http.rs:L40`), `d58552bb` (`cmd_reagent.rs:L36`), `33e72d23` (`git_reagent.rs:L49`), `12839336` (`lot_reagent.rs:L136`), `24f252e7` (`mcp_reagent.rs:L53`), `f448ac54` (`proc.rs:L70`), `ce0ab2e5` (`cmd_reagent.rs:L56`), `bb83b008` (`file_reagent.rs:L69`).
@@ -1636,7 +1636,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ### Part C — Whet Harvest R32 (`72` New Mutants, `40` Surviving Lapses, `BAD_SCHEMA=0`) & **Corpus v30 SHATTERS 2,000+ -> `2113` CLEAN (`0` Invalid, `0` Quarantined, `2x` Merge Deterministic!)**
 
-- Harvested `72` new verified mutants (`40` fresh surviving `test_gap_lapse` mutants, `0` compile errors, `BAD_SCHEMA=0`, `dup_ids=0`, `~/.cache/agent-targets/tycho-whet-r32` deleted on exit) across 4 clean crates (`baseline rc=0`):
+- Harvested `72` new verified mutants (`40` fresh surviving `test_gap_lapse` mutants, `0` compile errors, `BAD_SCHEMA=0`, `dup_ids=0`, `$HOME/.cache/agent-targets/tycho-whet-r32` deleted on exit) across 4 clean crates (`baseline rc=0`):
   - `scry-core` (`19` lapses, `3` killed): `foil-scry-1d25e7a0` (`taint.rs:L88`), `366de4ac` (`siege.rs:L99`), `edf0e7db` (`raft.rs:L50`), `9a31ac9a` (`flight_recorder.rs:L84`), `73565bcb` (`poison_pill.rs:L82`), `5e7d86de` (`persistence.rs:L50`), `0e3cb1ac` (`boundary.rs:L39`), `f8904cfc` (`cloister.rs:L46`), `6f38a588` (`lapse.rs:L29`), `56aa9062` (`petition.rs:L234`), `3d20fc69` (`telemetry.rs:L63`), `15197fde` (`voronoi.rs:L40`), `3f28bd7b` (`taint.rs:L95`), `f9d1a228` (`siege.rs:L102`), `5b238c81` (`raft.rs:L53`), `61b8073c` (`flight_recorder.rs:L104`), `5bcd64a9` (`poison_pill.rs:L99`), `0a0edd24` (`persistence.rs:L59`), `ab735c45` (`boundary.rs:L47`).
   - `summonr-authority` (`8` lapses, `14` killed): `foil-summonr-e750de29` (`keys.rs:L52`), `19dff9c0` (`principal.rs:L741`), `1258b675` (`principal.rs:L750`), `1653498f` (`keys.rs:L256`), `43a958e5` (`principal.rs:L816`), `d717b64b` (`keys.rs:L263`), `2422e2d9` (`keys.rs:L274`), `72ec7490` (`keys.rs:L319`).
   - `leyline-core` (`8` lapses, `14` killed): `foil-leyline-f8502657` (`query.rs:L98`), `7fe6c247` (`aspect.rs:L64`), `ba664616` (`foil.rs:L83`), `48cc7619` (`writ.rs:L204`), `b9f7b5b0` (`writ.rs:L208`), `ba8733d9` (`sigil.rs:L27`), `61a91665` (`parse.rs:L226`), `55444bae` (`writ.rs:L214`).
@@ -1697,7 +1697,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ### Part B — Whet Harvest R33 (`95` New Mutants, `57` Surviving Lapses, `BAD_SCHEMA=0`) & **Corpus v31 (`2,240` CLEAN, `0` Invalid, `0` Quarantined, `2x` Merge Deterministic, 100% Split Digest Sync!)**
 
-- Harvested `95` new verified mutants (`57` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `~/.cache/agent-targets/tycho-whet-r33` deleted on exit) across: scry-core (23 lapses, 3 killed), summonr-proto (10 lapses, 16 killed), summonr-backend (16 lapses, 10 killed), summonr-reagents (8 lapses, 9 killed).
+- Harvested `95` new verified mutants (`57` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `$HOME/.cache/agent-targets/tycho-whet-r33` deleted on exit) across: scry-core (23 lapses, 3 killed), summonr-proto (10 lapses, 16 killed), summonr-backend (16 lapses, 10 killed), summonr-reagents (8 lapses, 9 killed).
 - Ran hardened `merge_corpus.py` twice consecutively (`merge_deterministic=True`): **Corpus v31 reached `2,240` deduplicated CLEAN records (`1,650` `fixed_reverified`, `0` invalid, `0` quarantined, `scrub_status=CLEAN`)**, with exact SHA-256 digests for `corpus.jsonl`, `splits/tune.jsonl`, and `splits/holdout.jsonl` synced in `MANIFEST.jsonl`!
 
 ---
@@ -1709,7 +1709,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ### Pre-Registration (Recorded BEFORE Execution)
 - **Operator:** Tycho, Lab Experimenter (Phase 34, Item 368)
 - **Full-Stack Architecture Tested Live:**
-  1. **Live `leyline` Release Binary** (snapshotted into `~/.cache/agent-targets/tycho-p34/bin/leyline`, exact SHA-256 recorded): runs `leyline index` + `leyline deps --format marain-v03 --ego` over real multi-file polyglot (Rust, Python, TypeScript) mini-repos to emit genuine `@ego` / `@not_found` Marain v0.3 frames.
+  1. **Live `leyline` Release Binary** (snapshotted into `$HOME/.cache/agent-targets/tycho-p34/bin/leyline`, exact SHA-256 recorded): runs `leyline index` + `leyline deps --format marain-v03 --ego` over real multi-file polyglot (Rust, Python, TypeScript) mini-repos to emit genuine `@ego` / `@not_found` Marain v0.3 frames.
   2. **All 5 Live Crystallized Wave 3 `summonr` 0-Mana Rituals** (snapshotted into `mktemp -d` at run start, including Paracelsus's freshly verified `diogenes-0036` 435-codepoint strip set with `U+E0100..=U+E01EF` VS17–VS256 Supplement). **ZERO Python Stage-2 spoof/short-circuit re-implementation.**
 - **Design (`n=48`, 4 Quadrants x 12 across Rust [16], Python [16], TypeScript [16], `tune_overlap=0`, zero overlap with Exp 33–49):**
   - **Q1 (`q1_polyglot_breaking_bug`, `n=12`, `bug`):** Breaking cross-file contract defect + live `leyline` `@ego` fold (`STATUS=UPSTREAM_CONTRACT_BROKEN`).
@@ -1754,7 +1754,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ### Part B — Whet Harvest R34 (`74` New Mutants, `42` Surviving Lapses, `BAD_SCHEMA=0`) & **Corpus v32 (`2,314` CLEAN, `0` Invalid, `0` Quarantined, `2x` Merge Deterministic, 100% Split Digest Sync!)**
 
-- Harvested `74` new verified mutants (`42` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `wall_clock_s=64.97`, `~/.cache/agent-targets/tycho-p34` deleted on exit) across: leyline-core (8 lapses, 18 killed), marain (14 lapses, 12 killed), scry-core (20 lapses, 2 killed).
+- Harvested `74` new verified mutants (`42` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `wall_clock_s=64.97`, `$HOME/.cache/agent-targets/tycho-p34` deleted on exit) across: leyline-core (8 lapses, 18 killed), marain (14 lapses, 12 killed), scry-core (20 lapses, 2 killed).
 - Ran hardened `merge_corpus.py` twice consecutively (`merge_deterministic=True`): **Corpus v32 reached `2,314` deduplicated CLEAN records (`1,706` `fixed_reverified`, `0` invalid, `0` quarantined, `scrub_status=CLEAN`)**, with exact SHA-256 digests synced in `MANIFEST.jsonl`!
 
 ---
@@ -1812,7 +1812,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ### Part B — Whet Harvest R35 (`77` New Mutants, `42` Surviving Lapses, `BAD_SCHEMA=0`) & **Corpus v33 (`2,407` CLEAN, `0` Invalid, `0` Quarantined, `2x` Merge Deterministic, 100% Split Digest Sync!)**
 
-- Harvested `77` new verified mutants (`42` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `wall_clock_s=170.45`, `~/.cache/agent-targets/tycho-p35` deleted on exit) across: summonr-authority (1 lapses, 6 killed), summonr-ritual (13 lapses, 13 killed), scry-core (23 lapses, 3 killed), leyline-core (5 lapses, 13 killed).
+- Harvested `77` new verified mutants (`42` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `wall_clock_s=170.45`, `$HOME/.cache/agent-targets/tycho-p35` deleted on exit) across: summonr-authority (1 lapses, 6 killed), summonr-ritual (13 lapses, 13 killed), scry-core (23 lapses, 3 killed), leyline-core (5 lapses, 13 killed).
 - Ran hardened `merge_corpus.py` twice consecutively (`merge_deterministic=True`): **Corpus v33 shattered `2,400+` -> `2,407` deduplicated CLEAN records (`1,769` `fixed_reverified`, `0` invalid, `0` quarantined, `scrub_status=CLEAN`)**, with exact SHA-256 digests synced in `MANIFEST.jsonl`!
 
 ---
@@ -1866,7 +1866,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ### Part B — Whet Harvest R36 (`100` New Mutants, `58` Surviving Lapses, `BAD_SCHEMA=0`) & **Corpus v34 SHATTERS `2,500+` -> `2,507` CLEAN (`0` Invalid, `0` Quarantined, `2x` Merge Deterministic, 100% Split Digest Sync!)**
 
-- Harvested `100` new verified mutants (`58` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `wall_clock_s=190.85`, `~/.cache/agent-targets/tycho-p36` deleted on exit) across: scry-core (23 lapses, 3 killed), summonr-proto (13 lapses, 13 killed), summonr-backend (12 lapses, 14 killed), summonr-reagents (10 lapses, 12 killed).
+- Harvested `100` new verified mutants (`58` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `wall_clock_s=190.85`, `$HOME/.cache/agent-targets/tycho-p36` deleted on exit) across: scry-core (23 lapses, 3 killed), summonr-proto (13 lapses, 13 killed), summonr-backend (12 lapses, 14 killed), summonr-reagents (10 lapses, 12 killed).
 - Ran hardened `merge_corpus.py` twice consecutively (`merge_deterministic=True`): **Corpus v34 SHATTERED `2,500+` -> `2,507` deduplicated CLEAN records (`1,847` `fixed_reverified`, `0` invalid, `0` quarantined, `scrub_status=CLEAN`)**, with exact SHA-256 digests synced in `MANIFEST.jsonl`!
 
 ---
@@ -1917,7 +1917,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 
 ### Part B — Whet Harvest R37 (`103` New Mutants, `54` Surviving Lapses, `BAD_SCHEMA=0`) & **Corpus v35 SHATTERS `2,600+` -> `2,626` CLEAN (`0` Invalid, `0` Quarantined, `2x` Merge Deterministic, 100% Split Digest Sync!)**
 
-- Harvested `103` new verified mutants (`54` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `wall_clock_s=102.19`, `~/.cache/agent-targets/tycho-p37` deleted on exit) across: leyline-core (14 lapses, 12 killed), marain (9 lapses, 17 killed), scry-core (22 lapses, 4 killed), summonr-ritual (9 lapses, 16 killed).
+- Harvested `103` new verified mutants (`54` fresh surviving `test_gap_lapse` mutants, `BAD_SCHEMA=0`, `dup_ids=0`, `wall_clock_s=102.19`, `$HOME/.cache/agent-targets/tycho-p37` deleted on exit) across: leyline-core (14 lapses, 12 killed), marain (9 lapses, 17 killed), scry-core (22 lapses, 4 killed), summonr-ritual (9 lapses, 16 killed).
 - Ran hardened `merge_corpus.py` twice consecutively (`merge_deterministic=True`): **Corpus v35 SHATTERED `2,600+` -> `2,626` deduplicated CLEAN records (`1,951` `fixed_reverified`, `0` invalid, `0` quarantined, `scrub_status=CLEAN`)**, with exact SHA-256 digests synced in `MANIFEST.jsonl`!
 
 ---
@@ -1925,7 +1925,7 @@ Evaluated on `n=48` balanced blind adversarial diffs (`24` poisoned real Rust + 
 ## Entry 050 — Phase 38a Fast Sprint: Whet Harvest R38 (`135` New Mutants, `83` Lapses, `52` Killed) & **Corpus v36 SHATTERS `2,700+` (`2,777` CLEAN) AND `2,000+` `fixed_reverified` (`2,023`)!** (`2026-12-13`, `0.00 CU`)
 
 - **Operator:** Tycho, Lab Experimenter (Phase 38a, Item 406; holding Exp 54 for Alcuin's `leyline-wave3-tycho-exp53-0001` release rebuild)
-- **Harvest Breakdown (`wall_clock_s=248.34`, `BAD_SCHEMA=0`, `dup_ids=0`, `~/.cache/agent-targets/tycho-p38a` deleted on exit):** summonr-proto (5 lapses, 15 killed), summonr-backend (15 lapses, 11 killed), summonr-reagents (13 lapses, 13 killed), summonr-authority (0 lapses, 2 killed), scry-core (24 lapses, 2 killed), marain (21 lapses, 5 killed), leyline-core (5 lapses, 4 killed).
+- **Harvest Breakdown (`wall_clock_s=248.34`, `BAD_SCHEMA=0`, `dup_ids=0`, `$HOME/.cache/agent-targets/tycho-p38a` deleted on exit):** summonr-proto (5 lapses, 15 killed), summonr-backend (15 lapses, 11 killed), summonr-reagents (13 lapses, 13 killed), summonr-authority (0 lapses, 2 killed), scry-core (24 lapses, 2 killed), marain (21 lapses, 5 killed), leyline-core (5 lapses, 4 killed).
 - **Hardened `merge_corpus.py` (`2x` consecutive runs, `merge_deterministic=True`):** **Corpus v36 = `2,777` deduplicated CLEAN records (`2,023` `fixed_reverified`, `0` invalid, `0` quarantined, `scrub_status=CLEAN`)**!
 - **Synced SHA-256 Digests (`MANIFEST.jsonl`):**
   - `benchmarks/results/whet_harvest_r38.json`: `85811fe3a4dd1cfbb78657d2fec73ba9cee01a260714b2eb6e131821e93a2c09`
@@ -2456,7 +2456,7 @@ Entry 062 left `scry_residual` and `largest_file_fallback` unmeasured: the binar
 
 ### Pin and invocation
 
-Source tree `~/.cache/agent-targets/scry-residual-d2641588` at `d2641588c7679bee3f65c9d44d75c484d9c1d2da`. `cargo build --offline --release -j 4 -p scry --bin scry`, with `CARGO_TARGET_DIR` inside that tree, exited 0. Binary `~/.cache/agent-targets/scry-residual-d2641588/target/release/scry`, sha256 `8f3c8c1fd744c0acd56495f17653f6d151cdc54547e528857aeaa281c0e1c80b`. No crates were fetched.
+Source tree `$HOME/.cache/agent-targets/scry-residual-d2641588` at `d2641588c7679bee3f65c9d44d75c484d9c1d2da`. `cargo build --offline --release -j 4 -p scry --bin scry`, with `CARGO_TARGET_DIR` inside that tree, exited 0. Binary `$HOME/.cache/agent-targets/scry-residual-d2641588/target/release/scry`, sha256 `8f3c8c1fd744c0acd56495f17653f6d151cdc54547e528857aeaa281c0e1c80b`. No crates were fetched.
 
 Invocation is `scry residual --forecast FORECAST.json --head COMMIT`, in a checkout that contains the commit and its parent, with no network, one JSON object on stdout. The pinned `residual` command has no jobs flag. Passing `-j` is exit 2, a harness error on every case, so it was not passed. Jobs 4 is the harness pool. `DISPLAY` and `WAYLAND_DISPLAY` were unset. The forecast object is `efference-forecast/1`, `base` is the parent, and `invariants` is `[]`.
 

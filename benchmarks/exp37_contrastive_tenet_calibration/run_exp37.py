@@ -7,7 +7,7 @@ L2 Predicate Compilation on the COMPLETE LIVE 3-Stage 0-Mana Trilogy:
   Stage 3: concent-adjudicate.yaml
 
 Executes every Arm 0/1/2/3 case through all 3 live Wave 3 summonr rituals inside
-an isolated SUMMONR_HOME (~/.cache/agent-targets/tycho-exp37/, deleted in finally).
+an isolated SUMMONR_HOME ($HOME/.cache/agent-targets/tycho-exp37/, deleted in finally).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ LAB_ROOT = pathlib.Path.home() / "Work/summonr-lab-data"
 SCRATCH_ROOT = pathlib.Path.home() / ".cache" / "agent-targets" / "tycho-exp37"
 RESULT_PATH = LAB_ROOT / "benchmarks" / "results" / "exp37_contrastive_tenet_calibration.json"
 SHUTTER_YAML = pathlib.Path(
-    os.path.expanduser("~/orca/workspaces/summonr/potato-rank2-petition-brief/rituals/team/concent-shutter-prep.yaml")
+    os.path.join(os.path.expanduser("~"), "orca/workspaces/summonr/potato-rank2-petition-brief/rituals/team/concent-shutter-prep.yaml")
 )
 
 sys.path.insert(0, str(LAB_ROOT / "benchmarks" / "exp28_paradigm_generalization"))

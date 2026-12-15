@@ -375,7 +375,7 @@ def main() -> None:
     ap.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
     ap.add_argument("--model", default="local-worker")
     ap.add_argument("--api-key", default="EMPTY")
-    ap.add_argument("--scry-bin", default="/home/ozymandias/Work/scry/target/release/scry")
+    ap.add_argument("--scry-bin", default="/home/<user>/Work/scry/target/release/scry")
     ap.add_argument("--split", choices=["all", "dev", "test"], default="all")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--mock", action="store_true")

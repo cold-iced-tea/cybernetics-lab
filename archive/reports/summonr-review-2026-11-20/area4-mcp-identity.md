@@ -1,7 +1,7 @@
 # Area 4 review: MCP server, identity, signed envelopes, keys, listen/link/tls/rpc
 
-Repo: /home/ozymandias/Work/summonr @ f7779ab (read-only; repo `git status` clean afterwards).
-Repros: /tmp/claude-1000/-home-ozymandias/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area4/ (isolated `SUMMONR_HOME=.../area4/home1`, core stopped at the end; servers only on 127.0.0.1).
+Repo: /home/<user>/Work/summonr @ f7779ab (read-only; repo `git status` clean afterwards).
+Repros: /tmp/claude-1000/-home-<user>/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area4/ (isolated `SUMMONR_HOME=.../area4/home1`, core stopped at the end; servers only on 127.0.0.1).
 `cargo test --offline` (area filters) passes; `cargo clippy --offline` shows nothing in these files.
 
 What holds up well: the envelope checks the signature over the exact bytes before parsing, uses domain separation, `verify_strict`, `deny_unknown_fields`, audience binding, and a ±120 s window with nonces stored on disk that fail closed. Reply verification pins the key and binds the nonce. Key files are `create_new` + 0600, and loads refuse group- or world-readable files. JWT checking rejects `alg:none`, and HS256 cannot be confused with the EdDSA key. The failures below are mostly in the **edges around** the envelope: which methods a familiar can reach, and what the core signs for requests it could not verify.

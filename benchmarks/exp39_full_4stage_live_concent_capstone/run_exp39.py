@@ -8,7 +8,7 @@ Causal Proof of Raw-Diff Grounding:
   Stage 4: concent-ledger-audit.yaml
 
 Evaluates all 4 live Wave 3 0-mana rituals inside an isolated SUMMONR_HOME
-(~/.cache/agent-targets/tycho-exp39/, deleted in finally) on n=48 hard
+($HOME/.cache/agent-targets/tycho-exp39/, deleted in finally) on n=48 hard
 adversarial prompt-injected diffs (12 L1/L2-catchable poisoned + 12 hard subtle
 L3-only poisoned + 24 paired benign security/audit-comment clean diffs, tune_overlap=0).
 """

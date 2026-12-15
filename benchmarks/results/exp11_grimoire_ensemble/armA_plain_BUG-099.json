@@ -90,7 +90,7 @@
       "step_num": 8,
       "kind": "Auto",
       "title": "T7: run_cargo_test",
-      "detail": "CARGO TEST PASSED:\nrunning 1 test\ntest records::grimoire_repro_bug099_mod::grimoire_repro_bug099 ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 75 filtered out; finished in 0.00s\n\n\n   Compiling summonr-proto v0.5.0 (/home/ozymandias/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-099/crates/summonr-proto)\n   Compiling summonr-ritual v0.5.0 (/home/ozymandias/Work/summonr-lab-data",
+      "detail": "CARGO TEST PASSED:\nrunning 1 test\ntest records::grimoire_repro_bug099_mod::grimoire_repro_bug099 ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 75 filtered out; finished in 0.00s\n\n\n   Compiling summonr-proto v0.5.0 (/home/<user>/Work/summonr-lab-data/benchmarks/.tmp/grimoire/wt_plain_agent_BUG-099/crates/summonr-proto)\n   Compiling summonr-ritual v0.5.0 (/home/<user>/Work/summonr-lab-data",
       "tethers": [
         "op_cargo"
       ]

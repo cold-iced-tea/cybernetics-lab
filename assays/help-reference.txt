@@ -520,7 +520,7 @@ flags:
 
 examples:
   summonr allow inbox-triage --from mail --select search,read --on folder=Inbox
-  summonr allow scan --from file --select read_text --under /home/me/Work
+  summonr allow scan --from file --select read_text --under /home/<user>/Work
   summonr allow check
 
 exit codes:
@@ -1183,7 +1183,7 @@ flags:
 
 examples:
   summonr cases route-form --against route-form.drill.yaml --json
-  summonr drill describe-image against describe-image.drill.yaml given root=/home/me/images
+  summonr drill describe-image against describe-image.drill.yaml given root=/home/<user>/images
 
 exit codes:
     0  success

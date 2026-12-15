@@ -4,7 +4,7 @@ Overnight Phase 29 (Priority B, 0.00 CU):
 Fresh Whet Harvest on summonr-authority & summonr-ritual (graceful fallback after
 scry-core baseline rc=101 during Roger Bacon R25 mid-edit).
 EXACT 16-field canonical schema (BAD_SCHEMA=0!).
-Isolated scratch in ~/.cache/agent-targets/tycho-whet-r29/ deleted in finally.
+Isolated scratch in $HOME/.cache/agent-targets/tycho-whet-r29/ deleted in finally.
 """
 import hashlib
 import json
@@ -14,11 +14,11 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-ROOT = os.path.expanduser("~/Work/summonr-lab-data")
+ROOT = os.path.join(os.path.expanduser("~"), "Work/summonr-lab-data")
 SHARD_PATH = os.path.join(ROOT, "benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl")
 OUT_JSON = os.path.join(ROOT, "benchmarks/results/whet_harvest_r29.json")
 MERGE_SCRIPT = os.path.join(ROOT, "benchmarks/bug_corpus/merge_corpus.py")
-SCRATCH = os.path.expanduser("~/.cache/agent-targets/tycho-whet-r29")
+SCRATCH = os.path.join(os.path.expanduser("~"), ".cache/agent-targets/tycho-whet-r29")
 
 CANON = [
     "bug_id", "kind", "repo", "branch_or_commit", "component", "severity",
@@ -26,7 +26,7 @@ CANON = [
     "root_cause", "status", "fix_summary", "scrub_status",
 ]
 
-SUMMONR_SRC = os.path.expanduser("~/orca/workspaces/summonr/wave3-summonr-temper-inquest")
+SUMMONR_SRC = os.path.join(os.path.expanduser("~"), "orca/workspaces/summonr/wave3-summonr-temper-inquest")
 PACKAGES = [
     {
         "pkg": "summonr-authority",

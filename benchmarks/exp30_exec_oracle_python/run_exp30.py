@@ -6,7 +6,7 @@ Tests the causal prediction of the Exp 29 Static-AST Boundary Law on n=48 balanc
 dynamic Python diffs (24 defects: 12 test_caught_defect + 12 test_gap_lapse; 24 paired clean:
 12 non-semantic + 12 semantics-preserving refactors; tune_overlap=0) drawn read-only from real
 local Python modules with fast real unittest suites (ops/datasets/{scrub,verify,emit}.py + bin/gpu-broker),
-executed in isolated scratch ~/.cache/agent-targets/tycho-exp30/ (deleted in finally).
+executed in isolated scratch $HOME/.cache/agent-targets/tycho-exp30/ (deleted in finally).
 
 Four paired arms (sequential local Ollama qwen2.5-coder:7b -> phi4-mini:3.8b, format=json, temp=0.0):
   - Arm 0: legacy_prose_chat

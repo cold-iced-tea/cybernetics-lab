@@ -1,8 +1,8 @@
 #!/bin/bash
 # usage: c.sh file  -> prints valid + errors + normalized steps
-export SUMMONR_HOME=/tmp/claude-1000/-home-ozymandias/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area2/home
+export SUMMONR_HOME=/tmp/claude-1000/-home-<user>/7ef75e18-02a0-4ad6-98fe-0e42ebf09cab/scratchpad/review/area2/home
 mkdir -p $SUMMONR_HOME
-/home/ozymandias/Work/summonr/target/debug/summonr compile "$1" --json | python3 -c '
+/home/<user>/Work/summonr/target/debug/summonr compile "$1" --json | python3 -c '
 import json,sys
 d=json.load(sys.stdin)
 print("ok:",d["ok"])

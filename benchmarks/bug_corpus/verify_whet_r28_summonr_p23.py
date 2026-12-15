@@ -3,7 +3,7 @@
 Overnight Phase 28 (Priority B, 0.00 CU):
 Independent Whet Proof of Wayland R14 8/8 Phase 23 summonr-core mutant kills
 from whet_harvest_r23_summonr_scry.json against summonr/wave3-summonr-temper-inquest.
-Strictly read-only on source worktree; isolated scratch in ~/.cache/agent-targets/tycho-whet-r28/
+Strictly read-only on source worktree; isolated scratch in $HOME/.cache/agent-targets/tycho-whet-r28/
 deleted in finally. Preserves exact 16-field canonical schema (BAD_SCHEMA=0). Zero /tmp sprawl.
 """
 import hashlib
@@ -15,13 +15,13 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-ROOT = os.path.expanduser("~/Work/summonr-lab-data")
+ROOT = os.path.join(os.path.expanduser("~"), "Work/summonr-lab-data")
 HARVEST_JSON = os.path.join(ROOT, "benchmarks/results/whet_harvest_r23_summonr_scry.json")
 SHARD_PATH = os.path.join(ROOT, "benchmarks/bug_corpus/shards/verified_foil_mutants.jsonl")
 OUT_JSON = os.path.join(ROOT, "benchmarks/results/whet_proof_r28_summonr_p23.json")
 MERGE_SCRIPT = os.path.join(ROOT, "benchmarks/bug_corpus/merge_corpus.py")
-SUMMONR_SRC = os.path.expanduser("~/orca/workspaces/summonr/wave3-summonr-temper-inquest")
-SCRATCH = os.path.expanduser("~/.cache/agent-targets/tycho-whet-r28")
+SUMMONR_SRC = os.path.join(os.path.expanduser("~"), "orca/workspaces/summonr/wave3-summonr-temper-inquest")
+SCRATCH = os.path.join(os.path.expanduser("~"), ".cache/agent-targets/tycho-whet-r28")
 
 CANON = [
     "bug_id", "kind", "repo", "branch_or_commit", "component", "severity",
