@@ -4,12 +4,13 @@
 Enforces strict separation between design_80 development scoring and sealed
 blind_20 evaluation:
 - Kernel authors (Brunelleschi, Alcuin) must NEVER open cases_blind_20.jsonl.
-- Blind evaluation requires explicit opt-in (`allow_blind_eval=True` /
-  `--allow-blind-eval`) and records every consumption event in blind_ledger.json.
-- Verifies cryptographic SHA-256 seals on cases_blind_20.jsonl (and optionally
-  cases_design_80.jsonl) before any evaluation proceeds.
-- Tracks evaluation epochs and triggers replenishment flags once blind cases
-  are spent.
+- Blind evaluation stays sealed until the first candidate v2 architecture exists,
+  requires explicit opt-in (`allow_blind_eval=True` / `--allow-blind-eval`), and
+  records every consumption event in blind_ledger.json.
+- Verifies cryptographic SHA-256 seals on cases_blind_20.jsonl,
+  cases_design_80.jsonl, and RUBRIC.md before any evaluation proceeds.
+- Tracks evaluation epochs (`consumed` / `consumption_count_in_epoch`) and
+  triggers replenishment flags once blind cases are spent.
 
 Standard library only. $0.00 local execution.
 """
@@ -44,14 +45,17 @@ def default_ledger() -> dict[str, Any]:
     return {
         "schema_version": LEDGER_SCHEMA_VERSION,
         "suite_id": "marain-v2-hundred-sentences-phase1",
-        "status": "AWAITING_DIOGENES_INGEST",
+        "suite_schema": "hundred-sentences/1",
+        "status": "awaiting_diogenes_ingest",
+        "consumed": 0,
         "access_policy": {
             "blind_file": "cases_blind_20.jsonl",
             "restricted_roles": list(RESTRICTED_ROLES),
             "rule": (
                 "Kernel authors (Brunelleschi, Alcuin) must never open or inspect "
-                "cases_blind_20.jsonl. Blind evaluation requires --allow-blind-eval "
-                "and logs an immutable consumption event."
+                "cases_blind_20.jsonl. Blind evaluation stays sealed until the first "
+                "candidate v2 architecture exists, requires --allow-blind-eval, and "
+                "logs an immutable consumption event."
             ),
             "author_independent_verifier": "Diogenes",
         },
@@ -64,6 +68,10 @@ def default_ledger() -> dict[str, Any]:
             "cases_blind_20.jsonl": {
                 "sha256": None,
                 "n_cases": 0,
+                "sealed_at_utc": None,
+            },
+            "RUBRIC.md": {
+                "sha256": None,
                 "sealed_at_utc": None,
             },
         },
@@ -99,9 +107,11 @@ def seal_splits(
     blind_path: Path,
     blind_sha256: str,
     blind_count: int,
+    rubric_path: Path | None = None,
+    rubric_sha256: str | None = None,
     reason: str = "initial_diogenes_seal",
 ) -> dict[str, Any]:
-    """Seal design_80 and blind_20 SHA-256 digests into the governance ledger."""
+    """Seal design_80, blind_20, and optional RUBRIC.md SHA-256 digests into the ledger."""
     actual_design = sha256_file(design_path)
     if actual_design != design_sha256:
         raise BlindGovernanceError(
@@ -112,6 +122,12 @@ def seal_splits(
         raise BlindGovernanceError(
             f"blind_20 SHA-256 mismatch: expected {blind_sha256}, got {actual_blind}"
         )
+    if rubric_path is not None and rubric_sha256 is not None:
+        actual_rubric = sha256_file(rubric_path)
+        if actual_rubric != rubric_sha256:
+            raise BlindGovernanceError(
+                f"RUBRIC.md SHA-256 mismatch: expected {rubric_sha256}, got {actual_rubric}"
+            )
 
     ledger = load_ledger(ledger_path) if ledger_path.is_file() else default_ledger()
     now = datetime.now(timezone.utc).isoformat()
@@ -130,8 +146,10 @@ def seal_splits(
             }
         )
 
-    ledger["status"] = "SEALED"
+    ledger["status"] = "sealed"
+    ledger["suite_schema"] = "hundred-sentences/1"
     ledger["epoch"] = new_epoch
+    ledger["consumed"] = 0
     ledger["consumption_count_in_epoch"] = 0
     ledger["replenishment_required"] = False
     ledger["seals"]["cases_design_80.jsonl"] = {
@@ -144,12 +162,17 @@ def seal_splits(
         "n_cases": blind_count,
         "sealed_at_utc": now,
     }
+    if rubric_sha256 is not None:
+        ledger["seals"]["RUBRIC.md"] = {
+            "sha256": rubric_sha256,
+            "sealed_at_utc": now,
+        }
     save_ledger(ledger_path, ledger)
     return ledger
 
 
 def verify_seal(ledger_path: Path, split_file: Path, split_key: str) -> str:
-    """Verify a split file matches its pinned SHA-256 in the ledger."""
+    """Verify a sealed file matches its pinned SHA-256 in the ledger."""
     ledger = load_ledger(ledger_path)
     seals = ledger.get("seals", {})
     if split_key not in seals:
@@ -201,8 +224,11 @@ def authorize_and_record_blind_eval(
     now = datetime.now(timezone.utc).isoformat()
     ledger["consumption_count_in_epoch"] = int(ledger.get("consumption_count_in_epoch", 0)) + 1
     ledger["total_consumption_count"] = int(ledger.get("total_consumption_count", 0)) + 1
+    ledger["consumed"] = ledger["consumption_count_in_epoch"]
     max_eval = int(ledger.get("max_evaluations_per_epoch", DEFAULT_MAX_EVALUATIONS_PER_EPOCH))
     ledger["replenishment_required"] = ledger["consumption_count_in_epoch"] >= max_eval
+    if ledger["replenishment_required"]:
+        ledger["status"] = "spent_needs_replenishment"
 
     event = {
         "event_index": ledger["total_consumption_count"],
@@ -238,7 +264,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "verify":
             d_sha = verify_seal(args.ledger, args.dir / "cases_design_80.jsonl", "cases_design_80.jsonl")
             b_sha = verify_seal(args.ledger, args.dir / "cases_blind_20.jsonl", "cases_blind_20.jsonl")
-            print(f"OK: design_80={d_sha[:16]}... blind_20={b_sha[:16]}...")
+            r_sha = verify_seal(args.ledger, args.dir / "RUBRIC.md", "RUBRIC.md")
+            print(f"OK: design_80={d_sha[:16]}... blind_20={b_sha[:16]}... rubric={r_sha[:16]}...")
             return 0
     except BlindGovernanceError as exc:
         print(f"error: {exc}", file=sys.stderr)

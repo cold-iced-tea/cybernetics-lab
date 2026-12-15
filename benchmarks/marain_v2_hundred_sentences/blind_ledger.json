@@ -1,7 +1,7 @@
 {
   "schema_version": "blind-ledger/v1",
   "suite_id": "marain-v2-hundred-sentences-phase1",
-  "status": "AWAITING_DIOGENES_INGEST",
+  "status": "sealed",
   "access_policy": {
     "blind_file": "cases_blind_20.jsonl",
     "restricted_roles": [
@@ -13,21 +13,27 @@
   },
   "seals": {
     "cases_design_80.jsonl": {
-      "sha256": null,
-      "n_cases": 0,
-      "sealed_at_utc": null
+      "sha256": "6324ead7be3ad13d1af0d502ff10c58bca55f56255f5954063ffc9753b38e9f3",
+      "n_cases": 80,
+      "sealed_at_utc": "2026-12-15T09:34:03.398863+00:00"
     },
     "cases_blind_20.jsonl": {
-      "sha256": null,
-      "n_cases": 0,
-      "sealed_at_utc": null
+      "sha256": "14b68495e85e38a036449d2fc6b80cb967dd9d7e86308ad072218d918d1ecf4b",
+      "n_cases": 20,
+      "sealed_at_utc": "2026-12-15T09:34:03.398863+00:00"
+    },
+    "RUBRIC.md": {
+      "sha256": "00ffc4824775388ff1ea0bfa3e3d6aef5ac9c84969315322557ef613b11d1665",
+      "sealed_at_utc": "2026-12-15T09:34:03.398863+00:00"
     }
   },
-  "epoch": 0,
+  "epoch": 1,
   "max_evaluations_per_epoch": 1,
   "consumption_count_in_epoch": 0,
   "total_consumption_count": 0,
   "replenishment_required": false,
   "replenishment_history": [],
-  "consumption_events": []
+  "consumption_events": [],
+  "suite_schema": "hundred-sentences/1",
+  "consumed": 0
 }
