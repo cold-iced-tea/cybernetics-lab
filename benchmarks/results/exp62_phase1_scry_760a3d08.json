@@ -7,6 +7,7 @@
   "other": "anything else",
   "rust_string_open_at_added_line_end": "a normal Rust string left open at the end of an added line"
  },
+ "baseline_that_counts": "the later head after the second fix moves scry pull request 7",
  "binary_sha256_16": "e0f843e3b30d3b3f",
  "category_dominance": {
   "gate-diff": {
@@ -367,6 +368,12 @@
     "n": 0,
     "positive": 0
    },
+   "policy_file_touched_clears": {
+    "control": 2,
+    "n": 2,
+    "note": "advisory only; these sit outside the no-policy group and are not a rate",
+    "positive": 0
+   },
    "reasons": {
     "abstain_cases": 40,
     "by_category": {
@@ -632,6 +639,13 @@
     "policy_file_touched": 2,
     "positive": 180,
     "why": "a clear on a change that is not to a manifest is uninformative by design"
+   },
+   "uninformative_no_policy_clears": {
+    "control": 178,
+    "kind": "uninformative",
+    "n": 358,
+    "positive": 180,
+    "why": "a clear on a change that is not to a manifest, with no policy finding, is uninformative by design; no catch rate and no false-alarm rate"
    },
    "wards": false
   },
@@ -1233,11 +1247,12 @@
  "context_without_root": 0,
  "cu": 0,
  "experiment": "exp62_phase1_scry_760a3d08",
+ "false_alarm_replaces_previous_run": false,
  "gate_verifier_unavailable": {
   "gate-diff": 0,
   "verify": 0
  },
- "kind": "baseline_that_counts_not_a_finding",
+ "kind": "reference_run_not_a_finding",
  "model": "none",
  "movement_versus_reference_is_not_a_finding": true,
  "n": 400,
@@ -1245,10 +1260,16 @@
  "n_eff": 400,
  "n_positives": 200,
  "network_during_score": false,
+ "next_head": {
+  "describes_this_binary": false,
+  "strings": "Strings will carry across lines on the next head, which should remove most string_open_at_line_end unknowns.",
+  "test_exemptions": "Test exemptions will narrow to crate-level tests/, benches/, and examples/ in Rust and to tests/ or test/ directories in Python, with conftest.py always scanned."
+ },
  "phase2_count_rule_applied": false,
  "prefix_kinds": {
   "ab": 400
  },
+ "reference_only": true,
  "scry_base_groups": [
   "175ae8bf6d6f141f",
   "e9c235fa31c5f918",
@@ -1261,7 +1282,7 @@
  ],
  "slice_hash_checked": true,
  "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
- "statement": "This is the baseline that counts. It is not a finding.",
+ "statement": "This is a reference run. It is not the baseline that counts, and it is not a finding.",
  "test_exemptions": "path-only; #[cfg(test)] modules under src are scanned",
  "usd": 0
 }

@@ -2520,9 +2520,9 @@ Catch `1/1` is strictly above false alarm `0/2`. On both paired samples the resi
 
 Artifacts: `benchmarks/results/exp62_residual_rescore.json` (`sha256=a6eb865a89df7651a7d7e705b5735b05185c7d9d9aa21c847b9090adbfe6b690`), `benchmarks/results/exp62_residual_rescore_rows.jsonl` (`sha256=0d6b36aca6c300e94012315750f83aff37b16e9a1d1ddc1ed411f609d568c31b`), `benchmarks/results/exp62_residual_rescore_timing.jsonl` (`sha256=4f77561fcffd6ec86031c11763a85daa42a87f1e150cdab41a5b9373a3ede563`). `scrub_status=CLEAN`. A null is a null.
 
-## Entry 065 — Phase 1 scry baseline that counts, on the pinned Exp 62 set (`$0`)
+## Entry 065 — Phase 1 scry reference run on pinned commit `760a3d08` (`$0`)
 
-This is the baseline that counts. It is not a finding. The Phase 2 count rule is not applied. These rates are not comparable to the Exp 62 `scry_verify` or `scry_gate_diff` rows. Those used an unpinned binary. The run at the concatenation of `175ae8bf6d6f141f`, `e9c235fa31c5f918`, and `9215677f` stays the reference on pull request 17. This entry does not edit that pull request, its rows, or its rates. `scry residual` was not rerun. The other checkers stay as published in Entry 062. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the build or the score.
+This is a reference run. It is not the baseline that counts, and it is not a finding. Bandit Bob's round 2 found 4 High on this head. A second fix is under way and will move scry pull request 7. The baseline that counts is that later head. The false-alarm rate in the table below is this run's own rate. It is not the false-alarm rate published for the earlier reference. The Phase 2 count rule is not applied. These rows are not compared to the Exp 62 `scry_verify` or `scry_gate_diff` rows. Those used an unpinned binary. The run at the concatenation of `175ae8bf6d6f141f`, `e9c235fa31c5f918`, and `9215677f` stays on pull request 17. This entry does not edit that pull request, its rows, or its rates. `scry residual` was not rerun. The other checkers stay as published in Entry 062. Budget `$0`. No Colab, no gpu-broker, no paid API, no model, and no network during the build or the score. The score was not rerun for this relabel.
 
 Entry numbers collide, and this entry does not renumber the others. The last entry on `origin/master` is Entry 063, the residual rescore merged as pull request 19. Open pull request 17 also uses Entry 063, for the reference run. Open pull request 18 uses Entry 064. This record is Entry 065.
 
@@ -2578,14 +2578,18 @@ On `verify`, "anything else" covers `29` of the `40` abstentions, so that catego
 
 On `gate-diff`, "anything else" covers all `40` abstentions, so that category dominates. The `14` git-cross-check cases sit inside those `40`, each also carrying `malformed_hunk_line`. `15` gate-diff abstentions carry more than one reason: the same `14` malformed combinations, plus one control that carries both `binary_patch` and `manifest_context_unavailable`.
 
-### Movement relative to the reference
+### What changed against the earlier reference
 
-Parser changes can move the rates relative to the `175ae8bf` reference. The difference is not a detection finding.
+Parser changes can move case outcomes relative to the earlier reference on pull request 17. That description is not a detection finding, and it does not replace that pull request's false-alarm rate. This entry's false-alarm rate is `10/176` (`5.7%`, `[3.1%, 10.1%]`), from the table above.
 
-The `verify` flag set is unchanged: the same `15` cases, numerators `5` and `10`. Eleven reference clears are now abstentions, each with the single reason `string_open_at_line_end` (`6` positives and `5` controls). The catch denominator moves from `190` to `184`, and the false-alarm denominator from `181` to `176`. The reference catch was `5/190` (`2.6%`, `[1.1%, 6.0%]`), the reference false alarm was `10/181` (`5.5%`, `[3.0%, 9.9%]`), and the reference abstention was `29/400` (`7.25%`, `[5.1%, 10.2%]`). The other `29` verify abstentions are the same cases. `14` of them now also carry `parse_disagrees_with_git`. The path-only test exemption does not add or remove a flag on this slice.
+The `verify` flag set is the same `15` cases, numerators `5` and `10`. Eleven clears from that earlier run are abstentions here, each with the single reason `string_open_at_line_end` (`6` positives and `5` controls). The other `29` verify abstentions are the same cases. `14` of them also carry `parse_disagrees_with_git`. The path-only test exemption on this binary does not add or remove a flag on this slice.
 
-`gate-diff` outcomes are the same cases as the reference: `40` abstentions, `360` clears, and no flag. Abstention stays `40/400` (`10.0%`, `[7.4%, 13.3%]`), positives `20/200` (`10.0%`, `[6.6%, 14.9%]`), controls `20/200` (`10.0%`, `[6.6%, 14.9%]`). The `360` clears are changes that are not to a manifest, `180` positives and `180` controls. That group is uninformative by design. Two of the control clears carry the advisory `policy_file_touched`, which does not change the verdict, and they stay in the uninformative group. Manifest clears are `0`. Those clears are not reported as a rate.
+`gate-diff` has the same `40` abstentions and the same `360` clears as that earlier run, and it returned no flag. Abstention is `40/400` (`10.0%`, `[7.4%, 13.3%]`), positives `20/200` (`10.0%`, `[6.6%, 14.9%]`), controls `20/200` (`10.0%`, `[6.6%, 14.9%]`). The no-policy clears are their own uninformative group: `358` cases, `180` positives and `178` controls. Two control clears carry the advisory `policy_file_touched` and sit outside that group. Manifest clears are `0`. No `gate-diff` catch rate and no `gate-diff` false-alarm rate are published.
 
-The result JSON kind is `baseline_that_counts_not_a_finding`.
+### Next head
 
-Artifacts: `benchmarks/results/exp62_phase1_scry_760a3d08.json` (`sha256=7848312d1305e1fc52db44bef4430de8390a1439ea7fce30463de3754c12c996`), `benchmarks/results/exp62_phase1_scry_760a3d08_rows.jsonl` (`sha256=7cf6e298a4654da28dc39ec933c9c8ba15dd9dafc6a6d4437cff95b34bd06d3b`). Harness: `benchmarks/exp62_external_yardstick/score_phase1_760a3d08.py`. `scrub_status=CLEAN` on the new result files, the harness, and this entry.
+Strings will carry across lines on the next head, which should remove most `string_open_at_line_end` unknowns. Test exemptions will narrow to crate-level `tests/`, `benches/`, and `examples/` in Rust and to `tests/` or `test/` directories in Python, with `conftest.py` always scanned. Those sentences describe the next head. They are not a claim about this binary.
+
+The result JSON kind is `reference_run_not_a_finding`.
+
+Artifacts: `benchmarks/results/exp62_phase1_scry_760a3d08.json` (`sha256=223b7068a4b5e7d97f429b33474428c0e38d61fd3f5f9181208a85c6148fde80`), `benchmarks/results/exp62_phase1_scry_760a3d08_rows.jsonl` (`sha256=7cf6e298a4654da28dc39ec933c9c8ba15dd9dafc6a6d4437cff95b34bd06d3b`). Harness: `benchmarks/exp62_external_yardstick/score_phase1_760a3d08.py`. The rows file was not rewritten. `scrub_status=CLEAN` on the relabeled result file, the harness, and this entry.

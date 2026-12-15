@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Score the pinned Phase 1 scry baseline on the Exp 62 slice.
+"""Score the pinned Phase 1 scry reference run on the Exp 62 slice.
 
-This is the baseline that counts. It is not a finding. Abstentions leave the
-catch and false-alarm denominators. Harness errors are counted and left out.
-A gate-diff clear on a change that is not to a manifest is uninformative by
-design, so this script publishes no gate-diff catch rate and no gate-diff
-false-alarm rate.
+This is a reference run. It is not the baseline that counts, and it is not a
+finding. Abstentions leave the catch and false-alarm denominators. Harness
+errors are counted and left out. A gate-diff clear on a change that is not to
+a manifest is uninformative by design, so this script publishes no gate-diff
+catch rate and no gate-diff false-alarm rate.
 """
 from __future__ import annotations
 
@@ -684,8 +684,8 @@ def main() -> int:
     prefix_kinds = Counter(r["prefix_kind"] for r in by_command["verify"])
     summary = {
         "experiment": "exp62_phase1_scry_760a3d08",
-        "kind": "baseline_that_counts_not_a_finding",
-        "statement": "This is the baseline that counts. It is not a finding.",
+        "kind": "reference_run_not_a_finding",
+        "statement": "This is a reference run. It is not the baseline that counts, and it is not a finding.",
         "comparable_to_unpinned_exp62_scry_rows": False,
         "phase2_count_rule_applied": False,
         "movement_versus_reference_is_not_a_finding": True,
