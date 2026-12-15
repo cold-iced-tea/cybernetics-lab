@@ -23,12 +23,94 @@ if [ ! -x "$COLAB_PY" ]; then
 fi
 cat > "$COLAB_WRAPPER" <<PYEOF
 #!${COLAB_PY}
+import os
 import socket
 import sys
+import time
 import urllib3.util.connection as ucn
 
 ucn.allowed_gai_family = lambda: socket.AF_INET
+
+import requests
+from colab_cli.client import (
+    Assignment,
+    ColabClient,
+    ColabRequestError,
+    PostAssignmentResponse,
+    TooManyAssignmentsError,
+    get_status_code,
+)
 from colab_cli.cli import main
+
+_orig_post = ColabClient._post_assignment
+
+def _post_fresh(self, notebook_hash, xsrf_token, variant=None, accelerator=None, shape=None):
+    url = self._build_assign_url(notebook_hash, variant, accelerator, shape)
+    from colab_cli.constants import COLAB_XSRF_TOKEN_HEADER
+    headers = {
+        COLAB_XSRF_TOKEN_HEADER["key"]: xsrf_token,
+        "Connection": "close",
+    }
+    return self._issue_request(
+        url, method="POST", headers=headers, schema=PostAssignmentResponse
+    )
+
+def _reconciling_assign(self, notebook_hash, variant=None, accelerator=None, shape=None):
+    assignment = self._get_assignment(notebook_hash, variant, accelerator, shape)
+    if isinstance(assignment, Assignment):
+        return assignment
+
+    retries = max(0, int(os.getenv("COLAB_CLI_ASSIGN_RETRIES", "5")))
+    backoff = max(1.0, float(os.getenv("COLAB_CLI_RETRY_BACKOFF", "6")))
+    for attempt in range(retries + 1):
+        try:
+            return _post_fresh(
+                self, notebook_hash, assignment.token, variant, accelerator, shape
+            )
+        except (
+            ColabRequestError,
+            requests.exceptions.ReadTimeout,
+            requests.exceptions.ConnectionError,
+        ) as e:
+            status = get_status_code(e) if isinstance(e, ColabRequestError) else None
+            if status == 412:
+                raise TooManyAssignmentsError(str(e))
+            retryable = isinstance(
+                e, (requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError)
+            ) or status in (500, 502, 503, 504)
+            # Always reconcile before retrying or giving up, in case Google allocated mid-drop
+            delay = min(30.0, backoff * (attempt + 1))
+            print(
+                f"[colab4] assign attempt {attempt+1} error ({type(e).__name__}: {e}); "
+                f"reconciling in {delay:.0f}s...",
+                file=sys.stderr,
+                flush=True,
+            )
+            time.sleep(delay)
+            try:
+                rec = self._get_assignment(notebook_hash, variant, accelerator, shape)
+                if isinstance(rec, Assignment):
+                    print("[colab4] reconciled via _get_assignment!", file=sys.stderr, flush=True)
+                    return rec
+                assignment = rec
+            except Exception as rec_err:
+                print(f"[colab4] _get_assignment reconcile err: {rec_err}", file=sys.stderr, flush=True)
+            try:
+                for item in self.list_assignments():
+                    if accelerator is None or item.accelerator == accelerator:
+                        if getattr(item, "runtime_proxy_info", None) and item.runtime_proxy_info.url:
+                            print(
+                                f"[colab4] reconciled via list_assignments ({item.endpoint})!",
+                                file=sys.stderr,
+                                flush=True,
+                            )
+                            return item
+            except Exception as list_err:
+                print(f"[colab4] list_assignments reconcile err: {list_err}", file=sys.stderr, flush=True)
+            if not retryable or attempt >= retries:
+                raise
+
+ColabClient.assign = _reconciling_assign
 
 if __name__ == "__main__":
     sys.exit(main())
