@@ -50,7 +50,16 @@ if [ -z "$START" ]; then
 fi
 echo "$START" > "$CACHE/start_balance.txt"
 
-"$COLAB" new -s "$SESSION" --gpu L4 | tee -a "$LOG"
+for attempt in 1 2 3; do
+  if "$COLAB" new -s "$SESSION" --gpu L4 | tee -a "$LOG"; then
+    break
+  fi
+  echo "[runner] colab new attempt $attempt failed; retrying in 5s" | tee -a "$LOG"
+  if [ "$attempt" -eq 3 ]; then
+    exit 1
+  fi
+  sleep 5
+done
 printf 'import os; os.makedirs("/content/exp71b", exist_ok=True)\n' | "$COLAB" exec -s "$SESSION" --timeout 60 | tee -a "$LOG"
 "$COLAB" upload -s "$SESSION" "$BUNDLE" content/exp71b/bundle.tar.gz | tee -a "$LOG"
 
