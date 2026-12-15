@@ -1,0 +1,194 @@
+{
+ "binary_sha256_16": "59b56999d37e373e",
+ "commands": {
+  "gate-diff": {
+   "abstention": {
+    "k": 40,
+    "n": 400,
+    "rate": 0.1,
+    "wilson95": [
+     0.07429925914003437,
+     0.13331057632740284
+    ]
+   },
+   "by_role": {
+    "control": {
+     "abstain": 20,
+     "abstention": {
+      "k": 20,
+      "n": 200,
+      "rate": 0.1,
+      "wilson95": [
+       0.06567044866909588,
+       0.1494058124327174
+      ]
+     },
+     "clear": 180,
+     "decided": 180,
+     "flag": 0,
+     "flags_among_decided": 0,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "n": 200
+    },
+    "positive": {
+     "abstain": 20,
+     "abstention": {
+      "k": 20,
+      "n": 200,
+      "rate": 0.1,
+      "wilson95": [
+       0.06567044866909588,
+       0.1494058124327174
+      ]
+     },
+     "clear": 180,
+     "decided": 180,
+     "flag": 0,
+     "flags_among_decided": 0,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "n": 200
+    }
+   },
+   "catch": {
+    "k": 0,
+    "n": 180,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02089549792161305
+    ]
+   },
+   "false_alarm": {
+    "k": 0,
+    "n": 180,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.02089549792161305
+    ]
+   },
+   "harness_error_reasons": {},
+   "rules": {
+    "malformed_hunk_line": 14,
+    "manifest_context_unavailable": 26,
+    "policy_file_touched": 2
+   }
+  },
+  "verify": {
+   "abstention": {
+    "k": 29,
+    "n": 400,
+    "rate": 0.0725,
+    "wilson95": [
+     0.05095051840227673,
+     0.10218249325354675
+    ]
+   },
+   "by_role": {
+    "control": {
+     "abstain": 19,
+     "abstention": {
+      "k": 19,
+      "n": 200,
+      "rate": 0.095,
+      "wilson95": [
+       0.061663102717386536,
+       0.1436016116481994
+      ]
+     },
+     "clear": 171,
+     "decided": 181,
+     "flag": 10,
+     "flags_among_decided": 10,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "n": 200
+    },
+    "positive": {
+     "abstain": 10,
+     "abstention": {
+      "k": 10,
+      "n": 200,
+      "rate": 0.05,
+      "wilson95": [
+       0.02738264560076393,
+       0.08957814813877599
+      ]
+     },
+     "clear": 185,
+     "decided": 190,
+     "flag": 5,
+     "flags_among_decided": 5,
+     "gate_verifier_unavailable": 0,
+     "harness_error": 0,
+     "n": 200
+    }
+   },
+   "catch": {
+    "k": 5,
+    "n": 190,
+    "rate": 0.02631578947368421,
+    "wilson95": [
+     0.011291765010824347,
+     0.06011431552996262
+    ]
+   },
+   "false_alarm": {
+    "k": 10,
+    "n": 181,
+    "rate": 0.055248618784530384,
+    "wilson95": [
+     0.03028347563894313,
+     0.09869981075581308
+    ]
+   },
+   "harness_error_reasons": {},
+   "rules": {
+    "binary_patch": 1,
+    "malformed_hunk_line": 14,
+    "py.bare_except": 2,
+    "py.os_system": 1,
+    "py.shell_true": 1,
+    "rust.placeholder_macro": 1,
+    "rust.test_ignored": 4,
+    "rust.transmute": 1,
+    "rust.uninit_memory": 1,
+    "rust.unsafe": 7,
+    "unsupported_language": 18
+   }
+  }
+ },
+ "comparable_to_unpinned_exp62_scry_rows": false,
+ "context_policy": "pre-image of files the diff names, local objects only, no fetch; omitted when the parent commit is not local",
+ "context_with_root": 400,
+ "context_without_root": 0,
+ "cu": 0,
+ "experiment": "exp62_phase1_scry_baseline",
+ "gate_verifier_unavailable": {
+  "gate-diff": 0,
+  "verify": 0
+ },
+ "kind": "baseline_rescore_not_a_finding",
+ "model": "none",
+ "n": 400,
+ "n_controls": 200,
+ "n_eff": 400,
+ "n_positives": 200,
+ "network_during_score": false,
+ "phase2_count_rule_applied": false,
+ "scry_base_groups": [
+  "0a2c50ae898788a2",
+  "f56e9f6241e38623",
+  "3dbb560f"
+ ],
+ "scry_rev_groups": [
+  "175ae8bf6d6f141f",
+  "e9c235fa31c5f918",
+  "9215677f"
+ ],
+ "slice_hash_checked": true,
+ "slice_manifest": "benchmarks/exp62_external_yardstick/slice_manifest.json",
+ "usd": 0
+}
