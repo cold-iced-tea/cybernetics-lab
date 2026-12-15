@@ -105,22 +105,26 @@ def _safe_stdout(msg: str) -> None:
     _safe_write(sys.stdout, msg)
 
 
+class StateFileError(ValueError):
+    """Raised when a broker state file is corrupt, missing required fields, or inconsistent."""
+
+
 def _require_nonneg_finite(snap: dict, key: str, state_file: str) -> float:
     if key not in snap:
-        raise ValueError(f"state file {state_file} is missing required field {key!r}")
+        raise StateFileError(f"state file {state_file} is missing required field {key!r}")
     raw = snap[key]
     if isinstance(raw, bool) or not isinstance(raw, (int, float)):
-        raise ValueError(f"state file {state_file} has invalid {key!r}: {raw!r}")
+        raise StateFileError(f"state file {state_file} has invalid {key!r}: {raw!r}")
     val = float(raw)
     if not math.isfinite(val) or val < 0.0:
-        raise ValueError(f"state file {state_file} has negative or non-finite {key!r}: {raw!r}")
+        raise StateFileError(f"state file {state_file} has negative or non-finite {key!r}: {raw!r}")
     return val
 
 
 def _require_pos_finite(snap: dict, key: str, state_file: str) -> float:
     val = _require_nonneg_finite(snap, key, state_file)
     if val <= 0.0:
-        raise ValueError(f"state file {state_file} has non-positive {key!r}: {val!r}")
+        raise StateFileError(f"state file {state_file} has non-positive {key!r}: {val!r}")
     return val
 
 
@@ -477,12 +481,21 @@ class BrokerState:
         except Exception:
             pass
 
+    def _fail_closed_state(self, message: str) -> None:
+        """Release the Colab session (with retries) before raising StateFileError."""
+        self._safe_log(
+            f"[gpu-broker] ERROR: {message}; failing closed and releasing session {self.session}"
+        )
+        self.ensure_stopped("corrupt_state", message, persist=False)
+        raise StateFileError(message)
+
     def _load_prior_state(self) -> None:
         """Strictly validate and carry forward elapsed time, spend, idle time, and stop refusal.
 
-        Fails closed (raises ValueError) on malformed, partial, or inconsistent state files
-        rather than resetting usage to zero. A cleanly stopped snapshot (`stopped: true`)
-        represents a finished session and starts fresh if the session name is reused.
+        Fails closed (releasing the Colab session with retries and raising StateFileError) on
+        malformed, partial, or inconsistent state files rather than resetting usage to zero.
+        A cleanly stopped snapshot (`stopped: true`) represents a finished session and starts
+        fresh if the session name is reused.
         """
         if not self.state_file or not os.path.exists(self.state_file):
             return
@@ -490,18 +503,18 @@ class BrokerState:
             with open(self.state_file, "r", encoding="utf-8") as f:
                 snap = json.load(f)
         except Exception as exc:
-            raise ValueError(f"cannot read or parse state file {self.state_file}: {exc}") from exc
+            self._fail_closed_state(f"cannot read or parse state file {self.state_file}: {exc}")
         if not isinstance(snap, dict):
-            raise ValueError(f"state file {self.state_file} must contain a JSON object")
+            self._fail_closed_state(f"state file {self.state_file} must contain a JSON object")
         snap_session = snap.get("session")
         if not isinstance(snap_session, str) or not snap_session.strip():
-            raise ValueError(f"state file {self.state_file} is missing valid 'session'")
+            self._fail_closed_state(f"state file {self.state_file} is missing valid 'session'")
         if snap_session != self.session:
             return
 
         snap_stopped = snap.get("stopped")
         if not isinstance(snap_stopped, bool):
-            raise ValueError(f"state file {self.state_file} is missing boolean 'stopped'")
+            self._fail_closed_state(f"state file {self.state_file} is missing boolean 'stopped'")
         if snap_stopped:
             # Cleanly finished session — do not charge downtime to a new run reusing the name.
             self._safe_log(
@@ -510,32 +523,40 @@ class BrokerState:
             )
             return
 
-        prior_elapsed = _require_nonneg_finite(snap, "elapsed_secs", self.state_file)
-        prior_cu = _require_nonneg_finite(snap, "estimated_cu", self.state_file)
-        prior_proxy_idle = _require_nonneg_finite(snap, "proxy_idle_secs", self.state_file)
-        prior_idle = _require_nonneg_finite(snap, "idle_secs", self.state_file)
-        snap_cu_per_hour = _require_pos_finite(snap, "cu_per_hour", self.state_file)
-        saved_wall = _require_pos_finite(snap, "saved_at_wall", self.state_file)
+        try:
+            prior_elapsed = _require_nonneg_finite(snap, "elapsed_secs", self.state_file)
+            prior_cu = _require_nonneg_finite(snap, "estimated_cu", self.state_file)
+            prior_proxy_idle = _require_nonneg_finite(snap, "proxy_idle_secs", self.state_file)
+            prior_idle = _require_nonneg_finite(snap, "idle_secs", self.state_file)
+            snap_cu_per_hour = _require_pos_finite(snap, "cu_per_hour", self.state_file)
+            saved_wall = _require_pos_finite(snap, "saved_at_wall", self.state_file)
+        except StateFileError as exc:
+            self._fail_closed_state(str(exc))
 
-        # Consistency check: estimated_cu cannot be below what elapsed_secs * cu_per_hour requires.
-        expected_cu_min = (prior_elapsed / 3600.0) * snap_cu_per_hour
-        if prior_elapsed > 1.0 and prior_cu + 0.01 < expected_cu_min * 0.95:
-            raise ValueError(
+        # Consistency check: fail closed on severely under-recorded CU, and ALWAYS use
+        # max(recorded, calculated) with zero downward tolerance so caps can never be bypassed.
+        calculated_cu = (prior_elapsed / 3600.0) * snap_cu_per_hour
+        if prior_elapsed > 1.0 and prior_cu + 0.01 < calculated_cu * 0.95:
+            self._fail_closed_state(
                 f"inconsistent state file {self.state_file}: estimated_cu={prior_cu} is below "
-                f"elapsed_secs={prior_elapsed}s at {snap_cu_per_hour} CU/hr (expected >= {expected_cu_min:.4f})"
+                f"elapsed_secs={prior_elapsed}s at {snap_cu_per_hour} CU/hr (expected >= {calculated_cu:.4f})"
             )
+        effective_prior_cu = max(prior_cu, calculated_cu)
 
         # Clock skew check: fail closed if saved_at_wall is significantly in the future.
         now_wall = self.wall_now()
         if saved_wall > now_wall + 2.0:
-            raise ValueError(
+            self._fail_closed_state(
                 f"inconsistent state file {self.state_file}: saved_at_wall ({saved_wall}) is in "
                 f"the future relative to wall clock ({now_wall}); refusing to skip downtime"
             )
         wall_gap = max(0.0, now_wall - saved_wall)
         boot_gap = 0.0
         if "saved_at_boot" in snap and snap["saved_at_boot"] is not None:
-            saved_boot = _require_nonneg_finite(snap, "saved_at_boot", self.state_file)
+            try:
+                saved_boot = _require_nonneg_finite(snap, "saved_at_boot", self.state_file)
+            except StateFileError as exc:
+                self._fail_closed_state(str(exc))
             if self.started_at >= saved_boot:
                 boot_gap = self.started_at - saved_boot
         gap_secs = max(wall_gap, boot_gap)
@@ -543,13 +564,13 @@ class BrokerState:
         # Carry forward sticky stop refusal if a previous stop failed (`stopped: false`).
         prior_stop_attempted = snap.get("stop_attempted", False)
         if not isinstance(prior_stop_attempted, bool):
-            raise ValueError(f"state file {self.state_file} has non-boolean 'stop_attempted'")
+            self._fail_closed_state(f"state file {self.state_file} has non-boolean 'stop_attempted'")
         prior_stop_reason = snap.get("stop_reason")
         prior_stop_message = snap.get("stop_message")
         if prior_stop_reason is not None and not isinstance(prior_stop_reason, str):
-            raise ValueError(f"state file {self.state_file} has invalid 'stop_reason'")
+            self._fail_closed_state(f"state file {self.state_file} has invalid 'stop_reason'")
         if prior_stop_message is not None and not isinstance(prior_stop_message, str):
-            raise ValueError(f"state file {self.state_file} has invalid 'stop_message'")
+            self._fail_closed_state(f"state file {self.state_file} has invalid 'stop_message'")
         if prior_stop_attempted or prior_stop_reason is not None:
             self._stop_attempted = True
             self._limit_exceeded_reason = prior_stop_reason or "previous_stop_failed"
@@ -558,7 +579,9 @@ class BrokerState:
             )
 
         self.prior_elapsed_secs = prior_elapsed + gap_secs
-        self.prior_estimated_cu = prior_cu + (gap_secs / 3600.0) * max(self.cu_per_hour, snap_cu_per_hour)
+        self.prior_estimated_cu = effective_prior_cu + (gap_secs / 3600.0) * max(
+            self.cu_per_hour, snap_cu_per_hour
+        )
         self._max_elapsed_secs = self.prior_elapsed_secs
         self._max_estimated_cu = self.prior_estimated_cu
         self.last_proxy_at = self.started_at - (prior_proxy_idle + gap_secs)
@@ -1078,7 +1101,7 @@ class BrokerState:
         for msg in warnings:
             self._safe_log(msg)
 
-    def _execute_stop(self, reason: str, message: str) -> bool:
+    def _execute_stop(self, reason: str, message: str, *, persist: bool = True) -> bool:
         with self.lock:
             if self.stopped or self._stopping:
                 return False
@@ -1111,7 +1134,8 @@ class BrokerState:
                     attempts=attempts,
                 )
                 self._stop_cond.notify_all()
-            self.persist_state()
+            if persist:
+                self.persist_state()
             self._safe_log(
                 f"[gpu-broker] ERROR: failed to release {self.session} on {reason} "
                 f"(attempt {attempts}): {exc}"
@@ -1130,7 +1154,8 @@ class BrokerState:
             self.stop_message = message
             self.last_stop_error = None
             self._stop_cond.notify_all()
-        self.persist_state()
+        if persist:
+            self.persist_state()
         self._safe_log(f"[gpu-broker] {message}; released session {self.session}")
         if self.on_stop is not None:
             try:
@@ -1158,6 +1183,7 @@ class BrokerState:
         *,
         max_attempts: int | None = None,
         backoff_secs: float | None = None,
+        persist: bool = True,
     ) -> bool:
         """Wait for any in-progress stop, then retry stopping with backoff until stopped."""
         if self.wait_for_stop():
@@ -1171,7 +1197,7 @@ class BrokerState:
                 if self.wait_for_stop():
                     return True
                 continue
-            if self._execute_stop(reason, message):
+            if self._execute_stop(reason, message, persist=persist):
                 return True
             if attempt < attempts_cap and backoff > 0.0:
                 self.sleep(backoff * (2 ** (attempt - 1)))
@@ -2177,6 +2203,19 @@ def main():
             p.error(str(exc))
         stop_evt = threading.Event()
         server_box: dict[str, http.server.ThreadingHTTPServer | None] = {"srv": None}
+        sig_box: dict[str, int | None] = {"signum": None}
+
+        def _handle_sig(signum, _frame):
+            sig_box["signum"] = signum
+            stop_evt.set()
+            srv = server_box["srv"]
+            if srv is not None:
+                threading.Thread(target=srv.shutdown, daemon=True).start()
+
+        # Install signal handlers BEFORE startup state recovery / release retries so SIGTERM
+        # during recovery finishes all release attempts instead of killing the process mid-backoff.
+        signal.signal(signal.SIGTERM, _handle_sig)
+        signal.signal(signal.SIGINT, _handle_sig)
 
         def _on_limit_stop(_reason: str, _message: str) -> None:
             stop_evt.set()
@@ -2203,6 +2242,9 @@ def main():
                 state_file=args.state_file,
                 on_stop=_on_limit_stop,
             )
+        except StateFileError as exc:
+            _safe_stderr(f"[gpu-broker] exiting non-zero on startup: {exc}")
+            sys.exit(2)
         except ValueError as exc:
             p.error(str(exc))
 
@@ -2218,6 +2260,12 @@ def main():
                 f"(session={args.session}, released={state.stopped})"
             )
             sys.exit(1)
+
+        # If SIGTERM/SIGINT arrived during startup checks before binding, stop Colab cleanly and exit.
+        if sig_box["signum"] is not None:
+            sig_name = signal.Signals(sig_box["signum"]).name
+            state.stop_session("signal", f"received {sig_name}")
+            sys.exit(0 if state.stopped else 1)
 
         homeostat = None
         if homeostat_mod is not None:
@@ -2235,8 +2283,6 @@ def main():
         shortest_cap = min(time_cap_secs, budget_cap_secs, idle_cap_secs)
         reap_interval = min(5.0, max(0.2, shortest_cap / 10.0))
 
-        sig_box: dict[str, int | None] = {"signum": None}
-
         def reaper():
             while not stop_evt.wait(reap_interval):
                 try:
@@ -2250,14 +2296,6 @@ def main():
                         return
                 except Exception as exc:
                     state._safe_log(f"[gpu-broker] ERROR in reaper loop: {exc}")
-
-        def _handle_sig(signum, _frame):
-            sig_box["signum"] = signum
-            stop_evt.set()
-            threading.Thread(target=server.shutdown, daemon=True).start()
-
-        signal.signal(signal.SIGTERM, _handle_sig)
-        signal.signal(signal.SIGINT, _handle_sig)
 
         # Persist initial snapshot and start reaper + background probe so slow probes never delay enforcement or SIGTERM.
         state.persist_state()

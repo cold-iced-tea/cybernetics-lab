@@ -1329,7 +1329,14 @@ class GpuBrokerLimitsAndGuardsTest(unittest.TestCase):
                     stop_fn=lambda _s: None, log_fn=lambda _m: None, state_file=str(state_path),
                 )
 
-            # CLI serve also refuses corrupt/inconsistent state file (future relative to real wall clock)
+            # CLI serve also refuses corrupt/inconsistent state file AND releases session via colab stop
+            colab_log = scratch_dir / "strict_colab.log"
+            fake_colab = scratch_dir / "fake-colab"
+            fake_colab.write_text(
+                f"#!/bin/sh\necho \"$@\" >> \"{colab_log}\"\nexit 0\n",
+                encoding="utf-8",
+            )
+            fake_colab.chmod(fake_colab.stat().st_mode | stat.S_IXUSR)
             state_path.write_text(json.dumps({
                 "session": "strict-l4",
                 "stopped": False,
@@ -1340,12 +1347,16 @@ class GpuBrokerLimitsAndGuardsTest(unittest.TestCase):
                 "cu_per_hour": 4.82,
                 "saved_at_wall": time.time() + 600.0,
             }), encoding="utf-8")
-            cli_res = self._run_serve_cli([
-                "--session", "strict-l4", "--max-minutes", "60", "--max-cu", "10",
-                "--state-file", str(state_path),
-            ])
-            self.assertNotEqual(cli_res.returncode, 0)
+            cli_res = self._run_serve_cli(
+                [
+                    "--session", "strict-l4", "--max-minutes", "60", "--max-cu", "10",
+                    "--state-file", str(state_path),
+                ],
+                env={"COLAB_BIN": str(fake_colab)},
+            )
+            self.assertEqual(cli_res.returncode, 2)
             self.assertIn("inconsistent state file", cli_res.stderr)
+            self.assertEqual(colab_log.read_text(encoding="utf-8").strip(), "stop -s strict-l4")
 
             # 5. Day-old stopped snapshot for reused session name starts fresh (0 CU, not 115.68 CU)
             state_path.write_text(json.dumps({
@@ -1632,6 +1643,177 @@ class GpuBrokerLimitsAndGuardsTest(unittest.TestCase):
         self.assertFalse(st._stopping)
         self.assertTrue(st.stopped)
         self.assertEqual(attempts["n"], 2)
+
+    def test_corrupt_state_file_releases_session_with_retries_before_exit(self):
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_corrupt_stop"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            state_path = scratch_dir / "state.json"
+            # Over-cap session with malformed idle field must release with retries before exiting 2
+            state_path.write_text(json.dumps({
+                "session": "corrupt-stop-l4",
+                "stopped": False,
+                "elapsed_secs": 4000.0,
+                "estimated_cu": 5.36,
+                "proxy_idle_secs": "malformed",
+                "idle_secs": 0.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": time.time() - 10.0,
+            }), encoding="utf-8")
+
+            count_file = scratch_dir / "attempts.count"
+            args_log = scratch_dir / "args.log"
+            flaky_colab = scratch_dir / "flaky-colab"
+            flaky_colab.write_text(
+                f"#!/bin/sh\n"
+                f"echo \"$@\" >> \"{args_log}\"\n"
+                f"n=0\n"
+                f"[ -f \"{count_file}\" ] && n=$(cat \"{count_file}\")\n"
+                f"n=$((n + 1))\n"
+                f"echo $n > \"{count_file}\"\n"
+                f"if [ $n -eq 1 ]; then echo 'transient error' >&2; exit 1; fi\n"
+                f"exit 0\n",
+                encoding="utf-8",
+            )
+            flaky_colab.chmod(flaky_colab.stat().st_mode | stat.S_IXUSR)
+
+            res = self._run_serve_cli(
+                [
+                    "--session", "corrupt-stop-l4",
+                    "--max-minutes", "60",
+                    "--max-cu", "10",
+                    "--retry-backoff-secs", "0.05",
+                    "--state-file", str(state_path),
+                ],
+                env={"COLAB_BIN": str(flaky_colab)},
+                timeout=10.0,
+            )
+            self.assertEqual(res.returncode, 2, f"stderr={res.stderr!r}")
+            self.assertEqual(count_file.read_text(encoding="utf-8").strip(), "2")
+            self.assertEqual(
+                args_log.read_text(encoding="utf-8").strip().splitlines(),
+                ["stop -s corrupt-stop-l4", "stop -s corrupt-stop-l4"],
+            )
+            self.assertIn("retrying release", res.stderr)
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
+
+    def test_under_recorded_cu_uses_max_of_recorded_and_calculated_with_no_tolerance(self):
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_max_cu_calc"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            wall_now = FakeClock(1700000000.0)
+            state_path = scratch_dir / "state.json"
+            # 3000s at 4.82 CU/hr calculates to 4.0167 CU (> 4.0 CU cap), while recorded is 3.85 CU
+            # (within 5% of 4.0167). Broker must use max(3.85, 4.0167) and refuse/release immediately.
+            state_path.write_text(json.dumps({
+                "session": "tol-test-l4",
+                "stopped": False,
+                "stop_attempted": False,
+                "elapsed_secs": 3000.0,
+                "estimated_cu": 3.85,
+                "proxy_idle_secs": 0.0,
+                "idle_secs": 0.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": wall_now(),
+            }), encoding="utf-8")
+
+            stopped: list[str] = []
+            st = gpu_broker.BrokerState(
+                session="tol-test-l4",
+                upstream="http://127.0.0.1:18510",
+                max_minutes=120.0,
+                max_cu=4.0,
+                gpu="l4",
+                now_fn=FakeClock(100.0),
+                wall_now_fn=wall_now,
+                stop_fn=stopped.append,
+                log_fn=lambda _m: None,
+                state_file=str(state_path),
+            )
+            self.assertGreaterEqual(st.status_dict()["estimated_cu"], (3000.0 / 3600.0) * 4.82 - 1e-4)
+            self.assertEqual(st.check_limits(), "budget_limit")
+            self.assertTrue(st.stopped)
+            self.assertEqual(stopped, ["tol-test-l4"])
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
+
+    def test_sigterm_during_startup_retry_backoff_finishes_remaining_release_attempts(self):
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_sigterm_retry"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            state_path = scratch_dir / "state.json"
+            state_path.write_text(json.dumps({
+                "session": "sigterm-retry-l4",
+                "stopped": False,
+                "stop_attempted": False,
+                "elapsed_secs": 3700.0,
+                "estimated_cu": 5.0,
+                "proxy_idle_secs": 0.0,
+                "idle_secs": 0.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": time.time() - 5.0,
+            }), encoding="utf-8")
+
+            count_file = scratch_dir / "attempts.count"
+            attempt2_marker = scratch_dir / "attempt2_done"
+            flaky_colab = scratch_dir / "flaky-colab"
+            # Fails attempts 1 and 2, succeeds on attempt 3
+            flaky_colab.write_text(
+                f"#!/bin/sh\n"
+                f"n=0\n"
+                f"[ -f \"{count_file}\" ] && n=$(cat \"{count_file}\")\n"
+                f"n=$((n + 1))\n"
+                f"echo $n > \"{count_file}\"\n"
+                f"if [ $n -eq 2 ]; then echo done > \"{attempt2_marker}\"; fi\n"
+                f"if [ $n -lt 3 ]; then echo \"fail $n\" >&2; exit 1; fi\n"
+                f"exit 0\n",
+                encoding="utf-8",
+            )
+            flaky_colab.chmod(flaky_colab.stat().st_mode | stat.S_IXUSR)
+
+            env = dict(os.environ)
+            env["COLAB_BIN"] = str(flaky_colab)
+            proc = subprocess.Popen(
+                [
+                    sys.executable, "-I", "-B", str(BIN_PATH), "serve",
+                    "--session", "sigterm-retry-l4",
+                    "--max-minutes", "60",
+                    "--max-cu", "10",
+                    "--retry-attempts", "3",
+                    "--retry-backoff-secs", "0.3",
+                    "--state-file", str(state_path),
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=env,
+            )
+            try:
+                deadline = time.monotonic() + 5.0
+                while time.monotonic() < deadline and not attempt2_marker.exists():
+                    time.sleep(0.02)
+                self.assertTrue(attempt2_marker.exists(), "attempt 2 did not run in time")
+                # Send SIGTERM during backoff between attempt 2 and attempt 3
+                proc.send_signal(signal.SIGTERM)
+                _, stderr = proc.communicate(timeout=10.0)
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=5.0)
+
+            self.assertEqual(proc.returncode, 1, f"expected clean exit 1 (not -15), stderr={stderr!r}")
+            self.assertEqual(count_file.read_text(encoding="utf-8").strip(), "3")
+            snap = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertTrue(snap["stopped"])
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":
