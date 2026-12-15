@@ -435,8 +435,8 @@ def write_prereg(n: int, n_eff: int, cluster: bool) -> None:
             ],
         },
         "commands": {
-            "find": "leyline --root ROOT --db DB --format json find QUERY --limit 5 --detail preview",
-            "deps": "leyline --root ROOT --db DB --format json deps SYMBOL_ID --direction in --edge-kinds CALLS",
+            "find": "leyline --root ROOT --db DB find QUERY --limit 5 --detail preview --format json",
+            "deps": "leyline --root ROOT --db DB deps SYMBOL_ID --direction in --edge-kinds CALLS --format json",
             "fallback": "none exposed by find --help",
         },
     }

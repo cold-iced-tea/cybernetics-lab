@@ -63,7 +63,7 @@ def load_cases() -> list[dict]:
 
 
 def command_for(case: dict, repo: Path, db: Path, binary: str) -> list[str]:
-    base = [binary, "--root", str(repo), "--db", str(db), "--format", "json"]
+    base = [binary, "--root", str(repo), "--db", str(db)]
     if case["question_kind"] == "callers":
         return base + [
             "deps",
@@ -72,8 +72,19 @@ def command_for(case: dict, repo: Path, db: Path, binary: str) -> list[str]:
             "in",
             "--edge-kinds",
             "CALLS",
+            "--format",
+            "json",
         ]
-    return base + ["find", case["query"], "--limit", str(P.FIND_LIMIT), "--detail", "preview"]
+    return base + [
+        "find",
+        case["query"],
+        "--limit",
+        str(P.FIND_LIMIT),
+        "--detail",
+        "preview",
+        "--format",
+        "json",
+    ]
 
 
 def src_identity(symbol_id: str) -> tuple[str, str]:

@@ -1,0 +1,258 @@
+{
+ "experiment": "exp70-leyline-retrieval",
+ "entry": "070",
+ "baseline": true,
+ "finding": false,
+ "leyline_rev": "25a087d3 cd52534f 7ffc190f f78bf087 0ddcdc30",
+ "n": 240,
+ "n_eff": 240,
+ "holdout_overlap": 0,
+ "commands": {
+  "find": "leyline --root ROOT --db DB find QUERY --limit 5 --detail preview --format json",
+  "deps": "leyline --root ROOT --db DB deps SYMBOL_ID --direction in --edge-kinds CALLS --format json",
+  "fallback": "none exposed by find --help"
+ },
+ "tune_repos_excluded": [
+  "summonr",
+  "scry",
+  "leyline",
+  "summonr-team",
+  "marain",
+  "transformers",
+  "huggingface/transformers"
+ ],
+ "repos": [
+  "BurntSushi/ripgrep",
+  "bitflags/bitflags",
+  "console-rs/indicatif",
+  "crossbeam-rs/crossbeam",
+  "encode/httpx",
+  "encode/starlette",
+  "encode/uvicorn",
+  "pallets/click",
+  "pallets/flask",
+  "pallets/jinja",
+  "pallets/werkzeug",
+  "psf/requests",
+  "rust-lang/log",
+  "rust-random/rand",
+  "sharkdp/fd"
+ ],
+ "find": {
+  "questions": 160,
+  "harness_errors": 0,
+  "top1_accuracy": {
+   "k": 141,
+   "n": 160,
+   "text": "141/160",
+   "rate": 0.88125,
+   "wilson95": [
+    0.8219771441876508,
+    0.9226451319940766
+   ]
+  },
+  "top5_accuracy": {
+   "k": 143,
+   "n": 160,
+   "text": "143/160",
+   "rate": 0.89375,
+   "wilson95": [
+    0.8364379048857311,
+    0.9325982164167086
+   ]
+  },
+  "honest_abstain_rate": {
+   "k": 0,
+   "n": 160,
+   "text": "0/160",
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.02344619517150519
+   ]
+  },
+  "exact_edge_error_rate": {
+   "k": 83,
+   "n": 201,
+   "text": "83/201",
+   "rate": 0.4129353233830846,
+   "wilson95": [
+    0.3471229682016103,
+    0.4820131832322803
+   ]
+  }
+ },
+ "deps": {
+  "questions": 80,
+  "harness_errors": 0,
+  "top1_accuracy": {
+   "k": 67,
+   "n": 73,
+   "text": "67/73",
+   "rate": 0.9178082191780822,
+   "wilson95": [
+    0.8320560452006283,
+    0.961786249521295
+   ]
+  },
+  "top5_accuracy": {
+   "k": 71,
+   "n": 73,
+   "text": "71/73",
+   "rate": 0.9726027397260274,
+   "wilson95": [
+    0.9054985182830946,
+    0.9924542413203923
+   ]
+  },
+  "honest_abstain_rate": {
+   "k": 7,
+   "n": 80,
+   "text": "7/80",
+   "rate": 0.0875,
+   "wilson95": [
+    0.04303200178205986,
+    0.16976795508474996
+   ]
+  },
+  "exact_edge_error_rate": {
+   "k": 0,
+   "n": 0,
+   "text": "null",
+   "rate": null,
+   "wilson95": null
+  }
+ },
+ "by_kind": {
+  "define": {
+   "questions": 80,
+   "harness_errors": 0,
+   "top1_accuracy": {
+    "k": 80,
+    "n": 80,
+    "text": "80/80",
+    "rate": 1.0,
+    "wilson95": [
+     0.9541818704644728,
+     0.9999999999999999
+    ]
+   },
+   "top5_accuracy": {
+    "k": 80,
+    "n": 80,
+    "text": "80/80",
+    "rate": 1.0,
+    "wilson95": [
+     0.9541818704644728,
+     0.9999999999999999
+    ]
+   },
+   "honest_abstain_rate": {
+    "k": 0,
+    "n": 80,
+    "text": "0/80",
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0458181295355271
+    ]
+   },
+   "exact_edge_error_rate": {
+    "k": 54,
+    "n": 134,
+    "text": "54/134",
+    "rate": 0.40298507462686567,
+    "wilson95": [
+     0.3237608473838819,
+     0.487616656725233
+    ]
+   }
+  },
+  "callers": {
+   "questions": 80,
+   "harness_errors": 0,
+   "top1_accuracy": {
+    "k": 67,
+    "n": 73,
+    "text": "67/73",
+    "rate": 0.9178082191780822,
+    "wilson95": [
+     0.8320560452006283,
+     0.961786249521295
+    ]
+   },
+   "top5_accuracy": {
+    "k": 71,
+    "n": 73,
+    "text": "71/73",
+    "rate": 0.9726027397260274,
+    "wilson95": [
+     0.9054985182830946,
+     0.9924542413203923
+    ]
+   },
+   "honest_abstain_rate": {
+    "k": 7,
+    "n": 80,
+    "text": "7/80",
+    "rate": 0.0875,
+    "wilson95": [
+     0.04303200178205986,
+     0.16976795508474996
+    ]
+   },
+   "exact_edge_error_rate": {
+    "k": 0,
+    "n": 0,
+    "text": "null",
+    "rate": null,
+    "wilson95": null
+   }
+  },
+  "description": {
+   "questions": 80,
+   "harness_errors": 0,
+   "top1_accuracy": {
+    "k": 61,
+    "n": 80,
+    "text": "61/80",
+    "rate": 0.7625,
+    "wilson95": [
+     0.6585922106615945,
+     0.8423532713322537
+    ]
+   },
+   "top5_accuracy": {
+    "k": 63,
+    "n": 80,
+    "text": "63/80",
+    "rate": 0.7875,
+    "wilson95": [
+     0.6857784426940333,
+     0.8628761328230384
+    ]
+   },
+   "honest_abstain_rate": {
+    "k": 0,
+    "n": 80,
+    "text": "0/80",
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0458181295355271
+    ]
+   },
+   "exact_edge_error_rate": {
+    "k": 29,
+    "n": 67,
+    "text": "29/67",
+    "rate": 0.43283582089552236,
+    "wilson95": [
+     0.3210431149754174,
+     0.5519126350920708
+    ]
+   }
+  }
+ },
+ "fallback": "find exposes no fallback switch; none was added"
+}

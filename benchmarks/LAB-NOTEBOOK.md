@@ -2519,3 +2519,88 @@ Catch `1/1` is strictly above false alarm `0/2`. On both paired samples the resi
 `residual_disposition` records `applies_to` as both `scry_residual` and `largest_file_fallback`. That list is the frozen function. The catch comparison inside it is `scry_residual` only. `largest_file_fallback` stays outside that comparison. On its own counts, its catch rate is below its false-alarm rate.
 
 Artifacts: `benchmarks/results/exp62_residual_rescore.json` (`sha256=a6eb865a89df7651a7d7e705b5735b05185c7d9d9aa21c847b9090adbfe6b690`), `benchmarks/results/exp62_residual_rescore_rows.jsonl` (`sha256=0d6b36aca6c300e94012315750f83aff37b16e9a1d1ddc1ed411f609d568c31b`), `benchmarks/results/exp62_residual_rescore_timing.jsonl` (`sha256=4f77561fcffd6ec86031c11763a85daa42a87f1e150cdab41a5b9373a3ede563`). `scrub_status=CLEAN`. A null is a null.
+
+## Entry 070 — Pin a leyline retrieval baseline on unseen repositories (`$0`)
+
+This is Entry 070. Entries 063 through 069 are reserved by other open work. Entry 071 is reserved for the Marain writing test. This is a baseline. It is not a finding. The Phase 2 checker count rule does not apply. Entry 062 and the in-flight leyline taint and flow score are separate records.
+
+Budget `$0`. No Colab, no Gemini, no paid API, and no model call.
+
+### Question
+
+Can current leyline find a known symbol fact, and how often does it abstain or mark a wrong edge exact?
+
+### Pin
+
+Shipped leyline has no `origin/master`. The pin is `origin/main` `25a087d3 cd52534f 7ffc190f f78bf087 0ddcdc30`. `cargo build --release --locked --offline -j 4` exited 0. No crates were fetched. The binary is `target/release/leyline` in the cache checkout for that pin.
+
+### Set, frozen before the kept score
+
+`python3 bin/check_clean_slice.py check benchmarks/exp70_leyline_retrieval/prereg.json` exited 0 before the kept score, with the slice manifest committed. Declared and computed `n=240`, `n_eff=240`, largest clone cluster `1`, `holdout_overlap_computed=0`, shutter-decided cases `0`. `cluster_by` is not set. Case ids are hashed. The label on every case is `FACT`.
+
+Three question kinds, 80 each. Known answers come from the repository. No model wrote a question or an answer.
+
+- `define`: where a symbol is defined. The query is the symbol's recorded unique name. The known answer is that symbol id.
+- `description`: which symbol matches a description rendered from the symbol's own recorded fact, `{kind} {name}`. The known answer is the same symbol id.
+- `callers`: what calls a symbol. The query text is `calls {name}`. The command is `deps` on the pinned symbol id. The known callers are `(file, name)` pairs from a syntactic scan of the checkout (Python `ast` calls, and a comment-and-string-stripped Rust scan). They are not read from leyline's edge table.
+
+Eligible symbols are non-quarantined functions or methods whose name is unique, matches `^[A-Za-z_][A-Za-z0-9_]{2,}$`, and is not a keyword. At most 8 symbols per repository, round-robin, until 80 per kind. A caller question is kept only when the scan found at least one caller.
+
+Fifteen repositories, each with at most 150 Rust or Python files, none of them in the tune set. Five contribute 6 questions of each kind (`BurntSushi/ripgrep`, `bitflags/bitflags`, `console-rs/indicatif`, `crossbeam-rs/crossbeam`, `encode/httpx`). Ten contribute 5 (`encode/starlette`, `encode/uvicorn`, `pallets/click`, `pallets/flask`, `pallets/jinja`, `pallets/werkzeug`, `psf/requests`, `rust-lang/log`, `rust-random/rand`, `sharkdp/fd`). Revisions are the 8-hex groups in `benchmarks/exp70_leyline_retrieval/protocol.py`.
+
+The tune set is named from the checker tune files' `repo` field and from leyline's own README, parity scripts, and tests. Excluded repositories: `summonr`, `scry`, `leyline`, `summonr-team`, `marain`, and `huggingface/transformers`. The nine tune files listed in the pre-registration are excluded as sources. `holdout_overlap` is 0.
+
+### Commands
+
+One command re-scores another leyline binary. It reads the pinned manifest and does not edit the set:
+
+```
+python3 benchmarks/exp70_leyline_retrieval/score.py --binary PATH
+```
+
+`find`, for define and description:
+
+`leyline --root ROOT --db DB find QUERY --limit 5 --detail preview --format json`
+
+`deps`, for callers:
+
+`leyline --root ROOT --db DB deps SYMBOL_ID --direction in --edge-kinds CALLS --format json`
+
+`leyline find --help` lists no fallback switch. No fallback command was added. `deps` is the caller command.
+
+An earlier harness line put `--format json` before the subcommand. That flag is not global, every case exited 2, and those rows are not a score. The lines above are the ones that were scored. The case file and the slice manifest were not edited. Queries, the limit, the ranking, and the metric definitions were not changed after the rates were known.
+
+### Metrics
+
+Abstention leaves the accuracy denominators and has its own rate. A wrong answer is not an abstention. A harness error is excluded and counted. There were none. A zero denominator is null. Wilson 95% intervals use `benchmarks/common/stats.py`.
+
+- Top-1 accuracy: the known answer is the first returned hit, among questions leyline answered.
+- Top-5 accuracy: the known answer is among the first five hits, among questions leyline answered.
+- Honest-abstain rate: leyline returns no hit, over all questions.
+- Exact-edge error rate: among edges leyline marks exact, the fraction whose target is not the known answer. On `find`, a hit is exact when `match_kind` is omitted or is neither `body` nor `relaxed`. On `deps`, an edge is exact when `confidence` is `static_exact`.
+
+Contract primary `exact_accuracy` is descriptive. The reported rates are the four above. The family has eight descriptive ids (`find` and `deps`, each with the four rates), Benjamini-Hochberg, alpha `0.05`. No contrast was tested. No q-value is a result.
+
+### Results (`2026-12-15T05:58:08Z`, `$0`)
+
+240 questions, 0 harness errors. `find` pools `define` and `description` (160). `deps` is the 80 caller questions.
+
+| Command | Top-1 | Top-5 | Honest abstain | Exact-edge error |
+|---|---|---|---|---|
+| `find` | `141/160` (`88.1%`, `[82.2%, 92.3%]`) | `143/160` (`89.4%`, `[83.6%, 93.3%]`) | `0/160` (`0.0%`, `[0.0%, 2.3%]`) | `83/201` (`41.3%`, `[34.7%, 48.2%]`) |
+| `deps` | `67/73` (`91.8%`, `[83.2%, 96.2%]`) | `71/73` (`97.3%`, `[90.5%, 99.2%]`) | `7/80` (`8.8%`, `[4.3%, 17.0%]`) | `null` |
+
+By question kind, same commands:
+
+| Kind | Top-1 | Top-5 | Honest abstain | Exact-edge error |
+|---|---|---|---|---|
+| `define` | `80/80` (`100.0%`, `[95.4%, 100.0%]`) | `80/80` (`100.0%`, `[95.4%, 100.0%]`) | `0/80` (`0.0%`, `[0.0%, 4.6%]`) | `54/134` (`40.3%`, `[32.4%, 48.8%]`) |
+| `description` | `61/80` (`76.2%`, `[65.9%, 84.2%]`) | `63/80` (`78.8%`, `[68.6%, 86.3%]`) | `0/80` (`0.0%`, `[0.0%, 4.6%]`) | `29/67` (`43.3%`, `[32.1%, 55.2%]`) |
+| `callers` | `67/73` (`91.8%`, `[83.2%, 96.2%]`) | `71/73` (`97.3%`, `[90.5%, 99.2%]`) | `7/80` (`8.8%`, `[4.3%, 17.0%]`) | `null` |
+
+On `find`, top-1 reads the first hit and exact-edge error reads every exact hit. A question can have a correct first hit and later exact hits that are not the known symbol. Of the 160 find questions, the first hit omitted `match_kind` on 123, was `relaxed` on 25, and was `body` on 12. On `deps`, no returned edge was `static_exact`. The first edge on each of the 73 answered caller questions was `static_heuristic`. Seven caller questions returned no `CALLS` edge.
+
+Index scratch under the retrieval cache was deleted after this score. The leyline checkout and the cargo target were left in place.
+
+Artifacts: `benchmarks/results/exp70_leyline_retrieval.json` (`sha256=62b78fd193549500aa40870c9f46913a5897687977c989792cbda9c203dbfff1`), `benchmarks/results/exp70_leyline_retrieval_rows.jsonl` (`sha256=662e5569cabe7ba57108398354a8ee403947f76f8208ecd1f29356959a8119dd`). `scrub_status=CLEAN`. This is a baseline and not a finding.
+
