@@ -90,6 +90,40 @@ def default_clock() -> float:
     return time.time()
 
 
+def _safe_write(stream, msg: str) -> None:
+    try:
+        print(msg, file=stream, flush=True)
+    except Exception:
+        pass
+
+
+def _safe_stderr(msg: str) -> None:
+    _safe_write(sys.stderr, msg)
+
+
+def _safe_stdout(msg: str) -> None:
+    _safe_write(sys.stdout, msg)
+
+
+def _require_nonneg_finite(snap: dict, key: str, state_file: str) -> float:
+    if key not in snap:
+        raise ValueError(f"state file {state_file} is missing required field {key!r}")
+    raw = snap[key]
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        raise ValueError(f"state file {state_file} has invalid {key!r}: {raw!r}")
+    val = float(raw)
+    if not math.isfinite(val) or val < 0.0:
+        raise ValueError(f"state file {state_file} has negative or non-finite {key!r}: {raw!r}")
+    return val
+
+
+def _require_pos_finite(snap: dict, key: str, state_file: str) -> float:
+    val = _require_nonneg_finite(snap, key, state_file)
+    if val <= 0.0:
+        raise ValueError(f"state file {state_file} has non-positive {key!r}: {val!r}")
+    return val
+
+
 def _validate_positive_finite(name: str, value: float) -> float:
     try:
         val = float(value)
@@ -376,6 +410,7 @@ class BrokerState:
         self.health_timeout = max(0.5, float(health_timeout))
 
         self.lock = threading.RLock()
+        self._stop_cond = threading.Condition(self.lock)
         self.started_at = self.now()
         self.block_started_at = self.started_at
         self.block_id = 0
@@ -387,6 +422,8 @@ class BrokerState:
         self.expired_leases_reaped = 0
         self.prior_elapsed_secs = 0.0
         self.prior_estimated_cu = 0.0
+        self._max_elapsed_secs = 0.0
+        self._max_estimated_cu = 0.0
         self.last_activity_at = self.started_at
         self.last_proxy_at = self.started_at
         self.stopped = False
@@ -434,44 +471,103 @@ class BrokerState:
 
         self._load_prior_state()
 
+    def _safe_log(self, msg: str) -> None:
+        try:
+            self.log_fn(msg)
+        except Exception:
+            pass
+
     def _load_prior_state(self) -> None:
-        """Carry forward elapsed time, spend, and idle time when resuming the same session."""
+        """Strictly validate and carry forward elapsed time, spend, idle time, and stop refusal.
+
+        Fails closed (raises ValueError) on malformed, partial, or inconsistent state files
+        rather than resetting usage to zero. A cleanly stopped snapshot (`stopped: true`)
+        represents a finished session and starts fresh if the session name is reused.
+        """
         if not self.state_file or not os.path.exists(self.state_file):
             return
         try:
             with open(self.state_file, "r", encoding="utf-8") as f:
                 snap = json.load(f)
         except Exception as exc:
-            self.log_fn(f"[gpu-broker] WARNING: could not load prior state file {self.state_file}: {exc}")
+            raise ValueError(f"cannot read or parse state file {self.state_file}: {exc}") from exc
+        if not isinstance(snap, dict):
+            raise ValueError(f"state file {self.state_file} must contain a JSON object")
+        snap_session = snap.get("session")
+        if not isinstance(snap_session, str) or not snap_session.strip():
+            raise ValueError(f"state file {self.state_file} is missing valid 'session'")
+        if snap_session != self.session:
             return
-        if not isinstance(snap, dict) or snap.get("session") != self.session:
+
+        snap_stopped = snap.get("stopped")
+        if not isinstance(snap_stopped, bool):
+            raise ValueError(f"state file {self.state_file} is missing boolean 'stopped'")
+        if snap_stopped:
+            # Cleanly finished session — do not charge downtime to a new run reusing the name.
+            self._safe_log(
+                f"[gpu-broker] prior state file {self.state_file} for session {self.session} "
+                "is marked stopped (finished); starting fresh"
+            )
             return
-        try:
-            prior_elapsed = max(0.0, float(snap.get("elapsed_secs", 0.0)))
-            prior_cu = max(0.0, float(snap.get("estimated_cu", 0.0)))
-            prior_proxy_idle = max(0.0, float(snap.get("proxy_idle_secs", 0.0)))
-            prior_idle = max(0.0, float(snap.get("idle_secs", 0.0)))
-        except (TypeError, ValueError):
-            return
-        if not all(math.isfinite(v) for v in (prior_elapsed, prior_cu, prior_proxy_idle, prior_idle)):
-            return
-        gap_secs = 0.0
-        saved_at_wall = snap.get("saved_at_wall")
-        if saved_at_wall is not None:
-            try:
-                saved_wall = float(saved_at_wall)
-                if math.isfinite(saved_wall) and saved_wall > 0.0:
-                    gap_secs = max(0.0, self.wall_now() - saved_wall)
-            except (TypeError, ValueError):
-                pass
+
+        prior_elapsed = _require_nonneg_finite(snap, "elapsed_secs", self.state_file)
+        prior_cu = _require_nonneg_finite(snap, "estimated_cu", self.state_file)
+        prior_proxy_idle = _require_nonneg_finite(snap, "proxy_idle_secs", self.state_file)
+        prior_idle = _require_nonneg_finite(snap, "idle_secs", self.state_file)
+        snap_cu_per_hour = _require_pos_finite(snap, "cu_per_hour", self.state_file)
+        saved_wall = _require_pos_finite(snap, "saved_at_wall", self.state_file)
+
+        # Consistency check: estimated_cu cannot be below what elapsed_secs * cu_per_hour requires.
+        expected_cu_min = (prior_elapsed / 3600.0) * snap_cu_per_hour
+        if prior_elapsed > 1.0 and prior_cu + 0.01 < expected_cu_min * 0.95:
+            raise ValueError(
+                f"inconsistent state file {self.state_file}: estimated_cu={prior_cu} is below "
+                f"elapsed_secs={prior_elapsed}s at {snap_cu_per_hour} CU/hr (expected >= {expected_cu_min:.4f})"
+            )
+
+        # Clock skew check: fail closed if saved_at_wall is significantly in the future.
+        now_wall = self.wall_now()
+        if saved_wall > now_wall + 2.0:
+            raise ValueError(
+                f"inconsistent state file {self.state_file}: saved_at_wall ({saved_wall}) is in "
+                f"the future relative to wall clock ({now_wall}); refusing to skip downtime"
+            )
+        wall_gap = max(0.0, now_wall - saved_wall)
+        boot_gap = 0.0
+        if "saved_at_boot" in snap and snap["saved_at_boot"] is not None:
+            saved_boot = _require_nonneg_finite(snap, "saved_at_boot", self.state_file)
+            if self.started_at >= saved_boot:
+                boot_gap = self.started_at - saved_boot
+        gap_secs = max(wall_gap, boot_gap)
+
+        # Carry forward sticky stop refusal if a previous stop failed (`stopped: false`).
+        prior_stop_attempted = snap.get("stop_attempted", False)
+        if not isinstance(prior_stop_attempted, bool):
+            raise ValueError(f"state file {self.state_file} has non-boolean 'stop_attempted'")
+        prior_stop_reason = snap.get("stop_reason")
+        prior_stop_message = snap.get("stop_message")
+        if prior_stop_reason is not None and not isinstance(prior_stop_reason, str):
+            raise ValueError(f"state file {self.state_file} has invalid 'stop_reason'")
+        if prior_stop_message is not None and not isinstance(prior_stop_message, str):
+            raise ValueError(f"state file {self.state_file} has invalid 'stop_message'")
+        if prior_stop_attempted or prior_stop_reason is not None:
+            self._stop_attempted = True
+            self._limit_exceeded_reason = prior_stop_reason or "previous_stop_failed"
+            self._limit_exceeded_message = (
+                prior_stop_message or "previous session release failed; refusing work and retrying release"
+            )
+
         self.prior_elapsed_secs = prior_elapsed + gap_secs
-        self.prior_estimated_cu = prior_cu + (gap_secs / 3600.0) * self.cu_per_hour
+        self.prior_estimated_cu = prior_cu + (gap_secs / 3600.0) * max(self.cu_per_hour, snap_cu_per_hour)
+        self._max_elapsed_secs = self.prior_elapsed_secs
+        self._max_estimated_cu = self.prior_estimated_cu
         self.last_proxy_at = self.started_at - (prior_proxy_idle + gap_secs)
         self.last_activity_at = self.started_at - (prior_idle + gap_secs)
-        self.log_fn(
+        self._safe_log(
             f"[gpu-broker] resumed session {self.session} from {self.state_file}: "
             f"carried forward {self.prior_elapsed_secs / 60.0:.2f} min, "
             f"{self.prior_estimated_cu:.4f} CU, idle {(prior_proxy_idle + gap_secs) / 60.0:.2f} min"
+            + (f", sticky_stop={self._limit_exceeded_reason}" if self._stop_attempted else "")
         )
 
     @property
@@ -579,7 +675,7 @@ class BrokerState:
             os.replace(tmp_path, self.state_file)
             return True
         except OSError as exc:
-            self.log_fn(f"[gpu-broker] ERROR: failed to persist state file {self.state_file}: {exc}")
+            self._safe_log(f"[gpu-broker] ERROR: failed to persist state file {self.state_file}: {exc}")
             return False
         finally:
             if os.path.exists(tmp_path):
@@ -906,9 +1002,14 @@ class BrokerState:
 
     def _usage_locked(self, now: float) -> tuple[float, float, float]:
         run_secs = max(0.0, now - self.started_at)
-        elapsed_secs = self.prior_elapsed_secs + run_secs
+        elapsed_secs = max(self._max_elapsed_secs, self.prior_elapsed_secs + run_secs)
+        estimated_cu = max(
+            self._max_estimated_cu,
+            self.prior_estimated_cu + (run_secs / 3600.0) * self.cu_per_hour,
+        )
+        self._max_elapsed_secs = elapsed_secs
+        self._max_estimated_cu = estimated_cu
         elapsed_minutes = elapsed_secs / 60.0
-        estimated_cu = self.prior_estimated_cu + (run_secs / 3600.0) * self.cu_per_hour
         return elapsed_secs, elapsed_minutes, estimated_cu
 
     def _check_warnings_locked(self, elapsed_minutes: float, estimated_cu: float) -> list[str]:
@@ -975,7 +1076,7 @@ class BrokerState:
 
     def _emit_warnings(self, warnings: list[str]) -> None:
         for msg in warnings:
-            self.log_fn(msg)
+            self._safe_log(msg)
 
     def _execute_stop(self, reason: str, message: str) -> bool:
         with self.lock:
@@ -988,13 +1089,15 @@ class BrokerState:
                 self._limit_exceeded_message = message
             self.stop_attempts += 1
             attempts = self.stop_attempts
-        if attempts > 1:
-            self.log_fn(
-                f"[gpu-broker] retrying release of session {self.session} "
-                f"(attempt {attempts}, reason={reason})"
-            )
+        succeeded = False
         try:
+            if attempts > 1:
+                self._safe_log(
+                    f"[gpu-broker] retrying release of session {self.session} "
+                    f"(attempt {attempts}, reason={reason})"
+                )
             self.stop_fn(self.session)
+            succeeded = True
         except Exception as exc:
             with self.lock:
                 self._stopping = False
@@ -1007,27 +1110,76 @@ class BrokerState:
                     retryable=True,
                     attempts=attempts,
                 )
+                self._stop_cond.notify_all()
             self.persist_state()
-            self.log_fn(
+            self._safe_log(
                 f"[gpu-broker] ERROR: failed to release {self.session} on {reason} "
                 f"(attempt {attempts}): {exc}"
             )
             return False
+        finally:
+            if not succeeded:
+                with self.lock:
+                    if self._stopping:
+                        self._stopping = False
+                        self._stop_cond.notify_all()
         with self.lock:
             self.stopped = True
             self._stopping = False
             self.stop_reason = reason
             self.stop_message = message
             self.last_stop_error = None
+            self._stop_cond.notify_all()
         self.persist_state()
-        self.log_fn(f"[gpu-broker] {message}; released session {self.session}")
+        self._safe_log(f"[gpu-broker] {message}; released session {self.session}")
         if self.on_stop is not None:
-            self.on_stop(reason, message)
+            try:
+                self.on_stop(reason, message)
+            except Exception:
+                pass
         return True
 
+    def wait_for_stop(self, timeout: float | None = None) -> bool:
+        """Wait for any in-progress stop_fn call to finish; returns True if stopped."""
+        wait_budget = (self.stop_timeout + 5.0) if timeout is None else max(0.0, float(timeout))
+        deadline = time.monotonic() + wait_budget
+        with self.lock:
+            while self._stopping:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0.0:
+                    break
+                self._stop_cond.wait(timeout=remaining)
+            return self.stopped
+
+    def ensure_stopped(
+        self,
+        reason: str,
+        message: str,
+        *,
+        max_attempts: int | None = None,
+        backoff_secs: float | None = None,
+    ) -> bool:
+        """Wait for any in-progress stop, then retry stopping with backoff until stopped."""
+        if self.wait_for_stop():
+            return True
+        attempts_cap = max(1, int(max_attempts if max_attempts is not None else max(3, self.retry_attempts)))
+        backoff = self.retry_backoff_secs if backoff_secs is None else max(0.0, float(backoff_secs))
+        for attempt in range(1, attempts_cap + 1):
+            if self.stopped:
+                return True
+            if self._stopping:
+                if self.wait_for_stop():
+                    return True
+                continue
+            if self._execute_stop(reason, message):
+                return True
+            if attempt < attempts_cap and backoff > 0.0:
+                self.sleep(backoff * (2 ** (attempt - 1)))
+        return self.stopped
+
     def stop_session(self, reason: str, message: str) -> bool:
-        """Explicitly release the Colab session (e.g. on SIGTERM/SIGINT)."""
-        return self._execute_stop(reason, message)
+        """Explicitly release the Colab session (waiting for any in-progress stop first)."""
+        return self.ensure_stopped(reason, message)
 
     def reject_if_stopped_or_limited(self) -> tuple[str, str] | None:
         """Check whether requests must be refused; trigger release immediately on hard cap."""
@@ -1150,6 +1302,7 @@ class BrokerState:
             return code, {
                 "ok": ok,
                 "stopped": self.stopped,
+                "stop_attempted": self._stop_attempted,
                 "stop_reason": self.stop_reason or self._limit_exceeded_reason,
                 "session": self.session,
                 "gpu": self.gpu,
@@ -1197,6 +1350,7 @@ class BrokerState:
                 "estimated_cu": round(estimated_cu, 4),
                 "estimated_usd": round(estimated_cu * USD_PER_CU, 4),
                 "saved_at_wall": round(self.wall_now(), 3),
+                "saved_at_boot": round(now, 3),
                 "max_minutes": self.max_minutes,
                 "max_cu": self.max_cu,
                 "time_remaining_minutes": (
@@ -1238,6 +1392,7 @@ class BrokerState:
                 "idle_minutes": self.idle_minutes,
                 "idle_stop_secs": self.idle_stop_secs,
                 "stopped": self.stopped,
+                "stop_attempted": self._stop_attempted,
                 "stop_reason": self.stop_reason or self._limit_exceeded_reason,
                 "stop_message": self.stop_message or self._limit_exceeded_message,
                 "warnings_emitted": sorted(self._warnings_emitted),
@@ -2029,33 +2184,38 @@ def main():
             if srv is not None:
                 threading.Thread(target=srv.shutdown, daemon=True).start()
 
-        state = BrokerState(
-            session=args.session,
-            upstream=args.upstream,
-            backends=extra_backends,
-            block_seconds=args.block_seconds,
-            idle_minutes=idle_minutes,
-            max_minutes=args.max_minutes,
-            max_cu=args.max_cu,
-            gpu=args.gpu,
-            cu_per_hour=args.cu_per_hour,
-            max_concurrent=args.max_concurrent,
-            retry_attempts=args.retry_attempts,
-            retry_backoff_secs=args.retry_backoff_secs,
-            upstream_timeout=args.upstream_timeout,
-            stop_timeout=args.stop_timeout,
-            state_file=args.state_file,
-            on_stop=_on_limit_stop,
-        )
-        # Immediately enforce limits carried forward from an existing state file before probing.
+        try:
+            state = BrokerState(
+                session=args.session,
+                upstream=args.upstream,
+                backends=extra_backends,
+                block_seconds=args.block_seconds,
+                idle_minutes=idle_minutes,
+                max_minutes=args.max_minutes,
+                max_cu=args.max_cu,
+                gpu=args.gpu,
+                cu_per_hour=args.cu_per_hour,
+                max_concurrent=args.max_concurrent,
+                retry_attempts=args.retry_attempts,
+                retry_backoff_secs=args.retry_backoff_secs,
+                upstream_timeout=args.upstream_timeout,
+                stop_timeout=args.stop_timeout,
+                state_file=args.state_file,
+                on_stop=_on_limit_stop,
+            )
+        except ValueError as exc:
+            p.error(str(exc))
+
+        # Immediately enforce limits or sticky stop refusal carried forward from state_file.
         initial_stop = state.check_limits()
         if initial_stop is not None or state._stop_attempted:
             reason = state.stop_reason or state._limit_exceeded_reason or "limit_exceeded"
             detail = state.stop_message or state._limit_exceeded_message or reason
-            print(
-                f"[gpu-broker] exiting non-zero on startup: {reason} — {detail} (session={args.session})",
-                file=sys.stderr,
-                flush=True,
+            if not state.stopped:
+                state.ensure_stopped(reason, detail)
+            _safe_stderr(
+                f"[gpu-broker] exiting non-zero on startup: {reason} — {detail} "
+                f"(session={args.session}, released={state.stopped})"
             )
             sys.exit(1)
 
@@ -2064,7 +2224,7 @@ def main():
             try:
                 homeostat = make_homeostat(state, state_path=args.homeostat_state, ollama_url=args.ollama_url)
             except Exception as exc:  # never block the broker itself on homeostat config
-                print(f"[gpu-broker] homeostat disabled: {exc}", file=sys.stderr, flush=True)
+                _safe_stderr(f"[gpu-broker] homeostat disabled: {exc}")
         state.homeostat = homeostat
         server = http.server.ThreadingHTTPServer((args.host, args.port), make_handler(state, homeostat))
         server_box["srv"] = server
@@ -2089,7 +2249,7 @@ def main():
                         server.shutdown()
                         return
                 except Exception as exc:
-                    state.log_fn(f"[gpu-broker] ERROR in reaper loop: {exc}")
+                    state._safe_log(f"[gpu-broker] ERROR in reaper loop: {exc}")
 
         def _handle_sig(signum, _frame):
             sig_box["signum"] = signum
@@ -2099,18 +2259,25 @@ def main():
         signal.signal(signal.SIGTERM, _handle_sig)
         signal.signal(signal.SIGINT, _handle_sig)
 
-        # Start the reaper BEFORE initial upstream model probes so slow probes never delay enforcement.
-        threading.Thread(target=reaper, daemon=True).start()
-        models = state.refresh_loaded_models()
+        # Persist initial snapshot and start reaper + background probe so slow probes never delay enforcement or SIGTERM.
         state.persist_state()
+        threading.Thread(target=reaper, daemon=True).start()
+
+        def _initial_probe():
+            try:
+                state.refresh_loaded_models()
+                state.persist_state()
+            except Exception as exc:
+                state._safe_log(f"[gpu-broker] initial model probe error: {exc}")
+
+        threading.Thread(target=_initial_probe, daemon=True).start()
 
         backend_desc = ", ".join(f"{b.name}={b.url}({b.kind})" for b in state.backends)
-        print(
+        _safe_stdout(
             f"[gpu-broker] listening on http://{args.host}:{args.port} -> [{backend_desc}] "
             f"(session={args.session}, gpu={state.gpu}@{state.cu_per_hour:.2f}CU/hr [{state.gpu_rate_source}], "
-            f"models={models}, max_minutes={args.max_minutes:g}, max_cu={args.max_cu:g}, "
-            f"idle_minutes={idle_minutes:g}, block={args.block_seconds}s)",
-            flush=True,
+            f"max_minutes={args.max_minutes:g}, max_cu={args.max_cu:g}, "
+            f"idle_minutes={idle_minutes:g}, block={args.block_seconds}s)"
         )
         try:
             if not stop_evt.is_set():
@@ -2124,7 +2291,9 @@ def main():
                     sig_name = signal.Signals(signum).name
                     state.stop_session("signal", f"received {sig_name}")
                 elif state._stop_attempted:
-                    state.check_limits()
+                    reason = state._limit_exceeded_reason or "limit_exceeded"
+                    detail = state._limit_exceeded_message or reason
+                    state.ensure_stopped(reason, detail)
                 else:
                     state.stop_session("shutdown", "broker shutting down")
         if state.stop_reason in ("time_limit", "budget_limit", "idle_limit") or (
@@ -2132,18 +2301,14 @@ def main():
         ):
             reason = state.stop_reason or state._limit_exceeded_reason
             detail = state.stop_message or state._limit_exceeded_message or reason
-            print(
-                f"[gpu-broker] exiting non-zero: {reason} — {detail} (session={args.session})",
-                file=sys.stderr,
-                flush=True,
+            _safe_stderr(
+                f"[gpu-broker] exiting non-zero: {reason} — {detail} (session={args.session})"
             )
             sys.exit(1)
         if not state.stopped:
-            print(
+            _safe_stderr(
                 f"[gpu-broker] exiting non-zero: failed to release session {args.session} "
-                f"({state.last_stop_error or 'unknown error'})",
-                file=sys.stderr,
-                flush=True,
+                f"({state.last_stop_error or 'unknown error'})"
             )
             sys.exit(1)
     elif args.cmd == "status":

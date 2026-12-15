@@ -78,7 +78,10 @@ class MockUpstreamServer:
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(raw)))
                 self.end_headers()
-                self.wfile.write(raw)
+                try:
+                    self.wfile.write(raw)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
 
             def do_GET(self):
                 self._dispatch("GET")
@@ -920,9 +923,9 @@ class GpuBrokerLimitsAndGuardsTest(unittest.TestCase):
             shutil.rmtree(scratch_dir)
         scratch_dir.mkdir(parents=True, exist_ok=True)
         try:
-            # Point state_file at an existing directory so os.replace fails with IsADirectoryError
-            bad_state_dir = scratch_dir / "is_a_dir"
-            bad_state_dir.mkdir()
+            # Start with a valid non-existent state_file, then turn it into a directory at runtime
+            # so os.replace fails with IsADirectoryError while the broker is running.
+            bad_state_path = scratch_dir / "runtime_err_state"
             clk = FakeClock(1000.0)
             stopped: list[str] = []
             logs: list[str] = []
@@ -934,8 +937,9 @@ class GpuBrokerLimitsAndGuardsTest(unittest.TestCase):
                 now_fn=clk,
                 stop_fn=stopped.append,
                 log_fn=logs.append,
-                state_file=str(bad_state_dir),
+                state_file=str(bad_state_path),
             )
+            bad_state_path.mkdir()
             self.assertFalse(st.persist_state())
             self.assertTrue(any("failed to persist state file" in m for m in logs))
 
@@ -1252,6 +1256,382 @@ class GpuBrokerLimitsAndGuardsTest(unittest.TestCase):
                 max_minutes=10.0,
                 max_cu=-1.0,
             )
+
+    def test_state_file_strict_validation_stopped_session_clock_skew_and_monotonic_usage(self):
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_strict_state"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            wall_now = FakeClock(1700000000.0)
+            state_path = scratch_dir / "state.json"
+
+            # 1. Malformed JSON -> fail closed
+            state_path.write_text("{not-json", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                gpu_broker.BrokerState(
+                    session="strict-l4", upstream="http://127.0.0.1:18510",
+                    max_minutes=60.0, max_cu=10.0, wall_now_fn=wall_now,
+                    stop_fn=lambda _s: None, log_fn=lambda _m: None, state_file=str(state_path),
+                )
+
+            # 2. Partial/bad field (bad proxy_idle_secs) must fail closed, NEVER reset 4000s & 5 CU to 0
+            state_path.write_text(json.dumps({
+                "session": "strict-l4",
+                "stopped": False,
+                "elapsed_secs": 4000.0,
+                "estimated_cu": 5.36,
+                "proxy_idle_secs": "corrupt",
+                "idle_secs": 0.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": wall_now() - 10.0,
+            }), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                gpu_broker.BrokerState(
+                    session="strict-l4", upstream="http://127.0.0.1:18510",
+                    max_minutes=120.0, max_cu=10.0, wall_now_fn=wall_now,
+                    stop_fn=lambda _s: None, log_fn=lambda _m: None, state_file=str(state_path),
+                )
+
+            # 3. Inconsistent L4 at 3000s with 0 CU -> fail closed
+            state_path.write_text(json.dumps({
+                "session": "strict-l4",
+                "stopped": False,
+                "elapsed_secs": 3000.0,
+                "estimated_cu": 0.0,
+                "proxy_idle_secs": 0.0,
+                "idle_secs": 0.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": wall_now() - 10.0,
+            }), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                gpu_broker.BrokerState(
+                    session="strict-l4", upstream="http://127.0.0.1:18510",
+                    max_minutes=120.0, max_cu=10.0, wall_now_fn=wall_now,
+                    stop_fn=lambda _s: None, log_fn=lambda _m: None, state_file=str(state_path),
+                )
+
+            # 4. Future saved_at_wall timestamp -> fail closed (refuse to skip downtime)
+            state_path.write_text(json.dumps({
+                "session": "strict-l4",
+                "stopped": False,
+                "elapsed_secs": 60.0,
+                "estimated_cu": 0.0803,
+                "proxy_idle_secs": 10.0,
+                "idle_secs": 10.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": wall_now() + 600.0,
+            }), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                gpu_broker.BrokerState(
+                    session="strict-l4", upstream="http://127.0.0.1:18510",
+                    max_minutes=120.0, max_cu=10.0, wall_now_fn=wall_now,
+                    stop_fn=lambda _s: None, log_fn=lambda _m: None, state_file=str(state_path),
+                )
+
+            # CLI serve also refuses corrupt/inconsistent state file (future relative to real wall clock)
+            state_path.write_text(json.dumps({
+                "session": "strict-l4",
+                "stopped": False,
+                "elapsed_secs": 60.0,
+                "estimated_cu": 0.0803,
+                "proxy_idle_secs": 10.0,
+                "idle_secs": 10.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": time.time() + 600.0,
+            }), encoding="utf-8")
+            cli_res = self._run_serve_cli([
+                "--session", "strict-l4", "--max-minutes", "60", "--max-cu", "10",
+                "--state-file", str(state_path),
+            ])
+            self.assertNotEqual(cli_res.returncode, 0)
+            self.assertIn("inconsistent state file", cli_res.stderr)
+
+            # 5. Day-old stopped snapshot for reused session name starts fresh (0 CU, not 115.68 CU)
+            state_path.write_text(json.dumps({
+                "session": "strict-l4",
+                "stopped": True,
+                "stop_attempted": True,
+                "stop_reason": "time_limit",
+                "elapsed_secs": 3600.0,
+                "estimated_cu": 4.82,
+                "proxy_idle_secs": 0.0,
+                "idle_secs": 0.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": wall_now() - 86400.0,
+            }), encoding="utf-8")
+            clk = FakeClock(500.0)
+            st_fresh = gpu_broker.BrokerState(
+                session="strict-l4", upstream="http://127.0.0.1:18510",
+                max_minutes=60.0, max_cu=10.0, now_fn=clk, wall_now_fn=wall_now,
+                stop_fn=lambda _s: None, log_fn=lambda _m: None, state_file=str(state_path),
+            )
+            self.assertAlmostEqual(st_fresh.status_dict()["elapsed_secs"], 0.0, places=3)
+            self.assertAlmostEqual(st_fresh.status_dict()["estimated_cu"], 0.0, places=4)
+            self.assertFalse(st_fresh._stop_attempted)
+
+            # 6. Usage never goes down even if clock steps backward
+            clk.advance(600.0)
+            s_hi = st_fresh.status_dict()
+            self.assertAlmostEqual(s_hi["elapsed_secs"], 600.0, places=1)
+            clk.t -= 300.0  # backward clock jump
+            s_after = st_fresh.status_dict()
+            self.assertGreaterEqual(s_after["elapsed_secs"], s_hi["elapsed_secs"])
+            self.assertGreaterEqual(s_after["estimated_cu"], s_hi["estimated_cu"])
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
+
+    def test_sticky_refusal_persists_across_restart_after_failed_sigterm_stop(self):
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_sticky_restart"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            state_path = scratch_dir / "state.json"
+            clk1 = FakeClock(1000.0)
+            wall = FakeClock(1700000000.0)
+
+            def fail_stop(_s: str):
+                raise RuntimeError("sigterm colab stop failed")
+
+            st1 = gpu_broker.BrokerState(
+                session="sticky-l4",
+                upstream="http://127.0.0.1:18510",
+                max_minutes=60.0,
+                max_cu=10.0,
+                now_fn=clk1,
+                wall_now_fn=wall,
+                stop_fn=fail_stop,
+                retry_backoff_secs=0.0,
+                log_fn=lambda _m: None,
+                state_file=str(state_path),
+            )
+            clk1.advance(60.0)
+            self.assertFalse(st1.stop_session("signal", "received SIGTERM"))
+            self.assertFalse(st1.stopped)
+            self.assertTrue(st1._stop_attempted)
+            saved = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertTrue(saved["stop_attempted"])
+            self.assertEqual(saved["stop_reason"], "signal")
+
+            # Restart on the same session + state_file -> sticky refusal MUST persist!
+            stopped: list[str] = []
+            st2 = gpu_broker.BrokerState(
+                session="sticky-l4",
+                upstream="http://127.0.0.1:18510",
+                max_minutes=60.0,
+                max_cu=10.0,
+                now_fn=FakeClock(100.0),
+                wall_now_fn=FakeClock(wall() + 10.0),
+                stop_fn=stopped.append,
+                log_fn=lambda _m: None,
+                state_file=str(state_path),
+            )
+            self.assertTrue(st2._stop_attempted)
+            with self.assertRaises(RuntimeError):
+                st2.acquire_lease(owner="caller", model="qwen3-8b")
+            self.assertEqual(st2.check_limits(), "signal")
+            self.assertTrue(st2.stopped)
+            self.assertEqual(stopped, ["sticky-l4"])
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
+
+    def test_sigterm_waits_for_in_progress_cap_stop_and_does_not_block_on_slow_probes(self):
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_sigterm_wait"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            # Part A: SIGTERM during an in-progress cap stop must wait for colab stop to finish
+            started_marker = scratch_dir / "stop_started"
+            finished_marker = scratch_dir / "stop_finished"
+            slow_colab = scratch_dir / "slow-colab"
+            slow_colab.write_text(
+                f"#!/bin/sh\necho started > \"{started_marker}\"\nsleep 0.8\necho done > \"{finished_marker}\"\nexit 0\n",
+                encoding="utf-8",
+            )
+            slow_colab.chmod(slow_colab.stat().st_mode | stat.S_IXUSR)
+
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.bind(("127.0.0.1", 0))
+                port_a = s.getsockname()[1]
+
+            env = dict(os.environ)
+            env["COLAB_BIN"] = str(slow_colab)
+            proc_a = subprocess.Popen(
+                [
+                    sys.executable, "-I", "-B", str(BIN_PATH), "serve",
+                    "--session", "inflight-stop-l4",
+                    "--max-minutes", "0.005",
+                    "--max-cu", "10",
+                    "--idle-minutes", "5",
+                    "--port", str(port_a),
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=env,
+            )
+            try:
+                deadline = time.monotonic() + 5.0
+                while time.monotonic() < deadline and not started_marker.exists():
+                    time.sleep(0.02)
+                self.assertTrue(started_marker.exists(), "cap stop did not start in time")
+                self.assertFalse(finished_marker.exists(), "stop already finished before SIGTERM")
+                proc_a.send_signal(signal.SIGTERM)
+                proc_a.communicate(timeout=10.0)
+            finally:
+                if proc_a.poll() is None:
+                    proc_a.kill()
+                    proc_a.wait(timeout=5.0)
+            self.assertTrue(finished_marker.exists(), "SIGTERM abandoned in-progress colab stop child")
+
+            # Part B: SIGTERM during slow initial probe must not wait for the 10s probe
+            hang_evt = threading.Event()
+
+            def hanging_upstream(method, path, body, headers):
+                hang_evt.wait(timeout=10.0)
+                return 200, {"data": []}
+
+            slow_up = MockUpstreamServer(hanging_upstream)
+            colab_log_b = scratch_dir / "colab_b.log"
+            fast_colab = scratch_dir / "fast-colab"
+            fast_colab.write_text(
+                f"#!/bin/sh\necho \"$@\" >> \"{colab_log_b}\"\nexit 0\n",
+                encoding="utf-8",
+            )
+            fast_colab.chmod(fast_colab.stat().st_mode | stat.S_IXUSR)
+
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.bind(("127.0.0.1", 0))
+                port_b = s.getsockname()[1]
+
+            env_b = dict(os.environ)
+            env_b["COLAB_BIN"] = str(fast_colab)
+            t0 = time.monotonic()
+            proc_b = subprocess.Popen(
+                [
+                    sys.executable, "-I", "-B", str(BIN_PATH), "serve",
+                    "--session", "slow-probe-l4",
+                    "--upstream", slow_up.url,
+                    "--max-minutes", "60",
+                    "--max-cu", "10",
+                    "--idle-minutes", "15",
+                    "--port", str(port_b),
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=env_b,
+            )
+            try:
+                deadline = time.monotonic() + 3.0
+                listening = False
+                while time.monotonic() < deadline:
+                    line = proc_b.stdout.readline()
+                    if "listening on" in line:
+                        listening = True
+                        break
+                    if proc_b.poll() is not None:
+                        break
+                self.assertTrue(listening, "broker blocked on slow initial probe before listening")
+                proc_b.send_signal(signal.SIGTERM)
+                proc_b.communicate(timeout=3.0)
+                dt = time.monotonic() - t0
+                self.assertLess(dt, 4.0, f"SIGTERM waited on slow probe ({dt:.2f}s)")
+                self.assertEqual(colab_log_b.read_text(encoding="utf-8").strip(), "stop -s slow-probe-l4")
+            finally:
+                hang_evt.set()
+                if proc_b.poll() is None:
+                    proc_b.kill()
+                    proc_b.wait(timeout=5.0)
+                slow_up.close()
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
+
+    def test_startup_over_cap_retries_release_with_backoff_and_logs(self):
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_startup_retry"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            state_path = scratch_dir / "state.json"
+            state_path.write_text(json.dumps({
+                "session": "overcap-l4",
+                "stopped": False,
+                "stop_attempted": False,
+                "elapsed_secs": 3700.0,
+                "estimated_cu": 5.0,
+                "proxy_idle_secs": 0.0,
+                "idle_secs": 0.0,
+                "cu_per_hour": 4.82,
+                "saved_at_wall": time.time() - 5.0,
+            }), encoding="utf-8")
+
+            count_file = scratch_dir / "attempts.count"
+            flaky_colab = scratch_dir / "flaky-colab"
+            flaky_colab.write_text(
+                f"#!/bin/sh\n"
+                f"n=0\n"
+                f"[ -f \"{count_file}\" ] && n=$(cat \"{count_file}\")\n"
+                f"n=$((n + 1))\n"
+                f"echo $n > \"{count_file}\"\n"
+                f"if [ $n -eq 1 ]; then echo 'transient error' >&2; exit 1; fi\n"
+                f"exit 0\n",
+                encoding="utf-8",
+            )
+            flaky_colab.chmod(flaky_colab.stat().st_mode | stat.S_IXUSR)
+
+            res = self._run_serve_cli(
+                [
+                    "--session", "overcap-l4",
+                    "--max-minutes", "60",
+                    "--max-cu", "10",
+                    "--retry-backoff-secs", "0.05",
+                    "--state-file", str(state_path),
+                ],
+                env={"COLAB_BIN": str(flaky_colab)},
+                timeout=10.0,
+            )
+            self.assertEqual(res.returncode, 1, f"stderr={res.stderr!r}")
+            self.assertEqual(count_file.read_text(encoding="utf-8").strip(), "2")
+            self.assertIn("retrying release", res.stderr)
+            snap = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertTrue(snap["stopped"])
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
+
+    def test_closed_stderr_logging_failure_is_nonfatal(self):
+        clk = FakeClock(1000.0)
+        attempts = {"n": 0}
+
+        def broken_log(_msg: str):
+            raise ValueError("I/O operation on closed file")
+
+        def flaky_stop(_session: str):
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                raise RuntimeError("transient stop error")
+
+        st = gpu_broker.BrokerState(
+            session="closed-stderr-l4",
+            upstream="http://127.0.0.1:18510",
+            max_minutes=5.0,
+            max_cu=10.0,
+            now_fn=clk,
+            stop_fn=flaky_stop,
+            log_fn=broken_log,
+        )
+        clk.advance(6 * 60.0)
+        # Attempt 1 fails -> broken_log must not escape or leave _stopping stuck True
+        self.assertIsNone(st.check_limits())
+        self.assertFalse(st._stopping)
+        self.assertFalse(st.stopped)
+        # Attempt 2 retries -> broken_log on retry log must not block stop_fn or leave _stopping stuck
+        self.assertEqual(st.check_limits(), "time_limit")
+        self.assertFalse(st._stopping)
+        self.assertTrue(st.stopped)
+        self.assertEqual(attempts["n"], 2)
 
 
 if __name__ == "__main__":
