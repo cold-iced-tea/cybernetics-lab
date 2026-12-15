@@ -23,11 +23,12 @@ bin/gpu-broker serve \
 | `--session NAME` | Yes | — | Colab session name passed to `colab stop -s <session>` on release. |
 | `--max-minutes N` | **Yes** | *(none — refuses if omitted)* | Hard wall-time cap in minutes (`> 0`). |
 | `--max-cu X` | **Yes** | *(none — refuses if omitted)* | Hard Colab compute-unit (CU) budget (`> 0`). |
-| `--gpu TYPE` | No | Inferred from `--session`, else `a100` | Accelerator type for CU burn-rate lookup (`t4`, `l4`, `a100`, `g4`). |
+| `--gpu TYPE` | No | Inferred from `--session`, else `g4` | Accelerator type for CU burn-rate lookup (`t4`, `l4`, `a100`, `g4`). |
 | `--cu-per-hour R` | No | From `--gpu` rate table | Explicit CU/hr burn-rate override (`> 0`). |
 | `--idle-minutes M` | No | `15` | Release the Colab session if no `/v1/*` request is proxied for `M` minutes (`> 0`). |
 | `--idle-stop-secs S` | No | — | Deprecated alias for `--idle-minutes` (seconds, `> 0`). Cannot be combined with `--idle-minutes`. |
-| `--state-file PATH` | No | — | Atomic JSON state snapshot updated on lease events, reaper ticks, and shutdown. |
+| `--stop-timeout S` | No | `30` | Timeout in seconds for `colab stop -s <session>` (`> 0`). |
+| `--state-file PATH` | No | — | Atomic JSON state snapshot updated on lease events, reaper ticks, and shutdown. Resuming the same `--session` carries forward elapsed time, estimated CU, and idle time across restarts. |
 
 ### Accelerator CU/hr Rate Table
 
@@ -40,17 +41,21 @@ Estimated session spend is computed as `(elapsed_secs / 3600) * cu_per_hour`.
 | `a100` | `11.77` | `benchmarks/exp61_reasoning_levels/backends.py` (`COLAB_GPUS`) |
 | `g4` | `12.35` | `benchmarks/LAB-NOTEBOOK.md` (measured NVIDIA RTX PRO 6000 Blackwell) |
 
-If neither `--gpu` nor `--cu-per-hour` is given, the broker infers the GPU from delimiter-bounded tokens in `--session` (e.g. `exp61-qwen3-l4` → `l4`). If no known GPU token appears in `--session`, it falls back conservatively to **`a100` (`11.77 CU/hr`)** so an unlabeled high-tier session cannot silently burn past its budget. Pass `--gpu` or `--cu-per-hour` to set the exact rate.
+If neither `--gpu` nor `--cu-per-hour` is given, the broker infers the GPU from delimiter-bounded tokens in `--session` (e.g. `exp61-qwen3-l4` → `l4`). If no known GPU token appears in `--session`, it falls back conservatively to the **highest known rate (`g4`, `12.35 CU/hr`)** so an unlabeled high-tier session cannot silently burn past its budget. Pass `--gpu` or `--cu-per-hour` to set the exact rate.
+
+Extra `--backend` entries with `kind=colab` are refused because only the primary `--session` is metered and stopped; run a separate `gpu-broker` instance for each Colab session. Embedded/library callers instantiating `BrokerState` directly must also pass positive `max_minutes` and `max_cu`.
 
 ## Enforcement Lifecycle
 
-1. **80% warning:** Once elapsed wall time reaches 80% of `--max-minutes` or estimated spend reaches 80% of `--max-cu`, the broker logs a one-time `WARNING` to stderr and records `time_80pct` / `budget_80pct` in `warnings_emitted`.
-2. **Cap reached (`time_limit` / `budget_limit`):** Hard caps enforce immediately (even if leases are active or requests arrive between reaper ticks). The broker:
-   - Stops accepting new leases and `/v1/*` proxy requests (returns HTTP `503` with `error_kind: "limit_exceeded"` and `stop_reason`).
-   - Releases the Colab session by running `colab stop -s <session>` (honoring `COLAB_BIN` if set).
-   - Persists final telemetry to `--state-file` (if configured).
+1. **Suspend-aware clock & restart carry-forward:** Elapsed time uses `CLOCK_BOOTTIME` (counting system suspend). If `--state-file` already contains a snapshot for the same `--session`, elapsed time, estimated CU, and proxy-idle time (plus any wall-clock restart gap) are carried forward on startup instead of resetting to zero.
+2. **80% warning:** Once elapsed wall time reaches 80% of `--max-minutes` or estimated spend reaches 80% of `--max-cu`, the broker logs a one-time `WARNING` to stderr and records `time_80pct` / `budget_80pct` in `warnings_emitted`.
+3. **Cap reached (`time_limit` / `budget_limit`):** Hard caps enforce immediately (rechecked on incoming requests, queued requests after semaphore wakeup, and every retry attempt — even if a prior stop attempt failed). The broker:
+   - Stops accepting new leases, heartbeats, and `/v1/*` proxy requests (returns HTTP `503` with `error_kind: "limit_exceeded"` and `stop_reason`).
+   - Releases the Colab session by running `colab stop -s <session>` with `--stop-timeout` (honoring `COLAB_BIN` if set), retrying with logging on failure.
+   - Persists final telemetry to `--state-file` (reaper survives disk/write errors).
    - Shuts down the HTTP server and **exits non-zero (`1`)** with a stderr message stating which limit was hit.
-3. **Proxy-idle cap (`idle_limit`):** If no `/v1/*` request is proxied for `--idle-minutes` (default `15`) and `in_flight == 0`, the broker releases the Colab session the same way (`colab stop -s <session>`) and exits non-zero (`1`). Holding or heartbeating a lease without proxying inference requests does **not** reset the proxy-idle timer.
+4. **Proxy-idle cap (`idle_limit`):** If no `/v1/*` request is proxied for `--idle-minutes` (default `15`) and `in_flight == 0`, the broker stops accepting work, releases the Colab session the same way, and exits non-zero (`1`). Holding or heartbeating a lease without proxying inference requests does **not** reset the proxy-idle timer.
+5. **Signal shutdown (`SIGTERM` / `SIGINT`):** Stops the Colab session before exiting (exits non-zero if releasing the session fails).
 
 ## State File & `/status` Telemetry
 
