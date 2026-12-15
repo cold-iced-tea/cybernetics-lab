@@ -1,0 +1,142 @@
+{
+ "indexed": [
+  {
+   "repo": "rust-lang/log",
+   "rev": "38d4dd42 bac93ebc a745e1d5 e9352052 75ae8861",
+   "files": 13,
+   "nodes": 536,
+   "eligible": 54,
+   "with_callers": 30
+  },
+  {
+   "repo": "sharkdp/fd",
+   "rev": "d5e53849 ce96ee1d d8a9a8da a50942bc 820d7811",
+   "files": 25,
+   "nodes": 524,
+   "eligible": 148,
+   "with_callers": 128
+  },
+  {
+   "repo": "console-rs/indicatif",
+   "rev": "2e4e6fd0 00784e3f 233b94a7 9d61cafb 759f6598",
+   "files": 32,
+   "nodes": 679,
+   "eligible": 146,
+   "with_callers": 108
+  },
+  {
+   "repo": "psf/requests",
+   "rev": "76dfda3d bbe33933 fa687003 20ad889a 3b97aa6a",
+   "files": 37,
+   "nodes": 844,
+   "eligible": 177,
+   "with_callers": 119
+  },
+  {
+   "repo": "rust-random/rand",
+   "rev": "8833a502 d339ae0a 6a2be627 2d5404a5 b6eb8d54",
+   "files": 44,
+   "nodes": 612,
+   "eligible": 70,
+   "with_callers": 43
+  },
+  {
+   "repo": "pallets/jinja",
+   "rev": "5ef70112 a1ff19c0 5324ff88 9dd30405 b1002044",
+   "files": 60,
+   "nodes": 1882,
+   "eligible": 450,
+   "with_callers": 268
+  },
+  {
+   "repo": "encode/httpx",
+   "rev": "e347fb5e 93b91f7c f63a575f 595f33db 8d90fe20",
+   "files": 60,
+   "nodes": 1301,
+   "eligible": 182,
+   "with_callers": 125
+  },
+  {
+   "repo": "pallets/flask",
+   "rev": "49943b5a 94413a53 0761350f 04e896f7 6e8d620e",
+   "files": 83,
+   "nodes": 1705,
+   "eligible": 445,
+   "with_callers": 160
+  },
+  {
+   "repo": "encode/starlette",
+   "rev": "3b1f01ec 1e190083 7158b086 51377a41 d25e9817",
+   "files": 84,
+   "nodes": 2241,
+   "eligible": 360,
+   "with_callers": 145
+  },
+  {
+   "repo": "encode/uvicorn",
+   "rev": "e6a0beef f64f1ebb 94f68d98 069b1e8d 37045827",
+   "files": 84,
+   "nodes": 1391,
+   "eligible": 249,
+   "with_callers": 148
+  },
+  {
+   "repo": "pallets/click",
+   "rev": "656c391b 60c93f2c b052967f 7e9c66a8 d678900d",
+   "files": 91,
+   "nodes": 2198,
+   "eligible": 397,
+   "with_callers": 232
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "rev": "3e85c6c1 48fdce38 a99ceeb9 d2780dc7 b03b4a4f",
+   "files": 105,
+   "nodes": 3700,
+   "eligible": 643,
+   "with_callers": 485
+  },
+  {
+   "repo": "bitflags/bitflags",
+   "rev": "8384f6f6 e1fd1ab3 f448ccf1 7d400a9e 1d6a5280",
+   "files": 106,
+   "nodes": 516,
+   "eligible": 33,
+   "with_callers": 16
+  },
+  {
+   "repo": "pallets/werkzeug",
+   "rev": "0f43c6eb d426039e 4b99ec22 535c2c8a 2ec2f69f",
+   "files": 142,
+   "nodes": 2633,
+   "eligible": 506,
+   "with_callers": 311
+  },
+  {
+   "repo": "crossbeam-rs/crossbeam",
+   "rev": "58a39b3e 30e02871 ac32a0f6 6969a9af 8b2cf8d4",
+   "files": 121,
+   "nodes": 2545,
+   "eligible": 226,
+   "with_callers": 164
+  }
+ ],
+ "skipped": [],
+ "tune_repos": [
+  "summonr",
+  "scry",
+  "leyline",
+  "summonr-team",
+  "marain",
+  "transformers",
+  "huggingface/transformers"
+ ],
+ "n": 240,
+ "n_eff": 240,
+ "cluster_by": null,
+ "by_kind": {
+  "define": 80,
+  "callers": 80,
+  "description": 80
+ }
+}
