@@ -63,11 +63,13 @@ EXP58_GRPO_TUNE = BENCH_ROOT / "exp58_antibody_grpo" / "train_grpo_exp58_tune.js
 WAVE5B_GRPO_TUNE = BENCH_ROOT / "adaptive_immunity" / "train_grpo_antibody_tune.jsonl"
 
 # sha256(file)[:16], pinned at harness build time against origin/master f4b3bc3.
-PINNED_SHA256_16: dict[str, str] = {
+# Values may be a single 16-hex pin or a tuple of accepted pins (e.g. corpus v38 + v39).
+PINNED_SHA256_16: dict[str, str | tuple[str, ...]] = {
     "benchmarks/exp56_scaling_law/frozen_holdout_240.json": "a690d4c56e7294eb",
     "benchmarks/bug_corpus/shards/exp55_redteam_32b_holdout.jsonl": "f48cef315ac5ee06",
     "benchmarks/exp57_native_marain/bench3_holdout_200.json": "5acd0d7d0800d83f",
-    "benchmarks/bug_corpus/splits/holdout.jsonl": "3490afd332495353",
+    # v38 provenance (3490afd332495353) and corpus_v39 (c79163228e5d2946).
+    "benchmarks/bug_corpus/splits/holdout.jsonl": ("3490afd332495353", "c79163228e5d2946"),
     "benchmarks/exp14_transformers_stage1/heldout_40_commits.json": "22119636877d3878",
     "benchmarks/results/exp14_transformers_stage2_live.json": "35796bdc2f8d7fdd",
     # Vendored at cybernetics-lab master 9758db6 (cross-family HardStealth60, 60 rows).
@@ -314,7 +316,8 @@ def verify_pin(path: Path, verify: bool = True) -> str:
     if verify:
         if pinned is None:
             raise LeakageError(f"no digest pin for holdout file {key}")
-        if digest[:PIN_HEX] != pinned:
+        accepted = (pinned,) if isinstance(pinned, str) else tuple(pinned)
+        if digest[:PIN_HEX] not in accepted:
             raise LeakageError(f"pinned digest mismatch for {key}: frozen holdout changed")
     return digest
 
