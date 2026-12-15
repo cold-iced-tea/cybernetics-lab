@@ -1,0 +1,174 @@
+{
+  "status": "DRAFT PREREGISTRATION — NOT EXECUTED, $0 SPENT",
+  "contract": "clean-slice/v1",
+  "run_id": "exp72-counterbalanced-provenance-factorial-draft",
+  "notebook_entry": "TBD (DRAFT ONLY — DO NOT EXECUTE WITHOUT APPROVAL)",
+  "live_inference_spend_usd": 0.0,
+  "colab_cu_spent": 0.0,
+  "experimental_only_notice": "ALL FIVE provenance mappings in this factorial (especially reversed_a6, neutral_sym, reversed_neutral_sym) are EXPERIMENTAL-ONLY diagnostic probes and MUST NEVER enter stable Marain wire specifications.",
+  "objective": "Disentangle three confounded explanations for Exp 71b's provenance-inflation signal (4/32 on a6_strict_fixed vs 0/32 on a6_lexical_prov and v03_count_lenient): (1) pretrained operator prior bias on '<=' vs '<~', (2) few-shot demonstration copying / ordering bias, and (3) lexical transparency ('<exact' vs '<heur').",
+  "design": {
+    "type": "within-item counterbalanced factorial",
+    "factor_1_notation_mappings": [
+      {
+        "id": "conventional_a6",
+        "experimental_only": true,
+        "exact_in": "<=",
+        "heuristic_in": "<~",
+        "exact_out": "=>",
+        "heuristic_out": "~>",
+        "role": "Baseline A6 sigil mapping from Exp 71b"
+      },
+      {
+        "id": "reversed_a6",
+        "experimental_only": true,
+        "exact_in": "<~",
+        "heuristic_in": "<=",
+        "exact_out": "~>",
+        "heuristic_out": "=>",
+        "role": "Reverses sigil-to-meaning mapping to directly measure pretrained '<=' vs '<~' operator prior"
+      },
+      {
+        "id": "neutral_sym",
+        "experimental_only": true,
+        "exact_in": "<a",
+        "heuristic_in": "<b",
+        "exact_out": "a>",
+        "heuristic_out": "b>",
+        "role": "Arbitrary non-semantic symbol control (order A)"
+      },
+      {
+        "id": "reversed_neutral_sym",
+        "experimental_only": true,
+        "exact_in": "<b",
+        "heuristic_in": "<a",
+        "exact_out": "b>",
+        "heuristic_out": "a>",
+        "role": "Arbitrary non-semantic symbol control (order B, cancels alphabetical/token-frequency bias)"
+      },
+      {
+        "id": "lexical",
+        "experimental_only": true,
+        "exact_in": "<exact",
+        "heuristic_in": "<heur",
+        "exact_out": "exact>",
+        "heuristic_out": "heur>",
+        "role": "Transparent lexical provenance tags compiling 1-to-1 to the same canonical AST"
+      }
+    ],
+    "factor_2_few_shot_counterbalancing": [
+      {
+        "id": "balanced_exact_first",
+        "description": "4 few-shot demonstrations: 2 exact-target groups and 2 heuristic-target groups, exact group listed first; zero role=source or header wager/dur distractors; explicit key=value header to isolate provenance from A6 header drift."
+      },
+      {
+        "id": "balanced_heur_first_matched",
+        "description": "4 few-shot demonstrations: 2 heuristic-target groups and 2 exact-target groups, heuristic group listed first, matched-label surface tokens swapped in presentation order to orthogonally separate few-shot copying from operator prior."
+      }
+    ],
+    "factor_3_target_provenance_balance": {
+      "exact_targets_per_case": 1,
+      "heuristic_targets_per_case": 1,
+      "kind_to_provenance_counterbalancing": "Half of cases (32/64) pair heuristic CALLS + exact CONTAINS; half of cases (32/64) pair exact CALLS (resolved static/monomorphic dispatch) + heuristic REFERS/IMPORTS so edge kind is orthogonal to provenance.",
+      "header_control": "Use canonical explicit header fields (or explicit 2x header check in pilot) so header inflation does not mask provenance effects, while still scoring full-frame canonical AST exactness."
+    }
+  },
+  "slice_rules": {
+    "n_cases": 64,
+    "n_eff_min": 64,
+    "max_clone_cluster": 1,
+    "holdout_overlap_computed": 0,
+    "disjoint_from": [
+      "Entry 071 (anyhow slice)",
+      "Entry 072 / Exp 71b (log, serde_json, walkdir, bitflags slice)",
+      "benchmarks/bug_corpus/splits/tune.jsonl",
+      "benchmarks/bug_corpus/splits/holdout.jsonl"
+    ],
+    "verification_gate": "python3 bin/check_clean_slice.py check benchmarks/exp72_counterbalanced_provenance_prereg/prereg.json must exit 0 on committed tree before any live spend."
+  },
+  "outcomes": {
+    "primary": [
+      "provenance_inflation_conditional: rate of heuristic->exact upgrades conditional on evaluable heuristic target groups",
+      "provenance_erosion_conditional: rate of exact->heuristic downgrades conditional on evaluable exact target groups",
+      "provenance_substitution: rate of incomparable provenance swaps (heuristic<->dynamic) or kind/dir swaps",
+      "full_frame_canonical_ast_exact: strict pred_ir == gold_ir across header.f, navigation, leaves, and markers"
+    ],
+    "secondary": [
+      "full_frame_semantic_accuracy (order-insensitive, multiplicity-preserving)",
+      "raw_complete_frame_parse vs extracted_frame_parse",
+      "speech_act_mutation_conditional",
+      "unevaluable_outputs",
+      "three_category_error_decomposition (Inflation, Erosion, Substitution — overlapping & mutually exclusive primary)"
+    ],
+    "scorer_requirement": "MUST use full-frame canonical AST scorer (supplementary_ast_audit.py lineage), NEVER nav-only score.py."
+  },
+  "statistical_plan": {
+    "test": "Exact two-sided paired McNemar test on item-paired binary outcomes (matched by case_id across mappings/demo sets)",
+    "multiplicity_correction": "Benjamini-Hochberg (BH) FDR at alpha=0.05 across the pre-registered primary contrast family",
+    "primary_contrast_family_size": 12,
+    "primary_contrasts": [
+      "conventional_a6 vs reversed_a6 on provenance_inflation (prior operator bias test)",
+      "conventional_a6 vs reversed_a6 on provenance_erosion (prior operator bias asymmetry test)",
+      "neutral_sym vs reversed_neutral_sym on provenance_inflation (symbol-order neutrality check)",
+      "neutral_sym vs reversed_neutral_sym on provenance_erosion (symbol-order neutrality check)",
+      "lexical vs conventional_a6 on provenance_inflation (lexical transparency vs A6 sigils)",
+      "lexical vs neutral_sym_pooled on provenance_inflation (lexical transparency vs arbitrary symbols)",
+      "lexical vs conventional_a6 on full_frame_canonical_ast_exact",
+      "lexical vs neutral_sym_pooled on full_frame_canonical_ast_exact",
+      "balanced_exact_first vs balanced_heur_first_matched on provenance_inflation (few-shot order/copying effect)",
+      "balanced_exact_first vs balanced_heur_first_matched on provenance_erosion (few-shot order/copying effect)",
+      "conventional_a6 vs neutral_sym_pooled on provenance_inflation (sigil prior vs neutral symbol)",
+      "reversed_a6 vs neutral_sym_pooled on provenance_erosion (reversed sigil prior vs neutral symbol)"
+    ],
+    "power_calculation": {
+      "n_paired_items": 64,
+      "alpha_nominal": 0.05,
+      "alpha_bh_conservative_approx": 0.0125,
+      "effect_scenario_medium": {
+        "p10": 0.20,
+        "p01": 0.02,
+        "expected_discordant_pairs": 14.1,
+        "power_exact_mcnemar_alpha_0_05": 0.88,
+        "power_exact_mcnemar_alpha_0_0125": 0.72
+      },
+      "effect_scenario_small_exp71b_like": {
+        "p10": 0.125,
+        "p01": 0.00,
+        "expected_discordant_pairs": 8.0,
+        "power_exact_mcnemar_alpha_0_05": 0.81,
+        "note": "At n=64, 12.5% vs 0% yields ~8 discordant pairs (two-sided exact McNemar p=0.0078), achieving ~81% power at alpha=0.05; Exp 71b (n=32) was underpowered at 4 vs 0 (p=0.125)."
+      },
+      "sensitivity_n96": "Increasing to n=96 raises power on 12.5% vs 0% to >0.95 at alpha=0.05 and >0.85 under BH, at 1.5x compute cost."
+    }
+  },
+  "kill_and_decision_criteria": {
+    "confirm_prior_operator_bias": "reversed_a6 exhibits significantly higher exact->heuristic erosion (or lower heuristic->exact inflation) than conventional_a6 (BH q < 0.05), while neutral_sym vs reversed_neutral_sym shows no directional asymmetry.",
+    "confirm_lexical_transparency_advantage": "lexical achieves BH q < 0.05 lower provenance_inflation AND non-inferior full_frame_canonical_ast_exact compared to both conventional_a6 and pooled neutral_sym.",
+    "kill_sigil_provenance_for_7b": "If conventional_a6 provenance_inflation > 5% while lexical <= 1% with BH q < 0.05, retire raw sigils (<=/<~) as LLM-facing writing syntax for 7B-class models (retaining 1-to-1 compiled lexical->wire path).",
+    "abort_if_unevaluable_high": "Abort cell if unevaluable_outputs > 10% during the first 16-case pilot checkpoint."
+  },
+  "cost_and_hardware_projections": {
+    "empirical_calibration_source": "Exp 71b (Entry 072): 96 calls of qwen2.5-coder:7b on Colab L4 completed in ~19 min (~0.80 CU); qwen2.5-coder:32b Q4_K_M (18.49 GiB) paged over PCIe on L4 (~4 min per 16-token probe) and was aborted at 1.70 CU ceiling.",
+    "stage_1_7b_l4": {
+      "model": "qwen2.5-coder:7b (Q4_K_M)",
+      "hardware": "Colab NVIDIA L4 (~2.5 CU/hr)",
+      "total_calls": 640,
+      "formula": "5 mappings x 2 few-shot demo sets x 64 cases",
+      "estimated_wall_hours": 2.1,
+      "estimated_colab_cu": 5.3,
+      "recommended_hard_cap_cu": 7.0,
+      "estimated_usd_at_0_10_per_cu": 0.53
+    },
+    "stage_2_32b_a100_gated": {
+      "model": "qwen2.5-coder:32b (Q4_K_M, 18.49 GiB)",
+      "hardware": "Colab NVIDIA A100 40GB/80GB (~12-15 CU/hr) — REQUIRED because L4 VRAM paging makes 32B infeasible",
+      "total_calls": 640,
+      "estimated_wall_hours": 1.3,
+      "estimated_colab_cu": 18.0,
+      "recommended_hard_cap_cu": 24.0,
+      "estimated_usd_at_0_10_per_cu": 1.80,
+      "gating": "Do NOT run Stage 2 unless Stage 1 completes cleanly and coordinator explicitly approves A100 spend."
+    },
+    "gemini_api_usd": 0.0
+  }
+}

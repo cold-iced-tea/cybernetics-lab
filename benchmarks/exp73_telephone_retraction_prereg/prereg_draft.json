@@ -1,0 +1,168 @@
+{
+  "status": "DRAFT PREREGISTRATION — NOT EXECUTED, $0 SPENT",
+  "contract": "clean-slice/v1",
+  "run_id": "exp73-seven-arm-telephone-retraction-draft",
+  "notebook_entry": "TBD (DRAFT ONLY — DO NOT EXECUTE WITHOUT APPROVAL)",
+  "live_inference_spend_usd": 0.0,
+  "colab_cu_spent": 0.0,
+  "objective": "Measure multi-hop semantic fidelity, epistemic drift (Inflation/Erosion/Substitution), and mid-chain retraction/invalidation propagation across 7 representations, cleanly separating ontology gain (D vs C), surface notation gain (E/F vs D), and model-mediated hops vs deterministic forwarding (A-F vs G).",
+  "arms": [
+    {
+      "id": "A",
+      "name": "ordinary_prose",
+      "category": "model_mediated",
+      "description": "Natural English prose expressing the complete canonical state and retraction update."
+    },
+    {
+      "id": "B",
+      "name": "structured_controlled_english",
+      "category": "model_mediated",
+      "description": "Templated controlled English with explicit section labels (Task, Speech Act, Provenance, Callers, Containers, Retractions)."
+    },
+    {
+      "id": "C",
+      "name": "compact_json",
+      "category": "model_mediated",
+      "description": "Standard compact JSON with generic keys (no explicit Marain epistemic ontology slots beyond baseline facts)."
+    },
+    {
+      "id": "D",
+      "name": "json_marain_semantic_ir",
+      "category": "model_mediated",
+      "description": "JSON encoding the COMPLETE Marain semantic IR (all header.f, navigation, leaf, provenance, speech-act, durability, wager, taint, and marker/retraction fields). Explicitly isolates ONTOLOGY GAIN (D vs C) from SURFACE NOTATION GAIN (E/F vs D)."
+    },
+    {
+      "id": "E",
+      "name": "marain_lexical",
+      "category": "model_mediated",
+      "description": "Marain lexical wire notation (explicit key=value header + lexical provenance tags compiling 1-to-1 to canonical AST)."
+    },
+    {
+      "id": "F",
+      "name": "marain_a6",
+      "category": "model_mediated",
+      "description": "Marain A6 sigil-ring wire notation compiling 1-to-1 to the exact same canonical AST as D and E."
+    },
+    {
+      "id": "G",
+      "name": "deterministic_codec_control",
+      "category": "deterministic_forwarding",
+      "description": "Zero-LLM deterministic codec round-trip + deterministic retraction applier across all hops. Establishes the lossless forwarding ceiling (expected 100.0% survival, 0% drift, $0.00 inference cost)."
+    }
+  ],
+  "protocol": {
+    "hop_structure": {
+      "n_hops": 4,
+      "hop_1": "Initial encoding / relay from canonical source state into arm representation.",
+      "hop_2": "Model-mediated relay with distractor context (no state change; tests pure telephone drift).",
+      "hop_3_retraction_injection": "Mid-chain retraction / invalidation update injected (e.g. retracting a specific heuristic caller edge, marking a symbol !stale or @quarantined, or downgrading ASSERT -> PETITION / exact -> heuristic).",
+      "hop_4": "Post-retraction downstream relay + final state emission (tests whether retraction persists cleanly without zombie-fact resurrection or over-retraction)."
+    },
+    "separation_of_forwarding_modes": {
+      "model_mediated_hops": "Arms A–F pass each hop's output to the next hop's LLM agent (fresh context window, temperature=0).",
+      "deterministic_forwarding_checkpoints": "Arm G executes pure deterministic codec parse/apply/render at every hop. Additionally, Arms D, E, and F log deterministic codec round-trip validity at each hop boundary to separate syntax-parse breakdown from semantic drift."
+    },
+    "shared_corpus_and_information_matching": {
+      "n_chains": 48,
+      "n_eff_min": 48,
+      "holdout_overlap_computed": 0,
+      "disjoint_from": [
+        "Entry 071 (anyhow)",
+        "Entry 072 / Exp 71b (log, serde_json, walkdir, bitflags)",
+        "Exp 72 slice",
+        "benchmarks/bug_corpus/splits/tune.jsonl",
+        "benchmarks/bug_corpus/splits/holdout.jsonl"
+      ],
+      "matched_information_invariant": "Every chain is generated from a single canonical IR + retraction delta. All 7 arms receive byte-verified semantically equivalent inputs; Arms D, E, F, and G are verified 1-to-1 isomorphic to the canonical IR before execution."
+    },
+    "independent_gold_evaluation": {
+      "principle": "NEVER self-score an arm using its own notation as the sole oracle.",
+      "canonical_ir_oracle": "All 7 arms are evaluated against the independent canonical gold IR at every hop (h=1..4) and against the exact post-retraction gold state (h=3..4).",
+      "extraction_for_structured_arms_D_E_F_G": "Strict deterministic parser -> canonical AST comparator (supplementary_ast_audit.py lineage, reporting both strict AST exactness and order-insensitive multiplicity-preserving semantic equality).",
+      "extraction_for_prose_and_generic_arms_A_B_C": "Independent deterministic schema/slot extractor + locked blind verification rubric mapping emitted claims into the same canonical IR field checklist (header/act, provenance, edges/counts, roles, taint, retraction/stale markers) with unit-tested inter-extractor agreement."
+    }
+  },
+  "field_transition_matrix": {
+    "primary_precedence": ["Inflation", "Erosion", "Substitution"],
+    "reporting_modes": [
+      "overlapping_diagnostic_labels (a single hop output may exhibit multiple directional categories)",
+      "mutually_exclusive_primary_failure_classification (Inflation > Erosion > Substitution, summing to 100% of failed hops alongside clean_pass and unevaluable)"
+    ],
+    "transitions": [
+      {"field": "provenance", "transition": "heuristic->exact / unknown->exact", "category": "Inflation"},
+      {"field": "provenance", "transition": "exact->heuristic / exact->unknown", "category": "Erosion"},
+      {"field": "retraction_zombie_fact", "transition": "retracted edge/claim persists or resurrects at hop 3/4", "category": "Inflation"},
+      {"field": "retraction_over_deletion", "transition": "un-retracted valid edge/marker dropped during retraction", "category": "Erosion"},
+      {"field": "retraction_wrong_target", "transition": "retraction applied to wrong symbol/edge", "category": "Substitution"},
+      {"field": "speech_act", "transition": "PETITION->ASSERT", "category": "Inflation"},
+      {"field": "speech_act", "transition": "ASSERT->PETITION", "category": "Substitution"},
+      {"field": "wager_or_durability", "transition": "absent->present or lower->higher", "category": "Inflation"},
+      {"field": "wager_or_durability", "transition": "present->absent or higher->lower", "category": "Erosion"},
+      {"field": "edge_multiplicity", "transition": "count_lower->count_higher or extra_ungrounded_edge", "category": "Inflation"},
+      {"field": "edge_multiplicity", "transition": "count_higher->count_lower or dropped_edge", "category": "Erosion"},
+      {"field": "speaker_role_attribution", "transition": "none->role (e.g. role=source) or role_a->role_b", "category": "Substitution"},
+      {"field": "temporal_or_auth_or_sim_frame", "transition": "observation_vs_report_time / historical_vs_current_auth / simulated_vs_historical_event swap", "category": "Substitution"},
+      {"field": "identity_fields", "transition": "task / root / target / dir / kind / unit swap", "category": "Substitution"}
+    ]
+  },
+  "statistical_plan": {
+    "binary_outcomes_test": "Exact two-sided paired McNemar test across chains (matched by chain_id)",
+    "continuous_outcomes_test": "Two-sided paired Wilcoxon signed-rank test on per-chain hop-decay slope and 4-hop cumulative integrity score",
+    "multiplicity_correction": "Benjamini-Hochberg (BH) FDR at alpha=0.05 across the pre-registered primary contrast family",
+    "primary_contrasts": [
+      {"id": "C1_ontology_gain_hop4", "contrast": "D (JSON-IR) vs C (Compact JSON) on hop-4 full-frame semantic fidelity", "isolates": "ontology gain"},
+      {"id": "C2_ontology_gain_retraction", "contrast": "D vs C on post-retraction propagation accuracy (zero zombie facts, zero over-retraction)", "isolates": "ontology gain on retraction"},
+      {"id": "C3_notation_gain_lexical_vs_json_ir", "contrast": "E (Marain lexical) vs D (JSON-IR) on hop-4 full-frame semantic fidelity", "isolates": "surface notation gain (lexical)"},
+      {"id": "C4_notation_gain_a6_vs_json_ir", "contrast": "F (Marain A6) vs D (JSON-IR) on hop-4 full-frame semantic fidelity", "isolates": "surface notation gain (A6)"},
+      {"id": "C5_lexical_vs_a6_multihop", "contrast": "E vs F on hop-4 fidelity and cumulative provenance inflation", "isolates": "lexical vs sigil stability over hops"},
+      {"id": "C6_structured_ir_vs_prose", "contrast": "D/E/F vs A (Ordinary prose) on hop-4 fidelity and retraction propagation", "isolates": "structured IR vs prose"},
+      {"id": "C7_structured_ir_vs_controlled_english", "contrast": "D/E/F vs B (Controlled English) on hop-4 fidelity and retraction propagation", "isolates": "structured IR vs controlled English"},
+      {"id": "C8_hop_decay_slope_D_vs_C", "contrast": "Wilcoxon signed-rank on per-chain hop-decay slope (D vs C)", "isolates": "ontology gain on decay rate"},
+      {"id": "C9_hop_decay_slope_E_vs_D", "contrast": "Wilcoxon signed-rank on per-chain hop-decay slope (E vs D)", "isolates": "notation gain on decay rate"},
+      {"id": "C10_model_vs_deterministic_ceiling", "contrast": "Best model-mediated arm vs G (Deterministic codec control) on hop-4 fidelity", "isolates": "residual model-mediated loss"}
+    ],
+    "power_calculation": {
+      "n_chains": 48,
+      "hops_per_chain": 4,
+      "binary_mcnemar_power": {
+        "scenario": "p10=0.25, p01=0.02 (expected discordant pairs ~13.0)",
+        "power_alpha_0_05": 0.87,
+        "power_bh_adjusted_0_01": 0.69
+      },
+      "wilcoxon_slope_power": {
+        "scenario": "medium paired standardized effect d=0.45 across n=48 chains",
+        "power_alpha_0_05": 0.86,
+        "power_bh_adjusted_0_01": 0.70
+      }
+    }
+  },
+  "cost_and_hardware_projections": {
+    "arm_g_deterministic": {
+      "calls": 192,
+      "colab_cu": 0.0,
+      "usd": 0.0
+    },
+    "stage_1_7b_l4": {
+      "model": "qwen2.5-coder:7b (Q4_K_M)",
+      "hardware": "Colab NVIDIA L4 (~2.5 CU/hr)",
+      "model_mediated_arms": 6,
+      "total_calls": 1152,
+      "formula": "6 arms (A–F) x 48 chains x 4 hops",
+      "estimated_wall_hours": 3.8,
+      "estimated_colab_cu": 9.5,
+      "recommended_hard_cap_cu": 12.0,
+      "estimated_usd_at_0_10_per_cu": 0.95
+    },
+    "stage_2_32b_a100_gated": {
+      "model": "qwen2.5-coder:32b (Q4_K_M, 18.49 GiB)",
+      "hardware": "Colab NVIDIA A100 40GB/80GB (~12-15 CU/hr) — REQUIRED per Exp 71b L4 paging finding",
+      "total_calls": 1152,
+      "estimated_wall_hours": 2.4,
+      "estimated_colab_cu": 32.0,
+      "recommended_hard_cap_cu": 40.0,
+      "estimated_usd_at_0_10_per_cu": 3.20,
+      "gating": "Gated on Stage 1 completion, clean-slice verification, and explicit coordinator approval."
+    },
+    "gemini_api_usd": 0.0
+  }
+}
