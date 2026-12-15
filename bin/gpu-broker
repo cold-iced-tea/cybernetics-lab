@@ -5,7 +5,8 @@ Multiplexes multiple local agents onto one or more GPU backends (e.g. a Colab
 GPU tunnel and/or local Ollama) over HTTP while enforcing Colony-style pinned
 model blocks, atomic explicit/implicit leases, stale-lease reaping, fair
 per-backend concurrency limits, retry/backoff with Colab 503 diagnostics,
-rich /health + /status telemetry, and strict auto-idle stop.
+rich /health + /status telemetry, mandatory wall-time (--max-minutes) and
+compute-unit budget (--max-cu) caps, and strict proxy-idle stop (--idle-minutes).
 
 Wave 5A adds the cybernetic homeostat control plane (bin/homeostat.py):
 POST /v1/route, POST /v1/homeostat/outcome, GET /v1/homeostat/status and the
@@ -22,6 +23,7 @@ import http.server
 import json
 import math
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -61,6 +63,61 @@ homeostat_mod, HOMEOSTAT_IMPORT_ERROR = _load_homeostat_module()
 
 
 TRANSIENT_HTTP_CODES = {429, 502, 503, 504}
+
+# Colab GPU compute-unit burn rates (CU/hr).
+# T4/L4/A100 match benchmarks/exp61_reasoning_levels/backends.py (COLAB_GPUS);
+# G4 (NVIDIA RTX PRO 6000 Blackwell) measured at 12.35 CU/hr in benchmarks/LAB-NOTEBOOK.md.
+COLAB_GPU_CU_PER_HOUR: dict[str, float] = {
+    "t4": 1.76,
+    "l4": 4.82,
+    "a100": 11.77,
+    "g4": 12.35,
+}
+DEFAULT_UNKNOWN_GPU = "a100"  # conservative fail-safe when GPU type is unspecified
+USD_PER_CU = 9.99 / 100.0  # Colab pay-as-you-go: 100 CU for $9.99 (backends.py)
+DEFAULT_IDLE_MINUTES = 15.0
+WARN_THRESHOLD_FRACTION = 0.80
+
+_SESSION_GPU_RE = re.compile(r"(?:^|[-_])(t4|l4|a100|g4)(?:$|[-_])")
+
+
+def _validate_positive_finite(name: str, value: float) -> float:
+    try:
+        val = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a finite number > 0, got {value!r}") from exc
+    if not math.isfinite(val) or val <= 0.0:
+        raise ValueError(f"{name} must be a finite number > 0, got {value!r}")
+    return val
+
+
+def resolve_gpu_rate(
+    session: str,
+    gpu: str | None = None,
+    cu_per_hour: float | None = None,
+) -> tuple[str, float, str]:
+    """Resolve (gpu_name, cu_per_hour, source_note) for a Colab session."""
+    if cu_per_hour is not None:
+        rate = _validate_positive_finite("cu_per_hour", cu_per_hour)
+        resolved_gpu = gpu.strip().lower() if (gpu and gpu.strip()) else "custom"
+        return resolved_gpu, rate, "explicit --cu-per-hour"
+    if gpu is not None and gpu.strip():
+        key = gpu.strip().lower()
+        if key not in COLAB_GPU_CU_PER_HOUR:
+            choices = ", ".join(sorted(COLAB_GPU_CU_PER_HOUR))
+            raise ValueError(
+                f"unsupported --gpu {gpu!r}; choose from {choices} or pass --cu-per-hour"
+            )
+        return key, COLAB_GPU_CU_PER_HOUR[key], f"explicit --gpu {key}"
+    match = _SESSION_GPU_RE.search(session.lower())
+    if match:
+        key = match.group(1)
+        return key, COLAB_GPU_CU_PER_HOUR[key], f"inferred from session name {session!r}"
+    return (
+        DEFAULT_UNKNOWN_GPU,
+        COLAB_GPU_CU_PER_HOUR[DEFAULT_UNKNOWN_GPU],
+        f"conservative default ({DEFAULT_UNKNOWN_GPU}); pass --gpu or --cu-per-hour to override",
+    )
 
 
 def classify_upstream_error(
@@ -251,10 +308,17 @@ class BrokerState:
         upstream: str,
         block_seconds: int = 600,
         idle_stop_secs: int = 0,
+        idle_minutes: float | None = None,
+        max_minutes: float | None = None,
+        max_cu: float | None = None,
+        gpu: str | None = None,
+        cu_per_hour: float | None = None,
         max_concurrent: int = 8,
         now_fn=time.monotonic,
         stop_fn=None,
         sleep_fn=time.sleep,
+        log_fn=None,
+        on_stop=None,
         backends: list[dict] | None = None,
         state_file: str | None = None,
         retry_attempts: int = 3,
@@ -267,10 +331,32 @@ class BrokerState:
         self.upstream = upstream.rstrip("/")
         self.block_seconds = max(1, int(block_seconds))
         self.idle_stop_secs = max(0, int(idle_stop_secs))
+        self.idle_minutes = (
+            _validate_positive_finite("idle_minutes", idle_minutes)
+            if idle_minutes is not None
+            else None
+        )
+        if self.idle_minutes is not None:
+            self.idle_stop_secs = max(1, int(round(self.idle_minutes * 60.0)))
+        self.max_minutes = (
+            _validate_positive_finite("max_minutes", max_minutes)
+            if max_minutes is not None
+            else None
+        )
+        self.max_cu = (
+            _validate_positive_finite("max_cu", max_cu)
+            if max_cu is not None
+            else None
+        )
+        self.gpu, self.cu_per_hour, self.gpu_rate_source = resolve_gpu_rate(
+            session, gpu=gpu, cu_per_hour=cu_per_hour
+        )
         self.max_concurrent = max(1, int(max_concurrent))
         self.now = now_fn
         self.stop_fn = stop_fn or self._default_stop
         self.sleep = sleep_fn
+        self.log_fn = log_fn or (lambda msg: print(msg, file=sys.stderr, flush=True))
+        self.on_stop = on_stop
         self.state_file = state_file
         self.retry_attempts = max(1, int(retry_attempts))
         self.retry_backoff_secs = max(0.0, float(retry_backoff_secs))
@@ -288,8 +374,14 @@ class BrokerState:
         self.total_retries = 0
         self.expired_leases_reaped = 0
         self.last_activity_at = self.started_at
+        self.last_proxy_at = self.started_at
         self.stopped = False
         self._stopping = False
+        self.stop_reason: str | None = None
+        self.stop_message: str | None = None
+        self._limit_exceeded_reason: str | None = None
+        self._limit_exceeded_message: str | None = None
+        self._warnings_emitted: set[str] = set()
         self.stop_attempts = 0
         self.last_stop_error: str | None = None
         self.recent_errors: deque[dict] = deque(maxlen=max(1, int(max_recent_errors)))
@@ -353,23 +445,24 @@ class BrokerState:
         colab-kind backend has been probed healthy with a model loaded.
         """
         with self.lock:
-            if self.stopped or self._stopping:
-                return False, "broker stopped"
+            if self.stopped or self._stopping or self._limit_exceeded_reason is not None:
+                return False, f"broker stopped ({self.stop_reason or self._limit_exceeded_reason or 'stopped'})"
             for b in self.backends:
                 if b.kind == "colab" and b.checked and b.healthy and b.loaded_models:
                     return True, f"backend {b.name} healthy with {len(b.loaded_models)} model(s)"
             return False, "no healthy colab backend with a loaded model"
 
     def _default_stop(self, session: str) -> None:
+        colab_bin = os.environ.get("COLAB_BIN") or "colab"
         res = subprocess.run(
-            ["colab", "stop", "-s", session],
+            [colab_bin, "stop", "-s", session],
             check=False,
             capture_output=True,
             text=True,
         )
         if res.returncode != 0:
             detail = (res.stderr or res.stdout or "").strip()
-            raise RuntimeError(f"colab stop -s {session} exited {res.returncode}: {detail}")
+            raise RuntimeError(f"{colab_bin} stop -s {session} exited {res.returncode}: {detail}")
 
     def _record_error_locked(
         self,
@@ -623,10 +716,17 @@ class BrokerState:
         except (TypeError, ValueError) as exc:
             raise ValueError(f"invalid priority: {priority!r}") from exc
 
+        rejected = self.reject_if_stopped_or_limited()
+        if rejected is not None:
+            reason, message = rejected
+            raise RuntimeError(f"broker stopped ({reason}): {message}")
+
         now = self.now()
         with self.lock:
-            if self.stopped or self._stopping:
-                raise RuntimeError("broker is stopped due to idle timeout")
+            if self.stopped or self._stopping or self._limit_exceeded_reason is not None:
+                reason = self.stop_reason or self._limit_exceeded_reason or "stopped"
+                message = self.stop_message or self._limit_exceeded_message or "broker is stopped"
+                raise RuntimeError(f"broker stopped ({reason}): {message}")
             self._prune_expired_locked(now)
             loaded = self._all_loaded_models_locked()
             target = model or (loaded[0] if loaded else "")
@@ -658,10 +758,17 @@ class BrokerState:
         ttl_secs: float = 180.0,
         backend: str = "",
     ) -> Lease:
+        rejected = self.reject_if_stopped_or_limited()
+        if rejected is not None:
+            reason, message = rejected
+            raise RuntimeError(f"broker stopped ({reason}): {message}")
+
         now = self.now()
         with self.lock:
-            if self.stopped or self._stopping:
-                raise RuntimeError("broker is stopped due to idle timeout")
+            if self.stopped or self._stopping or self._limit_exceeded_reason is not None:
+                reason = self.stop_reason or self._limit_exceeded_reason or "stopped"
+                message = self.stop_message or self._limit_exceeded_message or "broker is stopped"
+                raise RuntimeError(f"broker stopped ({reason}): {message}")
             self._prune_expired_locked(now)
             for l in self.leases.values():
                 if (
@@ -716,21 +823,85 @@ class BrokerState:
             self.persist_state()
         return removed
 
-    def check_idle_stop(self) -> bool:
-        if self.idle_stop_secs <= 0:
-            return False
-        now = self.now()
+    def _usage_locked(self, now: float) -> tuple[float, float, float]:
+        elapsed_secs = max(0.0, now - self.started_at)
+        elapsed_minutes = elapsed_secs / 60.0
+        estimated_cu = (elapsed_secs / 3600.0) * self.cu_per_hour
+        return elapsed_secs, elapsed_minutes, estimated_cu
+
+    def _check_warnings_locked(self, elapsed_minutes: float, estimated_cu: float) -> list[str]:
+        warnings: list[str] = []
+        if (
+            self.max_minutes is not None
+            and "time_80pct" not in self._warnings_emitted
+            and elapsed_minutes >= WARN_THRESHOLD_FRACTION * self.max_minutes
+        ):
+            self._warnings_emitted.add("time_80pct")
+            warnings.append(
+                f"[gpu-broker] WARNING: 80% of time limit reached "
+                f"({elapsed_minutes:.2f}/{self.max_minutes:.2f} min) for session {self.session}"
+            )
+        if (
+            self.max_cu is not None
+            and "budget_80pct" not in self._warnings_emitted
+            and estimated_cu >= WARN_THRESHOLD_FRACTION * self.max_cu
+        ):
+            self._warnings_emitted.add("budget_80pct")
+            warnings.append(
+                f"[gpu-broker] WARNING: 80% of CU budget reached "
+                f"({estimated_cu:.3f}/{self.max_cu:.3f} CU at {self.cu_per_hour:.2f} CU/hr) "
+                f"for session {self.session}"
+            )
+        return warnings
+
+    def _detect_hard_limit_locked(
+        self, elapsed_minutes: float, estimated_cu: float
+    ) -> tuple[str, str] | None:
+        if self.max_minutes is not None and elapsed_minutes >= self.max_minutes:
+            return (
+                "time_limit",
+                f"time limit reached ({elapsed_minutes:.2f}/{self.max_minutes:.2f} min)",
+            )
+        if self.max_cu is not None and estimated_cu >= self.max_cu:
+            return (
+                "budget_limit",
+                f"CU budget reached ({estimated_cu:.3f}/{self.max_cu:.3f} CU at {self.cu_per_hour:.2f} CU/hr)",
+            )
+        return None
+
+    def _detect_idle_limit_locked(self, now: float) -> tuple[str, str] | None:
+        if self.in_flight > 0:
+            return None
+        if self.idle_minutes is not None:
+            idle_secs = max(0.0, now - self.last_proxy_at)
+            if idle_secs >= self.idle_minutes * 60.0:
+                return (
+                    "idle_limit",
+                    f"idle limit reached ({idle_secs / 60.0:.2f}/{self.idle_minutes:.2f} min with no proxied requests)",
+                )
+            return None
+        if self.idle_stop_secs > 0:
+            if self.leases:
+                return None
+            idle_secs = max(0.0, now - self.last_activity_at)
+            if idle_secs >= self.idle_stop_secs:
+                return (
+                    "idle_limit",
+                    f"idle limit reached ({idle_secs:.1f}/{self.idle_stop_secs}s)",
+                )
+        return None
+
+    def _emit_warnings(self, warnings: list[str]) -> None:
+        for msg in warnings:
+            self.log_fn(msg)
+
+    def _execute_stop(self, reason: str, message: str) -> bool:
         with self.lock:
             if self.stopped or self._stopping:
                 return False
-            self._prune_expired_locked(now)
-            if self.leases or self.in_flight > 0:
-                return False
-            idle_for = now - self.last_activity_at
-            if idle_for < self.idle_stop_secs:
-                return False
             self._stopping = True
             self.stop_attempts += 1
+            attempts = self.stop_attempts
         try:
             self.stop_fn(self.session)
         except Exception as exc:
@@ -738,26 +909,109 @@ class BrokerState:
                 self._stopping = False
                 self.last_stop_error = str(exc)
                 self._record_error_locked(
-                    backend="idle_reaper",
-                    error_kind="idle_stop_failed",
+                    backend="limit_enforcer" if reason != "idle_limit" else "idle_reaper",
+                    error_kind=f"{reason}_stop_failed" if reason != "idle_limit" else "idle_stop_failed",
                     message=str(exc),
-                    hint="Failed to stop Colab session on idle timeout; will retry on next reap cycle.",
+                    hint=f"Failed to stop Colab session on {reason}; will retry on next reap cycle.",
                     retryable=True,
-                    attempts=self.stop_attempts,
+                    attempts=attempts,
                 )
             self.persist_state()
+            self.log_fn(f"[gpu-broker] ERROR: failed to release {self.session} on {reason}: {exc}")
             return False
         with self.lock:
             self.stopped = True
             self._stopping = False
+            self.stop_reason = reason
+            self.stop_message = message
             self.last_stop_error = None
         self.persist_state()
+        self.log_fn(f"[gpu-broker] {message}; released session {self.session}")
+        if self.on_stop is not None:
+            self.on_stop(reason, message)
         return True
+
+    def reject_if_stopped_or_limited(self) -> tuple[str, str] | None:
+        """Check whether requests must be refused; trigger release immediately on hard cap."""
+        now = self.now()
+        warnings: list[str] = []
+        trigger: tuple[str, str] | None = None
+        already_rejected: tuple[str, str] | None = None
+        with self.lock:
+            if self.stopped:
+                already_rejected = (
+                    self.stop_reason or "stopped",
+                    self.stop_message or "broker is stopped",
+                )
+            elif self._stopping:
+                already_rejected = (
+                    self._limit_exceeded_reason or self.stop_reason or "stopping",
+                    self._limit_exceeded_message or self.stop_message or "broker is stopping",
+                )
+            else:
+                _, elapsed_minutes, estimated_cu = self._usage_locked(now)
+                warnings = self._check_warnings_locked(elapsed_minutes, estimated_cu)
+                hard = self._detect_hard_limit_locked(elapsed_minutes, estimated_cu)
+                if hard is not None:
+                    self._limit_exceeded_reason, self._limit_exceeded_message = hard
+                    trigger = hard
+                elif self._limit_exceeded_reason is not None:
+                    already_rejected = (
+                        self._limit_exceeded_reason,
+                        self._limit_exceeded_message or "broker limit reached",
+                    )
+        self._emit_warnings(warnings)
+        if trigger is not None:
+            self._execute_stop(trigger[0], trigger[1])
+            return trigger
+        return already_rejected
+
+    def check_limits(self) -> str | None:
+        """Evaluate 80% warnings, hard time/CU caps, and idle cap.
+
+        Returns the stop reason ('time_limit', 'budget_limit', 'idle_limit') if
+        the session was released, or None if still running (or if stop failed).
+        """
+        now = self.now()
+        warnings: list[str] = []
+        trigger: tuple[str, str] | None = None
+        with self.lock:
+            if self.stopped or self._stopping:
+                return None
+            self._prune_expired_locked(now)
+            _, elapsed_minutes, estimated_cu = self._usage_locked(now)
+            warnings = self._check_warnings_locked(elapsed_minutes, estimated_cu)
+            hard = self._detect_hard_limit_locked(elapsed_minutes, estimated_cu)
+            if hard is not None:
+                self._limit_exceeded_reason, self._limit_exceeded_message = hard
+                trigger = hard
+            else:
+                trigger = self._detect_idle_limit_locked(now)
+        self._emit_warnings(warnings)
+        if trigger is None:
+            return None
+        if self._execute_stop(trigger[0], trigger[1]):
+            return trigger[0]
+        return None
+
+    def check_idle_stop(self) -> bool:
+        if self.idle_minutes is None and self.idle_stop_secs <= 0:
+            return False
+        now = self.now()
+        with self.lock:
+            if self.stopped or self._stopping:
+                return False
+            self._prune_expired_locked(now)
+            trigger = self._detect_idle_limit_locked(now)
+        if trigger is None:
+            return False
+        return self._execute_stop(trigger[0], trigger[1])
 
     def health_dict(self) -> tuple[int, dict]:
         now = self.now()
         with self.lock:
             self._prune_expired_locked(now)
+            _, elapsed_minutes, estimated_cu = self._usage_locked(now)
             healthy_backends = [b.name for b in self.backends if b.healthy and b.loaded_models]
             unhealthy_backends = [
                 {
@@ -774,12 +1028,18 @@ class BrokerState:
                 if not b.healthy or not b.loaded_models
             ]
             models = self._all_loaded_models_locked()
-            ok = (not self.stopped) and bool(healthy_backends)
+            ok = (not self.stopped) and (self._limit_exceeded_reason is None) and bool(healthy_backends)
             code = 200 if ok else 503
             return code, {
                 "ok": ok,
                 "stopped": self.stopped,
+                "stop_reason": self.stop_reason or self._limit_exceeded_reason,
                 "session": self.session,
+                "gpu": self.gpu,
+                "elapsed_minutes": round(elapsed_minutes, 3),
+                "estimated_cu": round(estimated_cu, 4),
+                "max_minutes": self.max_minutes,
+                "max_cu": self.max_cu,
                 "models": models,
                 "healthy_backends": healthy_backends,
                 "unhealthy_backends": unhealthy_backends,
@@ -792,12 +1052,17 @@ class BrokerState:
         now = self.now()
         with self.lock:
             self._prune_expired_locked(now)
+            elapsed_secs, elapsed_minutes, estimated_cu = self._usage_locked(now)
             active = [l for l in self.leases.values() if l.status == "active"]
             queued = [l for l in self.leases.values() if l.status == "queued"]
             idle_secs = 0.0 if (active or queued or self.in_flight > 0) else round(max(0.0, now - self.last_activity_at), 1)
+            proxy_idle_secs = 0.0 if self.in_flight > 0 else round(max(0.0, now - self.last_proxy_at), 1)
             block_left = max(0, int(self.block_seconds - (now - self.block_started_at)))
             return {
                 "session": self.session,
+                "gpu": self.gpu,
+                "cu_per_hour": round(self.cu_per_hour, 4),
+                "gpu_rate_source": self.gpu_rate_source,
                 "upstream": self.upstream,
                 "loaded_models": self._all_loaded_models_locked(),
                 "block_id": self.block_id,
@@ -809,7 +1074,23 @@ class BrokerState:
                 "total_errors": self.total_errors,
                 "total_retries": self.total_retries,
                 "expired_leases_reaped": self.expired_leases_reaped,
-                "uptime_secs": round(max(0.0, now - self.started_at), 1),
+                "uptime_secs": round(elapsed_secs, 1),
+                "elapsed_secs": round(elapsed_secs, 1),
+                "elapsed_minutes": round(elapsed_minutes, 3),
+                "estimated_cu": round(estimated_cu, 4),
+                "estimated_usd": round(estimated_cu * USD_PER_CU, 4),
+                "max_minutes": self.max_minutes,
+                "max_cu": self.max_cu,
+                "time_remaining_minutes": (
+                    round(max(0.0, self.max_minutes - elapsed_minutes), 3)
+                    if self.max_minutes is not None
+                    else None
+                ),
+                "cu_remaining": (
+                    round(max(0.0, self.max_cu - estimated_cu), 4)
+                    if self.max_cu is not None
+                    else None
+                ),
                 "active_leases": [
                     {
                         "lease_id": l.lease_id,
@@ -835,8 +1116,13 @@ class BrokerState:
                 "backends": [b.to_dict(now) for b in self.backends],
                 "recent_errors": list(self.recent_errors),
                 "idle_secs": idle_secs,
+                "proxy_idle_secs": proxy_idle_secs,
+                "idle_minutes": self.idle_minutes,
                 "idle_stop_secs": self.idle_stop_secs,
                 "stopped": self.stopped,
+                "stop_reason": self.stop_reason or self._limit_exceeded_reason,
+                "stop_message": self.stop_message or self._limit_exceeded_message,
+                "warnings_emitted": sorted(self._warnings_emitted),
                 "stop_attempts": self.stop_attempts,
                 "last_stop_error": self.last_stop_error,
             }
@@ -1008,7 +1294,15 @@ def make_handler(state: BrokerState, homeostat=None):
                     self._send_json(400, {"error": str(exc)})
                     return
                 except RuntimeError as exc:
-                    self._send_json(503, {"error": str(exc), "error_kind": "broker_stopped"})
+                    reason = state.stop_reason or state._limit_exceeded_reason
+                    self._send_json(
+                        503,
+                        {
+                            "error": str(exc),
+                            "error_kind": "limit_exceeded" if reason in ("time_limit", "budget_limit") else "broker_stopped",
+                            "stop_reason": reason,
+                        },
+                    )
                     return
                 self._send_json(
                     200,
@@ -1055,7 +1349,15 @@ def make_handler(state: BrokerState, homeostat=None):
                     self._send_json(400, {"error": str(exc)})
                     return
                 except RuntimeError as exc:
-                    self._send_json(503, {"error": str(exc), "error_kind": "broker_stopped"})
+                    reason = state.stop_reason or state._limit_exceeded_reason
+                    self._send_json(
+                        503,
+                        {
+                            "error": str(exc),
+                            "error_kind": "limit_exceeded" if reason in ("time_limit", "budget_limit") else "broker_stopped",
+                            "stop_reason": reason,
+                        },
+                    )
                     return
                 if lease.status == "queued":
                     self._send_json(
@@ -1087,11 +1389,29 @@ def make_handler(state: BrokerState, homeostat=None):
             self._send_json(404, {"error": "not found"})
 
         def _proxy(self, method: str, body: bytes, *, model: str = "", preferred_backend: str = ""):
+            rejected = state.reject_if_stopped_or_limited()
+            if rejected is not None:
+                reason, message = rejected
+                self._send_json(
+                    503,
+                    {
+                        "error": f"broker stopped ({reason}): {message}",
+                        "error_kind": "limit_exceeded" if reason in ("time_limit", "budget_limit") else "broker_stopped",
+                        "stop_reason": reason,
+                    },
+                )
+                return
             with state.lock:
-                if state.stopped or state._stopping:
+                if state.stopped or state._stopping or state._limit_exceeded_reason is not None:
+                    reason = state.stop_reason or state._limit_exceeded_reason or "stopped"
+                    message = state.stop_message or state._limit_exceeded_message or "broker is stopped"
                     self._send_json(
                         503,
-                        {"error": "broker is stopped due to idle timeout", "error_kind": "broker_stopped"},
+                        {
+                            "error": f"broker stopped ({reason}): {message}",
+                            "error_kind": "limit_exceeded" if reason in ("time_limit", "budget_limit") else "broker_stopped",
+                            "stop_reason": reason,
+                        },
                     )
                     return
                 backend, reason = state._select_backend_locked(model, preferred_backend=preferred_backend)
@@ -1114,6 +1434,7 @@ def make_handler(state: BrokerState, homeostat=None):
                 state.in_flight += 1
                 state.total_requests += 1
                 state.last_activity_at = t0
+                state.last_proxy_at = t0
                 backend.in_flight += 1
                 backend.total_requests += 1
             try:
@@ -1265,7 +1586,9 @@ def make_handler(state: BrokerState, homeostat=None):
                 with state.lock:
                     state.in_flight -= 1
                     backend.in_flight -= 1
-                    state.last_activity_at = state.now()
+                    done_at = state.now()
+                    state.last_activity_at = done_at
+                    state.last_proxy_at = done_at
                 backend.sem.release()
                 state.sem.release()
 
@@ -1364,12 +1687,44 @@ def homeostat_cli(args) -> int:
     return 0
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Colab & Multi-Backend GPU Timeshare Broker")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("serve", help="Run the local GPU timeshare broker")
     s.add_argument("--session", required=True, help="Colab session name (e.g. grimoire-l4)")
+    s.add_argument(
+        "--max-minutes",
+        type=float,
+        default=None,
+        help="REQUIRED: hard wall-time cap in minutes (> 0). Broker refuses to start without it.",
+    )
+    s.add_argument(
+        "--max-cu",
+        type=float,
+        default=None,
+        help="REQUIRED: hard Colab compute-unit budget (> 0). Broker refuses to start without it.",
+    )
+    s.add_argument(
+        "--gpu",
+        default=None,
+        help=(
+            f"Colab GPU type for CU rate estimation ({', '.join(sorted(COLAB_GPU_CU_PER_HOUR))}). "
+            f"Inferred from --session if omitted, else conservative {DEFAULT_UNKNOWN_GPU}."
+        ),
+    )
+    s.add_argument(
+        "--cu-per-hour",
+        type=float,
+        default=None,
+        help="Override Colab CU/hr burn rate (> 0) for estimated spend tracking.",
+    )
+    s.add_argument(
+        "--idle-minutes",
+        type=float,
+        default=None,
+        help=f"Release Colab session if no request is proxied for this many minutes (default: {DEFAULT_IDLE_MINUTES:g}).",
+    )
     s.add_argument("--upstream", default="http://127.0.0.1:18510", help="Primary upstream OpenAI URL")
     s.add_argument(
         "--backend",
@@ -1380,7 +1735,12 @@ def main():
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=18500)
     s.add_argument("--block-seconds", type=int, default=600)
-    s.add_argument("--idle-stop-secs", type=int, default=0)
+    s.add_argument(
+        "--idle-stop-secs",
+        type=int,
+        default=None,
+        help="Deprecated alias for --idle-minutes (in seconds, > 0). Cannot be combined with --idle-minutes.",
+    )
     s.add_argument("--max-concurrent", type=int, default=8)
     s.add_argument("--retry-attempts", type=int, default=3)
     s.add_argument("--retry-backoff-secs", type=float, default=0.5)
@@ -1451,22 +1811,86 @@ def main():
     grp.add_argument("--correct", action="store_true", default=None)
     hoc.add_argument("--route-id", default=None)
 
+    return p
+
+
+def validate_serve_args(args, parser: argparse.ArgumentParser) -> float:
+    """Validate mandatory budget/time/idle flags for `gpu-broker serve`.
+
+    Returns resolved `idle_minutes`. Refuses via `parser.error()` if any
+    required limit is missing or non-positive.
+    """
+    missing: list[str] = []
+    if args.max_minutes is None:
+        missing.append("--max-minutes")
+    if args.max_cu is None:
+        missing.append("--max-cu")
+    if missing:
+        parser.error(
+            f"gpu-broker serve refuses to hold a Colab session without {' and '.join(missing)} "
+            "(both must be > 0; no unlimited default)."
+        )
+    try:
+        _validate_positive_finite("--max-minutes", args.max_minutes)
+        _validate_positive_finite("--max-cu", args.max_cu)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    if args.idle_minutes is not None and args.idle_stop_secs is not None:
+        parser.error("cannot combine --idle-minutes and --idle-stop-secs; use --idle-minutes")
+    if args.idle_stop_secs is not None:
+        if args.idle_stop_secs <= 0:
+            parser.error("--idle-stop-secs must be > 0 (unlimited idle is not allowed)")
+        idle_minutes = args.idle_stop_secs / 60.0
+    elif args.idle_minutes is not None:
+        try:
+            idle_minutes = _validate_positive_finite("--idle-minutes", args.idle_minutes)
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        idle_minutes = DEFAULT_IDLE_MINUTES
+
+    try:
+        resolve_gpu_rate(args.session, gpu=args.gpu, cu_per_hour=args.cu_per_hour)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    return idle_minutes
+
+
+def main():
+    p = build_parser()
     args = p.parse_args()
     if args.cmd == "homeostat":
         sys.exit(homeostat_cli(args))
     if args.cmd == "serve":
+        idle_minutes = validate_serve_args(args, p)
         extra_backends = [parse_backend_spec(spec) for spec in args.backend]
+        stop_evt = threading.Event()
+        server_box: dict[str, http.server.ThreadingHTTPServer | None] = {"srv": None}
+
+        def _on_limit_stop(_reason: str, _message: str) -> None:
+            stop_evt.set()
+            srv = server_box["srv"]
+            if srv is not None:
+                threading.Thread(target=srv.shutdown, daemon=True).start()
+
         state = BrokerState(
             session=args.session,
             upstream=args.upstream,
             backends=extra_backends,
             block_seconds=args.block_seconds,
-            idle_stop_secs=args.idle_stop_secs,
+            idle_minutes=idle_minutes,
+            max_minutes=args.max_minutes,
+            max_cu=args.max_cu,
+            gpu=args.gpu,
+            cu_per_hour=args.cu_per_hour,
             max_concurrent=args.max_concurrent,
             retry_attempts=args.retry_attempts,
             retry_backoff_secs=args.retry_backoff_secs,
             upstream_timeout=args.upstream_timeout,
             state_file=args.state_file,
+            on_stop=_on_limit_stop,
         )
         models = state.refresh_loaded_models()
         state.persist_state()
@@ -1478,16 +1902,21 @@ def main():
                 print(f"[gpu-broker] homeostat disabled: {exc}", file=sys.stderr, flush=True)
         state.homeostat = homeostat
         server = http.server.ThreadingHTTPServer((args.host, args.port), make_handler(state, homeostat))
-        stop_evt = threading.Event()
-        reap_interval = (
-            min(5.0, max(0.5, args.idle_stop_secs / 4.0)) if args.idle_stop_secs > 0 else 5.0
-        )
+        server_box["srv"] = server
+
+        time_cap_secs = args.max_minutes * 60.0
+        budget_cap_secs = (args.max_cu / state.cu_per_hour) * 3600.0
+        idle_cap_secs = idle_minutes * 60.0
+        shortest_cap = min(time_cap_secs, budget_cap_secs, idle_cap_secs)
+        reap_interval = min(5.0, max(0.2, shortest_cap / 10.0))
 
         def reaper():
             while not stop_evt.wait(reap_interval):
                 state.prune_expired()
-                if state.check_idle_stop():
-                    print(f"[gpu-broker] idle limit reached; stopped {args.session}", flush=True)
+                reason = state.check_limits()
+                if state.state_file:
+                    state.persist_state()
+                if reason is not None:
                     stop_evt.set()
                     server.shutdown()
                     return
@@ -1503,7 +1932,9 @@ def main():
         backend_desc = ", ".join(f"{b.name}={b.url}({b.kind})" for b in state.backends)
         print(
             f"[gpu-broker] listening on http://{args.host}:{args.port} -> [{backend_desc}] "
-            f"(session={args.session}, models={models}, block={args.block_seconds}s, idle_stop={args.idle_stop_secs}s)",
+            f"(session={args.session}, gpu={state.gpu}@{state.cu_per_hour:.2f}CU/hr [{state.gpu_rate_source}], "
+            f"models={models}, max_minutes={args.max_minutes:g}, max_cu={args.max_cu:g}, "
+            f"idle_minutes={idle_minutes:g}, block={args.block_seconds}s)",
             flush=True,
         )
         try:
@@ -1511,6 +1942,15 @@ def main():
         finally:
             stop_evt.set()
             server.server_close()
+        if state.stop_reason is not None or state._limit_exceeded_reason is not None:
+            reason = state.stop_reason or state._limit_exceeded_reason
+            detail = state.stop_message or state._limit_exceeded_message or reason
+            print(
+                f"[gpu-broker] exiting non-zero: {reason} — {detail} (session={args.session})",
+                file=sys.stderr,
+                flush=True,
+            )
+            sys.exit(1)
     elif args.cmd == "status":
         with urllib.request.urlopen(f"{args.broker.rstrip('/')}/status", timeout=5) as r:
             print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))

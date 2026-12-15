@@ -4,6 +4,7 @@ Empirical benchmarks, pre-registered assays, verified bug datasets, and lab note
 
 - **Empirical Paper (2026-12-13):** [`benchmarks/PAPER-ASHBYS-VITRIFICATION-CURVE.md`](benchmarks/PAPER-ASHBYS-VITRIFICATION-CURVE.md) — *Ashby's Vitrification Curve: Bounded Self-Crystallization and Out-of-Process Reference Monitors for Tool-Using Agents* (9 live experiments across Qwen2.5-14B & 3B, including the 5-generation Self-Crystallizing Organism on 100 independently verified bugs).
 - **Lab Notebook:** [`benchmarks/LAB-NOTEBOOK.md`](benchmarks/LAB-NOTEBOOK.md) — Ashby protocol log of all runs, pinned SHAs, compute spend, wins, null results, and harness bugs.
+- **GPU Broker:** [`docs/gpu-broker.md`](docs/gpu-broker.md) — `bin/gpu-broker` usage, mandatory `--max-minutes` / `--max-cu` session caps, CU/hr rate table, and proxy-idle release.
 
 ---
 

@@ -2,7 +2,11 @@ import http.server
 import importlib.machinery
 import importlib.util
 import json
+import os
 import shutil
+import socket
+import stat
+import subprocess
 import sys
 import threading
 import unittest
@@ -473,6 +477,351 @@ class GpuBrokerHttpIntegrationTest(unittest.TestCase):
 
         c4, r4, _ = _http_json("DELETE", f"{self.broker_url}/lease/")
         self.assertEqual(c4, 400)
+
+
+class GpuBrokerLimitsAndGuardsTest(unittest.TestCase):
+    def _run_serve_cli(self, extra_args: list[str], env: dict[str, str] | None = None, timeout: float = 10.0):
+        cmd = [sys.executable, "-I", "-B", str(BIN_PATH), "serve", *extra_args]
+        run_env = dict(os.environ)
+        if env:
+            run_env.update(env)
+        return subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=run_env,
+        )
+
+    def test_serve_refuses_missing_or_invalid_budget_and_time_flags(self):
+        # Missing both --max-minutes and --max-cu
+        res = self._run_serve_cli(["--session", "exp61-qwen3-l4"])
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("--max-minutes", res.stderr)
+        self.assertIn("--max-cu", res.stderr)
+
+        # Missing --max-cu
+        res2 = self._run_serve_cli(["--session", "exp61-qwen3-l4", "--max-minutes", "30"])
+        self.assertNotEqual(res2.returncode, 0)
+        self.assertIn("--max-cu", res2.stderr)
+
+        # Missing --max-minutes
+        res3 = self._run_serve_cli(["--session", "exp61-qwen3-l4", "--max-cu", "5"])
+        self.assertNotEqual(res3.returncode, 0)
+        self.assertIn("--max-minutes", res3.stderr)
+
+        # Zero / negative / non-finite / invalid GPU / conflicting idle flags
+        bad_cases = [
+            ["--session", "test-l4", "--max-minutes", "0", "--max-cu", "5"],
+            ["--session", "test-l4", "--max-minutes", "-10", "--max-cu", "5"],
+            ["--session", "test-l4", "--max-minutes", "10", "--max-cu", "0"],
+            ["--session", "test-l4", "--max-minutes", "10", "--max-cu", "-2"],
+            ["--session", "test-l4", "--max-minutes", "10", "--max-cu", "nan"],
+            ["--session", "test-l4", "--max-minutes", "10", "--max-cu", "5", "--idle-minutes", "0"],
+            ["--session", "test-l4", "--max-minutes", "10", "--max-cu", "5", "--idle-stop-secs", "0"],
+            [
+                "--session", "test-l4", "--max-minutes", "10", "--max-cu", "5",
+                "--idle-minutes", "15", "--idle-stop-secs", "600",
+            ],
+            ["--session", "test-l4", "--max-minutes", "10", "--max-cu", "5", "--gpu", "v100"],
+            ["--session", "test-l4", "--max-minutes", "10", "--max-cu", "5", "--cu-per-hour", "0"],
+        ]
+        for argv in bad_cases:
+            r = self._run_serve_cli(argv)
+            self.assertNotEqual(r.returncode, 0, f"expected refusal for {argv}")
+
+    def test_gpu_rate_resolution_and_state_file_tracking(self):
+        self.assertEqual(gpu_broker.resolve_gpu_rate("exp61-qwen3-l4")[:2], ("l4", 4.82))
+        self.assertEqual(gpu_broker.resolve_gpu_rate("exp59-a100")[:2], ("a100", 11.77))
+        self.assertEqual(gpu_broker.resolve_gpu_rate("smoke_t4")[:2], ("t4", 1.76))
+        self.assertEqual(gpu_broker.resolve_gpu_rate("mystery-session")[:2], ("a100", 11.77))
+        self.assertEqual(gpu_broker.resolve_gpu_rate("mystery-session", gpu="T4")[:2], ("t4", 1.76))
+        self.assertEqual(
+            gpu_broker.resolve_gpu_rate("mystery-session", cu_per_hour=2.73)[:2],
+            ("custom", 2.73),
+        )
+
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_budget_state"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            state_path = scratch_dir / "state.json"
+            clk = FakeClock(2000.0)
+            st = gpu_broker.BrokerState(
+                session="exp61-qwen3-l4",
+                upstream="http://127.0.0.1:18510",
+                max_minutes=60.0,
+                max_cu=10.0,
+                idle_minutes=15.0,
+                now_fn=clk,
+                stop_fn=lambda _s: None,
+                log_fn=lambda _m: None,
+                state_file=str(state_path),
+            )
+            clk.advance(1800.0)  # 30 min = 0.5 hr -> 2.41 CU on L4 (4.82 CU/hr)
+            st.persist_state()
+            snap = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(snap["gpu"], "l4")
+            self.assertAlmostEqual(snap["cu_per_hour"], 4.82, places=3)
+            self.assertAlmostEqual(snap["elapsed_minutes"], 30.0, places=3)
+            self.assertAlmostEqual(snap["estimated_cu"], 2.41, places=4)
+            self.assertAlmostEqual(snap["time_remaining_minutes"], 30.0, places=3)
+            self.assertAlmostEqual(snap["cu_remaining"], 7.59, places=4)
+            self.assertEqual(snap["max_minutes"], 60.0)
+            self.assertEqual(snap["max_cu"], 10.0)
+            self.assertEqual(snap["idle_minutes"], 15.0)
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
+
+    def test_time_limit_80pct_warning_and_exhaustion(self):
+        clk = FakeClock(1000.0)
+        stopped: list[str] = []
+        logs: list[str] = []
+        st = gpu_broker.BrokerState(
+            session="exp61-qwen3-l4",
+            upstream="http://127.0.0.1:18510",
+            max_minutes=10.0,
+            max_cu=100.0,
+            idle_minutes=30.0,
+            now_fn=clk,
+            stop_fn=stopped.append,
+            log_fn=logs.append,
+        )
+        st.loaded_models = ["qwen3-8b"]
+        # Active lease must NOT block hard time cap
+        st.acquire_lease(owner="tycho", model="qwen3-8b", ttl_secs=900)
+
+        # 7.9 min -> no warning, still running
+        clk.advance(7.9 * 60.0)
+        self.assertIsNone(st.check_limits())
+        self.assertEqual(logs, [])
+        self.assertEqual(stopped, [])
+
+        # 8.0 min -> 80% warning emitted once
+        clk.advance(0.1 * 60.0)
+        self.assertIsNone(st.check_limits())
+        self.assertEqual(len(logs), 1)
+        self.assertIn("80% of time limit", logs[0])
+        self.assertIn("time_80pct", st.status_dict()["warnings_emitted"])
+
+        # 8.5 min -> warning not duplicated
+        clk.advance(0.5 * 60.0)
+        self.assertIsNone(st.check_limits())
+        self.assertEqual(len(logs), 1)
+
+        # 10.0 min -> hard time limit triggers release even with active lease
+        clk.advance(1.5 * 60.0)
+        self.assertEqual(st.check_limits(), "time_limit")
+        self.assertTrue(st.stopped)
+        self.assertEqual(st.stop_reason, "time_limit")
+        self.assertEqual(stopped, ["exp61-qwen3-l4"])
+
+        # Subsequent lease refused
+        with self.assertRaises(RuntimeError) as ctx:
+            st.acquire_lease(owner="late", model="qwen3-8b")
+        self.assertIn("time_limit", str(ctx.exception))
+
+    def test_budget_limit_80pct_warning_and_exhaustion(self):
+        clk = FakeClock(1000.0)
+        stopped: list[str] = []
+        logs: list[str] = []
+        # A100 @ 11.77 CU/hr -> 2.0 CU is 2.0 / 11.77 * 3600 = 611.7247s (~10.195 min)
+        st = gpu_broker.BrokerState(
+            session="overnight-a100",
+            upstream="http://127.0.0.1:18510",
+            max_minutes=180.0,
+            max_cu=2.0,
+            gpu="a100",
+            idle_minutes=60.0,
+            now_fn=clk,
+            stop_fn=stopped.append,
+            log_fn=logs.append,
+        )
+        budget_secs = (2.0 / 11.77) * 3600.0
+
+        # 79% of CU budget -> no warning
+        clk.advance(budget_secs * 0.79)
+        self.assertIsNone(st.check_limits())
+        self.assertEqual(logs, [])
+
+        # 81% of CU budget -> 80% warning emitted once
+        clk.advance(budget_secs * 0.02)
+        self.assertIsNone(st.check_limits())
+        self.assertEqual(len(logs), 1)
+        self.assertIn("80% of CU budget", logs[0])
+        self.assertIn("budget_80pct", st.status_dict()["warnings_emitted"])
+
+        # 100.1% of CU budget -> budget limit releases session
+        clk.advance(budget_secs * 0.191)
+        self.assertEqual(st.check_limits(), "budget_limit")
+        self.assertTrue(st.stopped)
+        self.assertEqual(st.stop_reason, "budget_limit")
+        self.assertEqual(stopped, ["overnight-a100"])
+
+    def test_idle_minutes_releases_when_no_request_proxied(self):
+        clk = FakeClock(1000.0)
+        stopped: list[str] = []
+        logs: list[str] = []
+
+        def ok_handler(method, path, body, headers):
+            if path == "/v1/models":
+                return 200, {"data": [{"id": "qwen3-8b"}]}
+            if path == "/v1/chat/completions":
+                return 200, {"choices": [{"message": {"content": "ok"}}]}
+            return 404, {"error": "not found"}
+
+        upstream = MockUpstreamServer(ok_handler)
+        st = gpu_broker.BrokerState(
+            session="idle-test-l4",
+            upstream=upstream.url,
+            max_minutes=120.0,
+            max_cu=50.0,
+            idle_minutes=15.0,
+            now_fn=clk,
+            stop_fn=stopped.append,
+            log_fn=logs.append,
+        )
+        st.refresh_loaded_models()
+        broker = http.server.ThreadingHTTPServer(("127.0.0.1", 0), gpu_broker.make_handler(st))
+        broker_url = f"http://127.0.0.1:{broker.server_address[1]}"
+        t = threading.Thread(target=broker.serve_forever, daemon=True)
+        t.start()
+        try:
+            # Acquiring a lease alone does NOT count as a proxied request
+            lease = st.acquire_lease(owner="holder", model="qwen3-8b", ttl_secs=1800)
+            clk.advance(10 * 60.0)
+            self.assertIsNone(st.check_limits())
+
+            # Proxying a real request resets last_proxy_at
+            code, _, _ = _http_json(
+                "POST",
+                f"{broker_url}/v1/chat/completions",
+                {"model": "qwen3-8b", "messages": []},
+                headers={"X-Gpu-Owner": "holder"},
+            )
+            self.assertEqual(code, 200)
+
+            # 14 min after proxy -> still alive
+            clk.advance(14 * 60.0)
+            st.heartbeat(lease.lease_id)  # heartbeat does NOT reset proxy idle timer
+            self.assertIsNone(st.check_limits())
+            self.assertEqual(stopped, [])
+
+            # 15.1 min after proxy -> idle_limit releases session even though lease is active
+            clk.advance(1.1 * 60.0)
+            self.assertEqual(st.check_limits(), "idle_limit")
+            self.assertTrue(st.stopped)
+            self.assertEqual(st.stop_reason, "idle_limit")
+            self.assertEqual(stopped, ["idle-test-l4"])
+
+            # Further HTTP proxy requests are refused with 503
+            c_after, r_after, _ = _http_json(
+                "POST",
+                f"{broker_url}/v1/chat/completions",
+                {"model": "qwen3-8b", "messages": []},
+            )
+            self.assertEqual(c_after, 503)
+            self.assertEqual(r_after["stop_reason"], "idle_limit")
+        finally:
+            broker.shutdown()
+            broker.server_close()
+            upstream.close()
+
+    def test_http_request_immediately_refuses_and_releases_on_budget_exhaustion(self):
+        clk = FakeClock(5000.0)
+        stopped: list[str] = []
+        upstream_hits = {"count": 0}
+
+        def ok_handler(method, path, body, headers):
+            if path == "/v1/models":
+                return 200, {"data": [{"id": "qwen3-8b"}]}
+            if path == "/v1/chat/completions":
+                upstream_hits["count"] += 1
+                return 200, {"choices": [{"message": {"content": "ok"}}]}
+            return 404, {"error": "not found"}
+
+        upstream = MockUpstreamServer(ok_handler)
+        st = gpu_broker.BrokerState(
+            session="sync-cap-l4",
+            upstream=upstream.url,
+            max_minutes=120.0,
+            max_cu=1.0,
+            gpu="l4",
+            idle_minutes=30.0,
+            now_fn=clk,
+            stop_fn=stopped.append,
+            log_fn=lambda _m: None,
+        )
+        st.refresh_loaded_models()
+        broker = http.server.ThreadingHTTPServer(("127.0.0.1", 0), gpu_broker.make_handler(st))
+        broker_url = f"http://127.0.0.1:{broker.server_address[1]}"
+        t = threading.Thread(target=broker.serve_forever, daemon=True)
+        t.start()
+        try:
+            # Advance past 1.0 CU on L4 (4.82 CU/hr -> ~747s) without running reaper
+            clk.advance(800.0)
+            code, body, _ = _http_json(
+                "POST",
+                f"{broker_url}/v1/chat/completions",
+                {"model": "qwen3-8b", "messages": []},
+            )
+            self.assertEqual(code, 503)
+            self.assertEqual(body["error_kind"], "limit_exceeded")
+            self.assertEqual(body["stop_reason"], "budget_limit")
+            self.assertEqual(upstream_hits["count"], 0)
+            self.assertEqual(stopped, ["sync-cap-l4"])
+            self.assertTrue(st.stopped)
+        finally:
+            broker.shutdown()
+            broker.server_close()
+            upstream.close()
+
+    def test_cli_serve_exits_nonzero_and_calls_colab_stop_on_time_limit(self):
+        scratch_dir = BIN_PATH.parent.parent / "benchmarks" / ".tmp" / "test_gpu_broker_cli"
+        if scratch_dir.exists():
+            shutil.rmtree(scratch_dir)
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            colab_log = scratch_dir / "colab_calls.log"
+            fake_colab = scratch_dir / "fake-colab"
+            fake_colab.write_text(
+                f"#!/bin/sh\necho \"$@\" >> \"{colab_log}\"\nexit 0\n",
+                encoding="utf-8",
+            )
+            fake_colab.chmod(fake_colab.stat().st_mode | stat.S_IXUSR)
+
+            state_path = scratch_dir / "state.json"
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.bind(("127.0.0.1", 0))
+                port = s.getsockname()[1]
+
+            # 0.008 min = 0.48s wall time cap -> fast deterministic CLI exit
+            res = self._run_serve_cli(
+                [
+                    "--session", "cli-test-l4",
+                    "--max-minutes", "0.008",
+                    "--max-cu", "10",
+                    "--idle-minutes", "5",
+                    "--port", str(port),
+                    "--state-file", str(state_path),
+                ],
+                env={"COLAB_BIN": str(fake_colab)},
+                timeout=10.0,
+            )
+            self.assertEqual(res.returncode, 1, f"stderr={res.stderr!r} stdout={res.stdout!r}")
+            self.assertIn("time_limit", res.stderr)
+            self.assertIn("80% of time limit", res.stderr)
+            self.assertTrue(colab_log.exists(), "fake colab CLI was not invoked")
+            self.assertEqual(colab_log.read_text(encoding="utf-8").strip(), "stop -s cli-test-l4")
+
+            snap = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(snap["stop_reason"], "time_limit")
+            self.assertTrue(snap["stopped"])
+            self.assertGreaterEqual(snap["elapsed_minutes"], 0.008)
+            self.assertGreater(snap["estimated_cu"], 0.0)
+        finally:
+            shutil.rmtree(scratch_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":
