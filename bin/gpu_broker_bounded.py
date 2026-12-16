@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 import hmac
 import http.client
 import json
+import logging
 import math
 import os
 from pathlib import Path
@@ -17,11 +18,21 @@ import socket
 import subprocess
 import tempfile
 import threading
+import time
 import urllib.parse
 import uuid
 
 
 TIERS = {"a100": 40960, "l4": 23034}  # minimum clear fit is also checked on the VM
+# Local admission limits (CU/hr), rounded up from the measured 11.77 / 4.82.
+# A provider rate above these bounds invalidates the local spending estimate.
+RATE_UPPER_BOUNDS = {"a100": 12.0, "l4": 5.0}
+GUARANTEES = {
+    "enforced_locally": ["request_deadline", "approved_gpu_tiers", "concurrent_leases",
+                         "broker_inference_cutoff"],
+    "best_effort_bounded": ["provider_cu_consumption"],
+    "provider_cu_consumption": "best_effort_bounded",
+}
 MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}")
 LEASE_ID = re.compile(r"[a-f0-9]{12}")
 
@@ -103,6 +114,7 @@ class ProviderUsage:
     balance: float
     rate: float
     count: int
+    sampled_at: float
 
 
 @dataclass(frozen=True)
@@ -130,9 +142,10 @@ class ColabAllocator:
     Allocators must never substitute a tier or stop sessions other than the supplied name.
     """
 
-    def __init__(self, stop_timeout):
+    def __init__(self, stop_timeout, *, now=time.monotonic):
         self.binary = os.environ.get("COLAB_BIN", "colab")
         self.stop_timeout = stop_timeout
+        self.now = now
         self.teardown_reserve = 4 * stop_timeout + 2
         self.endpoints = {}
         self.tunnels = {}
@@ -176,6 +189,7 @@ class ColabAllocator:
         return result.stdout.splitlines()
 
     def usage(self, timeout):
+        sampled_at = self.now()
         lines = self._lines(self._run("usage", timeout=timeout), "usage")
         fields = []
         for pattern in (r"Current balance: (\d+(?:\.\d+)?) compute units",
@@ -188,7 +202,7 @@ class ColabAllocator:
         balance, rate = map(float, fields[:2])
         if not math.isfinite(balance) or not math.isfinite(rate):
             raise RuntimeError("Colab usage contains a non-finite balance or rate")
-        return ProviderUsage(balance, rate, int(fields[2]))
+        return ProviderUsage(balance, rate, int(fields[2]), sampled_at)
 
     def sessions(self, timeout):
         lines = self._lines(self._run("sessions", timeout=timeout), "sessions")
@@ -300,10 +314,12 @@ class Lease:
     max_minutes: float
     initial_balance: float
     started_at: float
+    deadline: float
     rate: float
     sem: threading.BoundedSemaphore
     assignment: Assignment | None = None
     observed: float = 0.0
+    sampled_at: float | None = None
     healthy: bool = False
     ready: bool = False
     cancelled: threading.Event = field(default_factory=threading.Event)
@@ -317,8 +333,11 @@ class Lease:
 class BoundedBroker:
     def __init__(self, approval, allocator, max_cu, max_minutes, rates, *, now,
                  max_concurrent=8, retry_attempts=3, retry_backoff=0.5, upstream_timeout=600,
-                 idle_minutes=15, teardown_buffer_cu=0.05, monitoring_buffer_secs=5):
+                 idle_minutes=15, teardown_buffer_cu=0.05, monitoring_buffer_secs=5,
+                 max_telemetry_age_secs=10):
         self.approval, self.allocator, self.rates = approval, allocator, rates
+        if set(rates) - RATE_UPPER_BOUNDS.keys():
+            raise ValueError("bounded rates contain an unapproved GPU tier")
         self.max_cu = positive(max_cu, "serve max_cu")
         self.max_minutes = positive(max_minutes, "serve max_minutes")
         if self.max_cu > approval.max_cu or self.max_minutes > approval.max_minutes:
@@ -330,6 +349,7 @@ class BoundedBroker:
         self.idle_seconds = positive(idle_minutes, "idle minutes") * 60
         self.teardown_buffer_cu = positive(teardown_buffer_cu, "teardown_buffer_cu")
         self.monitoring_buffer_secs = positive(monitoring_buffer_secs, "monitoring_buffer_secs")
+        self.max_telemetry_age_secs = positive(max_telemetry_age_secs, "max_telemetry_age_secs")
         self.lock = threading.RLock()
         self.admission = threading.Lock()
         self.halt = threading.Event()
@@ -338,19 +358,34 @@ class BoundedBroker:
         self.last_proxy = 0.0
         self.next_stop_retry = 0.0
         self.last_error = None
+        self.overshoot_events = []
+
+    def _fresh(self, sampled_at):
+        return 0 <= self.now() - sampled_at <= self.max_telemetry_age_secs
+
+    def _check_usage(self, usage):
+        if not self._fresh(usage.sampled_at):
+            raise LeaseError(503, "stale Colab usage telemetry")
+        if not 0 <= usage.balance < math.inf:
+            raise LeaseError(503, "invalid Colab usage balance")
+
+    @property
+    def _time_reserve(self):
+        return self.allocator.teardown_reserve + self.monitoring_buffer_secs
 
     def _usage(self, lease):
         elapsed = max(0, self.now() - lease.started_at)
         return elapsed, max(lease.observed, elapsed * lease.rate / 3600)
 
     def _remaining(self, lease):
-        elapsed, spent = self._usage(lease)
-        cu = min(lease.max_cu - spent, lease.initial_balance - spent)
-        seconds = min(lease.max_minutes * 60 - elapsed, cu * 3600 / lease.rate)
-        return seconds - self.allocator.teardown_reserve, cu
+        _, spent = self._usage(lease)
+        cu = min(lease.max_cu, lease.initial_balance) - spent - self.teardown_buffer_cu
+        seconds = min(lease.deadline - self.now(), cu * 3600 / lease.rate)
+        return seconds - self._time_reserve, cu
 
     def _operating(self, lease):
         return (self.lease is lease and not self.halt.is_set() and not lease.cancelled.is_set()
+                and (lease.sampled_at is None or self._fresh(lease.sampled_at))
                 and self._remaining(lease)[0] > 0)
 
     def _time_left(self, lease):
@@ -379,11 +414,12 @@ class BoundedBroker:
                                  "loaded_models": [lease.model] if healthy else [],
                                  "in_flight": lease.in_flight})
             return {"lease_policy": "bounded-v1", "stopped": self.halt.is_set(),
-                    "guarantees": {"enforced_locally": ["request_deadline", "approved_gpu_tiers", "concurrent_leases", "broker_inference_cutoff"], "best_effort_bounded": ["provider_cu_consumption"]},
+                    "guarantees": GUARANTEES,
                     "active_leases": [self._entry(lease)] if active else [],
                     "queued_leases": [], "backends": backends,
                     "provisioning_session": lease.session if usable and not active else None,
                     "in_flight": lease.in_flight if lease else 0,
+                    "overshoot_events": list(self.overshoot_events),
                     "teardown_error": self.last_error,
                     "teardown_pending": lease.session if lease and lease.cancelled.is_set() else None}
 
@@ -418,38 +454,58 @@ class BoundedBroker:
         return model, tiers, cu, minutes
 
     def acquire(self, payload):
+        request_start = self.now()
         model, tiers, cu, minutes = self._request(payload)
+        request_deadline = request_start + minutes * 60
         pin = self.approval.models[model]
         if not self.admission.acquire(blocking=False):
             raise LeaseError(409, "Colab allocation or shutdown in progress")
         try:
-            request_started = self.now()
-            request_cu_spent = 0.0
             approval_cu_start = self.spent_cu
+            approval_seconds_left = self.max_minutes * 60 - self.spent_seconds
+            if minutes * 60 > approval_seconds_left:
+                raise LeaseError(403, "lease caps exceed remaining broker approval")
+
+            def request_left():
+                remaining = request_deadline - self.now()
+                if remaining <= 0:
+                    raise LeaseError(410, "cumulative request deadline reached")
+                return remaining
+
             for tier in tiers:
-                rate = self.rates.get(tier)
+                request_left()
                 if tier not in pin.tiers or pin.vram_mib >= TIERS[tier]:
                     continue
-                if type(rate) not in (int, float) or not 0 < rate < math.inf:
-                    raise LeaseError(503, "unknown or stale conservative GPU rate; refusing admission")
+                rate = RATE_UPPER_BOUNDS[tier]
+                configured_rate = self.rates.get(tier)
+                if type(configured_rate) not in (int, float) or not 0 < configured_rate <= rate:
+                    raise LeaseError(503, "unvalidated conservative GPU rate; refusing admission")
                 with self.lock:
                     if self.halt.is_set() or self.lease:
                         raise LeaseError(409, "another Colab assignment is active or awaiting teardown")
-                    if cu > self.max_cu - self.spent_cu or minutes * 60 > self.max_minutes * 60 - self.spent_seconds:
+                    remaining_cu = cu - (self.spent_cu - approval_cu_start)
+                    if (remaining_cu > self.max_cu - self.spent_cu or
+                            remaining_cu <= self.teardown_buffer_cu or request_left() <= self._time_reserve):
                         raise LeaseError(403, "lease caps exceed remaining broker approval")
-                    elapsed_total = max(0, self.now() - request_started)
-                    remaining_cu = min(cu - request_cu_spent, self.max_cu - self.spent_cu)
-                    remaining_secs = min(minutes * 60 - elapsed_total, self.max_minutes * 60 - self.spent_seconds - elapsed_total)
-                    if remaining_cu <= self.teardown_buffer_cu or remaining_secs <= self.allocator.teardown_reserve + self.monitoring_buffer_secs:
-                        raise LeaseError(403, "lease caps exceed remaining broker approval")
-                usage = self.allocator.usage(min(5, self.allocator.stop_timeout))
+                try:
+                    usage = self.allocator.usage(min(5, self.allocator.stop_timeout, request_left()))
+                finally:
+                    request_left()
+                self._check_usage(usage)
                 if usage.count or usage.rate != 0:
                     raise LeaseError(409, "Colab account already has unmetered activity")
-                if usage.balance <= 0 or usage.rate != 0 or cu > usage.balance or min(remaining_secs, (remaining_cu - self.teardown_buffer_cu) * 3600 / rate) <= self.allocator.teardown_reserve + self.monitoring_buffer_secs:
+                started_at = self.now()
+                remaining_secs = request_deadline - started_at
+                if remaining_secs <= 0:
+                    request_left()
+                if (remaining_cu > usage.balance or
+                        min(remaining_secs, (remaining_cu - self.teardown_buffer_cu) * 3600 / rate)
+                        <= self._time_reserve):
                     continue
                 lid = uuid.uuid4().hex[:12]
-                lease = Lease(lid, secrets.token_urlsafe(32), "gpu-broker-" + lid, model, tier, remaining_cu, remaining_secs / 60, usage.balance,
-                              self.now(), rate, threading.BoundedSemaphore(self.max_concurrent))
+                lease = Lease(lid, secrets.token_urlsafe(32), "gpu-broker-" + lid, model, tier,
+                              remaining_cu, remaining_secs / 60, usage.balance, started_at,
+                              request_deadline, rate, threading.BoundedSemaphore(self.max_concurrent))
                 try:
                     with lease.lifecycle:
                         with self.lock:
@@ -460,6 +516,7 @@ class BoundedBroker:
                             self.next_stop_retry = 0
                             self.last_proxy = lease.started_at
                         assignment = self.allocator.allocate(lease.session, tier, pin, lambda: self._time_left(lease))
+                        self._time_left(lease)
                         if assignment.gpu != tier:
                             raise RuntimeError("allocator did not verify the requested GPU tier")
                         with self.lock:
@@ -471,14 +528,12 @@ class BoundedBroker:
                             self._time_left(lease)
                             lease.ready = True
                             self.last_proxy = self.now()
-                            return self._entry(lease) | {"lease_token": lease.lease_token, "status": "active", "owner": self.approval.owner,
-                                                         "loaded_models": [model]}
+                            return self._entry(lease) | {"lease_token": lease.lease_token, "status": "active",
+                                                         "owner": self.approval.owner, "loaded_models": [model],
+                                                         "guarantees": GUARANTEES}
                 except NoFit:
                     self.release(lid)
-                    request_cu_spent = self.spent_cu - approval_cu_start
-                    if (self.now() - request_started >= minutes * 60 or
-                            self.spent_seconds >= self.max_minutes * 60 or request_cu_spent + self.teardown_buffer_cu >= cu):
-                        raise LeaseError(403, "cumulative deadline or CU budget exhausted during fallback")
+                    request_left()
                     continue
                 except NoCapacity:
                     with self.lock:
@@ -486,15 +541,17 @@ class BoundedBroker:
                             elapsed, spend = self._usage(lease)
                             self.spent_seconds += elapsed
                             self.spent_cu += spend
-                            request_cu_spent = self.spent_cu - approval_cu_start
                             self.lease = None
                             lease.gone = True
+                    request_left()
                     continue
                 except Exception as exc:
                     self.release(lid)
+                    request_left()
                     if isinstance(exc, LeaseError):
                         raise
                     raise LeaseError(503, f"Colab allocation or verification failed: {exc}") from exc
+            request_left()
             raise LeaseError(503, "no preferred tier with verified rate, fit, capacity and budget")
         except RuntimeError as exc:
             raise LeaseError(503, str(exc)) from exc
@@ -504,12 +561,14 @@ class BoundedBroker:
     def sample_usage(self, lease, *, provisioning=False):
         timeout = min(5, self._time_left(lease))
         usage = self.allocator.usage(timeout)
+        self._time_left(lease)
+        self._check_usage(usage)
         if provisioning and usage.count == 0 and usage.rate == 0:
             return
-        if usage.count != 1 or not 0 < usage.rate < math.inf:
-            raise RuntimeError("could not verify sole assignment and positive billing rate")
+        if usage.count != 1 or not 0 < usage.rate <= lease.rate:
+            raise RuntimeError("could not verify sole assignment and bounded billing rate")
         with self.lock:
-            lease.rate = max(lease.rate, usage.rate)
+            lease.sampled_at = max(lease.sampled_at or usage.sampled_at, usage.sampled_at)
             # CLI rounds balances to two decimal places.
             delta = lease.initial_balance - usage.balance
             lease.observed = max(lease.observed, delta + 0.01 if delta > 0 else 0)
@@ -581,6 +640,7 @@ class BoundedBroker:
                 return True
             try:
                 usage = self.allocator.stop(lease.session)
+                self._check_usage(usage)
             except Exception as exc:
                 error = f"Colab teardown unconfirmed for {lease.session}: {exc}"
                 with self.lock:
@@ -592,6 +652,10 @@ class BoundedBroker:
                 delta = lease.initial_balance - usage.balance
                 actual = max(spent, delta + 0.01 if delta > 0 else 0)
                 lease.overshoot_cu = max(0.0, actual - lease.max_cu)
+                if lease.overshoot_cu > 0:
+                    event = {"lease_id": lid, "overshoot_cu": lease.overshoot_cu}
+                    self.overshoot_events.append(event)
+                    logging.warning("GPU lease %s teardown overshoot: %.6f CU", lid, lease.overshoot_cu)
                 self.spent_cu += actual
                 self.spent_seconds += elapsed
                 self.lease = None

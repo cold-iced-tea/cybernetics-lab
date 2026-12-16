@@ -24,6 +24,7 @@ import importlib.util
 import json
 import math
 import os
+from pathlib import Path
 import re
 import signal
 import socket
@@ -1592,6 +1593,9 @@ def make_handler(state: BrokerState, homeostat=None):
                 except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
                     self._send_json(400, {"error": f"invalid JSON payload: {exc}"})
                     return
+                if payload.get("require_hard_provider_cap") is True:
+                    self._send_json(422, {"error": "legacy broker cannot enforce a hard provider cap"})
+                    return
                 if {"gpu", "max_cu", "max_minutes", "owner_override"} & payload.keys():
                     self._send_json(409, {"error": "bounded lease requires a bounded-v1 broker"})
                     return
@@ -2123,6 +2127,11 @@ def build_parser() -> argparse.ArgumentParser:
     rl = sub.add_parser("release", help="Release a GPU lease")
     rl.add_argument("--broker", default="http://127.0.0.1:18500")
     rl.add_argument("lease_id")
+    for command in (hb, rl):
+        credential = command.add_mutually_exclusive_group()
+        credential.add_argument("--lease-token-env", default="GPU_BROKER_LEASE_TOKEN",
+                                help="Name of the environment variable containing the lease token")
+        credential.add_argument("--lease-token-file", type=Path, help="Read the lease token from this file")
 
     hs = sub.add_parser("homeostat", help="Cybernetic homeostat: status, route, outcome")
     hsub = hs.add_subparsers(dest="hcmd", required=True)
@@ -2219,10 +2228,12 @@ def serve_bounded(args, parser, idle_minutes):
     if args.backend or args.gpu or args.cu_per_hour is not None or args.state_file:
         parser.error("bounded-v1 uses dedicated backends and the approved Colab rate table")
     bounded = load_bounded_module()
+    now = default_clock if hasattr(time, "CLOCK_BOOTTIME") else time.monotonic
     try:
         state = bounded.BoundedBroker(
-            bounded.Approval.from_file(args.bounded_approval), bounded.ColabAllocator(args.stop_timeout),
-            args.max_cu, args.max_minutes, COLAB_GPU_CU_PER_HOUR, now=default_clock,
+            bounded.Approval.from_file(args.bounded_approval),
+            bounded.ColabAllocator(args.stop_timeout, now=now),
+            args.max_cu, args.max_minutes, bounded.RATE_UPPER_BOUNDS, now=now,
             max_concurrent=args.max_concurrent, retry_attempts=args.retry_attempts,
             retry_backoff=args.retry_backoff_secs, upstream_timeout=args.upstream_timeout,
             idle_minutes=idle_minutes,
@@ -2264,6 +2275,19 @@ def print_lease_result(req, timeout):
         with exc:
             _safe_stderr(exc.read().decode("utf-8", errors="replace"))
         sys.exit(1)
+
+
+def lease_token_headers(args, parser):
+    try:
+        token = (args.lease_token_file.read_text().strip() if args.lease_token_file
+                 else os.environ.get(args.lease_token_env))
+    except (OSError, UnicodeError):
+        parser.error("could not read the lease token file")
+    if token is None:
+        return {}
+    if not token or any(not "!" <= char <= "~" for char in token):
+        parser.error("invalid lease token")
+    return {"X-Gpu-Lease-Token": token}
 
 
 def main():
@@ -2452,6 +2476,14 @@ def main():
         if bounded_fields and (not math.isfinite(args.max_minutes) or not 0 < args.max_minutes <= 180
                                or not math.isfinite(args.max_cu) or args.max_cu <= 0):
             p.error("bounded lease requires positive finite caps and --max-minutes <= 180")
+        if args.require_hard_provider_cap:
+            try:
+                with urllib.request.urlopen(f"{args.broker.rstrip('/')}/status", timeout=5) as response:
+                    status = json.load(response)
+            except (OSError, ValueError):
+                p.error("could not verify bounded-v1 lease enforcement on the broker")
+            if not isinstance(status, dict) or status.get("lease_policy") != "bounded-v1":
+                p.error("--require-hard-provider-cap requires a bounded-v1 broker")
         body = json.dumps(
             {
                 "owner": args.owner,
@@ -2474,13 +2506,14 @@ def main():
         req = urllib.request.Request(
             f"{args.broker.rstrip('/')}/lease/{args.lease_id}/heartbeat",
             data=b"{}",
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", **lease_token_headers(args, p)},
             method="POST",
         )
         print_lease_result(req, timeout=5)
     elif args.cmd == "release":
         req = urllib.request.Request(
-            f"{args.broker.rstrip('/')}/lease/{args.lease_id}", method="DELETE"
+            f"{args.broker.rstrip('/')}/lease/{args.lease_id}", method="DELETE",
+            headers=lease_token_headers(args, p),
         )
         print_lease_result(req, timeout=120)
 
