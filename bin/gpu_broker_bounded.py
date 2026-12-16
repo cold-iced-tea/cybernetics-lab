@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import re
+import secrets
 import shlex
 import signal
 import socket
@@ -34,6 +35,9 @@ class LeaseError(Exception):
 
 class NoCapacity(RuntimeError):
     """Allocation explicitly refused before an assignment was created."""
+
+class NoFit(RuntimeError):
+    """Allocated GPU did not fit; confirmed teardown permits trying another tier."""
 
 
 def positive(value, label):
@@ -231,7 +235,7 @@ class ColabAllocator:
                     (m := re.fullmatch(r"GPU_BROKER_GPU ([^,]+),\s*(\d+)", line.strip()))]
         if (len(hardware) != 1 or not re.search(rf"\b{tier}\b", hardware[0][0], re.I)
                 or int(hardware[0][1]) <= model.vram_mib):
-            raise RuntimeError("VM GPU tier or free VRAM failed the pinned-model fit check")
+            raise NoFit("VM GPU tier or free VRAM failed the pinned-model fit check")
 
         # Plain --proxy-mode can create a VM when a session disappears.
         proxy = shlex.join([self.binary, "ssh", "--proxy-mode", "--colab-internal-mode", "cmd",
@@ -288,6 +292,7 @@ class ColabAllocator:
 @dataclass
 class Lease:
     lease_id: str
+    lease_token: str
     session: str
     model: str
     gpu: str
@@ -303,15 +308,16 @@ class Lease:
     ready: bool = False
     cancelled: threading.Event = field(default_factory=threading.Event)
     sockets: set[socket.socket] = field(default_factory=set)
-    lifecycle: threading.Lock = field(default_factory=threading.Lock)
+    lifecycle: threading.RLock = field(default_factory=threading.RLock)
     gone: bool = False
     in_flight: int = 0
+    overshoot_cu: float = 0.0
 
 
 class BoundedBroker:
     def __init__(self, approval, allocator, max_cu, max_minutes, rates, *, now,
                  max_concurrent=8, retry_attempts=3, retry_backoff=0.5, upstream_timeout=600,
-                 idle_minutes=15):
+                 idle_minutes=15, teardown_buffer_cu=0.05, monitoring_buffer_secs=5):
         self.approval, self.allocator, self.rates = approval, allocator, rates
         self.max_cu = positive(max_cu, "serve max_cu")
         self.max_minutes = positive(max_minutes, "serve max_minutes")
@@ -322,6 +328,8 @@ class BoundedBroker:
         self.retry_backoff = max(0, retry_backoff)
         self.upstream_timeout = positive(upstream_timeout, "upstream timeout")
         self.idle_seconds = positive(idle_minutes, "idle minutes") * 60
+        self.teardown_buffer_cu = positive(teardown_buffer_cu, "teardown_buffer_cu")
+        self.monitoring_buffer_secs = positive(monitoring_buffer_secs, "monitoring_buffer_secs")
         self.lock = threading.RLock()
         self.admission = threading.Lock()
         self.halt = threading.Event()
@@ -356,7 +364,8 @@ class BoundedBroker:
         return {"lease_id": lease.lease_id, "session": lease.session, "model": lease.model,
                 "gpu": lease.gpu, "backend": lease.session, "authorized": True,
                 "max_cu": lease.max_cu, "max_minutes": lease.max_minutes,
-                "ttl_remaining_secs": max(0, seconds), "remaining_cu": max(0, cu)}
+                "ttl_remaining_secs": max(0, seconds), "remaining_cu": max(0, cu),
+                "overshoot_cu": lease.overshoot_cu}
 
     def status(self):
         with self.lock:
@@ -370,6 +379,7 @@ class BoundedBroker:
                                  "loaded_models": [lease.model] if healthy else [],
                                  "in_flight": lease.in_flight})
             return {"lease_policy": "bounded-v1", "stopped": self.halt.is_set(),
+                    "guarantees": {"enforced_locally": ["request_deadline", "approved_gpu_tiers", "concurrent_leases", "broker_inference_cutoff"], "best_effort_bounded": ["provider_cu_consumption"]},
                     "active_leases": [self._entry(lease)] if active else [],
                     "queued_leases": [], "backends": backends,
                     "provisioning_session": lease.session if usable and not active else None,
@@ -387,7 +397,14 @@ class BoundedBroker:
             raise LeaseError(400, "bounded leases select a dedicated backend")
         cu = positive(payload.get("max_cu"), "max_cu")
         minutes = positive(payload.get("max_minutes"), "max_minutes")
+        if cu > self.max_cu or minutes > self.max_minutes:
+            raise LeaseError(403, "lease caps exceed broker approval")
         override = payload.get("owner_override", "")
+        hard_cap = payload.get("require_hard_provider_cap", False)
+        if type(hard_cap) is not bool:
+            raise LeaseError(400, "require_hard_provider_cap must be a boolean")
+        if hard_cap:
+            raise LeaseError(422, "provider cannot supply a hardware-enforced CU cutoff")
         if (not isinstance(override, str) or
                 (cu > 15 or override) and (not self.approval.override or
                  not hmac.compare_digest(override.encode(), self.approval.override.encode()))):
@@ -406,24 +423,32 @@ class BoundedBroker:
         if not self.admission.acquire(blocking=False):
             raise LeaseError(409, "Colab allocation or shutdown in progress")
         try:
+            request_started = self.now()
+            request_cu_spent = 0.0
+            approval_cu_start = self.spent_cu
             for tier in tiers:
                 rate = self.rates.get(tier)
                 if tier not in pin.tiers or pin.vram_mib >= TIERS[tier]:
                     continue
                 if type(rate) not in (int, float) or not 0 < rate < math.inf:
-                    continue
+                    raise LeaseError(503, "unknown or stale conservative GPU rate; refusing admission")
                 with self.lock:
                     if self.halt.is_set() or self.lease:
                         raise LeaseError(409, "another Colab assignment is active or awaiting teardown")
                     if cu > self.max_cu - self.spent_cu or minutes * 60 > self.max_minutes * 60 - self.spent_seconds:
                         raise LeaseError(403, "lease caps exceed remaining broker approval")
+                    elapsed_total = max(0, self.now() - request_started)
+                    remaining_cu = min(cu - request_cu_spent, self.max_cu - self.spent_cu)
+                    remaining_secs = min(minutes * 60 - elapsed_total, self.max_minutes * 60 - self.spent_seconds - elapsed_total)
+                    if remaining_cu <= self.teardown_buffer_cu or remaining_secs <= self.allocator.teardown_reserve + self.monitoring_buffer_secs:
+                        raise LeaseError(403, "lease caps exceed remaining broker approval")
                 usage = self.allocator.usage(min(5, self.allocator.stop_timeout))
                 if usage.count or usage.rate != 0:
                     raise LeaseError(409, "Colab account already has unmetered activity")
-                if cu > usage.balance or min(minutes * 60, cu * 3600 / rate) <= self.allocator.teardown_reserve:
+                if usage.balance <= 0 or usage.rate != 0 or cu > usage.balance or min(remaining_secs, (remaining_cu - self.teardown_buffer_cu) * 3600 / rate) <= self.allocator.teardown_reserve + self.monitoring_buffer_secs:
                     continue
                 lid = uuid.uuid4().hex[:12]
-                lease = Lease(lid, "gpu-broker-" + lid, model, tier, cu, minutes, usage.balance,
+                lease = Lease(lid, secrets.token_urlsafe(32), "gpu-broker-" + lid, model, tier, remaining_cu, remaining_secs / 60, usage.balance,
                               self.now(), rate, threading.BoundedSemaphore(self.max_concurrent))
                 try:
                     with lease.lifecycle:
@@ -446,14 +471,22 @@ class BoundedBroker:
                             self._time_left(lease)
                             lease.ready = True
                             self.last_proxy = self.now()
-                            return self._entry(lease) | {"status": "active", "owner": self.approval.owner,
+                            return self._entry(lease) | {"lease_token": lease.lease_token, "status": "active", "owner": self.approval.owner,
                                                          "loaded_models": [model]}
+                except NoFit:
+                    self.release(lid)
+                    request_cu_spent = self.spent_cu - approval_cu_start
+                    if (self.now() - request_started >= minutes * 60 or
+                            self.spent_seconds >= self.max_minutes * 60 or request_cu_spent + self.teardown_buffer_cu >= cu):
+                        raise LeaseError(403, "cumulative deadline or CU budget exhausted during fallback")
+                    continue
                 except NoCapacity:
                     with self.lock:
                         if self.lease is lease and not lease.cancelled.is_set():
                             elapsed, spend = self._usage(lease)
                             self.spent_seconds += elapsed
                             self.spent_cu += spend
+                            request_cu_spent = self.spent_cu - approval_cu_start
                             self.lease = None
                             lease.gone = True
                     continue
@@ -503,12 +536,12 @@ class BoundedBroker:
             lease.healthy = healthy and self._operating(lease)
             return lease.healthy
 
-    def validate(self, lid, model, backend, *, healthy=True):
+    def validate(self, lid, token, model, backend, *, healthy=True):
         if not isinstance(lid, str) or not LEASE_ID.fullmatch(lid):
             raise LeaseError(401, "X-Gpu-Lease must contain one lease ID")
         with self.lock:
             lease = self.lease
-            if not lease or lease.lease_id != lid or not lease.ready:
+            if not lease or lease.lease_id != lid or not lease.ready or not isinstance(token, str) or not hmac.compare_digest(lease.lease_token, token):
                 raise LeaseError(403, "no authorized lease for X-Gpu-Lease")
             self._time_left(lease)
             if (model is not None and model != lease.model) or (backend and backend != lease.session):
@@ -557,7 +590,9 @@ class BoundedBroker:
             with self.lock:
                 elapsed, spent = self._usage(lease)
                 delta = lease.initial_balance - usage.balance
-                self.spent_cu += max(spent, delta + 0.01 if delta > 0 else 0)
+                actual = max(spent, delta + 0.01 if delta > 0 else 0)
+                lease.overshoot_cu = max(0.0, actual - lease.max_cu)
+                self.spent_cu += actual
                 self.spent_seconds += elapsed
                 self.lease = None
                 self.last_error = None
@@ -612,6 +647,10 @@ def make_handler(state, base, length_required, body_limit, control_bytes, proxy_
             values = self.headers.get_all("X-Gpu-Lease", [])
             return values[0] if len(values) == 1 else None
 
+        def _token_header(self):
+            values = self.headers.get_all("X-Gpu-Lease-Token", [])
+            return values[0] if len(values) == 1 else None
+
         def _backend_header(self):
             values = self.headers.get_all("X-Gpu-Backend", [])
             if len(values) > 1:
@@ -626,7 +665,7 @@ def make_handler(state, base, length_required, body_limit, control_bytes, proxy_
             try:
                 if not path.startswith("/v1/"):
                     raise LeaseError(404, "not found")
-                lease = state.validate(self._lease_header(), None, self._backend_header())
+                lease = state.validate(self._lease_header(), self._token_header(), None, self._backend_header())
                 row = {"id": lease.model, "object": "model", "owned_by": "gpu-broker"}
                 if path == "/v1/models":
                     self._send_json(200, {"object": "list", "data": [row]})
@@ -641,13 +680,13 @@ def make_handler(state, base, length_required, body_limit, control_bytes, proxy_
             path = self._route_path()
             try:
                 if path.startswith("/v1/"):
-                    state.validate(self._lease_header(), None, self._backend_header())
+                    state.validate(self._lease_header(), self._token_header(), None, self._backend_header())
                 body = self._read_body(proxy_bytes if path.startswith("/v1/") else control_bytes)
                 if path == "/lease":
                     self._send_json(200, state.acquire(self._json(body)))
                 elif re.fullmatch(r"/lease/[a-f0-9]{12}/heartbeat", path):
                     with state.lock:
-                        lease = state.validate(path.split("/")[2], None, "", healthy=False)
+                        lease = state.validate(path.split("/")[2], self._token_header(), None, "", healthy=False)
                         entry = state._entry(lease)
                     self._send_json(200, entry | {"status": "active"})
                 elif path.startswith("/v1/"):
@@ -699,13 +738,13 @@ def make_handler(state, base, length_required, body_limit, control_bytes, proxy_
 
         def _proxy(self, body, model):
             lid, backend = self._lease_header(), self._backend_header()
-            lease = state.validate(lid, model, backend)
+            lease = state.validate(lid, self._token_header(), model, backend)
             while not lease.sem.acquire(timeout=min(0.1, state._time_left(lease))):
-                state.validate(lid, model, backend)
+                state.validate(lid, self._token_header(), model, backend)
             counted = False
             try:
                 with state.lock:
-                    state.validate(lid, model, backend)
+                    state.validate(lid, self._token_header(), model, backend)
                     lease.in_flight += 1
                     counted = True
                     state.last_proxy = state.now()
@@ -720,22 +759,23 @@ def make_handler(state, base, length_required, body_limit, control_bytes, proxy_
         def _exchange(self, lease, lid, backend, body, model):
             headers = {key: self.headers[key] for key in ("Content-Type", "Accept", "Authorization")
                        if key in self.headers}
+            headers = {k: v for k, v in headers.items() if k.lower() not in {"x-gpu-lease", "x-gpu-lease-token"}}
             for attempt in range(state.retry_attempts):
                 if attempt:
                     # Cap retry backoff at the actual remaining time and wake it on release.
                     lease.cancelled.wait(min(state.retry_backoff * 2 ** min(attempt - 1, 20),
                                              state._time_left(lease)))
-                state.validate(lid, model, backend)
+                state.validate(lid, self._token_header(), model, backend)
                 conn = http.client.HTTPConnection("localhost")
                 sock = None
                 started = False
                 try:
                     sock = state.connect(lease, state.upstream_timeout)
                     conn.sock = sock
-                    state.validate(lid, model, backend)
+                    state.validate(lid, self._token_header(), model, backend)
                     conn.request("POST", self.path, body=body, headers=headers)
                     with conn.getresponse() as response:
-                        state.validate(lid, model, backend)
+                        state.validate(lid, self._token_header(), model, backend)
                         if response.status in transient_codes and attempt + 1 < state.retry_attempts:
                             continue
                         content_type = response.getheader("Content-Type", "application/json")
@@ -746,7 +786,7 @@ def make_handler(state, base, length_required, body_limit, control_bytes, proxy_
                             data = response.read(proxy_bytes + 1)
                             if len(data) > proxy_bytes or (response.length is not None and response.length > 0):
                                 raise LeaseError(502, "upstream response exceeded the size limit or was incomplete")
-                        state.validate(lid, model, backend)
+                        state.validate(lid, self._token_header(), model, backend)
                         started = True
                         self.send_response(response.status)
                         self.send_header("Content-Type", content_type)
@@ -767,7 +807,7 @@ def make_handler(state, base, length_required, body_limit, control_bytes, proxy_
                     if started:
                         self.close_connection = True
                         return
-                    state.validate(lid, model, backend)
+                    state.validate(lid, self._token_header(), model, backend)
                     if isinstance(exc, LeaseError):
                         raise
                     if attempt + 1 == state.retry_attempts:

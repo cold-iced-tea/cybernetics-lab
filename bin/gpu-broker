@@ -2114,6 +2114,7 @@ def build_parser() -> argparse.ArgumentParser:
     ls.add_argument("--max-cu", type=float, help="Maximum compute units for a bounded lease")
     ls.add_argument("--max-minutes", type=float, help="Maximum minutes for a bounded lease")
     ls.add_argument("--owner-override", help="Owner approval reference for a bounded lease")
+    ls.add_argument("--require-hard-provider-cap", action="store_true", help="Refuse providers without a hardware-enforced CU cutoff")
 
     hb = sub.add_parser("heartbeat", help="Extend an existing GPU lease")
     hb.add_argument("--broker", default="http://127.0.0.1:18500")
@@ -2459,6 +2460,7 @@ def main():
                 "ttl_secs": args.ttl,
                 "priority": args.priority,
                 **bounded_fields,
+                "require_hard_provider_cap": args.require_hard_provider_cap,
             }
         ).encode("utf-8")
         req = urllib.request.Request(

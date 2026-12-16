@@ -38,7 +38,7 @@ with its sibling `gpu_broker_bounded.py`.
 ```sh
 bin/gpu-broker serve --bounded-approval /path/to/approval.json --max-cu 4 --max-minutes 30
 bin/gpu-broker lease --owner "approved owner label" --model qwen2.5-coder:32b \
-  --gpu a100,l4 --max-cu 4 --max-minutes 30
+  --gpu a100,l4 --max-cu 4 --max-minutes 30 [--require-hard-provider-cap]
 ```
 
 The broker tries the requested tiers in order, admitting only a tier approved
@@ -63,12 +63,27 @@ or delayed unassignment can keep the assignment billing beyond the broker's
 cutoff, so check provider state after an interruption.
 
 Use the returned lease ID as `X-Gpu-Lease` on `/v1/*`. The broker strips this
-header upstream. `/status` and the lease's model listing are local snapshots,
+header and its secret companion `X-Gpu-Lease-Token` upstream. `/status` and the lease's model listing are local snapshots,
 and heartbeats report the remaining time without extending the deadline.
 Use `gpu-broker release LEASE_ID` to cancel proxy requests, stop the exact
 Colab session, and verify removal against `colab sessions` and `colab usage`.
 If the broker reports `teardown_unconfirmed`, check the named session and
 provider assignment count before approving another run.
+
+The lease response returns a public 12-hex `lease_id` and a separate high-entropy
+`lease_token`; keep the token private. Both `X-Gpu-Lease` and
+`X-Gpu-Lease-Token` are required for `/v1/*`. The `require_hard_provider_cap`
+request field and `--require-hard-provider-cap` option refuse providers such as
+Colab that cannot enforce a hardware CU cutoff.
+
+`GET /status` reports an explicit guarantee contract. Request deadlines,
+approved GPU tiers, concurrent leases, and the broker inference cutoff are
+enforced locally. Provider CU consumption is best-effort bounded because the
+provider does not expose a hardware cutoff. Admission requires a validated
+conservative tier rate and fresh telemetry, and reserves teardown CU plus
+monitoring and teardown time before allocation. Unknown rates, stale telemetry,
+or insufficient remaining budget are refused; actual observable excess is
+reported as `overshoot_cu`.
 
 ## Mandatory Session Caps (`gpu-broker serve`)
 

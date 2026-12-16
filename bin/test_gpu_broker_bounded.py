@@ -40,6 +40,7 @@ class FakeAllocator:
         self.rate = 11.77
         self.count = 0
         self.no_capacity = set()
+        self.no_fit = set()
         self.wrong_gpu = None
         self.provision = lambda: None
         self.lingering = False
@@ -55,6 +56,8 @@ class FakeAllocator:
         self.count = 1
         self.provision()
         remaining()
+        if tier in self.no_fit:
+            raise bounded.NoFit("free VRAM did not fit")
         url = urlsplit(self.origin)
         return bounded.Assignment(self.wrong_gpu or tier, (url.hostname, url.port))
 
@@ -153,12 +156,15 @@ class BoundedHTTPTest(unittest.TestCase):
         self.addCleanup(self.finish_stream.set)
 
     def request(self, method, path, data=None, *, lease=None, headers=None):
+        if getattr(self, "token", None) and path != "/lease":
+            headers = ({"X-Gpu-Lease-Token": self.token} | (headers or {}))
         return _http_json(method, self.origin + path, data,
                           ({"X-Gpu-Lease": lease} if lease else {}) | (headers or {}))[:2]
 
     def acquire(self, **overrides):
         code, result = self.request("POST", "/lease", GRANT | overrides)
         self.assertEqual(code, 200, result)
+        self.token = result.get("lease_token")
         return result
 
     def stream_request(self, lid):
@@ -166,7 +172,7 @@ class BoundedHTTPTest(unittest.TestCase):
         conn = http.client.HTTPConnection(url.hostname, url.port, timeout=3)
         self.addCleanup(conn.close)
         conn.request("POST", "/v1/chat/completions", json.dumps({"model": MODEL, "stream": True}),
-                     {"X-Gpu-Lease": lid, "Content-Type": "application/json"})
+                     {"X-Gpu-Lease": lid, "X-Gpu-Lease-Token": self.token, "Content-Type": "application/json"})
         return conn.getresponse()
 
     def test_preflight_round_trip_both_clients_and_printed_cli(self):
@@ -213,6 +219,8 @@ class BoundedHTTPTest(unittest.TestCase):
         count = len(self.calls)
         samples = self.allocator.usage_calls
         status = self.request("GET", "/status")[1]
+        self.assertNotIn("lease_token", json.dumps(status))
+        self.assertEqual(status["guarantees"]["best_effort_bounded"], ["provider_cu_consumption"])
         self.assertFalse(status["stopped"])
         self.assertTrue(status["active_leases"][0]["authorized"])
         self.assertGreater(status["active_leases"][0]["remaining_cu"], 0)
@@ -224,6 +232,14 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertEqual(len(self.calls), count)
         self.assertEqual(self.allocator.usage_calls, samples)
         self.assertEqual(self.request("POST", "/lease", GRANT)[0], 409)
+
+    def test_fit_failure_teardown_falls_back_under_one_cumulative_deadline(self):
+        self.allocator.no_fit.add("a100")
+        self.allocator.provision = lambda: self.clock.advance(8)
+        lease = self.acquire(max_minutes=1)
+        self.assertEqual([tier for _, tier in self.allocator.allocations], ["a100", "l4"])
+        self.assertEqual(self.allocator.stops, ["gpu-broker-" + self.allocator.allocations[0][0].split("gpu-broker-")[-1]])
+        self.assertLess(lease["ttl_remaining_secs"], 52)
 
     def test_reject_unapproved_spend_model_tier_and_rate(self):
         for payload in ({"owner": "someone else"}, {"model": "unverified"}, {"gpu": "t4"},
@@ -237,6 +253,7 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertEqual(self.request("POST", "/lease", GRANT)[0], 503)
         self.assertFalse(self.allocator.allocations)
         self.state.rates = gpu_broker.COLAB_GPU_CU_PER_HOUR
+        self.assertEqual(self.request("POST", "/lease", GRANT | {"require_hard_provider_cap": True})[0], 422)
         self.allocator.balance = 1
         self.assertEqual(self.request("POST", "/lease", GRANT)[0], 503)
         self.assertFalse(self.allocator.allocations)
@@ -260,6 +277,8 @@ class BoundedHTTPTest(unittest.TestCase):
         lid = lease["lease_id"]
         route = "/v1/chat/completions"
         self.assertEqual(self.request("POST", route, {"model": MODEL})[0], 401)
+        self.assertEqual(self.request("POST", route, {"model": MODEL}, lease=lid,
+                                     headers={"X-Gpu-Lease-Token": "wrong"})[0], 403)
         self.assertEqual(self.request("POST", route, {"model": MODEL}, lease="f" * 12)[0], 403)
         self.assertEqual(self.request("POST", route, {"model": "other"}, lease=lid)[0], 403)
         self.assertEqual(self.request("POST", route, {"model": MODEL}, lease=lid,
@@ -338,6 +357,7 @@ class BoundedHTTPTest(unittest.TestCase):
             call = self.calls[-1]
             self.assertEqual(call[3], {"model": MODEL, "stream": True})
             self.assertNotIn("x-gpu-lease", {header.lower() for header in call[2]})
+            self.assertNotIn("x-gpu-lease-token", {header.lower() for header in call[2]})
             self.finish_stream.set()
             self.assertEqual(resp.read(), FINAL)
 
@@ -353,7 +373,7 @@ class BoundedHTTPTest(unittest.TestCase):
 
             def observe_validation(*args, **kwargs):
                 result = validate(*args, **kwargs)
-                if args[1] == MODEL:
+                if args[2] == MODEL:
                     admitted.set()
                 return result
 
