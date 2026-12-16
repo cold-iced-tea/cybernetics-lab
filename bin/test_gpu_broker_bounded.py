@@ -12,15 +12,18 @@ import subprocess
 import sys
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import colab_provider as provider
 from test_gpu_broker import BIN_PATH, FakeClock, _http_json, gpu_broker
 
 bounded = gpu_broker.load_bounded_module()
 PREFLIGHT = os.environ.get("GPU_BROKER_TEST_PREFLIGHT")
+REDACTED_HEADER = "<redacted>"
 CONTRACT = json.loads((Path(__file__).parent / "fixtures/gpu_broker_bounded_v1_contract.json").read_text())
 MODEL = "qwen2.5-coder:32b"
 GRANT = {"owner": "approved owner", "gpu": "a100,l4", "model": MODEL, "max_cu": 2, "max_minutes": 10}
@@ -187,6 +190,8 @@ class BoundedHTTPTest(unittest.TestCase):
     def test_preflight_round_trip_both_clients_and_printed_cli(self):
         if not PREFLIGHT:
             self.skipTest("set GPU_BROKER_TEST_PREFLIGHT to the companion orca-preflight.py")
+        help_text = cli(str(PREFLIGHT), "colab-offload", "--help").stdout
+        token_capable = "--lease-token-env" in help_text or "--lease-token-file" in help_text
         options = ["--broker-url", self.origin, "--model", MODEL, "--max-cu", "2", "--max-minutes", "10"]
         printed = cli(str(PREFLIGHT), "colab-offload", "--print-lease-cmd", "--owner", GRANT["owner"], *options)
         self.assertEqual(self.allocator.usage_calls, 0)
@@ -194,6 +199,7 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertEqual(args[0], "gpu-broker")
         self.assertIn("a100,l4", args)
         lease = json.loads(cli(str(BIN_PATH), *args[1:]).stdout)
+        self.assertEqual(lease["guarantees"], CONTRACT["guarantees"])
         env = os.environ | {"GPU_BROKER_LEASE_TOKEN": lease["lease_token"]}
         for client in ("opencode", "pi"):
             with self.subTest(client=client):
@@ -201,7 +207,17 @@ class BoundedHTTPTest(unittest.TestCase):
                 result = cli(*args, "--check", env=env)
                 status, summary = result.stderr.split(" ", 1)
                 self.assertEqual(status, "STATUS=PASS")
-                self.assertEqual(json.loads(summary)["guarantees"], CONTRACT["guarantees"])
+                summary = json.loads(summary)
+                legacy_summary = {"gpu", "model", "remaining_cu", "remaining_minutes"}
+                if set(summary) == legacy_summary:
+                    self.assertEqual((summary["gpu"], summary["model"]), (lease["gpu"], MODEL))
+                    self.assertAlmostEqual(summary["remaining_cu"], lease["remaining_cu"])
+                    self.assertAlmostEqual(summary["remaining_minutes"], lease["ttl_remaining_secs"] / 60)
+                else:
+                    guarantees = CONTRACT["guarantees"]
+                    # Early token-capable companions only report this current contract key.
+                    early_guarantees = {"provider_cu_consumption": guarantees["provider_cu_consumption"]}
+                    self.assertIn(summary["guarantees"], (early_guarantees, guarantees))
                 config = json.loads(result.stdout)
                 if client == "opencode":
                     self.assertEqual(config["model"], config["small_model"])
@@ -211,26 +227,36 @@ class BoundedHTTPTest(unittest.TestCase):
                     provider = config["providers"]["gpu-broker"]
                     self.assertEqual(provider["baseUrl"], self.origin + "/v1")
                     self.assertEqual(provider["models"][0]["contextWindow"], 16384)
-                self.assertEqual(provider["headers"], {"X-Gpu-Lease": lease["lease_id"],
-                                                       "X-Gpu-Lease-Token": "<redacted>"})
+                self.assertEqual(provider["headers"]["X-Gpu-Lease"], lease["lease_id"])
                 self.assertNotIn(lease["lease_token"], result.stdout + result.stderr)
                 with tempfile.TemporaryDirectory(dir=Path.home() / ".cache") as work:
                     path = Path(work) / f"{client}.json"
-                    cli(*args, "--out", str(path), env=env)
-                    provider["headers"]["X-Gpu-Lease-Token"] = lease["lease_token"]
-                    self.assertEqual(json.loads(path.read_text()), config)
+                    written = cli(*args, "--out", str(path), env=env)
+                    self.assertNotIn(lease["lease_token"], written.stdout + written.stderr)
+                    saved = json.loads(path.read_text())
+                    saved_provider = (saved["provider"]["gpu-broker"]["options"] if client == "opencode"
+                                      else saved["providers"]["gpu-broker"])
+                    token_header = "X-Gpu-Lease-Token"
+                    if (not token_capable and set(summary) == legacy_summary and token_header not in provider["headers"]
+                            and token_header not in saved_provider["headers"]):
+                        self.assertEqual(provider["headers"], {"X-Gpu-Lease": lease["lease_id"]})
+                    else:
+                        self.assertEqual(provider["headers"], {"X-Gpu-Lease": lease["lease_id"],
+                                                               token_header: REDACTED_HEADER})
+                        self.assertEqual(saved_provider["headers"][token_header], lease["lease_token"])
+                        provider["headers"][token_header] = lease["lease_token"]
+                    self.assertEqual(saved, config)
         result = cli(str(BIN_PATH), "release", "--broker", self.origin, lease["lease_id"])
         self.assertTrue(json.loads(result.stdout)["released"])
 
-    def test_ordered_fallback_verified_fields_and_read_only_discovery(self):
+    def test_verified_fields_and_read_only_discovery(self):
         self.assertEqual(self.request("GET", "/status")[1]["lease_policy"], CONTRACT["lease_policy"])
         self.assertEqual(self.request("GET", "/v1/models")[0], 401)
         self.assertEqual(self.allocator.usage_calls, 0)
-        self.allocator.no_capacity.add("a100")
         lease = self.acquire()
-        self.assertEqual([tier for _, tier in self.allocator.allocations], ["a100", "l4"])
+        self.assertEqual([tier for _, tier in self.allocator.allocations], ["a100"])
         self.assertRegex(lease["lease_id"], r"^[a-f0-9]{12}$")
-        self.assertEqual(lease["gpu"], "l4")
+        self.assertEqual(lease["gpu"], "a100")
         count = len(self.calls)
         samples = self.allocator.usage_calls
         status = self.request("GET", "/status")[1]
@@ -251,13 +277,20 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertEqual(self.allocator.usage_calls, samples)
         self.assertEqual(self.request("POST", "/lease", GRANT)[0], 409)
 
-    def test_fit_failure_teardown_falls_back_under_one_cumulative_deadline(self):
+    def test_fit_failure_teardown_does_not_reallocate(self):
         self.allocator.no_fit.add("a100")
         self.allocator.provision = lambda: self.clock.advance(8)
-        lease = self.acquire(max_minutes=1)
-        self.assertEqual([tier for _, tier in self.allocator.allocations], ["a100", "l4"])
-        self.assertEqual(self.allocator.stops, ["gpu-broker-" + self.allocator.allocations[0][0].split("gpu-broker-")[-1]])
-        self.assertLess(lease["ttl_remaining_secs"], 52)
+        code, result = self.request("POST", "/lease", GRANT | {"max_minutes": 1})
+        self.assertEqual(code, 503, result)
+        self.assertEqual(result["error_kind"], "model_does_not_fit")
+        self.assertEqual([tier for _, tier in self.allocator.allocations], ["a100"])
+        self.assertEqual(self.allocator.stops, [self.allocator.allocations[0][0]])
+
+    def test_no_capacity_does_not_reallocate(self):
+        self.allocator.no_capacity.add("a100")
+        code, result = self.request("POST", "/lease", GRANT)
+        self.assertEqual(code, 503, result)
+        self.assertEqual([tier for _, tier in self.allocator.allocations], ["a100"])
 
     def test_admission_sample_does_not_restart_nine_second_deadline(self):
         self.state.monitoring_buffer_secs = 1
@@ -283,13 +316,14 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertEqual(code, 410, result)
         self.assertEqual([tier for _, tier in self.allocator.allocations], ["a100"])
 
-    def test_fit_fallback_at_approval_cu_ceiling(self):
+    def test_fit_failure_settles_spend_at_approval_cu_ceiling(self):
         self.allocator.no_fit.add("a100")
         self.allocator.provision = lambda: self.clock.advance(0.00654 * 3600 / 12)
-        lease = self.acquire(max_cu=20, owner_override="approved decision")
-        self.assertEqual(lease["gpu"], "l4")
+        code, result = self.request("POST", "/lease", GRANT | {
+            "max_cu": 20, "owner_override": "approved decision"})
+        self.assertEqual(code, 503, result)
+        self.assertEqual(result["error_kind"], "model_does_not_fit")
         self.assertAlmostEqual(self.state.spent_cu, 0.00654)
-        self.assertAlmostEqual(lease["max_cu"], 20 - 0.00654)
 
     def test_stale_admission_and_runtime_telemetry_fail_closed(self):
         self.state.max_telemetry_age_secs = 2
@@ -348,6 +382,32 @@ class BoundedHTTPTest(unittest.TestCase):
         self.allocator.wrong_gpu = "t4"
         self.assertEqual(self.request("POST", "/lease", GRANT)[0], 503)
         self.assertEqual(self.allocator.stops, [self.allocator.allocations[0][0]])
+
+    def test_teardown_settles_before_approval_snapshot(self):
+        lease = self.acquire()
+        self.clock.advance(60)
+        lock = self.state.lock
+        state = self.state
+
+        class SettleOnFirstEntry:
+            settled = False
+
+            def __enter__(self):
+                if not self.settled:
+                    self.settled = True
+                    state.release(lease["lease_id"])
+                lock.acquire()
+
+            def __exit__(self, *args):
+                lock.release()
+
+        with patch.object(state, "lock", SettleOnFirstEntry()):
+            with self.assertRaises(bounded.LeaseError) as error:
+                state.acquire(GRANT | {"max_minutes": 30})
+        self.assertEqual(error.exception.code, 403)
+        self.assertEqual(len(self.allocator.allocations), 1)
+        self.assertEqual(state.spent_seconds, 60)
+        self.assertIsNone(state.lease)
 
     def test_skip_unfitting_tier_and_conserve_approval_across_leases(self):
         self.state.approval.models[MODEL] = bounded.Model(("a100",), 24000, ("bootstrap",), 8000)
@@ -556,6 +616,67 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertIsNone(self.request("GET", "/status")[1]["teardown_pending"])
 
 
+class ColabReconciliationTest(unittest.TestCase):
+    class Assignment:
+        pass
+
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ))
+        self.client = Mock()
+        self.client.list_assignments.return_value = []
+        self.ticket = SimpleNamespace(token="ticket")
+        self.client._get_assignment.return_value = self.ticket
+        self.emit = Mock()
+        self.mark = Mock()
+        self.sleep = Mock()
+        self.args = ("notebook", "gpu", "l4", "standard")
+
+    def assign_once(self):
+        return provider.assign_once(self.client, self.args, self.Assignment, self.emit,
+                                    self.mark, self.sleep)
+
+    def test_nested_disconnect_recovers_late_assignment_without_resubmitting(self):
+        assignment = self.Assignment()
+        self.client._get_assignment.side_effect = [self.ticket] * 6 + [assignment]
+        self.client._post_assignment.side_effect = ConnectionError(
+            "sensitive message", http.client.RemoteDisconnected("sensitive message"))
+        self.assertIs(self.assign_once(), assignment)
+        self.client._post_assignment.assert_called_once_with("notebook", "ticket", "gpu", "l4", "standard")
+        self.emit.assert_called_once_with(provider.diagnostic("assign", "RemoteDisconnected"))
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [3, 10, 15, 30, 45, 60])
+        self.mark.assert_not_called()
+
+    def test_http_429_and_503_remain_ambiguous_after_empty_reconciliation(self):
+        class ColabRequestError(Exception):
+            pass
+
+        for status in (429, 503):
+            with self.subTest(status=status):
+                error = ColabRequestError("sensitive message")
+                error.response = SimpleNamespace(status_code=status)
+                self.client._post_assignment.side_effect = error
+                with self.assertRaises(provider.AllocationStopped):
+                    self.assign_once()
+                self.client._post_assignment.assert_called_once()
+                self.emit.assert_called_once_with(provider.diagnostic("assign", "ColabRequestError", status))
+                self.mark.assert_not_called()
+                self.assertEqual([c.args[0] for c in self.sleep.call_args_list], list(provider.POLL_DELAYS))
+                for mock in (self.client._post_assignment, self.emit, self.mark, self.sleep):
+                    mock.reset_mock()
+
+    def test_http_503_with_unread_poll_remains_ambiguous(self):
+        error = RuntimeError("sensitive message")
+        error.response = SimpleNamespace(status_code=503)
+        self.client._post_assignment.side_effect = error
+        self.client._get_assignment.side_effect = [self.ticket, TimeoutError("sensitive message"),
+                                                   *([self.ticket] * (len(provider.POLL_DELAYS) - 1))]
+        with self.assertRaises(provider.AllocationStopped):
+            self.assign_once()
+        self.client._post_assignment.assert_called_once()
+        self.emit.assert_any_call(provider.diagnostic("poll_reconcile", "TimeoutError"))
+        self.mark.assert_not_called()
+
+
 class ColabAllocatorTest(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory(dir=Path.home() / ".cache")
@@ -572,19 +693,24 @@ with (root / "commands").open("a") as log:
     log.write(json.dumps(args) + "\\n")
 if args[0] == "usage":
     print("Current balance: 200.00 compute units")
-    print("Usage rate: " + ("11.77" if sessions else "0.00") + "/hr")
+    print("Usage rate: " + ("11.77" if sessions else "1.0e-5" if (root / "tiny-rate").exists() else "0.00") + "/hr")
     print("Active assignments:", len(sessions) + int((root / "hidden").exists()))
 elif args[0] == "sessions":
     if not sessions:
         print("[colab] No active sessions found on server.")
+    if (root / "auth-error").exists():
+        sys.exit(1)
     for name, tier in sessions.items():
         print(f"[{name}] endpoint-{name} | Hardware: {tier} | Shape: DEFAULT | Variant: GPU")
 elif args[0] == "new":
+    if (root / "refuse").exists():
+        print("[colab] Allocation refused (precondition failed).", file=sys.stderr)
+        sys.exit(1)
     sessions[args[2]] = args[4]
     state.write_text(json.dumps(sessions))
 elif args[0] == "exec":
     sys.stdin.read()
-    print("GPU_BROKER_GPU NVIDIA " + sessions[args[2]] + ", 40000")
+    print("GPU_BROKER_GPU NVIDIA " + sessions[args[2]] + (", 1" if (root / "no-fit").exists() else ", 40000"))
 elif args[0] == "stop":
     if not (root / "linger").exists():
         sessions.pop(args[2], None)
@@ -640,8 +766,11 @@ with socketserver.UnixStreamServer(address, Models) as server:
         with self.assertRaisesRegex(RuntimeError, "Active assignments: 2"):
             self.allocator.stop("dedicated")
         (self.root / "linger").unlink()
-        self.assertEqual(self.allocator.stop("dedicated").count, 1)
+        with self.assertRaisesRegex(RuntimeError, "Active assignments: 1"):
+            self.allocator.stop("dedicated")
         self.assertEqual(json.loads(self.sessions.read_text()), {"unrelated": "L4"})
+        self.sessions.write_text("{}")
+        self.assertEqual(self.allocator.stop("dedicated").count, 0)
         self.assertTrue(all(cmd == ["stop", "-s", "dedicated"] for cmd in
                             map(json.loads, (self.root / "commands").read_text().splitlines()) if cmd[0] == "stop"))
 
@@ -649,6 +778,79 @@ with socketserver.UnixStreamServer(address, Models) as server:
         (self.root / "hidden").touch()
         with self.assertRaisesRegex(RuntimeError, "Active assignments: 1"):
             self.allocator.stop("dedicated")
+
+    def test_raw_nonzero_rate_prevents_false_confirmation_with_empty_sessions(self):
+        info = SimpleNamespace(paid_compute_units_balance=200.0, consumption_rate_hourly=1e-5,
+                               assignments_count=0)
+        self.assertIn("Usage rate: 1e-05/hr", provider.raw_usage(info))
+        (self.root / "tiny-rate").touch()
+        self.assertEqual(self.allocator.usage(1).rate, 1e-5)
+        with self.assertRaisesRegex(bounded.ProviderError, "cannot confirm teardown"):
+            self.allocator.stop("dedicated")
+
+    def test_session_auth_exit_is_not_an_empty_observation(self):
+        state = Mock()
+        state.store.list.return_value = {}
+        state.client.list_assignments.side_effect = SystemExit(1)
+        with self.assertRaisesRegex(RuntimeError, "authenticate"):
+            provider.strict_sessions(state)
+        (self.root / "auth-error").touch()
+        with self.assertRaisesRegex(bounded.ProviderError, "sessions returned exit 1"):
+            self.allocator.stop("dedicated")
+
+    def test_exact_notebook_recovery_stops_unnamed_endpoint_only(self):
+        self.allocator.binary = bounded.COLAB_WRAPPER
+        notebook = "00000000-0000-4000-a000-000000000000"
+        live = {"orphan": "[?] orphan | Hardware: A100 | Shape: Standard",
+                "other": "[?] other | Hardware: L4 | Shape: Standard"}
+
+        def run(*args, **kwargs):
+            if args[0] == "new":
+                return subprocess.CompletedProcess(args, 1, "", f"{provider.NOTEBOOK} {notebook}\n{provider.POST}")
+            if args[0] == "reconcile":
+                self.assertEqual(args, ("reconcile", notebook, "A100"))
+                return subprocess.CompletedProcess(args, 0, "", f"{provider.ENDPOINT} orphan")
+            if args[0] == "stop-endpoint":
+                self.assertEqual(args, ("stop-endpoint", "orphan"))
+                live.pop("orphan")
+                return subprocess.CompletedProcess(args, 0, "", "")
+            if args[0] == "sessions":
+                return subprocess.CompletedProcess(args, 0, "\n".join(live.values()), "")
+            if args[0] == "usage":
+                return subprocess.CompletedProcess(args, 0, "Current balance: 200.00 compute units\n"
+                                                   "Usage rate: 0.00/hr\nActive assignments: 1", "")
+            self.fail(f"unexpected command {args[0]}")
+
+        with patch.object(self.allocator, "_run", side_effect=run):
+            with self.assertRaises(bounded.ProviderError) as created:
+                self.allocator.allocate("dedicated", "a100", None, lambda: 5)
+            self.assertEqual(created.exception.kind, "allocation_uncertain")
+            with self.assertRaisesRegex(bounded.ProviderError, "Active assignments: 1"):
+                self.allocator.stop("dedicated")
+        self.assertEqual(set(live), {"other"})
+
+    def test_successful_new_with_missing_session_reports_allocation_uncertain(self):
+        with patch.object(self.allocator, "sessions", return_value={}):
+            with self.assertRaises(bounded.ProviderError) as raised:
+                self.allocator.allocate("dedicated", "a100", None, lambda: 5)
+        self.assertEqual(raised.exception.kind, "allocation_uncertain")
+        self.assertIn("dedicated", self.allocator.uncertain)
+
+    def test_custom_cli_new_runs_once_after_fit_failure_or_legacy_refusal(self):
+        pin = bounded.Model(("a100", "l4"), 20000, ("unused",), 8000)
+        for flag in ("no-fit", "refuse"):
+            with self.subTest(flag=flag):
+                marker = self.root / flag
+                marker.touch()
+                (self.root / "commands").write_text("")
+                approval = bounded.Approval(GRANT["owner"], {MODEL: pin}, 2, 10)
+                state = bounded.BoundedBroker(approval, self.allocator, 2, 10, bounded.RATE_UPPER_BOUNDS,
+                                              now=self.allocator.now)
+                with self.assertRaises(bounded.LeaseError):
+                    state.acquire(GRANT)
+                commands = map(json.loads, (self.root / "commands").read_text().splitlines())
+                self.assertEqual([cmd[-1] for cmd in commands if cmd[0] == "new"], ["A100"])
+                marker.unlink()
 
     def approval_file(self):
         manifest = self.root / "approval.json"
