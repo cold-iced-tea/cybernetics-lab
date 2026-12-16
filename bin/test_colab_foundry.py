@@ -112,43 +112,75 @@ class Tests(unittest.TestCase):
             f.execute(spec(), self.args, fake)
         self.assertTrue(f.spend_lock.SpendLock().status()["active"])
 
-    def check_provider_failure(self, category, status, terminal, outcome):
+    def check_provider_failure(self, category, status, terminal, outcome, *, orphan=None):
         allocator = f.broker.ColabAllocator(1)
+        allocator.binary = f.broker.COLAB_WRAPPER
+        notebook = "00000000-0000-4000-a000-000000000000"
         sensitive = "synthetic-sensitive-value"
         raw = f"Authorization: Bearer {sensitive}\nCookie: {sensitive}\nX-Colab-XSRF-Token: {sensitive}"
         expected = dict(phase="assign", category=category, http_status=status)
         marker = f"FOUNDRY_COLAB assign {category} {status or 'none'}"
         stderr = io.StringIO()
+        commands = []
 
         def run(command, *args, **kwargs):
+            commands.append(command)
             if command == "usage":
                 out = "Current balance: 200.00 compute units\nUsage rate: 0.00/hr\nActive assignments: 0"
             elif command == "sessions":
                 out = "[colab] No active sessions found on server."
             elif command == "new":
+                self.assertEqual(allocator.settlement_reserve, f.watch.SETTLEMENT_RESERVE_SECONDS)
+                if orphan:
+                    return subprocess.CompletedProcess([], 1, "",
+                                                       f"{marker}\n{terminal}\n{raw}\n{f.broker.NOTEBOOK} {notebook}")
                 return subprocess.CompletedProcess([], 1, "", f"{marker}\n{terminal}\n{raw}")
-            elif command == "stop":
-                return subprocess.CompletedProcess([], 1, "", raw)
+            elif command == "reconcile" and orphan:
+                self.assertEqual(args, (notebook, "L4"))
+                match = "" if orphan == "invisible" else f"{f.broker.ENDPOINT} matched-orphan"
+                return subprocess.CompletedProcess([], 0, "", match)
+            elif command == "stop-endpoint" and orphan:
+                self.assertEqual(args, ("matched-orphan",))
+                if orphan == "timeout":
+                    raise f.broker.ProviderError("colab stop-endpoint timed out",
+                                                 [f.broker.diagnostic("teardown", "TimeoutError")])
+                return subprocess.CompletedProcess([], int(orphan == "failure"), "", "")
             else:
                 self.fail("unexpected provider command")
             return subprocess.CompletedProcess([], 0, out, "")
 
         with patch.object(allocator, "_run", side_effect=run), redirect_stderr(stderr):
             with self.assertLogs(level="WARNING") as log:
-                if outcome != "allocation_uncertain":
-                    with self.assertRaises(f.broker.LeaseError) as raised:
-                        f.execute(spec(), self.args, allocator)
-                    self.assertEqual(raised.exception.kind, outcome)
-                else:
-                    with self.assertRaisesRegex(ValueError, "teardown unconfirmed"):
-                        f.execute(spec(), self.args, allocator)
+                with self.assertRaises(f.broker.LeaseError) as raised:
+                    f.execute(spec(), self.args, allocator)
+                self.assertEqual(raised.exception.kind, outcome)
         raw_report = (self.home / f"foundry-{self.args.approval}" / "report.json").read_text()
         report = json.loads(raw_report)
         self.assertIn(expected, report["provider_diagnostics"])
+        if orphan == "timeout":
+            self.assertIn(f.broker.diagnostic("teardown", "TimeoutError"), report["provider_diagnostics"])
         self.assertEqual(report["balance_delta_cu"], 0)
-        self.assertEqual(report["clear"], outcome != "allocation_uncertain")
+        clear = outcome != "allocation_uncertain" or orphan == "stopped"
+        self.assertIs(report["clear"], clear)
+        self.assertIs(report["teardown_confirmed"], clear)
+        self.assertEqual(report["failure_kind"], outcome)
         self.assertEqual(report["allocation_outcome"], outcome)
-        self.assertEqual(bool(f.spend_lock.SpendLock().status()["active"]), outcome == "allocation_uncertain")
+        self.assertEqual(bool(f.spend_lock.SpendLock().status()["active"]), not clear)
+        self.assertEqual(bool(allocator.uncertain), not clear)
+        self.assertEqual(commands.count("new"), 1)
+        self.assertEqual(commands.count("reconcile"), int(bool(orphan)))
+        if orphan and orphan != "invisible":
+            self.assertEqual(commands.count("stop-endpoint"), 1)
+            self.assertEqual(commands[commands.index("stop-endpoint")+1:],
+                             ["sessions", "usage", "usage", "sessions"])
+            self.assertEqual(bool(allocator.endpoints), not clear)
+        if clear:
+            self.assertNotIn("teardown_error", report)
+            self.assertNotIn("orphan_notebook_ids", report)
+        else:
+            self.assertIn("teardown_error", report)
+            if orphan:
+                self.assertEqual(report["orphan_notebook_ids"], [notebook])
         rendered = raw_report + stderr.getvalue() + "\n".join(log.output)
         for value in (sensitive, "Authorization:", "Cookie:", "X-Colab-XSRF-Token:"):
             self.assertFalse(value in rendered, "sensitive diagnostic emitted")
@@ -168,6 +200,22 @@ class Tests(unittest.TestCase):
 
     def test_transport_disconnect_retains_lock_even_when_both_views_are_empty(self):
         self.check_provider_failure("RemoteDisconnected", None, f.broker.POST, "allocation_uncertain")
+
+    def test_http_503_matched_orphan_stop_error_retains_lock_after_empty_views(self):
+        for stop in ("timeout", "failure"):
+            with self.subTest(stop=stop):
+                self.args.approval = f"test-stop-{stop}"
+                self.check_provider_failure("ColabRequestError", 503, f.broker.POST,
+                                            "allocation_uncertain", orphan=stop)
+                f.spend_lock.SpendLock().release(run_id=f"foundry-{self.args.approval}", holder="foundry")
+
+    def test_http_503_matched_orphan_confirmed_stop_releases_lock(self):
+        self.check_provider_failure("ColabRequestError", 503, f.broker.POST,
+                                    "allocation_uncertain", orphan="stopped")
+
+    def test_http_503_invisible_orphan_persists_notebook_and_primary_failure(self):
+        self.check_provider_failure("ColabRequestError", 503, f.broker.POST,
+                                    "allocation_uncertain", orphan="invisible")
 
     def test_example_sweep_complete_and_comparable(self):
         workload = spec() | dict(slots=16, benchmark=True, chains=list(f.examples()))

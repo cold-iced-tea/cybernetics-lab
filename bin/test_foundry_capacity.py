@@ -29,7 +29,7 @@ class WatchTests(unittest.TestCase):
         sleep.assert_called_once()
 
     def test_hold_stale_and_expired(self):
-        for obs, remaining in (("stale", 180), ("idle", 47), ("busy", 300)):
+        for obs, remaining in (("stale", 180), ("idle", foundry.watch.ADMISSION_RESERVE_SECONDS), ("busy", 300)):
             response = foundry.watch.decide(foundry.plan(spec()), "queue", obs, time.monotonic()+remaining)
             self.assertEqual(response["decision"], "HOLD")
             self.assertEqual(response["poll_delays"], list(provider.POLL_DELAYS))
@@ -129,11 +129,12 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(events[-1], ("precheck", 503))
         self.assertEqual(markers, [provider.NO_POST])
 
-    def interruption(self, markers):
+    def interruption(self, markers, settlement_reserve=0):
         broker = foundry.broker
         allocator = broker.ColabAllocator(10, now=lambda: 0)
         allocator.binary = broker.COLAB_WRAPPER
-        allocator.watch = {"capacity_seconds": 62}
+        allocator.settlement_reserve = settlement_reserve
+        allocator.watch = {"capacity_seconds": 62 + settlement_reserve}
         remaining = Mock(side_effect=[45, broker.LeaseError(410, "expired")])
         proc = Mock(pid=1)
         proc.communicate.side_effect = [
@@ -155,6 +156,18 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(kind, "allocation_uncertain")
         self.assertEqual(allocator.endpoints["original"], "cutoff-match")
         self.assertIn("original", allocator.uncertain)
+
+    def test_foundry_reserves_settlement_telemetry_and_policy(self):
+        watch = foundry.watch
+        settlement = (2 * watch.SETTLEMENT_TELEMETRY_TIMEOUT + watch.POLICY_TIMEOUT
+                      + watch.POLICY_STOP_TIMEOUT)
+        self.assertEqual(watch.SETTLEMENT_RESERVE_SECONDS, settlement)
+        _, allocator = self.interruption(provider.POST, watch.SETTLEMENT_RESERVE_SECONDS)
+        _, _, approval = foundry.config(spec())
+        broker = foundry.broker.BoundedBroker(approval, allocator, approval.max_cu, approval.max_minutes,
+                                              foundry.broker.RATE_UPPER_BOUNDS, now=lambda: 0)
+        self.assertEqual(broker._time_reserve, 42 + 5 + settlement)
+        self.assertEqual(watch.ADMISSION_RESERVE_SECONDS, broker._time_reserve)
 
     def test_killed_read_only_precheck_did_not_submit(self):
         kind, allocator = self.interruption(f"{provider.NOTEBOOK} 00000000-0000-4000-a000-000000000000\n")

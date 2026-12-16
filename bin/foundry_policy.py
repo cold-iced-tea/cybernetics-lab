@@ -7,6 +7,13 @@ import tempfile
 import time
 
 RITUAL = Path(__file__).with_name("foundry-watch.yaml")
+POLICY_TIMEOUT = 10
+POLICY_STOP_TIMEOUT = 5
+SETTLEMENT_TELEMETRY_TIMEOUT = 10
+POLICY_RESERVE_SECONDS = POLICY_TIMEOUT + POLICY_STOP_TIMEOUT
+SETTLEMENT_RESERVE_SECONDS = 2 * SETTLEMENT_TELEMETRY_TIMEOUT + POLICY_RESERVE_SECONDS
+# The broker reserves 47 seconds for a 10-second stop timeout and monitoring.
+ADMISSION_RESERVE_SECONDS = 47 + SETTLEMENT_RESERVE_SECONDS
 
 
 def decide(report, phase, observation, deadline, queue_left=0):
@@ -21,7 +28,7 @@ def decide(report, phase, observation, deadline, queue_left=0):
         for key, value in facts.items():
             cmd.extend(["--arg", f"{key}={value}"])
         try:
-            raw = subprocess.run(cmd, env=env, capture_output=True, check=True, timeout=10)
+            raw = subprocess.run(cmd, env=env, capture_output=True, check=True, timeout=POLICY_TIMEOUT)
             data = json.loads(raw.stdout)["data"]
             if (data["outcome"] != "returned" or data["requests"] or data["tokens"]
                     or data["inputs"] != facts or data["ritual"] != "foundry-watch"):
@@ -33,7 +40,8 @@ def decide(report, phase, observation, deadline, queue_left=0):
         except (subprocess.SubprocessError, KeyError, ValueError) as exc:
             raise RuntimeError("Summonr watch unavailable") from exc
         finally:
-            subprocess.run(["summonr", "core", "stop"], env=env, capture_output=True, timeout=5)
+            subprocess.run(["summonr", "core", "stop"], env=env, capture_output=True,
+                           timeout=POLICY_STOP_TIMEOUT)
 
 
 def await_claim(lock, report, deadline):
@@ -42,10 +50,12 @@ def await_claim(lock, report, deadline):
         claims = lock.status("colab")
         observed = "stale" if claims["stale"] else "busy" if claims["active"] else "idle"
         action = decide(report, "queue", observed, deadline, until-time.monotonic())["decision"]
-        if time.monotonic() >= deadline-47 or (report["queue_seconds"] and time.monotonic() >= until):
+        if (time.monotonic() >= deadline-ADMISSION_RESERVE_SECONDS
+                or (report["queue_seconds"] and time.monotonic() >= until)):
             raise ValueError("queue approval expired")
         if action == "CLAIM":
             return
         if action != "WAIT":
             raise ValueError("lab spend lock occupied or stale")
-        time.sleep(max(0, min(15, until-time.monotonic(), deadline-47-time.monotonic())))
+        time.sleep(max(0, min(15, until-time.monotonic(),
+                              deadline-ADMISSION_RESERVE_SECONDS-time.monotonic())))

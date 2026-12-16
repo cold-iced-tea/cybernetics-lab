@@ -23,6 +23,7 @@ from test_gpu_broker import BIN_PATH, FakeClock, _http_json, gpu_broker
 
 bounded = gpu_broker.load_bounded_module()
 PREFLIGHT = os.environ.get("GPU_BROKER_TEST_PREFLIGHT")
+REDACTED_HEADER = "<redacted>"
 CONTRACT = json.loads((Path(__file__).parent / "fixtures/gpu_broker_bounded_v1_contract.json").read_text())
 MODEL = "qwen2.5-coder:32b"
 GRANT = {"owner": "approved owner", "gpu": "a100,l4", "model": MODEL, "max_cu": 2, "max_minutes": 10}
@@ -189,6 +190,8 @@ class BoundedHTTPTest(unittest.TestCase):
     def test_preflight_round_trip_both_clients_and_printed_cli(self):
         if not PREFLIGHT:
             self.skipTest("set GPU_BROKER_TEST_PREFLIGHT to the companion orca-preflight.py")
+        help_text = cli(str(PREFLIGHT), "colab-offload", "--help").stdout
+        token_capable = "--lease-token-env" in help_text or "--lease-token-file" in help_text
         options = ["--broker-url", self.origin, "--model", MODEL, "--max-cu", "2", "--max-minutes", "10"]
         printed = cli(str(PREFLIGHT), "colab-offload", "--print-lease-cmd", "--owner", GRANT["owner"], *options)
         self.assertEqual(self.allocator.usage_calls, 0)
@@ -197,17 +200,21 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertIn("a100,l4", args)
         lease = json.loads(cli(str(BIN_PATH), *args[1:]).stdout)
         self.assertEqual(lease["guarantees"], CONTRACT["guarantees"])
+        env = os.environ | {"GPU_BROKER_LEASE_TOKEN": lease["lease_token"]}
         for client in ("opencode", "pi"):
             with self.subTest(client=client):
                 args = [str(PREFLIGHT), "colab-offload", "--lease-id", lease["lease_id"], "--client", client, *options]
-                result = cli(*args, "--check")
+                result = cli(*args, "--check", env=env)
                 status, summary = result.stderr.split(" ", 1)
                 self.assertEqual(status, "STATUS=PASS")
                 summary = json.loads(summary)
-                self.assertEqual(set(summary), {"gpu", "model", "remaining_cu", "remaining_minutes"})
-                self.assertEqual((summary["gpu"], summary["model"]), (lease["gpu"], MODEL))
-                self.assertAlmostEqual(summary["remaining_cu"], lease["remaining_cu"])
-                self.assertAlmostEqual(summary["remaining_minutes"], lease["ttl_remaining_secs"] / 60)
+                legacy_summary = {"gpu", "model", "remaining_cu", "remaining_minutes"}
+                if set(summary) == legacy_summary:
+                    self.assertEqual((summary["gpu"], summary["model"]), (lease["gpu"], MODEL))
+                    self.assertAlmostEqual(summary["remaining_cu"], lease["remaining_cu"])
+                    self.assertAlmostEqual(summary["remaining_minutes"], lease["ttl_remaining_secs"] / 60)
+                else:
+                    self.assertEqual(summary["guarantees"], CONTRACT["guarantees"])
                 config = json.loads(result.stdout)
                 if client == "opencode":
                     self.assertEqual(config["model"], config["small_model"])
@@ -217,14 +224,25 @@ class BoundedHTTPTest(unittest.TestCase):
                     provider = config["providers"]["gpu-broker"]
                     self.assertEqual(provider["baseUrl"], self.origin + "/v1")
                     self.assertEqual(provider["models"][0]["contextWindow"], 16384)
-                # The installed companion emits only the lease ID. The bounded proxy also
-                # requires a lease token, which these preview/output files do not contain.
-                self.assertEqual(provider["headers"], {"X-Gpu-Lease": lease["lease_id"]})
+                self.assertEqual(provider["headers"]["X-Gpu-Lease"], lease["lease_id"])
                 self.assertNotIn(lease["lease_token"], result.stdout + result.stderr)
                 with tempfile.TemporaryDirectory(dir=Path.home() / ".cache") as work:
                     path = Path(work) / f"{client}.json"
-                    cli(*args, "--out", str(path))
-                    self.assertEqual(json.loads(path.read_text()), config)
+                    written = cli(*args, "--out", str(path), env=env)
+                    self.assertNotIn(lease["lease_token"], written.stdout + written.stderr)
+                    saved = json.loads(path.read_text())
+                    saved_provider = (saved["provider"]["gpu-broker"]["options"] if client == "opencode"
+                                      else saved["providers"]["gpu-broker"])
+                    token_header = "X-Gpu-Lease-Token"
+                    if (not token_capable and set(summary) == legacy_summary and token_header not in provider["headers"]
+                            and token_header not in saved_provider["headers"]):
+                        self.assertEqual(provider["headers"], {"X-Gpu-Lease": lease["lease_id"]})
+                    else:
+                        self.assertEqual(provider["headers"], {"X-Gpu-Lease": lease["lease_id"],
+                                                               token_header: REDACTED_HEADER})
+                        self.assertEqual(saved_provider["headers"][token_header], lease["lease_token"])
+                        provider["headers"][token_header] = lease["lease_token"]
+                    self.assertEqual(saved, config)
         result = cli(str(BIN_PATH), "release", "--broker", self.origin, lease["lease_id"])
         self.assertTrue(json.loads(result.stdout)["released"])
 

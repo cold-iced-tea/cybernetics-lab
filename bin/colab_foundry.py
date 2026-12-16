@@ -224,7 +224,8 @@ def campaign(spec, report, folder, allocator, prior, deadline):
     tier, model, approval = config(spec)
     state = broker.BoundedBroker(approval, allocator, approval.max_cu, approval.max_minutes,
                                  broker.RATE_UPPER_BOUNDS, now=time.monotonic,
-                                 max_concurrent=spec["slots"], teardown_buffer_cu=0.2)
+                                 max_concurrent=spec["slots"], teardown_buffer_cu=0.2,
+                                 retry_teardown=False)
     started = time.monotonic()
     workers = [threading.Thread(target=f, daemon=True) for f in (state.monitor, state.refresh)]
     for worker in workers:
@@ -276,6 +277,10 @@ def campaign(spec, report, folder, allocator, prior, deadline):
             report["session"] = state.lease.session
         try:
             state.shutdown()
+        except broker.LeaseError:
+            if state.last_error is None:
+                raise
+            report["teardown_error"] = state.last_error
         finally:
             for worker in workers:
                 worker.join(timeout=6)
@@ -334,13 +339,14 @@ def execute(spec, args, allocator=None):
     invoked = False
     cleared = False
     created = False
+    failed = False
     try:
         folder.mkdir(parents=True, mode=0o700)
         created = True
         # Exp 73 allows 45s for inactive account checks. The broker takes
         # its own fresh sample immediately before admission.
         def available():
-            left = deadline-time.monotonic()-47
+            left = deadline-time.monotonic()-watch.ADMISSION_RESERVE_SECONDS
             check(left > 0, "campaign window expired")
             return min(45, left)
 
@@ -356,6 +362,7 @@ def execute(spec, args, allocator=None):
         available()
         if isinstance(allocator, broker.ColabAllocator):
             allocator.watch = policy
+            allocator.settlement_reserve = watch.SETTLEMENT_RESERVE_SECONDS
             report["allocation_events"] = allocator.events
             report["provider_diagnostics"] = allocator.diagnostics
         report["before_cu"] = before.balance
@@ -365,19 +372,20 @@ def execute(spec, args, allocator=None):
         campaign(spec, report, folder, allocator, prior, deadline)
         report["status"] = "completed"
     except Exception as exc:
+        failed = True
         record_failure(report, exc)
         raise
     finally:
         try:
             if invoked:
                 def settlement_left():
-                    left = deadline - time.monotonic()
+                    left = deadline - time.monotonic() - watch.POLICY_RESERVE_SECONDS
                     check(left > 0, "settlement window expired, spend lock retained")
-                    return min(10, left)
+                    return min(watch.SETTLEMENT_TELEMETRY_TIMEOUT, left)
 
                 usage = allocator.usage(settlement_left())
                 sessions = allocator.sessions(settlement_left())
-                idle = (not allocator.uncertain and not allocator.endpoints and
+                idle = (not report.get("teardown_error") and not allocator.uncertain and not allocator.endpoints and
                            usage.count == 0 and usage.rate == 0 and not sessions)
                 policy = watch.decide(report, "settlement", "idle" if idle else "uncertain", deadline)
                 cleared = idle and policy["decision"] == "RELEASE"
@@ -385,7 +393,8 @@ def execute(spec, args, allocator=None):
                 check(cleared, "teardown unconfirmed, spend lock retained")
         except Exception as exc:
             record_failure(report, exc)
-            raise
+            if not failed:
+                raise
         finally:
             if not invoked or cleared:
                 code, _ = lock.release(run_id=run_id, holder="foundry")
@@ -393,6 +402,12 @@ def execute(spec, args, allocator=None):
             else:
                 print("HELD: verify Colab assignments and spend lock", file=sys.stderr)
             if created:
+                if invoked:
+                    report.update(clear=cleared, teardown_confirmed=cleared)
+                    notebooks = getattr(allocator, "notebooks", {})
+                    unresolved = allocator.uncertain | allocator.endpoints.keys()
+                    if orphan_ids := sorted({notebooks[session][0] for session in unresolved & notebooks.keys()}):
+                        report["orphan_notebook_ids"] = orphan_ids
                 report["wall_seconds"] = time.monotonic()-start
                 report["ended"] = spend_lock.iso(spend_lock.now_utc())
                 if invoked and not cleared:

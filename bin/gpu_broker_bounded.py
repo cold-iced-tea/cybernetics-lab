@@ -177,7 +177,7 @@ class ColabAllocator:
         self.binary = os.environ.get("COLAB_BIN") or COLAB_WRAPPER
         self.stop_timeout = stop_timeout
         self.now = now
-        self.teardown_reserve = 4 * stop_timeout + 2
+        self.settlement_reserve = 0
         self.endpoints = {}
         self.notebooks = {}
         self.tunnels = {}
@@ -185,6 +185,10 @@ class ColabAllocator:
         self.watch = None
         self.events = []
         self.diagnostics = []
+
+    @property
+    def teardown_reserve(self):
+        return 4 * self.stop_timeout + 2 + self.settlement_reserve
 
     def _events(self, stderr):
         for name, status, ms in re.findall(
@@ -218,7 +222,7 @@ class ColabAllocator:
 
     def _run(self, *args, timeout, code=None, phase=None):
         phase = phase or {"new": "assign", "exec": "vram_probe", "usage": "usage",
-                          "stop": "teardown"}.get(args[0], "poll_reconcile")
+                          "stop": "teardown", "stop-endpoint": "teardown"}.get(args[0], "poll_reconcile")
         allocating = args[0] == "new"
         watched = allocating and self.watch
         started = False
@@ -431,7 +435,7 @@ class ColabAllocator:
             with suppress(subprocess.TimeoutExpired):
                 process.wait(timeout=1)
             directory.cleanup()
-        # The stop exit code is advisory. Both provider views must confirm removal.
+        # A known endpoint requires a successful stop and two empty provider views.
         stop_errors = []
         if session in self.uncertain and session not in self.endpoints:
             try:
@@ -449,11 +453,14 @@ class ColabAllocator:
                 stop_errors.extend(exc.diagnostics)
 
         endpoint = self.endpoints.get(session)
+        stopped = False
         if endpoint:
+            self.uncertain.add(session)
             # Custom binaries keep their existing name-based stop interface.
             target = ("stop-endpoint", endpoint) if self.binary == COLAB_WRAPPER else ("stop", "-s", session)
             try:
                 self._lines(self._run(*target, timeout=self.stop_timeout), target[0], "teardown")
+                stopped = True
             except ProviderError as exc:
                 stop_errors.extend(exc.diagnostics)
         try:
@@ -461,7 +468,8 @@ class ColabAllocator:
             usage = self.usage(self.stop_timeout, phase="teardown")
         except ProviderError as exc:
             raise ProviderError(str(exc), stop_errors + exc.diagnostics) from exc
-        if rows or usage.count != 0 or usage.rate != 0 or (session in self.uncertain and not endpoint):
+        if (rows or usage.count != 0 or usage.rate != 0
+                or (session in self.uncertain and not stopped)):
             # A timed-out allocation may appear later, even when the first snapshot is empty.
             raise ProviderError(f"cannot confirm teardown of {session} (Active assignments: {usage.count})",
                                 stop_errors + [diagnostic("teardown", "UnverifiedState")])
@@ -502,7 +510,7 @@ class BoundedBroker:
     def __init__(self, approval, allocator, max_cu, max_minutes, rates, *, now,
                  max_concurrent=8, retry_attempts=3, retry_backoff=0.5, upstream_timeout=600,
                  idle_minutes=15, teardown_buffer_cu=0.05, monitoring_buffer_secs=5,
-                 max_telemetry_age_secs=10):
+                 max_telemetry_age_secs=10, retry_teardown=True):
         self.approval, self.allocator, self.rates = approval, allocator, rates
         if set(rates) - RATE_UPPER_BOUNDS.keys():
             raise ValueError("bounded rates contain an unapproved GPU tier")
@@ -518,6 +526,7 @@ class BoundedBroker:
         self.teardown_buffer_cu = positive(teardown_buffer_cu, "teardown_buffer_cu")
         self.monitoring_buffer_secs = positive(monitoring_buffer_secs, "monitoring_buffer_secs")
         self.max_telemetry_age_secs = positive(max_telemetry_age_secs, "max_telemetry_age_secs")
+        self.retry_teardown = retry_teardown
         self.lock = threading.RLock()
         self.admission = threading.Lock()
         self.halt = threading.Event()
@@ -716,11 +725,17 @@ class BoundedBroker:
                                                          "owner": self.approval.owner, "loaded_models": [model],
                                                          "guarantees": GUARANTEES}
                 except Exception as exc:
-                    self.release(lid)
+                    cleanup_error = None
+                    try:
+                        self.release(lid)
+                    except LeaseError as error:
+                        if not isinstance(exc, ProviderError) or exc.kind != "allocation_uncertain":
+                            raise
+                        cleanup_error = error
                     if isinstance(exc, ProviderError):
                         cause = exc.__cause__
                         code = cause.code if isinstance(cause, LeaseError) else 503
-                        raise LeaseError(code, str(exc), exc.kind) from exc
+                        raise LeaseError(code, str(exc), exc.kind) from (cleanup_error or exc)
                     request_left()
                     if isinstance(exc, NoFit):
                         raise LeaseError(503, str(exc), "model_does_not_fit") from exc
@@ -814,6 +829,8 @@ class BoundedBroker:
         with lease.lifecycle:
             if lease.gone:
                 return True
+            if not self.retry_teardown and self.last_error:
+                raise LeaseError(503, self.last_error, "teardown_unconfirmed")
             try:
                 usage = self.allocator.stop(lease.session)
                 self._check_usage(usage)
@@ -844,7 +861,8 @@ class BoundedBroker:
     def reap(self):
         with self.lock:
             lease = self.lease
-            if not lease or self.now() < self.next_stop_retry:
+            if (not lease or self.now() < self.next_stop_retry
+                    or (not self.retry_teardown and self.last_error)):
                 return
             idle = lease.ready and not lease.in_flight and self.now() - self.last_proxy >= self.idle_seconds
             if self._operating(lease) and not idle:
