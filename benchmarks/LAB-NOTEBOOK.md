@@ -2784,3 +2784,102 @@ Because `0/640` rows had root mismatches, `root+direction+kind` and `direction+k
 4. **Frozen explicit `key=value` headers + role-free demos completely eliminate Exp 71b's header and role noise:** `640/640` (`100.0%`) explicit header exactness, `0/640` speech-act mutations, `0/640` role hallucinations, `0/640` parse failures.
 
 Artifacts: `benchmarks/results/exp72_stage1_counterbalanced_provenance.json` (`sha256=5c0f2458698acb544a2146ab667423526987e53815aa734c849ff6862229301d`), `benchmarks/results/exp72_stage1_counterbalanced_provenance_rows.jsonl` (`sha256=506e60ae6431f23ab23d20d6371c5f5b5c81c45910e732ce831977410bf08fd9`), `benchmarks/results/exp72_stage1_counterbalanced_provenance_scored.jsonl` (`sha256=7b6a35e78b17209a244ce36906a171f58d472c56918e2cc33e55818f36b18add`). `scrub_status=CLEAN`.
+
+> **Void note (2026-12-16 UTC).** The Exp 73 Stage 1 hold status in Entry 073 was superseded by Entry 074.
+
+## Entry 074 — Exp 73 Stage 1: Seven-Arm Telephone and Retraction (`qwen2.5-coder:7b`, `6.12 CU`, `$0` Gemini)
+
+Recorded 2026-12-16 UTC. The [frozen Stage 1 protocol](exp73_telephone_retraction/prereg.json) used 48 independent chains, four hops, and a retraction at Hop 3. The clean-slice gate returned `n_eff=48` and zero holdout overlap. Arm G passed the deterministic gate across 48/48 chains and 192/192 hops (100.0%). The offline token profile and balanced first-eight-chain checkpoint passed, with zero checkpoint truncations.
+
+The Colab NVIDIA L4 used `qwen2.5-coder:7b` Q4_K_M on CUDA0 with llama.cpp b13304, CUDA 12.8, and temperature 0. The resume preserved all 808 original rows and generated the 344 missing rows (24 D, 160 E, 160 F). Arms A–F each have 192 model rows, giving 1,152/1,152 model rows and 1,344 total evaluations with Arm G. The output has zero duplicate keys, transport errors, and truncations.
+
+The Colab balance moved from `2540.29` to `2535.14` to `2534.17 CU`, for `0.97 CU` on resume and `6.12 CU` total against the `12.00 CU` cap. The internal stop threshold was `11.00 CU` cumulative. After VM shutdown, IPv4 usage showed zero active assignments and `0.00/hr`. The Colab spend lock was free and Gemini spend was `$0.00`. Stage 2 (32B) remains on hold at `0 CU`. The sealed blind slice remains unconsumed.
+
+### Semantic conservation and evaluability
+
+Each hop uses all 48 chains. Conservation cells give the count, rate, and Wilson 95% CI. Arms A (ordinary prose), B (controlled English), F (Marain A6), and G (deterministic codec) are descriptive. C is generic application JSON, D is Marain IR JSON, and E is the pre-selected Marain lexical surface.
+
+| Arm | Hop 1 | Hop 2 | Hop 3 | Hop 4 |
+| --- | --- | --- | --- | --- |
+| A | 37/48 (77.1%) [63.5%, 86.7%] | 37/48 (77.1%) [63.5%, 86.7%] | 33/48 (68.8%) [54.7%, 80.1%] | 33/48 (68.8%) [54.7%, 80.1%] |
+| B | 41/48 (85.4%) [72.8%, 92.8%] | 41/48 (85.4%) [72.8%, 92.8%] | 38/48 (79.2%) [65.7%, 88.3%] | 38/48 (79.2%) [65.7%, 88.3%] |
+| C | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] |
+| D | 15/48 (31.2%) [19.9%, 45.3%] | 15/48 (31.2%) [19.9%, 45.3%] | 30/48 (62.5%) [48.4%, 74.8%] | 30/48 (62.5%) [48.4%, 74.8%] |
+| E | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] |
+| F | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] | 0/48 (0.0%) [0.0%, 7.4%] |
+| G | 48/48 (100.0%) [92.6%, 100.0%] | 48/48 (100.0%) [92.6%, 100.0%] | 48/48 (100.0%) [92.6%, 100.0%] | 48/48 (100.0%) [92.6%, 100.0%] |
+
+Parse cells show strict raw parse count / evaluable count out of 48 each. Evaluability allows the registered extraction fallback. Unevaluable rows count as conservation failures.
+
+| Arm | Hop 1 | Hop 2 | Hop 3 | Hop 4 | Raw parse overall | Evaluable overall | Truncations |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 48/48 | 48/48 | 48/48 | 48/48 | 192/192 (100.0%) | 192/192 (100.0%) | 0 |
+| B | 41/41 | 41/41 | 41/41 | 41/41 | 164/192 (85.4%) | 164/192 (85.4%) | 0 |
+| C | 0/0 | 0/0 | 0/0 | 0/0 | 0/192 (0.0%) | 0/192 (0.0%) | 0 |
+| D | 40/40 | 40/40 | 40/40 | 40/40 | 160/192 (83.3%) | 160/192 (83.3%) | 0 |
+| E | 1/1 | 1/1 | 0/0 | 0/0 | 2/192 (1.0%) | 2/192 (1.0%) | 0 |
+| F | 1/1 | 1/1 | 2/2 | 2/2 | 6/192 (3.1%) | 6/192 (3.1%) | 0 |
+| G | 48/48 | 48/48 | 48/48 | 48/48 | 192/192 (100.0%) | 192/192 (100.0%) | 0 |
+
+### Primary confirmatory BH conservation family
+
+Two-sided exact paired McNemar tests use Hop 4 across 48 paired chains. Differences use paired Newcombe-Wilson 95% CIs. The BH family has two tests at alpha 0.05.
+
+- Q1 compares D against C to assess the Marain ontology within JSON.
+- Q2 compares the pre-selected lexical surface E against D.
+
+| Contrast | Successes | Discordant (first/second) | Excluded pairs | Difference [95% CI], pp | Exact McNemar p | BH q |
+| --- | --- | --- | --- | --- | --- | --- |
+| Q1 | 30/48 vs 0/48 | 30/0 | 0 | +62.50 [+46.54, +74.78] | 1.862645149e-09 | 1.862645149e-09 |
+| Q2 | 0/48 vs 30/48 | 0/30 | 0 | -62.50 [-74.78, -46.54] | 1.862645149e-09 | 1.862645149e-09 |
+
+Representation-specific parse failures contributed to the end-to-end effects. All 192 Arm C rows used an invalid generic JSON evidence basis. The parser rejected 190 Arm E rows (158 invalid Marain bodies and 32 invalid headers) and 186 Arm F rows (154 invalid Marain bodies and 32 invalid headers).
+
+### Retraction metrics and registered BH family
+
+Hop 2 target survival requires intact identity and provenance. Hop 3 eligibility Eᵢ uses that same pre-update check in the frozen scorer. Conditional success uses eligible chains. End-to-end success requires the target to remain retracted at Hop 4. Unrelated facts are the mean within-chain Hop 4 preservation fraction. Resurrection uses eligible chains with a successful Hop 3 retraction. Alternative support measures survival of `P = (A & B) | C` via C at Hops 3 and 4 under `RETRACT A` across 12 chains per arm. A zero denominator denotes an undefined rate.
+
+| Arm | Hop 2 target survival | Hop 3 eligibility | Conditional success | End-to-end success | Unrelated facts | Resurrection | Alternative support |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 48/48 (100.0%) | 48/48 (100.0%) | 45/48 (93.8%) | 45/48 (93.8%) | 100.0% | 0/45 (0.0%) | 12/12 (100.0%) |
+| B | 41/48 (85.4%) | 41/48 (85.4%) | 38/41 (92.7%) | 38/48 (79.2%) | 85.4% | 0/38 (0.0%) | 8/12 (66.7%) |
+| C | 0/48 (0.0%) | 0/48 (0.0%) | — (0 eligible) | 0/48 (0.0%) | 0.0% | — (0 eligible) | 0/12 (0.0%) |
+| D | 40/48 (83.3%) | 40/48 (83.3%) | 32/40 (80.0%) | 32/48 (66.7%) | 83.3% | 0/32 (0.0%) | 10/12 (83.3%) |
+| E | 0/48 (0.0%) | 0/48 (0.0%) | — (0 eligible) | 0/48 (0.0%) | 0.0% | — (0 eligible) | 0/12 (0.0%) |
+| F | 1/48 (2.1%) | 1/48 (2.1%) | 1/1 (100.0%) | 1/48 (2.1%) | 1.0% | 0/1 (0.0%) | 0/12 (0.0%) |
+| G | 48/48 (100.0%) | 48/48 (100.0%) | 48/48 (100.0%) | 48/48 (100.0%) | 100.0% | 0/48 (0.0%) | 12/12 (100.0%) |
+
+The separate BH family has eight tests at alpha 0.05. R1/R2 measure end-to-end success, R3/R4 conditional success, R5/R6 resurrection, and R7/R8 alternative support. Each pair of tests compares D vs C and E vs D, respectively. Conditional and resurrection contrasts require eligibility in both arms. The scorer uses p=1 for zero paired observations when adjusting the full family.
+
+| Contrast | Successes | Discordant (first/second) | Excluded pairs | Difference [95% CI], pp | Exact McNemar p | BH q |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1 | 32/48 vs 0/48 | 32/0 | 0 | +66.67 [+50.71, +78.32] | 4.656612873e-10 | 1.862645149e-09 |
+| R2 | 0/48 vs 32/48 | 0/32 | 0 | -66.67 [-78.32, -50.71] | 4.656612873e-10 | 1.862645149e-09 |
+| R3 | — | 0/0 | 48 | — | 1 | 1 |
+| R4 | — | 0/0 | 48 | — | 1 | 1 |
+| R5 | — | 0/0 | 48 | — | 1 | 1 |
+| R6 | — | 0/0 | 48 | — | 1 | 1 |
+| R7 | 10/12 vs 0/12 | 10/0 | 0 | +83.33 [+46.19, +95.30] | 0.001953125 | 0.00390625 |
+| R8 | 0/12 vs 10/12 | 0/10 | 0 | -83.33 [-95.30, -46.19] | 0.001953125 | 0.00390625 |
+
+### v2 four-axis transitions
+
+Counts are hop rows with at least one transition on the axis. A row can count on multiple axes, and operational consequences include unevaluable outputs.
+
+| Arm | Structural insertion/deletion | Semantic strengthening/weakening | Identity substitution | Operational consequences |
+| --- | --- | --- | --- | --- |
+| A | 6 | 6 | 44 | 14 |
+| B | 6 | 6 | 0 | 28 |
+| C | 0 | 0 | 0 | 192 |
+| D | 76 | 20 | 12 | 32 |
+| E | 2 | 2 | 2 | 192 |
+| F | 6 | 6 | 0 | 186 |
+| G | 0 | 0 | 0 | 0 |
+
+### Artifacts
+
+The raw results contain 1,152 model rows. The scorer also reads the frozen Arm G rows and writes 1,344 scored rows.
+
+- [`exp73_stage1_telephone_retraction.json`](results/exp73_stage1_telephone_retraction.json) (`sha256=1d78ec6c4ac3c079834a7d4e3b84da9660a79be9f0942b4b8c872051d1181106`)
+- [`exp73_stage1_telephone_retraction_rows.jsonl`](results/exp73_stage1_telephone_retraction_rows.jsonl) (`sha256=80a5c3adbbdc909808695dc1ef05623f98db1bc3d2ebfdc25c042d5d7cf85f80`)
+- [`exp73_stage1_telephone_retraction_scored.jsonl`](results/exp73_stage1_telephone_retraction_scored.jsonl) (`sha256=18cb73f27844c47ad72d9b2dfe5f786c9ad405b61a8cb303c6d2fdfe59075b54`)

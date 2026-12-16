@@ -14,6 +14,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SESSION="exp73-stage1-7b"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/agent-targets/exp73-colab"
+if [ -n "${RESUME_ROWS:-}" ] && [ ! -s "$RESUME_ROWS" ]; then
+  echo "[runner] resume rows file is missing or empty: $RESUME_ROWS" >&2
+  exit 1
+fi
 rm -rf "$ROOT/remote"
 mkdir -p "$CACHE" "$ROOT/remote"
 BUNDLE="$CACHE/exp73-bundle.tar.gz"
@@ -53,27 +57,17 @@ from colab_cli.client import (
 from colab_cli.utils import get_status_code
 from colab_cli.cli import main
 
-def _post_fresh(self, notebook_hash, xsrf_token, variant=None, accelerator=None, shape=None):
-    url = self._build_assign_url(notebook_hash, variant, accelerator, shape)
-    headers = {
-        COLAB_XSRF_TOKEN_HEADER["key"]: xsrf_token,
-        "Connection": "close",
-    }
-    return self._issue_request(
-        url, method="POST", headers=headers, schema=PostAssignmentResponse
-    )
-
 def _reconciling_assign(self, notebook_hash, variant=None, accelerator=None, shape=None):
     assignment = self._get_assignment(notebook_hash, variant, accelerator, shape)
     if isinstance(assignment, Assignment):
         return assignment
 
-    retries = max(0, int(os.getenv("COLAB_CLI_ASSIGN_RETRIES", "5")))
-    backoff = max(1.0, float(os.getenv("COLAB_CLI_RETRY_BACKOFF", "6")))
+    delays = (15, 30, 45, 60, 90)
+    retries = len(delays)
     for attempt in range(retries + 1):
         try:
-            return _post_fresh(
-                self, notebook_hash, assignment.token, variant, accelerator, shape
+            return self._post_assignment(
+                notebook_hash, assignment.token, variant, accelerator, shape
             )
         except (
             ColabRequestError,
@@ -86,20 +80,22 @@ def _reconciling_assign(self, notebook_hash, variant=None, accelerator=None, sha
             retryable = isinstance(
                 e, (requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError)
             ) or status in (500, 502, 503, 504)
-            delay = min(30.0, backoff * (attempt + 1))
+            delay = delays[attempt] if retryable and attempt < retries else 0
             print(
                 f"[colab4] assign attempt {attempt+1} error ({type(e).__name__}: {e}); "
-                f"reconciling in {delay:.0f}s...",
+                f"reconciling in {delay}s...",
                 file=sys.stderr,
                 flush=True,
             )
             time.sleep(delay)
+            reconciled = False
             try:
                 rec = self._get_assignment(notebook_hash, variant, accelerator, shape)
                 if isinstance(rec, Assignment):
                     print("[colab4] reconciled via _get_assignment!", file=sys.stderr, flush=True)
                     return rec
                 assignment = rec
+                reconciled = True
             except Exception as rec_err:
                 print(f"[colab4] _get_assignment reconcile err: {rec_err}", file=sys.stderr, flush=True)
             try:
@@ -114,7 +110,7 @@ def _reconciling_assign(self, notebook_hash, variant=None, accelerator=None, sha
                             return item
             except Exception as list_err:
                 print(f"[colab4] list_assignments reconcile err: {list_err}", file=sys.stderr, flush=True)
-            if not retryable or attempt >= retries:
+            if not reconciled or not retryable or attempt >= retries:
                 raise
 
 Client.assign = _reconciling_assign
@@ -135,20 +131,51 @@ balance() {
   colab_to 45 usage | awk '/^Current balance:/ {print $3; exit}'
 }
 
+safe_download() {
+  local remote_path="$1"
+  local local_path="$2"
+  local secs="${3:-60}"
+  local tmp="${local_path}.new"
+  rm -f "$tmp"
+  if colab_to "$secs" download -s "$SESSION" "$remote_path" "$tmp" >> "$LOG" 2>&1 && [ -s "$tmp" ]; then
+    # Never overwrite an existing jsonl with fewer lines
+    if [[ "$local_path" == *.jsonl ]] && [ -f "$local_path" ]; then
+      local old_n new_n
+      old_n="$(wc -l < "$local_path" 2>/dev/null || echo 0)"
+      new_n="$(wc -l < "$tmp" 2>/dev/null || echo 0)"
+      if [ "$new_n" -lt "$old_n" ]; then
+        rm -f "$tmp"
+        return 1
+      fi
+    fi
+    mv "$tmp" "$local_path"
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
 download_remote() {
   mkdir -p "$ROOT/remote"
-  for f in status.json job.log rows.jsonl rows_checkpoint8.jsonl checkpoint8.json probe.json model_meta.json run_meta.json; do
-    colab_to 60 download -s "$SESSION" "content/exp73/out/$f" "$ROOT/remote/$f" >> "$LOG" 2>&1 || true
+  safe_download "content/exp73/out/rows.jsonl" "$ROOT/remote/rows.jsonl" 45 || true
+  for f in status.json job.log checkpoint8.json probe.json model_meta.json run_meta.json; do
+    [ ! -f "$ABORT_FLAG" ] || break
+    safe_download "content/exp73/out/$f" "$ROOT/remote/$f" 8 || true
   done
 }
 
 WATCHDOG_PID=""
+ALLOCATING=0
+SESSION_READY=0
 cleanup() {
-  if [ -n "$WATCHDOG_PID" ]; then
-    kill "$WATCHDOG_PID" 2>/dev/null || true
+  if [ "$ALLOCATING" -eq 0 ]; then
+    return
   fi
-  echo "[runner] downloading completed rows before VM stop" | tee -a "$LOG"
-  download_remote
+  if [ "$SESSION_READY" -eq 1 ] && [ ! -f "$ABORT_FLAG" ]; then
+    echo "[runner] downloading completed rows before VM stop" | tee -a "$LOG"
+    # Fetch the checkpointed rows first and bound optional metadata collection.
+    download_remote
+  fi
   echo "[runner] stopping session $SESSION" | tee -a "$LOG"
   colab_to 60 stop -s "$SESSION" || true
   for orphan in $(colab_to 45 sessions 2>/dev/null | awk '/^\[\?\] / {print $2}'); do
@@ -158,13 +185,16 @@ cleanup() {
   echo "[runner] usage after stop" | tee -a "$LOG"
   colab_to 45 usage | tee -a "$LOG" || true
   colab_to 45 sessions | tee -a "$LOG" || true
+  if [ -n "$WATCHDOG_PID" ]; then
+    kill "$WATCHDOG_PID" 2>/dev/null || true
+  fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
 BUNDLE_ITEMS=(frozen_chains.jsonl rubric.txt prompts.py codec colab_job.py)
-if [ -n "${RESUME_ROWS:-}" ] && [ -f "$RESUME_ROWS" ]; then
+if [ -n "${RESUME_ROWS:-}" ]; then
   cp "$RESUME_ROWS" "$ROOT/resume_rows.jsonl"
   BUNDLE_ITEMS+=(resume_rows.jsonl)
 fi
@@ -177,53 +207,65 @@ USAGE_PRE="$(colab_to 45 usage)"
 echo "$USAGE_PRE" | tee -a "$LOG"
 START="$(printf '%s\n' "$USAGE_PRE" | awk '/^Current balance:/ {print $3; exit}')"
 ACTIVE="$(printf '%s\n' "$USAGE_PRE" | awk '/^Active assignments:/ {print $3; exit}')"
-if [ -z "$START" ]; then
+if [[ ! "$START" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
   echo "[runner] could not read start balance; aborting before VM start" | tee -a "$LOG"
   exit 1
 fi
-if [ "${ACTIVE:-0}" != "0" ]; then
+if [ "$ACTIVE" != "0" ]; then
   echo "[runner] Active assignments is $ACTIVE (expected 0); aborting before VM start" | tee -a "$LOG"
   exit 1
 fi
 echo "$START" > "$CACHE/start_balance.txt"
 REF_START="${CUMULATIVE_START_CU:-$START}"
+if ! python3 -c 'import sys; start, now, cap = map(float, sys.argv[1:]); sys.exit(not 0 <= start - now < cap)' "$REF_START" "$START" "$ABORT_CU"; then
+  echo "[runner] start balance is outside the available cumulative budget" | tee -a "$LOG"
+  exit 1
+fi
 echo "[runner] session_start_balance=$START cumulative_ref_start=$REF_START internal_stop=$ABORT_CU hard_cap=$HARD_CAP_CU" | tee -a "$LOG"
 
 # Pre-allocation CU watchdog starts BEFORE colab new / exec
 MAIN_PID="$$"
+ALLOCATING=1
 (
   WTICK=0
+  UNREAD=0
   while kill -0 "$MAIN_PID" 2>/dev/null; do
     sleep 45
     WTICK=$((WTICK + 1))
     NOW="$(timeout --kill-after=10 45 "$COLAB" usage 2>/dev/null | awk '/^Current balance:/ {print $3; exit}' || true)"
-    if [ -z "$NOW" ]; then
+    if [[ ! "$NOW" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+      UNREAD=$((UNREAD + 1))
       echo "[watchdog] tick=$WTICK usage unread" >> "$LOG"
-      continue
+      if [ "$UNREAD" -lt 2 ]; then
+        continue
+      fi
+      echo "[watchdog] repeated unread usage; triggering stop" >> "$LOG"
+    else
+      UNREAD=0
+      DROP="$(python3 -c 'import sys; print(round(float(sys.argv[1]) - float(sys.argv[2]), 4))' "$REF_START" "$NOW")"
+      echo "[watchdog] tick=$WTICK balance=$NOW cumulative_drop=$DROP (internal_stop=$ABORT_CU hard_cap=$HARD_CAP_CU)" >> "$LOG"
+      if python3 -c 'import sys; sys.exit(float(sys.argv[1]) < float(sys.argv[2]))' "$DROP" "$ABORT_CU"; then
+        echo "[watchdog] internal abort threshold $ABORT_CU CU reached; triggering stop" >> "$LOG"
+      else
+        continue
+      fi
     fi
-    DROP="$(python3 -c "print(round(float('$REF_START') - float('$NOW'), 4))")"
-    echo "[watchdog] tick=$WTICK balance=$NOW cumulative_drop=$DROP (internal_stop=$ABORT_CU hard_cap=$HARD_CAP_CU)" >> "$LOG"
-    if python3 -c "import sys; sys.exit(0 if float('$DROP') >= float('$ABORT_CU') else 1)"; then
-      echo "[watchdog] internal abort threshold $ABORT_CU CU reached; triggering stop" >> "$LOG"
-      touch "$ABORT_FLAG"
-      kill -TERM "$MAIN_PID" 2>/dev/null || true
-      exit 0
-    fi
+    touch "$ABORT_FLAG"
+    # Stop directly, since a foreground Colab call can delay Bash's TERM trap.
+    colab_to 35 stop -s "$SESSION" >> "$LOG" 2>&1 || true
+    kill -TERM "$MAIN_PID" 2>/dev/null || true
+    exit 0
   done
 ) &
 WATCHDOG_PID=$!
 
-# Allocate L4 VM
-for attempt in 1 2 3; do
-  if colab_to 180 new -s "$SESSION" --gpu L4 | tee -a "$LOG"; then
-    break
-  fi
-  echo "[runner] colab new attempt $attempt failed; retrying in 5s" | tee -a "$LOG"
-  if [ "$attempt" -eq 3 ]; then
-    exit 1
-  fi
-  sleep 5
-done
+# Keep the same notebook identifier across all six L4 allocation attempts.
+if COLAB_CLI_REQUEST_TIMEOUT=55 colab_to 1500 new -s "$SESSION" --gpu L4 2>&1 | tee -a "$LOG"; then
+  SESSION_READY=1
+else
+  echo "[runner] Colab L4 allocation failed" | tee -a "$LOG"
+  exit 1
+fi
 
 # Create remote directories
 for attempt in 1 2 3; do
@@ -282,6 +324,7 @@ done
 POLL=0
 EXEC_CODE=0
 STALE_TICKS=0
+STATUS_FAILS=0
 LAST_LOG_SIZE=0
 while true; do
   if [ -f "$ABORT_FLAG" ]; then
@@ -292,12 +335,29 @@ while true; do
   sleep 30
   POLL=$((POLL + 1))
 
-  colab_to 45 download -s "$SESSION" content/exp73/out/status.json "$ROOT/remote/status.json" >> "$LOG" 2>&1 || true
-  colab_to 45 download -s "$SESSION" content/exp73/out/job.log "$ROOT/remote/job.log" >> "$LOG" 2>&1 || true
+  if safe_download "content/exp73/out/status.json" "$ROOT/remote/status.json" 45; then
+    STATUS_FAILS=0
+  else
+    STATUS_FAILS=$((STATUS_FAILS + 1))
+    echo "[runner] WARNING: poll=$POLL status.json download failed ($STATUS_FAILS/3)" | tee -a "$LOG"
+    if [ "$STATUS_FAILS" -ge 3 ]; then
+      echo "[runner] 3 consecutive status.json download failures (VM reset/wiped); aborting immediately" | tee -a "$LOG"
+      EXEC_CODE=1
+      break
+    fi
+    continue
+  fi
+
+  safe_download "content/exp73/out/job.log" "$ROOT/remote/job.log" 45 || true
+  safe_download "content/exp73/out/rows.jsonl" "$ROOT/remote/rows.jsonl" 60 || true
   if [ $((POLL % 2)) -eq 0 ]; then
-    colab_to 60 download -s "$SESSION" content/exp73/out/rows.jsonl "$ROOT/remote/rows.jsonl" >> "$LOG" 2>&1 || true
-    colab_to 45 download -s "$SESSION" content/exp73/out/checkpoint8.json "$ROOT/remote/checkpoint8.json" >> "$LOG" 2>&1 || true
-    colab_to 45 download -s "$SESSION" content/exp73/out/rows_checkpoint8.jsonl "$ROOT/remote/rows_checkpoint8.jsonl" >> "$LOG" 2>&1 || true
+    safe_download "content/exp73/out/checkpoint8.json" "$ROOT/remote/checkpoint8.json" 45 || true
+    safe_download "content/exp73/out/rows_checkpoint8.jsonl" "$ROOT/remote/rows_checkpoint8.jsonl" 45 || true
+  fi
+  # Send a lightweight Jupyter kernel keepalive every 6 polls (~3 min) so Colab's
+  # idle-kernel reaper does not reclaim the VM while detached colab_job.py runs.
+  if [ $((POLL % 6)) -eq 0 ]; then
+    printf 'print("KEEPALIVE")\n' | colab_to 30 exec -s "$SESSION" --timeout 15 >> "$LOG" 2>&1 || true
   fi
 
   STATE="$(python3 -c "import json,pathlib; p=pathlib.Path('$ROOT/remote/status.json'); print(json.loads(p.read_text()).get('state','') if p.is_file() else '')" 2>/dev/null || true)"
@@ -337,7 +397,6 @@ while true; do
   fi
 done
 
-download_remote
 END="$(balance || true)"
 echo "[runner] session_start=$START cumulative_ref=$REF_START end_balance=$END exec_exit=$EXEC_CODE" | tee -a "$LOG"
 printf "cumulative_ref_start=%s\nsession_start_balance=%s\nend_balance=%s\nexec_exit=%s\n" \

@@ -295,7 +295,16 @@ def run_probes(port: int, first_chain: dict) -> dict:
     results: dict = {}
     doc = post(
         port,
-        {"prompt": "Reply ok.", "n_predict": 8, "temperature": 0, "stop": ["<|im_end|>"]},
+        {
+            "prompt": (
+                "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n"
+                "<|im_start|>user\nReply with the single word ok.<|im_end|>\n"
+                "<|im_start|>assistant\n"
+            ),
+            "n_predict": 8,
+            "temperature": 0,
+            "stop": ["<|im_end|>"],
+        },
         timeout=120,
     )
     results["sanity"] = {"pass": bool(doc.get("content")), "content": (doc.get("content") or "")[:40]}
@@ -568,6 +577,8 @@ def _run_main(job_start: float) -> None:
             resume_map=resume_map,
         )
         stage8_secs = time.time() - t8
+        if stage8_secs < 1.0 and rows_8:
+            stage8_secs = sum(float(r.get("secs") or 0.0) for r in rows_8)
         ckpt_report = evaluate_checkpoint8(rows_8, chains_8, setup_secs=setup_secs, stage8_secs=stage8_secs)
         (OUT / "checkpoint8.json").write_text(json.dumps(ckpt_report, indent=2) + "\n", encoding="utf-8")
         log(
