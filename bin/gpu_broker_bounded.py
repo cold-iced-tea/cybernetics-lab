@@ -22,6 +22,7 @@ import time
 import urllib.parse
 import uuid
 
+from colab_provider import NO_POST, REFUSAL, diagnostic, parse_diagnostics
 
 TIERS = {"a100": 40960, "l4": 23034}  # minimum clear fit is also checked on the VM
 # Local admission limits (CU/hr), rounded up from the measured 11.77 / 4.82.
@@ -44,7 +45,34 @@ class LeaseError(Exception):
         self.kind = kind
 
 
-class NoCapacity(RuntimeError):
+class ProviderError(RuntimeError):
+    def __init__(self, message, diagnostics=(), kind="provider_error"):
+        super().__init__(message)
+        self.diagnostics = list(diagnostics)
+        self.kind = kind
+
+
+def provider_errors(error):
+    pending = [error]
+    seen = set()
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        if isinstance(current, ProviderError):
+            yield current
+        pending.extend((current.__context__, current.__cause__))
+
+
+def provider_diagnostics(error):
+    entries = []
+    for current in provider_errors(error):
+        entries.extend(row for row in current.diagnostics if row not in entries)
+    return entries
+
+
+class NoCapacity(ProviderError):
     """Allocation explicitly refused before an assignment was created."""
 
 class NoFit(RuntimeError):
@@ -150,14 +178,17 @@ class ColabAllocator:
         self.endpoints = {}
         self.tunnels = {}
         self.uncertain = set()
+        self.refusals = set()
 
-    def _run(self, *args, timeout, code=None):
+    def _run(self, *args, timeout, code=None, phase=None):
+        phase = phase or {"new": "assign", "exec": "vram_probe", "usage": "usage",
+                          "stop": "teardown"}.get(args[0], "poll_reconcile")
         try:
             if callable(timeout):
                 timeout()  # check the allocation deadline before starting the command
             with subprocess.Popen(
                 [self.binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE, text=True, start_new_session=True,
+                stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True,
                 env={**os.environ, "COLAB_CLI_ASSIGN_RETRIES": "0"},
             ) as proc:
                 try:
@@ -173,39 +204,51 @@ class ColabAllocator:
                                     pass
                     else:
                         stdout, stderr = proc.communicate(code or "", timeout=timeout)
-                except BaseException:
+                except BaseException as exc:
                     with suppress(ProcessLookupError):
                         os.killpg(proc.pid, signal.SIGKILL)
-                    proc.communicate()
+                    _, stderr = proc.communicate()
+                    if isinstance(exc, (subprocess.TimeoutExpired, LeaseError)):
+                        entries = parse_diagnostics(stderr)
+                        entries.append(diagnostic(phase, "TimeoutError"))
+                        kind = "allocation_uncertain" if args[0] == "new" else "provider_error"
+                        raise ProviderError(f"colab {args[0]} timed out or was cancelled",
+                                            entries, kind) from exc
                     raise
                 return subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            raise RuntimeError(f"colab {args[0]} failed or timed out") from exc
+        except (OSError, subprocess.TimeoutExpired, LeaseError) as exc:
+            category = "CommandError" if isinstance(exc, OSError) else "TimeoutError"
+            raise ProviderError(f"colab {args[0]} failed or timed out",
+                                [diagnostic(phase, category)]) from exc
 
     @staticmethod
-    def _lines(result, command):
+    def _lines(result, command, phase):
         if result.returncode:
-            raise RuntimeError(f"colab {command} returned exit {result.returncode}")
+            entries = parse_diagnostics(result.stderr) or [diagnostic(phase, "CommandError")]
+            if phase == "teardown":
+                entries = [row | {"phase": phase} for row in entries]
+            raise ProviderError(f"colab {command} returned exit {result.returncode}", entries)
         return result.stdout.splitlines()
 
-    def usage(self, timeout):
+    def usage(self, timeout, *, phase="usage"):
         sampled_at = self.now()
-        lines = self._lines(self._run("usage", timeout=timeout), "usage")
+        lines = self._lines(self._run("usage", timeout=timeout, phase=phase), "usage", phase)
         fields = []
         for pattern in (r"Current balance: (\d+(?:\.\d+)?) compute units",
                         r"Usage rate: (\d+(?:\.\d+)?)/hr",
                         r"Active assignments: (\d+)"):
             matches = [match[1] for line in lines if (match := re.fullmatch(pattern, line.strip()))]
             if len(matches) != 1:
-                raise RuntimeError("could not verify Colab usage (balance, rate, and Active assignments)")
+                raise ProviderError("could not verify Colab usage (balance, rate, and Active assignments)",
+                                    [diagnostic(phase, "UnverifiedState")])
             fields.append(matches[0])
         balance, rate = map(float, fields[:2])
         if not math.isfinite(balance) or not math.isfinite(rate):
             raise RuntimeError("Colab usage contains a non-finite balance or rate")
         return ProviderUsage(balance, rate, int(fields[2]), sampled_at)
 
-    def sessions(self, timeout):
-        lines = self._lines(self._run("sessions", timeout=timeout), "sessions")
+    def sessions(self, timeout, *, phase="poll_reconcile"):
+        lines = self._lines(self._run("sessions", timeout=timeout, phase=phase), "sessions", phase)
         rows = {}
         for line in lines:
             match = re.fullmatch(r"\[([^\]]+)\] (\S+) \| Hardware: ([^|]+) \| .+", line.strip())
@@ -223,22 +266,33 @@ class ColabAllocator:
         self.uncertain.add(session)
         result = self._run("new", "-s", session, "--gpu", tier.upper(), timeout=remaining)
         if result.returncode:
-            diagnostics = re.findall(r"^(?:Colab create failed: )?([A-Za-z]*Error)", result.stderr, re.M)
+            provider_entries = parse_diagnostics(result.stderr)
+            diagnostics = provider_entries or [diagnostic("assign", "CommandError")]
             logging.warning("Colab new failed for %s (exit %s, diagnostics %s)",
-                            session, result.returncode, diagnostics[-4:])
-            if "[colab] Allocation refused (precondition failed)." in result.stderr:
+                            session, result.returncode, diagnostics)
+            markers = result.stderr.splitlines()
+            if REFUSAL in markers:
+                self.refusals.add(session)
+                raise ProviderError("Colab refused capacity", diagnostics, "capacity_refused")
+            if NO_POST in markers:
                 self.uncertain.discard(session)
-                raise NoCapacity(f"Colab refused {tier} capacity")
-            raise RuntimeError("Colab allocation outcome is uncertain")
+                raise ProviderError("Colab allocation stopped before POST", diagnostics, "allocation_not_submitted")
+            if not provider_entries and any(
+                    line.startswith("[colab] Allocation refused (precondition failed).") for line in markers):
+                self.uncertain.discard(session)
+                raise NoCapacity(f"Colab refused {tier} capacity", diagnostics)
+            raise ProviderError("Colab allocation outcome is uncertain", diagnostics, "allocation_uncertain")
         rows = self.sessions(remaining)
         matches = [(endpoint, actual) for endpoint, (name, actual) in rows.items() if name == session]
         if len(matches) != 1:
-            raise RuntimeError("could not identify the allocated Colab session")
+            raise ProviderError("could not identify the allocated Colab session",
+                                [diagnostic("poll_reconcile", "UnverifiedState")])
         endpoint, actual = matches[0]
         self.endpoints[session] = endpoint
         self.uncertain.discard(session)
         if actual != tier or len(rows) != 1:
-            raise RuntimeError("could not verify dedicated Colab GPU tier and account isolation")
+            raise ProviderError("could not verify dedicated Colab GPU tier and account isolation",
+                                [diagnostic("poll_reconcile", "UnverifiedState")])
 
         probe = (
             "import subprocess\n"
@@ -247,7 +301,7 @@ class ColabAllocator:
             "for row in rows: print('GPU_BROKER_GPU ' + row)\n"
         )
         lines = self._lines(self._run("exec", "-s", session, "--timeout", "10",
-                                     timeout=remaining, code=probe), "exec")
+                                     timeout=remaining, code=probe), "exec", "vram_probe")
         hardware = [m.groups() for line in lines if
                     (m := re.fullmatch(r"GPU_BROKER_GPU ([^,]+),\s*(\d+)", line.strip()))]
         if (len(hardware) != 1 or not re.search(rf"\b{tier}\b", hardware[0][0], re.I)
@@ -268,11 +322,13 @@ class ColabAllocator:
                  "-o", "StrictHostKeyChecking=no", "-o", f"UserKnownHostsFile={os.devnull}",
                  "-o", "ExitOnForwardFailure=yes", "-L", f"{address}:127.0.0.1:{model.port}",
                  "root@colab-runtime", command],
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, start_new_session=True,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=True,
             )
-        except OSError:
+        except OSError as exc:
             directory.cleanup()
-            raise
+            raise ProviderError("could not launch Colab SSH tunnel",
+                                [diagnostic("ssh_ready", "CommandError")]) from exc
         self.tunnels[session] = process, directory
         return Assignment(actual, address)
 
@@ -288,21 +344,32 @@ class ColabAllocator:
         endpoint = self.endpoints.get(session)
         if session in self.uncertain:
             with suppress(RuntimeError):
-                before = self.sessions(self.stop_timeout)
+                before = self.sessions(self.stop_timeout, phase="teardown")
                 matches = [key for key, (name, _) in before.items() if name == session]
                 if len(matches) == 1:
                     endpoint = self.endpoints[session] = matches[0]
                     self.uncertain.discard(session)
         # The stop exit code is advisory. Both provider views must confirm removal.
-        with suppress(RuntimeError):
-            self._run("stop", "-s", session, timeout=self.stop_timeout)
-        rows = self.sessions(self.stop_timeout)
-        usage = self.usage(self.stop_timeout)
+        stop_errors = []
+        try:
+            self._lines(self._run("stop", "-s", session, timeout=self.stop_timeout), "stop", "teardown")
+        except ProviderError as exc:
+            stop_errors = exc.diagnostics
+        try:
+            rows = self.sessions(self.stop_timeout, phase="teardown")
+            usage = self.usage(self.stop_timeout, phase="teardown")
+        except ProviderError as exc:
+            raise ProviderError(str(exc), stop_errors + exc.diagnostics) from exc
+        if session in self.refusals and not rows and usage.count == 0 and usage.rate == 0:
+            self.uncertain.discard(session)
         if (endpoint in rows or any(name == session for name, _ in rows.values())
-                or usage.count != len(rows) or session in self.uncertain):
+                or usage.count != len(rows) or (usage.count == 0 and usage.rate != 0)
+                or session in self.uncertain):
             # A timed-out allocation may appear later, even when the first snapshot is empty.
-            raise RuntimeError(f"cannot confirm teardown of {session} (Active assignments: {usage.count})")
+            raise ProviderError(f"cannot confirm teardown of {session} (Active assignments: {usage.count})",
+                                stop_errors + [diagnostic("teardown", "UnverifiedState")])
         self.endpoints.pop(session, None)
+        self.refusals.discard(session)
         return usage
 
 
@@ -530,12 +597,17 @@ class BoundedBroker:
                         with self.lock:
                             self.lease.assignment = assignment
                         self.sample_usage(lease)
-                        while not self.probe(lease):
-                            if isinstance(self.allocator, ColabAllocator):
-                                tunnel = self.allocator.tunnels.get(lease.session)
-                                if tunnel and tunnel[0].poll() is not None:
-                                    raise RuntimeError("model bootstrap exited before readiness")
-                            lease.cancelled.wait(min(0.25, self._time_left(lease)))
+                        try:
+                            while not self.probe(lease):
+                                if isinstance(self.allocator, ColabAllocator):
+                                    tunnel = self.allocator.tunnels.get(lease.session)
+                                    if tunnel and tunnel[0].poll() is not None:
+                                        raise ProviderError("model bootstrap exited before readiness",
+                                                            [diagnostic("ssh_ready", "CommandError")])
+                                lease.cancelled.wait(min(0.25, self._time_left(lease)))
+                        except LeaseError as exc:
+                            raise ProviderError("Colab SSH or model readiness deadline reached",
+                                                [diagnostic("ssh_ready", "TimeoutError")]) from exc
                         with self.lock:
                             self._time_left(lease)
                             lease.ready = True
@@ -559,10 +631,14 @@ class BoundedBroker:
                     continue
                 except Exception as exc:
                     self.release(lid)
+                    if isinstance(exc, ProviderError):
+                        cause = exc.__cause__
+                        code = cause.code if isinstance(cause, LeaseError) else 503
+                        raise LeaseError(code, str(exc), exc.kind) from exc
                     request_left()
                     if isinstance(exc, LeaseError):
                         raise
-                    raise LeaseError(503, f"Colab allocation or verification failed: {exc}") from exc
+                    raise LeaseError(503, "Colab allocation or verification failed") from exc
             request_left()
             raise LeaseError(503, "no preferred tier with verified rate, fit, capacity and budget")
         except RuntimeError as exc:
@@ -654,7 +730,9 @@ class BoundedBroker:
                 usage = self.allocator.stop(lease.session)
                 self._check_usage(usage)
             except Exception as exc:
-                error = f"Colab teardown unconfirmed for {lease.session}: {exc}"
+                error = f"Colab teardown unconfirmed for {lease.session}"
+                if isinstance(exc, ProviderError) or re.fullmatch(r"Active assignments: \d+", str(exc)):
+                    error += f": {exc}"
                 with self.lock:
                     self.last_error = error
                     self.next_stop_retry = self.now() + 2
@@ -717,7 +795,11 @@ class BoundedBroker:
 def make_handler(state, base, length_required, body_limit, control_bytes, proxy_bytes, transient_codes):
     class Handler(base):
         def _error(self, exc):
-            self._send_json(exc.code, {"error": str(exc), "error_kind": exc.kind})
+            payload = {"error": str(exc), "error_kind": exc.kind}
+            entries = provider_diagnostics(exc)
+            if entries:
+                payload["provider_diagnostics"] = entries
+            self._send_json(exc.code, payload)
 
         def _lease_header(self):
             values = self.headers.get_all("X-Gpu-Lease", [])

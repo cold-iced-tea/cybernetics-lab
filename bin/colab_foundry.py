@@ -259,19 +259,31 @@ def campaign(spec, report, folder, allocator, prior):
             report["gpu"] = gpu_sample(allocator, lease)
         except Exception as exc:
             report["gpu_unavailable"] = type(exc).__name__
-    except Exception as exc:
-        report["failure"] = type(exc).__name__
-        print("Campaign stopped:", type(exc).__name__, str(exc)[:220], file=sys.stderr)
-        raise
     finally:
         stop = time.monotonic()
         if state.lease:
             report["session"] = state.lease.session
-        state.shutdown()
-        for worker in workers:
-            worker.join(timeout=6)
-        report.update(seconds=time.monotonic()-started, teardown_seconds=time.monotonic()-stop,
-                      broker_cu=state.spent_cu, overshoots=state.overshoot_events)
+        try:
+            state.shutdown()
+        finally:
+            for worker in workers:
+                worker.join(timeout=6)
+            report.update(seconds=time.monotonic()-started, teardown_seconds=time.monotonic()-stop,
+                          broker_cu=state.spent_cu, overshoots=state.overshoot_events)
+
+
+def record_failure(report, exc):
+    report.setdefault("failure", type(exc).__name__)
+    if isinstance(exc, (broker.LeaseError, broker.ProviderError)):
+        report.setdefault("failure_kind", exc.kind)
+    for error in broker.provider_errors(exc):
+        if error.kind in ("capacity_refused", "allocation_not_submitted", "allocation_uncertain"):
+            report.setdefault("allocation_outcome", error.kind)
+    diagnostics = broker.provider_diagnostics(exc)
+    if diagnostics:
+        entries = report.setdefault("provider_diagnostics", [])
+        entries.extend(row for row in diagnostics if row not in entries)
+        print(json.dumps({"provider_diagnostics": diagnostics}), file=sys.stderr)
 
 
 def execute(spec, args, allocator=None):
@@ -322,14 +334,21 @@ def execute(spec, args, allocator=None):
         invoked = True
         campaign(spec, report, folder, allocator, prior)
         report["status"] = "completed"
+    except Exception as exc:
+        record_failure(report, exc)
+        raise
     finally:
         try:
             if invoked:
                 usage = allocator.usage(45)
+                sessions = allocator.sessions(45)
                 cleared = (not allocator.uncertain and not allocator.endpoints and
-                           usage.count == 0 and usage.rate == 0 and not allocator.sessions(45))
+                           usage.count == 0 and usage.rate == 0 and not sessions)
                 report.update(clear=cleared, balance_delta_cu=round(report["before_cu"]-usage.balance, 4))
                 check(cleared, "teardown unconfirmed, spend lock retained")
+        except Exception as exc:
+            record_failure(report, exc)
+            raise
         finally:
             if not invoked or cleared:
                 code, _ = lock.release(run_id=run_id, holder="foundry")
