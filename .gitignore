@@ -3,8 +3,10 @@ home/
 *.env
 bin/*
 !bin/gpu-broker
+!bin/gpu_broker_bounded.py
 !bin/homeostat.py
 !bin/test_gpu_broker.py
+!bin/test_gpu_broker_bounded.py
 !bin/test_homeostat.py
 !bin/check_clean_slice.py
 !bin/spend_lock.py

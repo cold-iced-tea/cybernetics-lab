@@ -1,0 +1,35 @@
+{
+  "lease_policy": "bounded-v1",
+  "guarantees": {
+    "enforced_locally": [
+      "request_deadline",
+      "approved_gpu_tiers",
+      "concurrent_leases",
+      "broker_inference_cutoff"
+    ],
+    "best_effort_bounded": [
+      "provider_cu_consumption"
+    ],
+    "provider_cu_consumption": "best_effort_bounded"
+  },
+  "public_lease_fields": [
+    "authorized",
+    "backend",
+    "gpu",
+    "lease_id",
+    "max_cu",
+    "max_minutes",
+    "model",
+    "overshoot_cu",
+    "remaining_cu",
+    "session",
+    "ttl_remaining_secs"
+  ],
+  "grant_only_fields": [
+    "guarantees",
+    "lease_token",
+    "loaded_models",
+    "owner",
+    "status"
+  ]
+}

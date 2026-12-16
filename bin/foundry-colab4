@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Use the same Colab CLI environment as the Exp 73 IPv4 wrapper.
+set -eu
+exec "$HOME/.local/share/uv/tools/google-colab-cli/bin/python" -B "$(dirname -- "$0")/colab_provider.py" "$@"

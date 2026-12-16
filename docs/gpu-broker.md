@@ -2,6 +2,89 @@
 
 `bin/gpu-broker` multiplexes local agents onto a Colab GPU tunnel (and optional local Ollama / OpenAI-compatible backends) over HTTP while enforcing pinned model blocks, explicit/implicit leases, retry/backoff, and **mandatory session budget, wall-time, and proxy-idle caps**.
 
+## Bounded Colab offload
+
+Use `--bounded-approval` to serve the `bounded-v1` contract for OpenCode and Pi.
+The owner supplies the approval JSON on the broker host and launches the broker
+with explicit ceilings for that broker run. This example approves A100 for one
+pinned model.
+
+```json
+{
+  "owner": "approved owner label",
+  "max_cu": 4,
+  "max_minutes": 30,
+  "models": {
+    "qwen2.5-coder:32b": {
+      "gpu": ["a100"],
+      "vram_mib": 30000,
+      "context_tokens": 16384,
+      "output_tokens": 4096,
+      "port": 8000,
+      "argv": ["/path/on/vm/to/approved-pinned-model-launcher"]
+    }
+  }
+}
+```
+
+Use the reviewed launch command and measured full VRAM footprint for the pinned
+model revision, quantization, context, output and concurrency. The launcher must
+keep its server in the foreground, bind to VM loopback, and return the exact
+approved model ID from `/v1/models`. Run it under Colab CLI authentication with
+an OpenSSH identity accepted by `colab ssh`. Keep the approval file and the
+broker's loopback port under the owner's control. Install or expose the broker
+with its sibling `gpu_broker_bounded.py`.
+
+```sh
+bin/gpu-broker serve --bounded-approval /path/to/approval.json --max-cu 4 --max-minutes 30
+bin/gpu-broker lease --owner "approved owner label" --model qwen2.5-coder:32b \
+  --gpu a100,l4 --max-cu 4 --max-minutes 30 [--require-hard-provider-cap]
+```
+
+The broker tries the requested tiers in order, admitting only a tier approved
+for the pinned model with a known rate and sufficient budget. It checks the
+actual assignment tier, VM free VRAM, billing rate, and the model listing before
+returning `lease_id` and `session`. To approve a ceiling above 15 CU, set
+`owner_override` in the approval and pass the matching `--owner-override` on
+the broker lease command. If the installed preflight wrapper omits that flag
+from its printed command, append the approved reference before running it.
+
+The broker meters one dedicated assignment at a time on an initially idle Colab
+account, with concurrent client requests sharing that assignment. Provisioning,
+idle time, queued requests and teardown all accrue against the ceiling using the
+greater of the rate-based estimate and observed provider balance change.
+Successful leases and teardown carry forward consumed time and CU for the
+current broker process. Use a fresh approval reflecting prior spend when
+starting another broker process. The broker reserves time and CU for teardown,
+so a small budget may be refused and the routing deadline may precede the
+requested ceiling. The VM-side timeout also bounds the foreground server.
+Colab exposes no provider-side hard CU cap. A broker crash, provider outage,
+or delayed unassignment can keep the assignment billing beyond the broker's
+cutoff, so check provider state after an interruption.
+
+Use the returned lease ID as `X-Gpu-Lease` on `/v1/*`. The broker strips this
+header and its secret companion `X-Gpu-Lease-Token` upstream. `/status` and the lease's model listing are local snapshots,
+and heartbeats report the remaining time without extending the deadline.
+Use `gpu-broker release LEASE_ID` to cancel proxy requests, stop the exact
+Colab session, and verify removal against `colab sessions` and `colab usage`.
+If the broker reports `teardown_unconfirmed`, check the named session and
+provider assignment count before approving another run.
+
+The lease response returns a public 12-hex `lease_id` and a separate high-entropy
+`lease_token`; keep the token private. Both `X-Gpu-Lease` and
+`X-Gpu-Lease-Token` are required for `/v1/*`. The `require_hard_provider_cap`
+request field and `--require-hard-provider-cap` option refuse providers such as
+Colab that cannot enforce a hardware CU cutoff.
+
+`GET /status` reports an explicit guarantee contract. Request deadlines,
+approved GPU tiers, concurrent leases, and the broker inference cutoff are
+enforced locally. Provider CU consumption is best-effort bounded because the
+provider does not expose a hardware cutoff. Admission requires a validated
+conservative tier rate and fresh telemetry, and reserves teardown CU plus
+monitoring and teardown time before allocation. Unknown rates, stale telemetry,
+or insufficient remaining budget are refused; actual observable excess is
+reported as `overshoot_cu`.
+
 ## Mandatory Session Caps (`gpu-broker serve`)
 
 `gpu-broker serve` **refuses to start** unless both `--max-minutes` and `--max-cu` are explicitly supplied and strictly positive (`> 0`). There is no default that silently allows unlimited GPU use.
@@ -90,5 +173,6 @@ bin/gpu-broker serve \
 
 ```sh
 python3 -I -B -W default bin/test_gpu_broker.py
+python3 -I -B -W default bin/test_gpu_broker_bounded.py
 python3 -I -B -W default bin/test_homeostat.py
 ```
