@@ -20,6 +20,7 @@ from collections import deque
 from dataclasses import dataclass, field
 import http.client
 import http.server
+import importlib.util
 import json
 import math
 import os
@@ -60,6 +61,17 @@ def _load_homeostat_module():
 
 
 homeostat_mod, HOMEOSTAT_IMPORT_ERROR = _load_homeostat_module()
+
+
+def load_bounded_module():
+    name = "gpu_broker_bounded"
+    if name not in sys.modules:
+        path = os.path.join(os.path.dirname(os.path.realpath(__file__)), name + ".py")
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return sys.modules[name]
 
 
 TRANSIENT_HTTP_CODES = {429, 502, 503, 504}
@@ -1580,6 +1592,9 @@ def make_handler(state: BrokerState, homeostat=None):
                 except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
                     self._send_json(400, {"error": f"invalid JSON payload: {exc}"})
                     return
+                if {"gpu", "max_cu", "max_minutes", "owner_override"} & payload.keys():
+                    self._send_json(409, {"error": "bounded lease requires a bounded-v1 broker"})
+                    return
                 owner = str(payload.get("owner") or self.client_address[0])
                 try:
                     lease = state.acquire_lease(
@@ -2017,7 +2032,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("serve", help="Run the local GPU timeshare broker")
-    s.add_argument("--session", required=True, help="Colab session name (e.g. grimoire-l4)")
+    mode = s.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--session", help="Existing Colab session name (e.g. grimoire-l4)")
+    mode.add_argument("--bounded-approval", help="Owner-approved bounded-v1 allocation JSON file")
     s.add_argument(
         "--max-minutes",
         type=float,
@@ -2093,6 +2110,10 @@ def build_parser() -> argparse.ArgumentParser:
     ls.add_argument("--backend", default="")
     ls.add_argument("--ttl", type=float, default=300.0)
     ls.add_argument("--priority", type=int, default=1)
+    ls.add_argument("--gpu", help="Ordered, comma-separated GPU tiers for a bounded lease")
+    ls.add_argument("--max-cu", type=float, help="Maximum compute units for a bounded lease")
+    ls.add_argument("--max-minutes", type=float, help="Maximum minutes for a bounded lease")
+    ls.add_argument("--owner-override", help="Owner approval reference for a bounded lease")
 
     hb = sub.add_parser("heartbeat", help="Extend an existing GPU lease")
     hb.add_argument("--broker", default="http://127.0.0.1:18500")
@@ -2183,11 +2204,65 @@ def validate_serve_args(args, parser: argparse.ArgumentParser) -> float:
         idle_minutes = DEFAULT_IDLE_MINUTES
 
     try:
-        resolve_gpu_rate(args.session, gpu=args.gpu, cu_per_hour=args.cu_per_hour)
+        if args.session is not None:
+            resolve_gpu_rate(args.session, gpu=args.gpu, cu_per_hour=args.cu_per_hour)
     except ValueError as exc:
         parser.error(str(exc))
 
     return idle_minutes
+
+
+def serve_bounded(args, parser, idle_minutes):
+    if args.host not in {"127.0.0.1", "::1"}:
+        parser.error("bounded-v1 requires a loopback host")
+    if args.backend or args.gpu or args.cu_per_hour is not None or args.state_file:
+        parser.error("bounded-v1 uses dedicated backends and the approved Colab rate table")
+    bounded = load_bounded_module()
+    try:
+        state = bounded.BoundedBroker(
+            bounded.Approval.from_file(args.bounded_approval), bounded.ColabAllocator(args.stop_timeout),
+            args.max_cu, args.max_minutes, COLAB_GPU_CU_PER_HOUR, now=default_clock,
+            max_concurrent=args.max_concurrent, retry_attempts=args.retry_attempts,
+            retry_backoff=args.retry_backoff_secs, upstream_timeout=args.upstream_timeout,
+            idle_minutes=idle_minutes,
+        )
+    except (OSError, ValueError) as exc:
+        parser.error(f"invalid bounded approval or serve configuration: {exc}")
+    handler = bounded.make_handler(state, make_handler(state), _LengthRequiredError, _BodyLimitError,
+                                   MAX_CONTROL_BODY_BYTES, MAX_PROXY_BODY_BYTES, TRANSIENT_HTTP_CODES)
+    class Server(http.server.ThreadingHTTPServer):
+        address_family = socket.AF_INET6 if args.host == "::1" else socket.AF_INET
+
+    with Server((args.host, args.port), handler) as server:
+        def handle_signal(_signum, _frame):
+            state.halt.set()
+            threading.Thread(target=server.shutdown, daemon=True).start()
+
+        signal.signal(signal.SIGTERM, handle_signal)
+        signal.signal(signal.SIGINT, handle_signal)
+        for task in (state.monitor, state.refresh):
+            threading.Thread(target=task, daemon=True).start()
+        _safe_stdout(f"[gpu-broker] listening on {server.server_address} (bounded-v1)")
+        shutdown_failed = False
+        try:
+            server.serve_forever(poll_interval=0.1)
+        finally:
+            try:
+                state.shutdown()
+            except bounded.LeaseError as exc:
+                _safe_stderr(f"[gpu-broker] {exc}")
+                shutdown_failed = True
+    return int(shutdown_failed)
+
+
+def print_lease_result(req, timeout):
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            print(json.dumps(json.load(response), indent=2))
+    except urllib.error.HTTPError as exc:
+        with exc:
+            _safe_stderr(exc.read().decode("utf-8", errors="replace"))
+        sys.exit(1)
 
 
 def main():
@@ -2197,6 +2272,8 @@ def main():
         sys.exit(homeostat_cli(args))
     if args.cmd == "serve":
         idle_minutes = validate_serve_args(args, p)
+        if args.bounded_approval:
+            sys.exit(serve_bounded(args, p, idle_minutes))
         try:
             extra_backends = [parse_backend_spec(spec) for spec in args.backend]
         except ValueError as exc:
@@ -2367,6 +2444,13 @@ def main():
                 print(body)
             sys.exit(1)
     elif args.cmd == "lease":
+        bounded_fields = {name: getattr(args, name) for name in ("gpu", "max_cu", "max_minutes", "owner_override")
+                          if getattr(args, name) is not None}
+        if bounded_fields and not {"gpu", "max_cu", "max_minutes"} <= bounded_fields.keys():
+            p.error("bounded lease requires --gpu, --max-cu and --max-minutes")
+        if bounded_fields and (not math.isfinite(args.max_minutes) or not 0 < args.max_minutes <= 180
+                               or not math.isfinite(args.max_cu) or args.max_cu <= 0):
+            p.error("bounded lease requires positive finite caps and --max-minutes <= 180")
         body = json.dumps(
             {
                 "owner": args.owner,
@@ -2374,6 +2458,7 @@ def main():
                 "backend": args.backend,
                 "ttl_secs": args.ttl,
                 "priority": args.priority,
+                **bounded_fields,
             }
         ).encode("utf-8")
         req = urllib.request.Request(
@@ -2382,8 +2467,7 @@ def main():
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=5) as r:
-            print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+        print_lease_result(req, timeout=args.max_minutes * 60 + 120 if bounded_fields else 5)
     elif args.cmd == "heartbeat":
         req = urllib.request.Request(
             f"{args.broker.rstrip('/')}/lease/{args.lease_id}/heartbeat",
@@ -2391,14 +2475,12 @@ def main():
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=5) as r:
-            print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+        print_lease_result(req, timeout=5)
     elif args.cmd == "release":
         req = urllib.request.Request(
             f"{args.broker.rstrip('/')}/lease/{args.lease_id}", method="DELETE"
         )
-        with urllib.request.urlopen(req, timeout=5) as r:
-            print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
+        print_lease_result(req, timeout=120)
 
 
 if __name__ == "__main__":
