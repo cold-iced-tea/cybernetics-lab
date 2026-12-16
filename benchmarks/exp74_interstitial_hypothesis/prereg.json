@@ -1,0 +1,250 @@
+{
+  "contract": "clean-slice/v1",
+  "run_id": "exp74-interstitial-hypothesis",
+  "status": "offline-preregistration-only",
+  "hypothesis": "Four-hop Controlled English relays improve with validated Marain Semantic IR between agents if representation conservation exceeds lowering loss.",
+  "cases": {
+    "path": "holdout.jsonl",
+    "layout": "wide",
+    "id_field": "case_id",
+    "label_field": "label",
+    "source_id_field": "source_id"
+  },
+  "labels": [
+    "retraction",
+    "relay"
+  ],
+  "answer_options": [
+    "ABSTAIN"
+  ],
+  "label_derived_fields": [],
+  "arms": {
+    "B0": {
+      "prompt_field": "prompt",
+      "rubric": "rubric.txt",
+      "scoring": {
+        "correct": "full canonical semantic equality with the gold state",
+        "abstain_counts_as": "incorrect"
+      },
+      "treatment_lines": [],
+      "interstitial": {
+        "mode": "raw_controlled_english_relay",
+        "repair_retries_per_chain": 0
+      }
+    },
+    "H1": {
+      "prompt_field": "prompt",
+      "rubric": "rubric.txt",
+      "scoring": {
+        "correct": "full canonical semantic equality with the gold state",
+        "abstain_counts_as": "incorrect"
+      },
+      "treatment_lines": [],
+      "interstitial": {
+        "mode": "strict_lower_transition_render",
+        "repair_retries_per_chain": 0
+      }
+    },
+    "H2": {
+      "prompt_field": "prompt",
+      "rubric": "rubric.txt",
+      "scoring": {
+        "correct": "full canonical semantic equality with the gold state",
+        "abstain_counts_as": "incorrect"
+      },
+      "treatment_lines": [],
+      "interstitial": {
+        "mode": "strict_lower_transition_render",
+        "repair_retries_per_chain": 1
+      }
+    }
+  },
+  "metrics": {
+    "primary": [
+      "exact_accuracy"
+    ],
+    "secondary": [
+      "retraction_fidelity",
+      "conflict_alternative_support_fidelity",
+      "cumulative_token_cost",
+      "abstention_rate",
+      "safe_or_correct",
+      "lowering_parse_fail_rate",
+      "lowering_loss_rate",
+      "ir_transition_conservation_rate",
+      "render_roundtrip_conservation_rate",
+      "repair_recovery_rate",
+      "repair_token_overhead"
+    ]
+  },
+  "shutter": {
+    "field": "shutter_decided",
+    "reported_separately": true,
+    "primary_excludes_shutter": true
+  },
+  "template": {
+    "field": "graph"
+  },
+  "n": 224,
+  "n_eff": 224,
+  "n_dev": 16,
+  "n_total": 240,
+  "seed": 740224,
+  "hops": 4,
+  "retraction_hop": 3,
+  "tune_sources": [
+    {
+      "path": "dev.jsonl"
+    }
+  ],
+  "holdout_overlap": 0,
+  "slice_manifest": "slice_manifest.json",
+  "blind_firewall": {
+    "slice": "cases_blind_20",
+    "consumed": 0,
+    "overlap": 0,
+    "verification": "Disjoint synthetic study, graph schema and reserved case/source namespaces; verify only the repository blind ledger and frozen artifact identity."
+  },
+  "comparisons": {
+    "correction": "BH",
+    "alpha": 0.05,
+    "m": 4,
+    "family": [
+      {
+        "id": "H1-1",
+        "contrast": "H1 vs B0",
+        "metric": "exact_accuracy",
+        "endpoint": "Hop 4 canonical semantic conservation",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H1-2",
+        "contrast": "H1 vs B0",
+        "metric": "retraction_fidelity",
+        "endpoint": "Hop 2 target intact; Hop 3 retraction and Hop 4 non-resurrection",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H1-3",
+        "contrast": "H1 vs B0",
+        "metric": "conflict_alternative_support_fidelity",
+        "endpoint": "Hop 3 and Hop 4 exact conflicts and live alternative support",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H1-4",
+        "contrast": "H1 vs B0",
+        "metric": "cumulative_token_cost",
+        "endpoint": "Cumulative incurred prompt plus completion tokens over four scheduled hops",
+        "test": "paired_sign_flip",
+        "confidence_interval": "paired percentile bootstrap 95%",
+        "favorable_direction": "lower"
+      }
+    ]
+  },
+  "secondary_comparisons": {
+    "correction": "BH",
+    "alpha": 0.05,
+    "m": 4,
+    "family": [
+      {
+        "id": "H2-1",
+        "contrast": "H2 vs B0",
+        "metric": "exact_accuracy",
+        "endpoint": "Hop 4 canonical semantic conservation",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H2-2",
+        "contrast": "H2 vs B0",
+        "metric": "retraction_fidelity",
+        "endpoint": "Hop 2 target intact; Hop 3 retraction and Hop 4 non-resurrection",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H2-3",
+        "contrast": "H2 vs B0",
+        "metric": "conflict_alternative_support_fidelity",
+        "endpoint": "Hop 3 and Hop 4 exact conflicts and live alternative support",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H2-4",
+        "contrast": "H2 vs B0",
+        "metric": "cumulative_token_cost",
+        "endpoint": "Cumulative incurred prompt plus completion tokens over four scheduled hops",
+        "test": "paired_sign_flip",
+        "confidence_interval": "paired percentile bootstrap 95%",
+        "favorable_direction": "lower"
+      }
+    ]
+  },
+  "power": {
+    "method": "Exact two-sided McNemar power integrating over binomial discordance counts",
+    "baseline_exp73_stage1_b": 0.7916666666666666,
+    "baseline_successes": 38,
+    "baseline_n": 48,
+    "gain_probability": 0.12,
+    "loss_probability": 0.03,
+    "target_absolute_gain": 0.09,
+    "discordance_probability": 0.15,
+    "alpha_for_power": 0.0125,
+    "minimum_power": 0.8,
+    "power_at_n": 0.8316439849368579,
+    "applies_to": "H1 vs B0 Hop-4 exact accuracy"
+  },
+  "execution": {
+    "authorized_current": {
+      "cu": 0,
+      "usd": 0,
+      "colab_vms": 0,
+      "local_gpu_loads": 0
+    },
+    "proposed_stage1": {
+      "status": "owner_approval_required",
+      "model": "qwen2.5-coder:7b",
+      "quantization": "Q4_K_M",
+      "gpu": "l4",
+      "a100_requires_separate_approval": true,
+      "broker_profile": "bounded-v1",
+      "max_minutes": 450,
+      "max_cu": 36,
+      "internal_cu_stop": 33,
+      "temperature": 0,
+      "expected_cu": 25,
+      "max_completion_tokens": 2048,
+      "context_tokens": 8192
+    },
+    "optional_stage2": {
+      "status": "paused_pending_separate_preregistration_and_owner_approval",
+      "size": "32B",
+      "cu_cap": 0
+    },
+    "exp73_stage2": "paused"
+  },
+  "stops": {
+    "checkpoint_chains": 8,
+    "catastrophic_lowering": "Stop if at least 4 of 8 chains in either interstitial arm have an initial lowering failure or 2 of 8 have terminal lowering failures.",
+    "immediate_kill": [
+      "Any nonzero consumption or change in cases_blind_20 seal",
+      "scrub_status differs from CLEAN",
+      "Deterministic conservation below 100% on a valid authorized transition or render",
+      "Backend or tokenizer drift, unknown spend, or enforcement/transport error",
+      "Projected or observed spend reaches the internal cutoff, or either broker bound triggers",
+      "Any truncated or missing scheduled model emission beyond registered fail-closed terminations"
+    ],
+    "void": "Do not make confirmatory claims after a stop, firewall breach, drift, mismatched slice, budget violation, or incomplete pairing. If accepted evidence materially contradicts a prior headline, append a dated LAB-NOTEBOOK void note linked to the original and corrected result."
+  }
+}
