@@ -214,7 +214,10 @@ class BoundedHTTPTest(unittest.TestCase):
                     self.assertAlmostEqual(summary["remaining_cu"], lease["remaining_cu"])
                     self.assertAlmostEqual(summary["remaining_minutes"], lease["ttl_remaining_secs"] / 60)
                 else:
-                    self.assertEqual(summary["guarantees"], CONTRACT["guarantees"])
+                    guarantees = CONTRACT["guarantees"]
+                    # Early token-capable companions only report this current contract key.
+                    early_guarantees = {"provider_cu_consumption": guarantees["provider_cu_consumption"]}
+                    self.assertIn(summary["guarantees"], (early_guarantees, guarantees))
                 config = json.loads(result.stdout)
                 if client == "opencode":
                     self.assertEqual(config["model"], config["small_model"])
