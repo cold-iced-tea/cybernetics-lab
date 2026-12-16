@@ -80,4 +80,52 @@ Stage 1 allows up to 36 CU and 450 minutes across three separately owner-approve
 
 Plan each boundary with headroom for the final whole pair and shutdown. Reconcile accounting, terminate the allocation, and persist the all-arm results, rotation position, cumulative usage and global eight-chain safety gate. Resume a planned pause under a fresh slice approval and matching preregistration, configuration and fixture digests. The slices feed one combined analysis on all 224 holdout pairs. After the eighth global pair, abort if either interstitial arm has at least four chains with an initial lowering rejection or two with a terminal lowering failure.
 
-Any unexpected cap trigger, projected internal cutoff crossing, unknown spend, transport failure, truncation, drift, interrupted slice, broken conservation invariant, dirty scrub, blind seal change or incomplete final pairing voids confirmatory claims. Preserve partial attempts and the abort reason, terminate the allocation, and verify zero active assignments. The runner remains offline-only. Live use requires separate owner authorization, an owner-issued spend lock, a verified bounded backend and the pinned serving configuration. Current authorization is 0.00 CU, $0 and zero GPU loads.
+Any unexpected cap trigger, projected internal cutoff crossing, unknown spend, transport failure, truncation, drift, interrupted slice, broken conservation invariant, dirty scrub, blind seal change or incomplete final pairing voids confirmatory claims. Preserve partial attempts and the abort reason, terminate the allocation, and verify zero active assignments. The mock entry point remains offline-only. Live use requires separate owner authorization, an owner-issued spend lock, a verified bounded backend and the pinned serving configuration. Current authorization is 0.00 CU, $0 and zero GPU loads.
+
+## Bounded slice adapter
+
+Use the separate host controller for Stage 1. The mock CLI still refuses live execution.
+Fetch the full history of this branch and the reviewed provider branch
+`feat/foundry-reconcile-verified-retries` (commit `94faa28`). Run from the
+repository root with Python 3.11+, Summonr and the Colab CLI installed.
+
+```sh
+python3 -B -m unittest discover -s benchmarks/exp74_interstitial_hypothesis
+python3 -B -m benchmarks.exp74_interstitial_hypothesis.slice_runner --slice 1
+```
+
+The second command is an offline plan. It checks the clean slice, seal and scrub,
+then binds the slice, prior receipts, code, preregistration and fixture digests.
+The resource layer loads the pinned broker files from local Git objects into a
+temporary directory. It does not call the static Foundry campaign executor.
+One L4 runs the digest-verified b13304 server and 7B model with a single
+8,192-token slot. The host keeps all chains and checkpoints. Template,
+tokenization and inference requests cross the lease tunnel. Throughput remains
+unmeasured on this path. Do not use the Exp 73 wall time as a guarantee.
+
+Only after owner approval for this exact plan and exclusive Colab use, the
+operator deposits a single-use JSON file in
+`$HOME/.local/state/summonr-lab/exp74-stage1/approve-DECISION.json` with
+`{"approval":"DECISION","digest":"PLAN_DIGEST","slice":1}`. Replace both
+placeholders. Local approvals assume a trusted operator account. The file is
+consumed before a provider call. It is separate from the Summonr queue,
+admission, retry and settlement decisions and the shared spend lock.
+
+```sh
+python3 -B -m benchmarks.exp74_interstitial_hypothesis.slice_runner --slice 1 --live --approval DECISION --digest PLAN_DIGEST
+```
+
+Each slice needs a new plan and decision. The schedule is fixed at 75/75/74.
+The controller reserves at least 180 seconds or 125% of the slowest previous
+pair in the slice, whichever is larger, in addition to broker shutdown reserves.
+Allocation, inference and settlement share a 150-minute window. Admission
+is limited to 12 CU or the remaining internal 33 CU, whichever is smaller.
+Enforcement is local. No provider-side hard cutoff is assumed.
+
+Per-attempt micro-CU is the ceiling of elapsed inference time times the sampled
+hourly rate in micro-CU per second. It includes tunnel latency. The before/after
+provider balance delta is authoritative for slice spend including setup and
+teardown. Unknown usage, a bad receipt, timeout, truncation, drift or interruption
+voids the slice. Check the private receipt, exact notebook identity and account
+state before resolving a held lock. Never resume a partial slice. Only settled
+whole slices can feed the final analysis. No run or spend is authorized by this file.
