@@ -23,6 +23,7 @@ bounded = gpu_broker.load_bounded_module()
 PREFLIGHT = os.environ.get("GPU_BROKER_TEST_PREFLIGHT")
 CONTRACT = json.loads((Path(__file__).parent / "fixtures/gpu_broker_bounded_v1_contract.json").read_text())
 MODEL = "qwen2.5-coder:32b"
+REDACTED_HEADER = "<redacted>"
 GRANT = {"owner": "approved owner", "gpu": "a100,l4", "model": MODEL, "max_cu": 2, "max_minutes": 10}
 EVENT = b'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"name":"inspect"}}]}}]}\n\n'
 FINAL = b"data: [DONE]\n\n"
@@ -212,7 +213,7 @@ class BoundedHTTPTest(unittest.TestCase):
                     self.assertEqual(provider["baseUrl"], self.origin + "/v1")
                     self.assertEqual(provider["models"][0]["contextWindow"], 16384)
                 self.assertEqual(provider["headers"], {"X-Gpu-Lease": lease["lease_id"],
-                                                       "X-Gpu-Lease-Token": "<redacted>"})
+                                                       "X-Gpu-Lease-Token": REDACTED_HEADER})
                 self.assertNotIn(lease["lease_token"], result.stdout + result.stderr)
                 with tempfile.TemporaryDirectory(dir=Path.home() / ".cache") as work:
                     path = Path(work) / f"{client}.json"
