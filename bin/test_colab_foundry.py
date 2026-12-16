@@ -1,0 +1,132 @@
+import json
+import os
+from pathlib import Path
+import tempfile
+import threading
+import time
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import colab_foundry as f
+from test_gpu_broker_bounded import FakeAllocator, serve, close
+import http.server
+
+
+def spec():
+    return dict(objective="toy", profile="l4-7b", max_cu=2, minutes=10,
+                benchmark=False, slots=2, window=2048, max_tokens=64,
+                chains=[dict(id=name, steps=[dict(prompt=name), dict(prompt="use {{previous}}")])
+                        for name in ("east","west")])
+
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.enterContext(patch.object(f, "STORE", self.home))
+        self.enterContext(patch.dict(os.environ, LAB_SPEND_LOCK=str(self.home/"lock")))
+        self.args = SimpleNamespace(digest=f.plan(spec())["digest"], approval="test", resume=None)
+
+    def test_invalid_specs(self):
+        for change in [dict(slots=17), dict(window=16384,slots=3), dict(max_cu=float("nan")),
+                       dict(minutes=-1),dict(profile="t4-32b"),dict(benchmark=True),dict(unknown=True),
+                       dict(chains=spec()["chains"]*2)]:
+            with self.assertRaises(ValueError):
+                f.prepare(spec() | change)
+
+    def test_concurrency_and_order(self):
+        barrier = threading.Barrier(2)
+        def call(prompt):
+            barrier.wait(timeout=2)
+            return dict(output=prompt+"!",generated=1,input=1)
+        with (self.home/"rows").open("w") as out:
+            stats, rows = f.batch(spec(), 2, call, out)
+        self.assertEqual(rows["east",1]["output"],"use east!!")
+        self.assertEqual(rows["west",1]["output"],"use west!!")
+        self.assertEqual(stats["completed"],4)
+        self.assertEqual(stats["validated"],0)
+        del rows["east",1]
+        with (self.home/"retry").open("w") as out:
+            stats, _ = f.batch(spec(), 2, lambda p:dict(output=p,generated=1,input=1), out, rows)
+        self.assertEqual(stats["completed"],1)
+        self.assertEqual(len((self.home/"retry").read_text().splitlines()),4)
+
+    def test_digest_and_lock(self):
+        with self.assertRaisesRegex(ValueError,"digest"):
+            f.execute(spec() | dict(minutes=9), self.args)
+        with patch.object(f.spend_lock.SpendLock,"claim",return_value=(1,{})):
+            with self.assertRaisesRegex(ValueError,"occupied"):
+                f.execute(spec(), self.args)
+
+    def fixture(self):
+        class Endpoint(http.server.BaseHTTPRequestHandler):
+            def log_message(self,*args):
+                pass
+            def reply(self, obj):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(obj).encode())
+            def do_GET(self):
+                self.reply(dict(data=[dict(id="qwen2.5-coder:7b")]))
+            def do_POST(self):
+                doc = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                self.reply(dict(choices=[dict(finish_reason="stop", message=doc["messages"][0])],
+                                usage=dict(prompt_tokens=10,completion_tokens=2)))
+        server, url = serve(Endpoint)
+        self.addCleanup(close, server)
+        fake = FakeAllocator(url,time.monotonic)
+        fake.sessions = lambda timeout: {}
+        fake.uncertain, fake.endpoints = set(), {}
+        return fake
+
+    def test_campaign(self):
+        fake = self.fixture()
+        r = f.execute(spec(), self.args, fake)
+        self.assertTrue(r["clear"])
+        self.assertEqual(len(fake.allocations),1)
+        self.assertEqual(len(fake.stops),1)
+        self.assertEqual(r["stages"][0]["completed"],4)
+        self.assertFalse(f.spend_lock.SpendLock().status()["active"])
+        with self.assertRaisesRegex(ValueError,"already used"):
+            f.execute(spec(), self.args, fake)
+
+    def test_cancel(self):
+        fake = self.fixture()
+        with patch.object(f,"infer",side_effect=RuntimeError("interrupted")):
+            with self.assertRaisesRegex(RuntimeError,"interrupted"):
+                f.execute(spec(), self.args, fake)
+        self.assertEqual(len(fake.stops),1)
+        self.assertFalse(f.spend_lock.SpendLock().status()["active"])
+
+    def test_unconfirmed_cleanup_retains_lock(self):
+        fake = self.fixture()
+        fake.lingering = True
+        with self.assertRaisesRegex(ValueError,"unconfirmed"):
+            f.execute(spec(), self.args, fake)
+        self.assertTrue(f.spend_lock.SpendLock().status()["active"])
+
+    def test_example_sweep_complete_and_comparable(self):
+        workload = spec() | dict(slots=16, benchmark=True, chains=list(f.examples()))
+        workload = f.prepare(workload)
+        self.args.digest = f.plan(workload)["digest"]
+        fake = self.fixture()
+        with patch.object(f,"infer",side_effect=lambda state, lease, spec, prompt:
+                          dict(output="trial", generated=4, input=24)):
+            result = f.execute(workload, self.args, fake)
+        self.assertEqual([s["width"] for s in result["stages"]],[1,4,8,16])
+        self.assertTrue(all(s["validated"] == 32 and s["correct"] == 0 for s in result["stages"]))
+        self.assertEqual(len(fake.stops),1)
+
+    def test_profile_pins_and_bootstrap(self):
+        import base64, zlib
+        import foundry_bootstrap as guest
+        for profile, (slots, _) in f.PROFILES.items():
+            tier, model, config = f.config(f.prepare(spec() | dict(profile=profile,slots=slots)))
+            command = config.models[model].argv
+            data = command[3].split("'")[1]
+            self.assertEqual(zlib.decompress(base64.b64decode(data)),Path(guest.__file__).read_bytes())
+            self.assertEqual(config.models[model].tiers,(tier,))
+            self.assertEqual(command[-2],str(slots))
+        for sha in [*guest.ARCHIVES.values(), *(d[1] for d in guest.WEIGHTS.values())]:
+            self.assertRegex(sha, r"^[0-9a-f]{64}$")

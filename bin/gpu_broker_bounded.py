@@ -223,6 +223,9 @@ class ColabAllocator:
         self.uncertain.add(session)
         result = self._run("new", "-s", session, "--gpu", tier.upper(), timeout=remaining)
         if result.returncode:
+            diagnostics = re.findall(r"^(?:Colab create failed: )?([A-Za-z]*Error)", result.stderr, re.M)
+            logging.warning("Colab new failed for %s (exit %s, diagnostics %s)",
+                            session, result.returncode, diagnostics[-4:])
             if "[colab] Allocation refused (precondition failed)." in result.stderr:
                 self.uncertain.discard(session)
                 raise NoCapacity(f"Colab refused {tier} capacity")
@@ -461,10 +464,15 @@ class BoundedBroker:
         if not self.admission.acquire(blocking=False):
             raise LeaseError(409, "Colab allocation or shutdown in progress")
         try:
-            approval_cu_start = self.spent_cu
-            approval_seconds_left = self.max_minutes * 60 - self.spent_seconds
-            if minutes * 60 > approval_seconds_left:
-                raise LeaseError(403, "lease caps exceed remaining broker approval")
+            # release() settles both counters and removes the active lease
+            # under this same lock. Admission serializes all new allocations.
+            with self.lock:
+                if self.halt.is_set() or self.lease:
+                    raise LeaseError(409, "another Colab assignment is active or awaiting teardown")
+                approval_cu_start = self.spent_cu
+                approval_seconds_left = self.max_minutes * 60 - self.spent_seconds
+                if minutes * 60 > approval_seconds_left or cu > self.max_cu - approval_cu_start:
+                    raise LeaseError(403, "lease caps exceed remaining broker approval")
 
             def request_left():
                 remaining = request_deadline - self.now()
@@ -488,7 +496,7 @@ class BoundedBroker:
                             remaining_cu <= self.teardown_buffer_cu or request_left() <= self._time_reserve):
                         raise LeaseError(403, "lease caps exceed remaining broker approval")
                 try:
-                    usage = self.allocator.usage(min(5, self.allocator.stop_timeout, request_left()))
+                    usage = self.allocator.usage(min(9, self.max_telemetry_age_secs, self.allocator.stop_timeout, request_left()))
                 finally:
                     request_left()
                 self._check_usage(usage)
@@ -523,6 +531,10 @@ class BoundedBroker:
                             self.lease.assignment = assignment
                         self.sample_usage(lease)
                         while not self.probe(lease):
+                            if isinstance(self.allocator, ColabAllocator):
+                                tunnel = self.allocator.tunnels.get(lease.session)
+                                if tunnel and tunnel[0].poll() is not None:
+                                    raise RuntimeError("model bootstrap exited before readiness")
                             lease.cancelled.wait(min(0.25, self._time_left(lease)))
                         with self.lock:
                             self._time_left(lease)

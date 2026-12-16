@@ -349,6 +349,32 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertEqual(self.request("POST", "/lease", GRANT)[0], 503)
         self.assertEqual(self.allocator.stops, [self.allocator.allocations[0][0]])
 
+    def test_teardown_settles_before_approval_snapshot(self):
+        lease = self.acquire()
+        self.clock.advance(60)
+        lock = self.state.lock
+        state = self.state
+
+        class SettleOnFirstEntry:
+            settled = False
+
+            def __enter__(self):
+                if not self.settled:
+                    self.settled = True
+                    state.release(lease["lease_id"])
+                lock.acquire()
+
+            def __exit__(self, *args):
+                lock.release()
+
+        with patch.object(state, "lock", SettleOnFirstEntry()):
+            with self.assertRaises(bounded.LeaseError) as error:
+                state.acquire(GRANT | {"max_minutes": 30})
+        self.assertEqual(error.exception.code, 403)
+        self.assertEqual(len(self.allocator.allocations), 1)
+        self.assertEqual(state.spent_seconds, 60)
+        self.assertIsNone(state.lease)
+
     def test_skip_unfitting_tier_and_conserve_approval_across_leases(self):
         self.state.approval.models[MODEL] = bounded.Model(("a100",), 24000, ("bootstrap",), 8000)
         lease = self.acquire(gpu=["l4", "a100"], max_cu=16, owner_override="approved decision")
