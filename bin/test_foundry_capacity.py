@@ -3,6 +3,7 @@ import http.client
 import os
 import time
 import unittest
+import uuid
 from types import SimpleNamespace
 from unittest.mock import Mock, call, patch
 
@@ -12,6 +13,31 @@ from test_colab_foundry import spec
 
 
 class WatchTests(unittest.TestCase):
+    def test_attempt_budget_is_pinned_and_validated(self):
+        single = foundry.plan(spec())
+        self.assertEqual(single["max_assign_attempts"], 1)
+        self.assertEqual(single, foundry.plan(spec() | dict(max_assign_attempts=1)))
+        self.assertNotEqual(single["digest"], foundry.plan(spec() | dict(max_assign_attempts=4))["digest"])
+        for invalid in (0, -1, 5, True, False, 2.0, "2"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "max_assign_attempts"):
+                    foundry.prepare(spec() | dict(max_assign_attempts=invalid))
+                with self.assertRaisesRegex(ValueError, "max_assign_attempts"):
+                    foundry.watch.decide(single | dict(max_assign_attempts=invalid), "retry",
+                                         "idle", time.monotonic() + 600)
+
+    def test_retry_policy_requires_empty_views_time_and_attempt_headroom(self):
+        report = foundry.plan(spec() | dict(max_assign_attempts=3))
+        cases = [(600, 600, 1, "idle", "RETRY"), (600, 600, 3, "idle", "HOLD"),
+                 (390, 600, 1, "idle", "HOLD"), (600, 390, 1, "idle", "HOLD"),
+                 (600, 600, 1, "uncertain", "HOLD"), (600, 600, 0, "idle", "HOLD")]
+        for seconds, capacity, used, observation, expected in cases:
+            with self.subTest(seconds=seconds, capacity=capacity, used=used, observation=observation):
+                result = foundry.watch.decide(report | dict(capacity_seconds=capacity), "retry",
+                                              observation, time.monotonic() + seconds,
+                                              assign_attempts_used=used)
+                self.assertEqual(result["decision"], expected)
+
     def test_windows_pinned(self):
         normal = foundry.plan(spec())
         for key in ("capacity_seconds", "queue_seconds"):
@@ -86,11 +112,11 @@ class WatchTests(unittest.TestCase):
         def emit(entry):
             self.assertNotIn("private", str(entry))
 
-        def event(name, http_status=None):
+        def event(name, http_status, attempt):
             events.append((name, http_status))
 
         try:
-            result = provider.assign_once(Client(), args, Assigned, emit, markers.append, advance,
+            result = provider.assign_bounded(Client(), args, Assigned, emit, markers.append, advance,
                                           deadline=end, now=lambda: clock[0], event=event)
             self.assertIsInstance(result, Assigned)
         except provider.AllocationStopped:
@@ -212,7 +238,7 @@ class WatchTests(unittest.TestCase):
             spawn.assert_called_once()
             kill.assert_called_once_with(proc.pid, broker.signal.SIGTERM)
         self.assertEqual(spawn.call_args.kwargs["env"]["FOUNDRY_DEADLINE"], "118")
-        self.assertEqual(allocator.events[-1], dict(event="interrupted"))
+        self.assertEqual(allocator.events[-1], dict(event="interrupted", attempt=1))
         return raised.exception.kind, allocator
 
     def test_capacity_reserves_teardown_and_parent_leaves_ownership_grace(self):
@@ -239,7 +265,220 @@ class WatchTests(unittest.TestCase):
         self.assertNotIn("original", allocator.uncertain)
 
 
+class RetryTests(unittest.TestCase):
+    class Assignment(SimpleNamespace):
+        pass
+
+    class Ticket(SimpleNamespace):
+        pass
+
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ))
+        self.now = 0
+        self.notebook = uuid.UUID("00000000-0000-4000-a000-000000000000")
+        self.assigned = self.Assignment(endpoint="owned-endpoint", notebook_hash=self.notebook)
+        self.client = Mock()
+        self.client.list_assignments.return_value = []
+        self.client._get_assignment.side_effect = self.ticket
+        self.client._post_assignment.side_effect = self.error(503)
+        self.events = []
+        self.lookups = []
+        self.marks = []
+        self.emit = Mock()
+        self.admit = Mock(return_value=True)
+
+    def error(self, code):
+        error = RuntimeError("synthetic secret")
+        error.status_code = code
+        return error
+
+    def ticket(self, notebook):
+        self.assertIs(notebook, self.notebook)
+        self.lookups.append((self.now, float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"])))
+        return self.Ticket(token=f"synthetic-ticket-{len(self.lookups)}")
+
+    def sleep(self, delay):
+        self.now += delay
+
+    def allocate(self, deadline=600, attempts=3):
+        return provider.assign_bounded(
+            self.client, (self.notebook,), self.Assignment, self.emit, self.marks.append, self.sleep,
+            deadline=deadline, now=lambda: self.now, event=lambda *args: self.events.append(args),
+            max_assign_attempts=attempts, ticket_type=self.Ticket, admit_retry=self.admit,
+        )
+
+    def test_503_then_success_on_same_uuid_with_last_fresh_ticket(self):
+        self.client._post_assignment.side_effect = [self.error(503), self.assigned]
+        self.assertIs(self.allocate(), self.assigned)
+        self.assertEqual(self.client._post_assignment.call_args_list,
+                         [call(self.notebook, "synthetic-ticket-1"),
+                          call(self.notebook, "synthetic-ticket-4")])
+        self.assertEqual([c[0] for c in self.client.mock_calls], [
+            "list_assignments", "_get_assignment", "_post_assignment",
+            "_get_assignment", "list_assignments", "_get_assignment", "list_assignments",
+            "_get_assignment", "list_assignments", "_post_assignment",
+        ])
+        self.admit.assert_called_once_with(1)
+        self.assertEqual(self.events[-1], ("assigned", None, 2))
+
+    def test_late_assignment_from_either_view_skips_another_post(self):
+        for view in ("notebook", "list"):
+            with self.subTest(view=view):
+                self.client.reset_mock()
+                self.client._get_assignment.side_effect = [
+                    self.Ticket(token="first"), self.Ticket(token="next"),
+                    self.assigned if view == "notebook" else self.Ticket(token="last"),
+                ]
+                self.client.list_assignments.side_effect = [[], [], [self.assigned] if view == "list" else []]
+                self.assertIs(self.allocate(), self.assigned)
+                self.client._post_assignment.assert_called_once()
+                self.assertEqual(self.client.list_assignments.call_count, 3)
+                self.assertEqual(self.client._get_assignment.call_count, 3)
+                self.assertEqual(self.events[-1], ("reconciled", None, 1))
+                self.admit.assert_not_called()
+
+    def test_refusal_and_too_many_assignments_stop_on_first_attempt(self):
+        class TooManyAssignmentsError(Exception):
+            pass
+
+        for error, marker in ((self.error(412), provider.REFUSAL),
+                              (TooManyAssignmentsError("synthetic secret"), provider.NO_POST)):
+            with self.subTest(error=type(error).__name__):
+                self.marks.clear()
+                self.client.reset_mock()
+                self.client._post_assignment.side_effect = error
+                with self.assertRaises(provider.AllocationStopped):
+                    self.allocate()
+                self.client._post_assignment.assert_called_once()
+                self.client._get_assignment.assert_called_once_with(self.notebook)
+                self.admit.assert_not_called()
+                self.assertEqual(self.marks, [marker])
+
+    def test_second_attempt_refusal_keeps_first_attempt_ambiguous(self):
+        self.client._post_assignment.side_effect = [self.error(503), self.error(412)]
+        with self.assertRaises(provider.AllocationStopped):
+            self.allocate()
+        self.assertEqual(self.client._post_assignment.call_count, 2)
+        self.assertEqual(self.events[-1], ("unconfirmed", None, 2))
+        self.assertNotIn(provider.REFUSAL, self.marks)
+
+    def test_only_allowed_post_failures_retry(self):
+        cases = [
+            (self.error(502), True), (self.error(504), True),
+            (http.client.RemoteDisconnected(), True), (ConnectionResetError(), True),
+            (TimeoutError(), True), (self.error(429), False), (self.error(500), False),
+        ]
+        for error, allowed in cases:
+            with self.subTest(error=type(error).__name__, status=getattr(error, "status_code", None)):
+                self.client.reset_mock()
+                self.now = 0
+                self.client._post_assignment.side_effect = [error, self.assigned]
+                if allowed:
+                    self.assertIs(self.allocate(), self.assigned)
+                else:
+                    with self.assertRaises(provider.AllocationStopped):
+                        self.allocate()
+                self.assertEqual(self.client._post_assignment.call_count, 2 if allowed else 1)
+
+    def test_lookup_error_or_unexpected_assignment_halts_retries_and_reconciles(self):
+        cases = [(TimeoutError("synthetic secret"), [], "lookup_error"),
+                 (self.Ticket(token="next"), ConnectionError("synthetic secret"), "lookup_error"),
+                 (self.Ticket(token="next"), [self.Assignment(endpoint="unknown")], "unexpected_assignment")]
+        for found, listed, event in cases:
+            with self.subTest(event=event, listed=type(listed).__name__):
+                self.client.reset_mock()
+                self.now = 0
+                self.events.clear()
+                self.client._get_assignment.side_effect = [
+                    self.Ticket(token="first"), found,
+                    *[self.Ticket(token="last")] * len(provider.POLL_DELAYS),
+                ]
+                self.client.list_assignments.side_effect = [[], listed]
+                with self.assertRaises(provider.AllocationStopped):
+                    self.allocate()
+                self.client._post_assignment.assert_called_once()
+                self.assertEqual(self.client.list_assignments.call_count, 2)
+                self.assertIn((event, None, 1), self.events)
+                self.assertEqual(self.events[-1], ("unconfirmed", None, 1))
+                self.admit.assert_not_called()
+
+    def test_short_budget_falls_back_to_final_lookup_with_original_deadline(self):
+        with self.assertRaises(provider.AllocationStopped):
+            self.allocate(deadline=15)
+        self.client._post_assignment.assert_called_once()
+        self.client.list_assignments.assert_called_once()
+        self.admit.assert_not_called()
+        self.assertEqual(self.lookups, [(0, 15), (3, 10)])
+        self.assertEqual(self.events[-1], ("unconfirmed", None, 1))
+
+    def test_policy_denial_or_expiry_after_decision_stops_before_post(self):
+        for wait, verdict in ((0, False), (13, True)):
+            with self.subTest(wait=wait, verdict=verdict):
+                self.now = 0
+                self.client.reset_mock()
+                self.admit.reset_mock()
+                self.admit.side_effect = lambda _: self.sleep(wait) or verdict
+                with self.assertRaises(provider.AllocationStopped):
+                    self.allocate(deadline=351)
+                self.client._post_assignment.assert_called_once()
+                self.admit.assert_called_once_with(1)
+                self.assertEqual(self.events[-1], ("unconfirmed", None, 1))
+
+    def test_exhausted_attempts_leave_full_final_lookup_and_wakeup_cushion(self):
+        for attempts in (3, 4):
+            with self.subTest(attempts=attempts):
+                self.now = 0
+                self.lookups.clear()
+                self.client.reset_mock()
+                self.admit.reset_mock()
+                with self.assertRaises(provider.AllocationStopped):
+                    self.allocate(deadline=600, attempts=attempts)
+                self.assertEqual(self.client._post_assignment.call_count, attempts)
+                self.assertEqual(self.admit.call_args_list, [call(n) for n in range(1, attempts)])
+                final_started = 30 * (attempts - 1)
+                self.assertEqual(self.lookups[-1], (final_started + 241, 10))
+                self.assertEqual(self.events[-1], ("unconfirmed", None, attempts))
+
+
 class TransportTests(unittest.TestCase):
+    def test_fresh_adapter_and_sanitized_transport_on_each_attempt(self):
+        lines, order = [], []
+        session = Mock(_max_refresh_attempts=2)
+        prepared = SimpleNamespace(url="https://provider.invalid", headers={"XSRF": "private"})
+        session.get_adapter.return_value.close.side_effect = lambda: order.append("close")
+
+        def send(_):
+            order.append("post")
+            return SimpleNamespace(status_code=503 if order.count("post") == 1 else 200)
+
+        def request(*, allow_redirects):
+            self.assertFalse(allow_redirects)
+            response = session.send(prepared)
+            if response.status_code == 503:
+                error = RuntimeError("private")
+                error.response = response
+                raise error
+            return response
+
+        session.send.side_effect = send
+        for attempt in (1, 2):
+            send_once = lambda: provider.allocation_request(
+                session, request, lines.append, fresh_connection=True, now=lambda: 0, attempt=attempt,
+            )
+            if attempt == 1:
+                with self.assertRaises(RuntimeError):
+                    send_once()
+            else:
+                self.assertEqual(send_once().status_code, 200)
+        self.assertEqual(order, ["close", "post", "close", "post"])
+        self.assertEqual(provider.parse_transport_diagnostics("\n".join(lines)), [
+            dict(phase="assign", attempt=1, stage="http_post", category="CommandError",
+                 http_status=503, fresh_connection=True, elapsed_ms=0),
+            dict(phase="assign", attempt=2, stage="http_post", category="Success",
+                 http_status=200, fresh_connection=True, elapsed_ms=0),
+        ])
+        self.assertNotIn("private", "\n".join(lines))
+
     def test_auth_vs_post_failure_and_single_post_reconciliation(self):
         self.enterContext(patch.dict(os.environ))
         class ProtocolError(Exception):
@@ -299,7 +538,7 @@ class TransportTests(unittest.TestCase):
             clock[0] += delay
 
         def assign():
-            return provider.assign_once(client, (notebook,), Assignment, diagnostics.append,
+            return provider.assign_bounded(client, (notebook,), Assignment, diagnostics.append,
                                         lines.append, sleep, deadline=13, now=lambda: clock[0])
 
         if stage == "auth_prepare":

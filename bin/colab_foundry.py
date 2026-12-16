@@ -21,7 +21,7 @@ import zlib
 import gpu_broker_bounded as broker
 import spend_lock
 import foundry_policy as watch
-from foundry_capacity import POLL_DELAYS, RECONCILIATION_SECONDS
+from foundry_capacity import POLL_DELAYS, RECONCILIATION_SECONDS, validate_max_assign_attempts
 
 ROOT = Path(__file__).resolve().parent
 STORE = Path.home() / ".local/state/summonr-lab/foundry"
@@ -62,11 +62,13 @@ def examples():
 
 
 def prepare(spec):
-    spec = {"queue_seconds": 0, "capacity_seconds": 600, "fresh_connection": False, **spec}
+    spec = {"queue_seconds": 0, "capacity_seconds": 600, "fresh_connection": False,
+            "max_assign_attempts": 1, **spec}
     for key, minimum in (("queue_seconds", 0), ("capacity_seconds", 1)):
         check(type(spec[key]) is int and minimum <= spec[key] <= 1200, "invalid " + key)
     check(type(spec["fresh_connection"]) is bool, "invalid fresh_connection")
-    check(set(spec) == {"queue_seconds", "capacity_seconds", "fresh_connection"} | {"objective", "profile", "window", "slots", "max_cu",
+    validate_max_assign_attempts(spec["max_assign_attempts"])
+    check(set(spec) == {"queue_seconds", "capacity_seconds", "fresh_connection", "max_assign_attempts"} | {"objective", "profile", "window", "slots", "max_cu",
                         "minutes", "max_tokens", "chains", "benchmark"}, "unexpected manifest fields")
     check(SAFE.fullmatch(spec["objective"]), "invalid objective")
     profile = spec["profile"]
@@ -336,7 +338,8 @@ def execute(spec, args, allocator=None):
                          expected_end=spend_lock.now_utc()+timedelta(minutes=spec["minutes"]+5))
     check(code == 0, "lab spend lock occupied")
     report.update(stages=[], decision=args.approval, resumed=len(prior), status="started",
-                  started=spend_lock.iso(spend_lock.now_utc()))
+                  started=spend_lock.iso(spend_lock.now_utc()), assign_attempts_used=0,
+                  allocation_events=[], provider_transport_diagnostics=[])
     invoked = False
     cleared = False
     created = False
@@ -357,6 +360,7 @@ def execute(spec, args, allocator=None):
         check(not allocator.sessions(available()), "unexpected active session")
         policy = watch.decide(report, "admission", "idle", deadline)
         check(policy["decision"] == "ADMIT" and policy["capacity_seconds"] == report["capacity_seconds"]
+              and policy["max_assign_attempts"] == report["max_assign_attempts"]
               and policy["poll_delays"] == list(POLL_DELAYS)
               and policy["reconciliation_seconds"] == RECONCILIATION_SECONDS,
               "Summonr held admission")
@@ -406,7 +410,8 @@ def execute(spec, args, allocator=None):
                 print("HELD: verify Colab assignments and spend lock", file=sys.stderr)
             if created:
                 if invoked:
-                    report.update(clear=cleared, teardown_confirmed=cleared)
+                    report.update(clear=cleared, teardown_confirmed=cleared,
+                                  assign_attempts_used=getattr(allocator, "assign_attempts_used", 0))
                     notebooks = getattr(allocator, "notebooks", {})
                     unresolved = allocator.uncertain | allocator.endpoints.keys()
                     if orphan_ids := sorted({notebooks[session][0] for session in unresolved & notebooks.keys()}):
@@ -448,12 +453,16 @@ def main():
                     max_tokens=64, chains=list(examples()), benchmark=True)
         print(json.dumps(prepare(spec), indent=2))
     elif args.action == "rehearse":
-        report = dict(capacity_seconds=600)
+        report = dict(capacity_seconds=600, max_assign_attempts=3)
         for phase, obs, expected in (("queue","busy","WAIT"), ("queue","idle","CLAIM"),
                                      ("admission","idle","ADMIT"), ("settlement","uncertain","HOLD"),
                                      ("settlement","idle","RELEASE")):
             result = watch.decide(report, phase, obs, time.monotonic()+600, 30)
             check(result["decision"] == expected, "watch rehearsal failed")
+        for seconds, used, expected in ((600, 1, "RETRY"), (390, 1, "HOLD"), (600, 3, "HOLD")):
+            result = watch.decide(report, "retry", "idle", time.monotonic()+seconds,
+                                  assign_attempts_used=used)
+            check(result["decision"] == expected, "retry rehearsal failed")
         print(json.dumps(report))
     elif args.action == "doctor":
         allocator = broker.ColabAllocator(10)

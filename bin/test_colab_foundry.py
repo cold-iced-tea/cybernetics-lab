@@ -61,11 +61,17 @@ class Tests(unittest.TestCase):
                    "--out", str(out), "--profile", "l4-7b", "--objective", "toy", "--slots", "2",
                    "--minutes", "10", "--cu", "2"]
             if fresh:
-                cmd.append("--fresh-connection")
+                cmd.extend(["--fresh-connection", "--max-assign-attempts", "3"])
             result = subprocess.run(cmd, capture_output=True, text=True, check=True)
             bundled = json.loads(out.read_text())
             self.assertIs(bundled["fresh_connection"], fresh)
+            self.assertEqual(bundled["max_assign_attempts"], 3 if fresh else 1)
             self.assertEqual(json.loads(result.stdout), f.plan(bundled))
+            for invalid in ("0", "-1", "5", "True", "False", "2.0", '"2"'):
+                result = subprocess.run([*cmd, f"--max-assign-attempts={invalid}"],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--max-assign-attempts", result.stderr)
 
     def test_concurrency_and_order(self):
         barrier = threading.Barrier(2)
@@ -138,7 +144,8 @@ class Tests(unittest.TestCase):
             f.execute(spec(), self.args, fake)
         self.assertTrue(f.spend_lock.SpendLock().status()["active"])
 
-    def check_provider_failure(self, category, status, terminal, outcome, *, orphan=None, fresh=False):
+    def check_provider_failure(self, category, status, terminal, outcome, *, orphan=None, fresh=False,
+                               max_attempts=1, used=0):
         allocator = f.broker.ColabAllocator(1)
         allocator.binary = f.broker.COLAB_WRAPPER
         notebook = "00000000-0000-4000-a000-000000000000"
@@ -147,8 +154,13 @@ class Tests(unittest.TestCase):
         expected = dict(phase="assign", category=category, http_status=status)
         marker = f"FOUNDRY_COLAB assign {category} {status or 'none'}"
         transport = ""
-        if category == "RemoteDisconnected":
-            transport = f"\nFOUNDRY_COLAB_TRANSPORT assign http_post {category} none {int(fresh)} 5025"
+        if category == "RemoteDisconnected" or used:
+            transport = "".join(
+                f"\nFOUNDRY_COLAB_TRANSPORT assign http_post {category} {status or 'none'} "
+                f"{int(fresh)} 5025 {attempt}" for attempt in range(1, max(used, 1) + 1)
+            )
+        post_events = "".join(f"\n{f.broker.POST} {attempt}\nFOUNDRY creating 0 0 {attempt}"
+                              for attempt in range(1, used + 1))
         stderr = io.StringIO()
         commands = []
 
@@ -161,7 +173,8 @@ class Tests(unittest.TestCase):
             elif command == "new":
                 self.assertEqual(allocator.settlement_reserve, f.watch.SETTLEMENT_RESERVE_SECONDS)
                 self.assertIs(allocator.fresh_connection, fresh)
-                err = f"{marker}\n{terminal}\n{raw}{transport}"
+                self.assertEqual(allocator.watch["max_assign_attempts"], max_attempts)
+                err = f"{marker}\n{terminal}\n{raw}{transport}{post_events}"
                 if orphan:
                     return subprocess.CompletedProcess([], 1, "",
                                                        f"{err}\n{f.broker.NOTEBOOK} {notebook}")
@@ -180,7 +193,7 @@ class Tests(unittest.TestCase):
                 self.fail("unexpected provider command")
             return subprocess.CompletedProcess([], 0, out, "")
 
-        workload = spec() | dict(fresh_connection=fresh)
+        workload = spec() | dict(fresh_connection=fresh, max_assign_attempts=max_attempts)
         self.args.digest = f.plan(workload)["digest"]
         with patch.object(allocator, "_run", side_effect=run), redirect_stderr(stderr):
             with self.assertLogs(level="WARNING") as log:
@@ -191,9 +204,16 @@ class Tests(unittest.TestCase):
         report = json.loads(raw_report)
         self.assertIs(report["fresh_connection"], fresh)
         self.assertEqual(report["digest"], self.args.digest)
+        self.assertEqual(report["max_assign_attempts"], max_attempts)
+        self.assertEqual(report["assign_attempts_used"], used)
+        self.assertEqual(report["allocation_events"], [
+            dict(event="creating", http=None, elapsed_ms=0, attempt=attempt)
+            for attempt in range(1, used + 1)
+        ])
         if transport:
             self.assertEqual(report["provider_transport_diagnostics"], [
-                expected | dict(stage="http_post", fresh_connection=fresh, elapsed_ms=5025),
+                expected | dict(stage="http_post", fresh_connection=fresh, elapsed_ms=5025, attempt=attempt)
+                for attempt in range(1, max(used, 1) + 1)
             ])
         self.assertIn(expected, report["provider_diagnostics"])
         if orphan == "timeout":
@@ -225,7 +245,16 @@ class Tests(unittest.TestCase):
             self.assertFalse(value in rendered, "sensitive diagnostic emitted")
 
     def test_capacity_refusal_clears_when_both_provider_views_are_empty(self):
-        self.check_provider_failure("ColabRequestError", 412, f.broker.REFUSAL, "capacity_refused")
+        self.check_provider_failure("ColabRequestError", 412, f.broker.REFUSAL, "capacity_refused",
+                                    max_attempts=3, used=1)
+
+    def test_retry_failures_persist_attempts_and_orphan_while_holding_lock(self):
+        for used in (1, 3):
+            with self.subTest(used=used):
+                self.args.approval = f"retry-{used}"
+                self.check_provider_failure("ColabRequestError", 503, f.broker.POST, "allocation_uncertain",
+                                            max_attempts=3, used=used, orphan="invisible", fresh=True)
+                f.spend_lock.SpendLock().release(run_id=f"foundry-{self.args.approval}", holder="foundry")
 
     def test_http_429_and_503_retain_lock_even_when_both_views_are_empty(self):
         for status in (429, 503):

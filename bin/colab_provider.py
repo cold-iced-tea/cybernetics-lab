@@ -1,4 +1,4 @@
-"""Foundry's one-POST Colab wrapper and its sanitized diagnostic protocol."""
+"""Foundry's bounded Colab allocation wrapper and sanitized diagnostic protocol."""
 import contextlib
 import functools
 import http.client
@@ -8,14 +8,16 @@ import os
 import re
 import signal
 import socket
+import subprocess
 import sys
 import time
 import uuid
 
 from foundry_capacity import (
-    POLL_DELAYS, POLL_TIMEOUT, POST_TIMEOUT, RECONCILIATION_SECONDS, WAKEUP_CUSHION,
-    request_timeout,
+    POLL_DELAYS, POLL_TIMEOUT, POST_TIMEOUT, RECONCILIATION_SECONDS, RETRY_POLL_DELAYS,
+    RETRY_WINDOW_SECONDS, WAKEUP_CUSHION, request_timeout, validate_max_assign_attempts,
 )
+import foundry_policy
 
 PHASES = ("assign", "poll_reconcile", "ssh_ready", "vram_probe", "teardown", "usage")
 CATEGORIES = (
@@ -28,9 +30,11 @@ DIAGNOSTIC = re.compile(
 TRANSPORT_STAGES = ("auth_prepare", "http_post")
 TRANSPORT_DIAGNOSTIC = re.compile(
     rf"FOUNDRY_COLAB_TRANSPORT assign ({'|'.join(TRANSPORT_STAGES)}) "
-    rf"({'|'.join(CATEGORIES)}) (none|[1-5][0-9]{{2}}) ([01]) ([0-9]{{1,9}})"
+    rf"({'|'.join(CATEGORIES)}|Success) (none|[1-5][0-9]{{2}}) ([01]) ([0-9]{{1,9}})(?: ([1-4]))?"
 )
 FRESH_CONNECTION_ENV = "FOUNDRY_FRESH_CONNECTION"
+ATTEMPTS_ENV = "FOUNDRY_MAX_ASSIGN_ATTEMPTS"
+CAPACITY_ENV = "FOUNDRY_CAPACITY_SECONDS"
 REFUSAL = "FOUNDRY_COLAB_CAPACITY_REFUSED"
 NO_POST = "FOUNDRY_COLAB_NO_POST"
 POST = "FOUNDRY_COLAB_POST"
@@ -54,9 +58,10 @@ def parse_diagnostics(stderr):
 def parse_transport_diagnostics(stderr):
     return [
         diagnostic("assign", category, None if status == "none" else int(status))
-        | dict(stage=stage, fresh_connection=fresh == "1", elapsed_ms=int(elapsed))
+        | dict(stage=stage, fresh_connection=fresh == "1", elapsed_ms=int(elapsed),
+               attempt=int(attempt or 1))
         for line in stderr.splitlines() if (match := TRANSPORT_DIAGNOSTIC.fullmatch(line))
-        for stage, category, status, fresh, elapsed in [match.groups()]
+        for stage, category, status, fresh, elapsed, attempt in [match.groups()]
     ]
 
 
@@ -79,9 +84,11 @@ def classify(error, phase):
             category = "RemoteDisconnected"
         elif category == "CommandError":
             if isinstance(current, TimeoutError) or kind in (
-                "ReadTimeout", "ConnectTimeout", "ReadTimeoutError", "ConnectTimeoutError",
+                "Timeout", "ReadTimeout", "ConnectTimeout", "ReadTimeoutError", "ConnectTimeoutError",
             ):
                 category = "TimeoutError"
+            elif isinstance(current, ConnectionError):
+                category = "ConnectionError"
             elif kind in CATEGORIES:
                 category = kind
         pending.extend(value for value in (*current.args, current.__cause__, current.__context__)
@@ -93,21 +100,66 @@ class AllocationStopped(Exception):
     """The wrapper already emitted its sanitized failure."""
 
 
-def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
-                deadline=float("inf"), now=time.monotonic, event=lambda *_: None,
-                identify=lambda _: None, before_post=lambda: None):
+def retry_poll(client, args, assignment_type, ticket_type, cutoff, now, emit, event):
+    """Read both provider views within one poll, even if the first read fails."""
+    snapshots = []
+    end = min(cutoff, now() + POLL_TIMEOUT)
+    for lookup in (lambda: client._get_assignment(*args), client.list_assignments):
+        try:
+            request_timeout(end, POLL_TIMEOUT, now)
+            snapshots.append(lookup())
+        except Exception as error:
+            failure = classify(error, "poll_reconcile")
+            emit(failure)
+            event("lookup_error", failure["http_status"])
+    if len(snapshots) != 2 or now() >= cutoff:
+        return None
+
+    found, listed = snapshots
+    # Colab's list currently has endpoints but no notebook identity. An
+    # endpoint alone cannot establish ownership of an ambiguous allocation.
+    known_endpoint = getattr(found, "endpoint", None) if isinstance(found, assignment_type) else None
+    if not isinstance(listed, list):
+        return None
+    if any(not ((known_endpoint and getattr(row, "endpoint", None) == known_endpoint)
+                or (ENDPOINT_ID.fullmatch(getattr(row, "endpoint", "") or "")
+                    and getattr(row, "notebook_hash", None) in (args[0], str(args[0]))))
+           for row in listed):
+        event("unexpected_assignment")
+        return None
+    if isinstance(found, assignment_type):
+        return found
+    if len(listed) == 1:
+        return listed[0]
+    if not listed and isinstance(found, ticket_type) and found.token:
+        event("pending")
+        return found
+    return None
+
+
+def assign_bounded(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
+                   deadline=float("inf"), now=time.monotonic, event=lambda *_: None,
+                   identify=lambda _: None, before_post=lambda _: None,
+                   post_sent=lambda: True, max_assign_attempts=1, ticket_type=None,
+                   admit_retry=lambda _: False):
+    validate_max_assign_attempts(max_assign_attempts)
+    attempt = 1
+
+    def record(name, status=None):
+        event(name, status, attempt)
+
     try:
         request_timeout(deadline, POST_TIMEOUT, now)
         if client.list_assignments():
             emit(diagnostic("assign", "TooManyAssignmentsError"))
-            event("busy")
+            record("busy")
             mark(NO_POST)
             raise AllocationStopped()
         request_timeout(deadline, POST_TIMEOUT, now)
         assignment = client._get_assignment(*args)
         if isinstance(assignment, assignment_type):
             identify(assignment)
-            event("assigned")
+            record("assigned")
             return assignment
         ticket = assignment.token
         request_timeout(deadline, POST_TIMEOUT, now)
@@ -116,27 +168,74 @@ def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
     except Exception as error:
         failure = classify(error, "assign")
         emit(failure)
-        event("precheck", failure["http_status"])
+        record("precheck", failure["http_status"])
         mark(NO_POST)
         raise AllocationStopped() from None
 
-    event("creating")
-    before_post()
-    try:
-        result = client._post_assignment(args[0], ticket, *args[1:])
-        identify(result)
-        event("assigned")
-        return result
-    except Exception as error:
-        failure = classify(error, "assign")
-        emit(failure)
-    status = failure["http_status"]
-    if status == 412:
-        event("refused", status)
-        mark(REFUSAL)
-        raise AllocationStopped()
+    while True:
+        record("creating")
+        before_post(attempt)
+        try:
+            result = client._post_assignment(args[0], ticket, *args[1:])
+            identify(result)
+            record("assigned")
+            return result
+        except Exception as error:
+            failure = classify(error, "assign")
+            emit(failure)
+        status, category = failure["http_status"], failure["category"]
+        if category == "TooManyAssignmentsError" and attempt == 1:
+            record("busy", status)
+            mark(NO_POST)
+            raise AllocationStopped()
+        if status == 412 and attempt == 1 and post_sent():
+            record("refused", status)
+            mark(REFUSAL)
+            raise AllocationStopped()
 
-    event("ambiguous", status)
+        record("ambiguous", status)
+        if (attempt >= max_assign_attempts or not post_sent() or status == 412
+                or category == "TooManyAssignmentsError"
+                or not (status in (502, 503, 504) or (status is None and
+                        category in ("RemoteDisconnected", "ConnectionError", "TimeoutError")))):
+            break
+
+        # Leave room for a complete POST and final reconciliation after the gate.
+        cutoff = deadline - RETRY_WINDOW_SECONDS
+        candidate = None
+        for delay in RETRY_POLL_DELAYS:
+            if now() + delay + POLL_TIMEOUT + WAKEUP_CUSHION >= cutoff:
+                candidate = None
+                break
+            sleep(delay)
+            if now() + POLL_TIMEOUT >= cutoff:
+                candidate = None
+                break
+            candidate = retry_poll(client, args, assignment_type, ticket_type, cutoff, now, emit, record)
+            if candidate is None:
+                break
+            if not isinstance(candidate, ticket_type):
+                identify(candidate)
+                record("reconciled")
+                return candidate
+        if candidate is None:
+            record("retry_held")
+            break
+        try:
+            admitted = admit_retry(attempt)
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            admitted = False
+        if not admitted or now() >= cutoff:
+            record("retry_held")
+            break
+        try:
+            request_timeout(deadline, POST_TIMEOUT, now)
+        except TimeoutError:
+            record("retry_held")
+            break
+        ticket = candidate.token
+        attempt += 1
+
     end = min(deadline, now() + RECONCILIATION_SECONDS)
     for delay in POLL_DELAYS:
         until_latest_start = end - POLL_TIMEOUT - WAKEUP_CUSHION - now()
@@ -157,16 +256,16 @@ def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
             found = client._get_assignment(*args)
             if isinstance(found, assignment_type):
                 identify(found)
-                event("reconciled")
+                record("reconciled")
                 return found
-            event("pending")
+            record("pending")
         except Exception as error:
             failure = classify(error, "poll_reconcile")
             emit(failure)
-            event("lookup_error", failure["http_status"])
+            record("lookup_error", failure["http_status"])
         if delay >= until_latest_start:
             break
-    event("unconfirmed")
+    record("unconfirmed")
     raise AllocationStopped()
 
 
@@ -184,31 +283,45 @@ def raw_usage(info):
             f"Active assignments: {info.assignments_count}")
 
 
-def allocation_request(session, request, mark, *, fresh_connection, now=time.monotonic):
+def allocation_request(session, request, mark, *, fresh_connection, now=time.monotonic,
+                       attempt=None, on_send=lambda: None):
     # AuthorizedSession prepares credentials before requests calls send on the API session.
     # Credential refresh uses a separate session and leaves this boundary untouched.
     stage = "auth_prepare"
     started = now()
+    status = None
     send = session.send
     refresh_attempts = session._max_refresh_attempts
 
     def send_post(prepared, **kwargs):
-        nonlocal stage, started
-        stage, started = "http_post", now()
+        nonlocal stage, started, status
         if fresh_connection:
             session.get_adapter(prepared.url).close()
-        return send(prepared, **kwargs)
+        stage, started = "http_post", now()
+        on_send()
+        response = send(prepared, **kwargs)
+        if type(response.status_code) is int and 100 <= response.status_code <= 599:
+            status = response.status_code
+        return response
+
+    def transport(category, http_status):
+        elapsed = int(1000 * (now() - started))
+        suffix = "" if attempt is None else f" {attempt}"
+        mark(f"FOUNDRY_COLAB_TRANSPORT assign {stage} {category} "
+             f"{http_status or 'none'} {int(fresh_connection)} {elapsed}{suffix}")
 
     session.send = send_post
     session._max_refresh_attempts = 0
     try:
-        return request(allow_redirects=False)
+        result = request(allow_redirects=False)
     except Exception as error:
         failure = classify(error, "assign")
-        elapsed = int(1000 * (now() - started))
-        mark(f"FOUNDRY_COLAB_TRANSPORT assign {stage} {failure['category']} "
-             f"{failure['http_status'] or 'none'} {int(fresh_connection)} {elapsed}")
+        transport(failure["category"], failure["http_status"] or status)
         raise
+    else:
+        if attempt is not None:
+            transport("Success", status)
+        return result
     finally:
         session.send = send
         session._max_refresh_attempts = refresh_attempts
@@ -220,7 +333,7 @@ def main():
     urllib3.util.connection.allowed_gai_family = lambda: socket.AF_INET
     from colab_cli import auto_update
     from colab_cli.cli import main as cli
-    from colab_cli.client import Assignment, Client
+    from colab_cli.client import Assignment, Client, GetAssignmentResponse
     from colab_cli.commands import session, usage
     from colab_cli.common import State, state
 
@@ -245,11 +358,13 @@ def main():
 
     started = time.monotonic()
 
-    def event(name, status=None):
+    def event(name, status, attempt):
         code = status if status is not None and 400 <= status <= 599 else 0
-        mark(f"FOUNDRY {name} {code} {int(1000 * (time.monotonic() - started))}")
+        mark(f"FOUNDRY {name} {code} {int(1000 * (time.monotonic() - started))} {attempt}")
 
     entered = False
+    active_attempt = 0
+    sent = False
     if command == "sessions":
         State.sync_sessions = strict_sessions
     if command == "usage":
@@ -260,9 +375,18 @@ def main():
             mark(f"{ENDPOINT} {assignment.endpoint}")
 
     if command == "new":
+        max_attempts = validate_max_assign_attempts(int(os.environ.get(ATTEMPTS_ENV, "1")))
+        capacity = int(os.environ.get(CAPACITY_ENV, "0"))
         deadline = float(os.environ.get("FOUNDRY_DEADLINE", "inf"))
         if not math.isfinite(deadline):
             deadline = time.monotonic() + 3 * POST_TIMEOUT + RECONCILIATION_SECONDS
+
+        def before_post(attempt):
+            nonlocal active_attempt, sent
+            active_attempt, sent = attempt, False
+            if max_attempts == 1:
+                # Preserve the conservative single-attempt ownership marker.
+                mark(POST)
 
         def assign(client, notebook_hash, variant=None, accelerator=None, shape=None):
             nonlocal entered
@@ -270,9 +394,12 @@ def main():
                 raise AllocationStopped()
             entered = True
             mark(f"{NOTEBOOK} {notebook_hash}")
-            return assign_once(client, (notebook_hash, variant, accelerator, shape),
-                               Assignment, emit, mark, deadline=deadline, event=event,
-                               identify=identify, before_post=lambda: mark(POST))
+            return assign_bounded(
+                client, (notebook_hash, variant, accelerator, shape), Assignment, emit, mark,
+                deadline=deadline, event=event, identify=identify, before_post=before_post,
+                post_sent=lambda: sent, max_assign_attempts=max_attempts, ticket_type=GetAssignmentResponse,
+                admit_retry=lambda attempt: foundry_policy.admit_retry(capacity, max_attempts, attempt, deadline),
+            )
 
         Client.assign = assign
 
@@ -280,6 +407,13 @@ def main():
 
     def request_expired(*_):
         raise TimeoutError("Colab request deadline expired")
+
+    def mark_send():
+        nonlocal sent
+        if active_attempt == 0 or sent:
+            raise AllocationStopped()
+        sent = True
+        mark(f"{POST} {active_attempt}")
 
     if command == "new":
         signal.signal(signal.SIGALRM, request_expired)
@@ -298,7 +432,7 @@ def main():
                     return issue_request(client, endpoint, method, *args, **kwargs)
                 return allocation_request(
                     client.session, functools.partial(issue_request, client, endpoint, method, *args, **kwargs),
-                    mark, fresh_connection=fresh_connection,
+                    mark, fresh_connection=fresh_connection, attempt=active_attempt, on_send=mark_send,
                 )
             finally:
                 signal.setitimer(signal.ITIMER_REAL, 0)

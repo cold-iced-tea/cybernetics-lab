@@ -631,8 +631,8 @@ class ColabReconciliationTest(unittest.TestCase):
         self.sleep = Mock()
         self.args = ("notebook", "gpu", "l4", "standard")
 
-    def assign_once(self):
-        return provider.assign_once(self.client, self.args, self.Assignment, self.emit,
+    def assign_bounded(self):
+        return provider.assign_bounded(self.client, self.args, self.Assignment, self.emit,
                                     self.mark, self.sleep)
 
     def test_nested_disconnect_recovers_late_assignment_without_resubmitting(self):
@@ -640,7 +640,7 @@ class ColabReconciliationTest(unittest.TestCase):
         self.client._get_assignment.side_effect = [self.ticket] * 6 + [assignment]
         self.client._post_assignment.side_effect = ConnectionError(
             "sensitive message", http.client.RemoteDisconnected("sensitive message"))
-        self.assertIs(self.assign_once(), assignment)
+        self.assertIs(self.assign_bounded(), assignment)
         self.client._post_assignment.assert_called_once_with("notebook", "ticket", "gpu", "l4", "standard")
         self.emit.assert_called_once_with(provider.diagnostic("assign", "RemoteDisconnected"))
         self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [3, 10, 15, 30, 45, 60])
@@ -656,7 +656,7 @@ class ColabReconciliationTest(unittest.TestCase):
                 error.response = SimpleNamespace(status_code=status)
                 self.client._post_assignment.side_effect = error
                 with self.assertRaises(provider.AllocationStopped):
-                    self.assign_once()
+                    self.assign_bounded()
                 self.client._post_assignment.assert_called_once()
                 self.emit.assert_called_once_with(provider.diagnostic("assign", "ColabRequestError", status))
                 self.mark.assert_not_called()
@@ -671,7 +671,7 @@ class ColabReconciliationTest(unittest.TestCase):
         self.client._get_assignment.side_effect = [self.ticket, TimeoutError("sensitive message"),
                                                    *([self.ticket] * (len(provider.POLL_DELAYS) - 1))]
         with self.assertRaises(provider.AllocationStopped):
-            self.assign_once()
+            self.assign_bounded()
         self.client._post_assignment.assert_called_once()
         self.emit.assert_any_call(provider.diagnostic("poll_reconcile", "TimeoutError"))
         self.mark.assert_not_called()
@@ -708,7 +708,7 @@ class ColabTransportDiagnosticsTest(unittest.TestCase):
                 self.assertEqual(raised.exception.diagnostics, [provider.diagnostic("assign", "RemoteDisconnected")])
                 self.assertEqual(allocator.transport_diagnostics, [
                     dict(phase="assign", stage="http_post", category="RemoteDisconnected",
-                         http_status=None, fresh_connection=fresh, elapsed_ms=5025),
+                         http_status=None, fresh_connection=fresh, elapsed_ms=5025, attempt=1),
                 ])
                 self.assertEqual(allocator.notebooks, {"original": (notebook, "L4")})
 
