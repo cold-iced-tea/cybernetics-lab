@@ -62,10 +62,11 @@ def examples():
 
 
 def prepare(spec):
-    spec = {"queue_seconds": 0, "capacity_seconds": 600, **spec}
+    spec = {"queue_seconds": 0, "capacity_seconds": 600, "fresh_connection": False, **spec}
     for key, minimum in (("queue_seconds", 0), ("capacity_seconds", 1)):
         check(type(spec[key]) is int and minimum <= spec[key] <= 1200, "invalid " + key)
-    check(set(spec) == {"queue_seconds", "capacity_seconds"} | {"objective", "profile", "window", "slots", "max_cu",
+    check(type(spec["fresh_connection"]) is bool, "invalid fresh_connection")
+    check(set(spec) == {"queue_seconds", "capacity_seconds", "fresh_connection"} | {"objective", "profile", "window", "slots", "max_cu",
                         "minutes", "max_tokens", "chains", "benchmark"}, "unexpected manifest fields")
     check(SAFE.fullmatch(spec["objective"]), "invalid objective")
     profile = spec["profile"]
@@ -363,8 +364,10 @@ def execute(spec, args, allocator=None):
         if isinstance(allocator, broker.ColabAllocator):
             allocator.watch = policy
             allocator.settlement_reserve = watch.SETTLEMENT_RESERVE_SECONDS
+            allocator.fresh_connection = report["fresh_connection"]
             report["allocation_events"] = allocator.events
             report["provider_diagnostics"] = allocator.diagnostics
+            report["provider_transport_diagnostics"] = allocator.transport_diagnostics
         report["before_cu"] = before.balance
         save(folder/"report.json", report)
         print("Starting", run_id, report["profile"], flush=True)

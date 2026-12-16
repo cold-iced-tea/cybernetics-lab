@@ -37,9 +37,35 @@ class Tests(unittest.TestCase):
     def test_invalid_specs(self):
         for change in [dict(slots=17), dict(window=16384,slots=3), dict(max_cu=float("nan")),
                        dict(minutes=-1),dict(profile="t4-32b"),dict(benchmark=True),dict(unknown=True),
-                       dict(chains=spec()["chains"]*2)]:
+                       dict(chains=spec()["chains"]*2), dict(fresh_connection=1),
+                       dict(fresh_connection="true"), dict(fresh_connection=None)]:
             with self.assertRaises(ValueError):
                 f.prepare(spec() | change)
+
+    def test_fresh_connection_is_explicit_and_pinned(self):
+        default = f.plan(spec())
+        self.assertIs(default["fresh_connection"], False)
+        self.assertEqual(default, f.plan(spec() | dict(fresh_connection=False)))
+        opted_in = f.plan(spec() | dict(fresh_connection=True))
+        self.assertIs(opted_in["fresh_connection"], True)
+        self.assertNotEqual(default["digest"], opted_in["digest"])
+        with self.assertRaisesRegex(ValueError, "digest"):
+            f.execute(spec() | dict(fresh_connection=True), self.args)
+
+    def test_queue_bundle_records_the_experiment_mode(self):
+        chains = self.home / "input.jsonl"
+        chains.write_text("\n".join(json.dumps(chain) for chain in spec()["chains"]))
+        for fresh in (False, True):
+            out = self.home / f"bundle-{fresh}.json"
+            cmd = [sys.executable, str(f.ROOT / "foundry_queue.py"), "bundle", str(chains),
+                   "--out", str(out), "--profile", "l4-7b", "--objective", "toy", "--slots", "2",
+                   "--minutes", "10", "--cu", "2"]
+            if fresh:
+                cmd.append("--fresh-connection")
+            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            bundled = json.loads(out.read_text())
+            self.assertIs(bundled["fresh_connection"], fresh)
+            self.assertEqual(json.loads(result.stdout), f.plan(bundled))
 
     def test_concurrency_and_order(self):
         barrier = threading.Barrier(2)
@@ -112,7 +138,7 @@ class Tests(unittest.TestCase):
             f.execute(spec(), self.args, fake)
         self.assertTrue(f.spend_lock.SpendLock().status()["active"])
 
-    def check_provider_failure(self, category, status, terminal, outcome, *, orphan=None):
+    def check_provider_failure(self, category, status, terminal, outcome, *, orphan=None, fresh=False):
         allocator = f.broker.ColabAllocator(1)
         allocator.binary = f.broker.COLAB_WRAPPER
         notebook = "00000000-0000-4000-a000-000000000000"
@@ -120,6 +146,9 @@ class Tests(unittest.TestCase):
         raw = f"Authorization: Bearer {sensitive}\nCookie: {sensitive}\nX-Colab-XSRF-Token: {sensitive}"
         expected = dict(phase="assign", category=category, http_status=status)
         marker = f"FOUNDRY_COLAB assign {category} {status or 'none'}"
+        transport = ""
+        if category == "RemoteDisconnected":
+            transport = f"\nFOUNDRY_COLAB_TRANSPORT assign http_post {category} none {int(fresh)} 5025"
         stderr = io.StringIO()
         commands = []
 
@@ -131,10 +160,12 @@ class Tests(unittest.TestCase):
                 out = "[colab] No active sessions found on server."
             elif command == "new":
                 self.assertEqual(allocator.settlement_reserve, f.watch.SETTLEMENT_RESERVE_SECONDS)
+                self.assertIs(allocator.fresh_connection, fresh)
+                err = f"{marker}\n{terminal}\n{raw}{transport}"
                 if orphan:
                     return subprocess.CompletedProcess([], 1, "",
-                                                       f"{marker}\n{terminal}\n{raw}\n{f.broker.NOTEBOOK} {notebook}")
-                return subprocess.CompletedProcess([], 1, "", f"{marker}\n{terminal}\n{raw}")
+                                                       f"{err}\n{f.broker.NOTEBOOK} {notebook}")
+                return subprocess.CompletedProcess([], 1, "", err)
             elif command == "reconcile" and orphan:
                 self.assertEqual(args, (notebook, "L4"))
                 match = "" if orphan == "invisible" else f"{f.broker.ENDPOINT} matched-orphan"
@@ -149,13 +180,21 @@ class Tests(unittest.TestCase):
                 self.fail("unexpected provider command")
             return subprocess.CompletedProcess([], 0, out, "")
 
+        workload = spec() | dict(fresh_connection=fresh)
+        self.args.digest = f.plan(workload)["digest"]
         with patch.object(allocator, "_run", side_effect=run), redirect_stderr(stderr):
             with self.assertLogs(level="WARNING") as log:
                 with self.assertRaises(f.broker.LeaseError) as raised:
-                    f.execute(spec(), self.args, allocator)
+                    f.execute(workload, self.args, allocator)
                 self.assertEqual(raised.exception.kind, outcome)
         raw_report = (self.home / f"foundry-{self.args.approval}" / "report.json").read_text()
         report = json.loads(raw_report)
+        self.assertIs(report["fresh_connection"], fresh)
+        self.assertEqual(report["digest"], self.args.digest)
+        if transport:
+            self.assertEqual(report["provider_transport_diagnostics"], [
+                expected | dict(stage="http_post", fresh_connection=fresh, elapsed_ms=5025),
+            ])
         self.assertIn(expected, report["provider_diagnostics"])
         if orphan == "timeout":
             self.assertIn(f.broker.diagnostic("teardown", "TimeoutError"), report["provider_diagnostics"])
@@ -199,7 +238,12 @@ class Tests(unittest.TestCase):
         self.check_provider_failure("TimeoutError", None, f.broker.NO_POST, "allocation_not_submitted")
 
     def test_transport_disconnect_retains_lock_even_when_both_views_are_empty(self):
-        self.check_provider_failure("RemoteDisconnected", None, f.broker.POST, "allocation_uncertain")
+        for fresh in (False, True):
+            with self.subTest(fresh=fresh):
+                self.args.approval = f"disconnect-{fresh}"
+                self.check_provider_failure("RemoteDisconnected", None, f.broker.POST,
+                                            "allocation_uncertain", orphan="invisible", fresh=fresh)
+                f.spend_lock.SpendLock().release(run_id=f"foundry-{self.args.approval}", holder="foundry")
 
     def test_http_503_matched_orphan_stop_error_retains_lock_after_empty_views(self):
         for stop in ("timeout", "failure"):

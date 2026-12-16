@@ -677,6 +677,42 @@ class ColabReconciliationTest(unittest.TestCase):
         self.mark.assert_not_called()
 
 
+class ColabTransportDiagnosticsTest(unittest.TestCase):
+    def test_explicit_env_opt_in_and_sanitized_transport_collection(self):
+        for fresh in (False, True):
+            with self.subTest(fresh=fresh):
+                allocator = bounded.ColabAllocator(10, fresh_connection=fresh)
+                allocator.binary = bounded.COLAB_WRAPPER
+                notebook = "00000000-0000-4000-a000-000000000000"
+                transport = f"FOUNDRY_COLAB_TRANSPORT assign http_post RemoteDisconnected none {int(fresh)} 5025"
+                stderr = "\n".join((
+                    provider.POST, f"{provider.NOTEBOOK} {notebook}",
+                    "FOUNDRY_COLAB assign RemoteDisconnected none", transport,
+                    transport + " Cookie: secret",
+                    transport.replace("http_post", "https://private.invalid/?secret=1"),
+                    transport.replace("5025", "5025\u0660"),
+                ))
+                with patch.dict(os.environ, {provider.FRESH_CONNECTION_ENV: "1"}), \
+                        patch.object(bounded.subprocess, "Popen") as spawn:
+                    proc = spawn.return_value.__enter__.return_value
+                    proc.communicate.return_value = "", stderr
+                    proc.returncode = 1
+                    with self.assertLogs(level="WARNING"):
+                        with self.assertRaises(bounded.ProviderError) as raised:
+                            allocator.allocate("original", "l4", None, lambda: 60)
+                    spawn.assert_called_once()
+                    env = spawn.call_args.kwargs["env"]
+                    self.assertEqual(env.get(provider.FRESH_CONNECTION_ENV), "1" if fresh else None)
+                    self.assertEqual(env["COLAB_CLI_ASSIGN_RETRIES"], "0")
+                self.assertEqual(raised.exception.kind, "allocation_uncertain")
+                self.assertEqual(raised.exception.diagnostics, [provider.diagnostic("assign", "RemoteDisconnected")])
+                self.assertEqual(allocator.transport_diagnostics, [
+                    dict(phase="assign", stage="http_post", category="RemoteDisconnected",
+                         http_status=None, fresh_connection=fresh, elapsed_ms=5025),
+                ])
+                self.assertEqual(allocator.notebooks, {"original": (notebook, "L4")})
+
+
 class ColabAllocatorTest(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory(dir=Path.home() / ".cache")

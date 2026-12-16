@@ -1,9 +1,10 @@
 """No provider calls. Exercise one simulated assignment with a virtual clock."""
+import http.client
 import os
 import time
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import colab_foundry as foundry
 import colab_provider as provider
@@ -35,7 +36,8 @@ class WatchTests(unittest.TestCase):
             self.assertEqual(response["poll_delays"], list(provider.POLL_DELAYS))
             self.assertEqual(response["reconciliation_seconds"], provider.RECONCILIATION_SECONDS)
 
-    def simulate(self, code, success=None, end=600, precheck=False, poll_duration=0):
+    def simulate(self, code, success=None, end=600, precheck=False, poll_duration=0, *,
+                 post_duration=0, oversleep=0, disconnect=False):
         self.enterContext(patch.dict(os.environ))
         clock = [0]
         calls, lookups, events, markers = [], [], [], []
@@ -45,6 +47,8 @@ class WatchTests(unittest.TestCase):
             pass
 
         def fail():
+            if disconnect:
+                raise http.client.RemoteDisconnected("private provider response")
             exc = RuntimeError("private provider response")
             exc.status_code = code
             raise exc
@@ -61,20 +65,23 @@ class WatchTests(unittest.TestCase):
             def _post_assignment(client, notebook, ticket, *options):
                 self.assertEqual((notebook, *options), args)
                 calls.append(float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"]))
+                clock[0] += post_duration
                 fail()
 
             def _get_assignment(client, *actual):
                 self.assertEqual(actual, args)
-                lookups.append((clock[0], float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"])))
+                budget = float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"])
+                lookups.append((clock[0], budget))
                 if len(lookups) > 1:
-                    if callable(poll_duration):
-                        clock[0] += poll_duration(clock[0])
-                    else:
-                        clock[0] += poll_duration
-                return Assigned() if clock[0] == success else SimpleNamespace(token="ticket")
+                    duration = poll_duration(clock[0]) if callable(poll_duration) else poll_duration
+                    clock[0] += min(duration, budget)
+                    if duration > budget:
+                        raise TimeoutError("private provider response")
+                return (Assigned() if success is not None and abs(clock[0] - success) < 1e-9
+                        else SimpleNamespace(token="ticket"))
 
         def advance(delay):
-            clock[0] += delay
+            clock[0] += delay + oversleep
 
         def emit(entry):
             self.assertNotIn("private", str(entry))
@@ -103,7 +110,7 @@ class WatchTests(unittest.TestCase):
     def test_capacity_deadline(self):
         calls, lookups, events, markers = self.simulate(503, end=15)
         self.assertEqual(calls, [15])
-        self.assertEqual(lookups, [(0, 15), (3, 10), (13, 2)])
+        self.assertEqual(lookups, [(0, 15), (3, 10), (5, 10)])
         self.assertEqual(events[-1], ("unconfirmed", None))
         self.assertFalse(markers)
 
@@ -111,9 +118,40 @@ class WatchTests(unittest.TestCase):
         calls, lookups, events, markers = self.simulate(503, poll_duration=10)
         self.assertEqual(calls, [55])
         self.assertEqual(lookups, [(0, 55), (3, 10), (23, 10), (48, 10), (88, 10),
-                                   (143, 10), (213, 10)])
+                                   (143, 10), (213, 10), (243, 10)])
         self.assertEqual(events[-1], ("unconfirmed", None))
         self.assertFalse(markers)
+
+    def test_item_627_final_lookup_has_ten_seconds(self):
+        durations = iter((2.227, 1.605, .665, 1.665, .818, 1.692, 4))
+        calls, lookups, events, _ = self.simulate(
+            None, success=254.450, post_duration=7.450, disconnect=True,
+            poll_duration=lambda _: next(durations),
+        )
+        self.assertEqual(calls, [55])
+        self.assertEqual(len(lookups), 8)
+        for (started, budget), expected in zip(lookups[1:],
+                (10.450, 22.677, 39.282, 69.947, 116.612, 177.430, 250.450)):
+            self.assertAlmostEqual(started, expected)
+            self.assertAlmostEqual(budget, 10)
+        self.assertAlmostEqual(lookups[-1][0] - (lookups[-2][0] + 1.692), 71.328)
+        self.assertEqual(events[-1], ("reconciled", None))
+
+    def test_no_lookup_when_post_leaves_no_full_window(self):
+        calls, lookups, events, _ = self.simulate(None, end=15, post_duration=5)
+        self.assertEqual(calls, [15])
+        self.assertEqual(lookups, [(0, 15)])
+        self.assertEqual(events[-1], ("unconfirmed", None))
+
+    def test_oversleep_shortens_or_exhausts_final_lookup(self):
+        for oversleep, polls in ((2, [(0, 12), (4, 8)]), (10, [(0, 12)])):
+            with self.subTest(oversleep=oversleep):
+                calls, lookups, events, _ = self.simulate(None, end=12, oversleep=oversleep)
+                self.assertEqual(calls, [12])
+                self.assertEqual(lookups, polls)
+                self.assertEqual(events[-2:], [
+                    ("pending" if oversleep == 2 else "lookup_error", None), ("unconfirmed", None),
+                ])
 
     def test_refusal(self):
         calls, lookups, events, markers = self.simulate(412)
@@ -173,3 +211,87 @@ class WatchTests(unittest.TestCase):
         kind, allocator = self.interruption(f"{provider.NOTEBOOK} 00000000-0000-4000-a000-000000000000\n")
         self.assertEqual(kind, "allocation_not_submitted")
         self.assertNotIn("original", allocator.uncertain)
+
+
+class TransportTests(unittest.TestCase):
+    def test_auth_vs_post_failure_and_single_post_reconciliation(self):
+        self.enterContext(patch.dict(os.environ))
+        class ProtocolError(Exception):
+            """The nesting and exception arguments mirror urllib3's disconnect."""
+
+        private = "https://private.invalid/?nbh=private Authorization: secret Cookie: secret"
+        failure = ConnectionError(ProtocolError(private, http.client.RemoteDisconnected(private)))
+        for error, category in ((failure, "RemoteDisconnected"), (TimeoutError(private), "TimeoutError")):
+            for stage in ("auth_prepare", "http_post"):
+                for fresh in (False, True):
+                    with self.subTest(stage=stage, fresh=fresh, category=category):
+                        self.check_failure(stage, fresh, error, category)
+
+    def check_failure(self, stage, fresh, error, category):
+        clock = [0]
+        order, lines, diagnostics = [], [], []
+        notebook, ticket = "original-notebook", "xsrf-secret"
+        url = f"https://private.invalid/assign?nbh={notebook}"
+        class Assignment:
+            pass
+
+        assigned = Assignment()
+        assignments = {}
+        client = Mock()
+        client.list_assignments.return_value = []
+        client._get_assignment.side_effect = lambda key: assignments.get(key, SimpleNamespace(token=ticket))
+        session = Mock(_max_refresh_attempts=2)
+        send = session.send
+        session.get_adapter.return_value.close.side_effect = lambda: order.append("close")
+        prepared = SimpleNamespace(url=url, headers={"X-Goog-Colab-Token": ticket,
+                                                   "Authorization": "Bearer secret", "Cookie": "secret"})
+
+        def transport(actual):
+            self.assertIs(actual, prepared)
+            order.append("post")
+            assignments[notebook] = assigned
+            clock[0] += .5
+            raise error
+
+        def request(*, allow_redirects):
+            self.assertFalse(allow_redirects)
+            self.assertEqual(session._max_refresh_attempts, 0)
+            order.append("auth")
+            clock[0] += .25
+            if stage == "auth_prepare":
+                raise error
+            return session.send(prepared)
+
+        def post(*args):
+            self.assertEqual(args, (notebook, ticket))
+            return provider.allocation_request(session, request, lines.append,
+                                               fresh_connection=fresh, now=lambda: clock[0])
+
+        send.side_effect = transport
+        client._post_assignment.side_effect = post
+        def sleep(delay):
+            clock[0] += delay
+
+        def assign():
+            return provider.assign_once(client, (notebook,), Assignment, diagnostics.append,
+                                        lines.append, sleep, deadline=13, now=lambda: clock[0])
+
+        if stage == "auth_prepare":
+            with self.assertRaises(provider.AllocationStopped):
+                assign()
+            self.assertEqual(order, ["auth"])
+        else:
+            self.assertIs(assign(), assigned)
+            self.assertEqual(order, ["auth", "close", "post"] if fresh else ["auth", "post"])
+        client._post_assignment.assert_called_once_with(notebook, ticket)
+        self.assertEqual(client._get_assignment.call_args_list, [call(notebook)] * 2)
+        self.assertEqual(send.call_count, int(stage == "http_post"))
+        if fresh and stage == "http_post":
+            session.get_adapter.assert_called_once_with(url)
+        else:
+            session.get_adapter.assert_not_called()
+        self.assertIs(session.send, send)
+        self.assertEqual(session._max_refresh_attempts, 2)
+        self.assertEqual(diagnostics, [provider.diagnostic("assign", category)])
+        expected = f"FOUNDRY_COLAB_TRANSPORT assign {stage} {category} none {int(fresh)} "
+        self.assertEqual(lines, [expected + ("250" if stage == "auth_prepare" else "500")])

@@ -1,5 +1,6 @@
 """Foundry's one-POST Colab wrapper and its sanitized diagnostic protocol."""
 import contextlib
+import functools
 import http.client
 import logging
 import math
@@ -23,6 +24,12 @@ CATEGORIES = (
 DIAGNOSTIC = re.compile(
     rf"FOUNDRY_COLAB ({'|'.join(PHASES)}) ({'|'.join(CATEGORIES)}) (none|[1-5][0-9]{{2}})"
 )
+TRANSPORT_STAGES = ("auth_prepare", "http_post")
+TRANSPORT_DIAGNOSTIC = re.compile(
+    rf"FOUNDRY_COLAB_TRANSPORT assign ({'|'.join(TRANSPORT_STAGES)}) "
+    rf"({'|'.join(CATEGORIES)}) (none|[1-5][0-9]{{2}}) ([01]) ([0-9]{{1,9}})"
+)
+FRESH_CONNECTION_ENV = "FOUNDRY_FRESH_CONNECTION"
 REFUSAL = "FOUNDRY_COLAB_CAPACITY_REFUSED"
 NO_POST = "FOUNDRY_COLAB_NO_POST"
 POST = "FOUNDRY_COLAB_POST"
@@ -40,6 +47,15 @@ def parse_diagnostics(stderr):
         diagnostic(phase, category, None if status == "none" else int(status))
         for line in stderr.splitlines() if (match := DIAGNOSTIC.fullmatch(line))
         for phase, category, status in [match.groups()]
+    ]
+
+
+def parse_transport_diagnostics(stderr):
+    return [
+        diagnostic("assign", category, None if status == "none" else int(status))
+        | dict(stage=stage, fresh_connection=fresh == "1", elapsed_ms=int(elapsed))
+        for line in stderr.splitlines() if (match := TRANSPORT_DIAGNOSTIC.fullmatch(line))
+        for stage, category, status, fresh, elapsed in [match.groups()]
     ]
 
 
@@ -122,9 +138,10 @@ def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
     event("ambiguous", status)
     end = min(deadline, now() + RECONCILIATION_SECONDS)
     for delay in POLL_DELAYS:
-        if now() + delay >= end:
+        until_latest_start = end - POLL_TIMEOUT - now()
+        if until_latest_start <= 0:
             break
-        sleep(delay)
+        sleep(min(delay, until_latest_start))
         try:
             request_timeout(end, POLL_TIMEOUT, now)
             found = client._get_assignment(*args)
@@ -137,6 +154,8 @@ def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
             failure = classify(error, "poll_reconcile")
             emit(failure)
             event("lookup_error", failure["http_status"])
+        if delay >= until_latest_start:
+            break
     event("unconfirmed")
     raise AllocationStopped()
 
@@ -155,6 +174,36 @@ def raw_usage(info):
             f"Active assignments: {info.assignments_count}")
 
 
+def allocation_request(session, request, mark, *, fresh_connection, now=time.monotonic):
+    # AuthorizedSession prepares credentials before requests calls send on the API session.
+    # Credential refresh uses a separate session and leaves this boundary untouched.
+    stage = "auth_prepare"
+    started = now()
+    send = session.send
+    refresh_attempts = session._max_refresh_attempts
+
+    def send_post(prepared, **kwargs):
+        nonlocal stage, started
+        stage, started = "http_post", now()
+        if fresh_connection:
+            session.get_adapter(prepared.url).close()
+        return send(prepared, **kwargs)
+
+    session.send = send_post
+    session._max_refresh_attempts = 0
+    try:
+        return request(allow_redirects=False)
+    except Exception as error:
+        failure = classify(error, "assign")
+        elapsed = int(1000 * (now() - started))
+        mark(f"FOUNDRY_COLAB_TRANSPORT assign {stage} {failure['category']} "
+             f"{failure['http_status'] or 'none'} {int(fresh_connection)} {elapsed}")
+        raise
+    finally:
+        session.send = send
+        session._max_refresh_attempts = refresh_attempts
+
+
 def main():
     import urllib3.util.connection
 
@@ -167,6 +216,7 @@ def main():
 
     auto_update.run_background_check = lambda: None
     command = sys.argv[1] if len(sys.argv) > 1 else ""
+    fresh_connection = os.environ.get(FRESH_CONNECTION_ENV) == "1"
     phase = {"new": "assign", "exec": "vram_probe", "ssh": "ssh_ready",
              "usage": "usage", "stop": "teardown", "reconcile": "teardown",
              "stop-endpoint": "teardown"}.get(command, "poll_reconcile")
@@ -236,14 +286,10 @@ def main():
             try:
                 if method.upper() != "POST":
                     return issue_request(client, endpoint, method, *args, **kwargs)
-                # AuthorizedSession can replay a request on 401. Also block redirects.
-                refresh_attempts = client.session._max_refresh_attempts
-                client.session._max_refresh_attempts = 0
-                kwargs["allow_redirects"] = False
-                try:
-                    return issue_request(client, endpoint, method, *args, **kwargs)
-                finally:
-                    client.session._max_refresh_attempts = refresh_attempts
+                return allocation_request(
+                    client.session, functools.partial(issue_request, client, endpoint, method, *args, **kwargs),
+                    mark, fresh_connection=fresh_connection,
+                )
             finally:
                 signal.setitimer(signal.ITIMER_REAL, 0)
         except Exception as error:
