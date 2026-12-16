@@ -67,4 +67,4 @@ return:
   decision: "${steps.verdict.output}"
   capacity_seconds: "${inputs.capacity}"
   reconciliation_seconds: 253
-  poll_delays: [3, 10, 15, 30, 45, 60, 90]
+  poll_delays: [3, 10, 15, 30, 45, 60, 80]

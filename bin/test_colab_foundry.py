@@ -135,32 +135,39 @@ class Tests(unittest.TestCase):
 
         with patch.object(allocator, "_run", side_effect=run), redirect_stderr(stderr):
             with self.assertLogs(level="WARNING") as log:
-                if terminal:
+                if outcome != "allocation_uncertain":
                     with self.assertRaises(f.broker.LeaseError) as raised:
                         f.execute(spec(), self.args, allocator)
                     self.assertEqual(raised.exception.kind, outcome)
                 else:
                     with self.assertRaisesRegex(ValueError, "teardown unconfirmed"):
                         f.execute(spec(), self.args, allocator)
-        raw_report = (self.home / "foundry-test" / "report.json").read_text()
+        raw_report = (self.home / f"foundry-{self.args.approval}" / "report.json").read_text()
         report = json.loads(raw_report)
         self.assertIn(expected, report["provider_diagnostics"])
         self.assertEqual(report["balance_delta_cu"], 0)
-        self.assertEqual(report["clear"], bool(terminal))
+        self.assertEqual(report["clear"], outcome != "allocation_uncertain")
         self.assertEqual(report["allocation_outcome"], outcome)
-        self.assertEqual(bool(f.spend_lock.SpendLock().status()["active"]), not terminal)
+        self.assertEqual(bool(f.spend_lock.SpendLock().status()["active"]), outcome == "allocation_uncertain")
         rendered = raw_report + stderr.getvalue() + "\n".join(log.output)
         for value in (sensitive, "Authorization:", "Cookie:", "X-Colab-XSRF-Token:"):
             self.assertFalse(value in rendered, "sensitive diagnostic emitted")
 
     def test_capacity_refusal_clears_when_both_provider_views_are_empty(self):
-        self.check_provider_failure("ColabRequestError", 503, f.broker.REFUSAL, "capacity_refused")
+        self.check_provider_failure("ColabRequestError", 412, f.broker.REFUSAL, "capacity_refused")
+
+    def test_http_429_and_503_retain_lock_even_when_both_views_are_empty(self):
+        for status in (429, 503):
+            with self.subTest(status=status):
+                self.args.approval = f"test-{status}"
+                self.check_provider_failure("ColabRequestError", status, f.broker.POST, "allocation_uncertain")
+                f.spend_lock.SpendLock().release(run_id=f"foundry-{self.args.approval}", holder="foundry")
 
     def test_precheck_failure_reports_no_submission(self):
         self.check_provider_failure("TimeoutError", None, f.broker.NO_POST, "allocation_not_submitted")
 
     def test_transport_disconnect_retains_lock_even_when_both_views_are_empty(self):
-        self.check_provider_failure("RemoteDisconnected", None, "", "allocation_uncertain")
+        self.check_provider_failure("RemoteDisconnected", None, f.broker.POST, "allocation_uncertain")
 
     def test_example_sweep_complete_and_comparable(self):
         workload = spec() | dict(slots=16, benchmark=True, chains=list(f.examples()))

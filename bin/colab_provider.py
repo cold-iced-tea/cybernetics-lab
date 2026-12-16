@@ -2,25 +2,33 @@
 import contextlib
 import http.client
 import logging
+import math
 import os
 import re
+import signal
 import socket
 import sys
 import time
+import uuid
 
-from foundry_capacity import POLL_DELAYS, POLL_TIMEOUT, POST_TIMEOUT, request_timeout
+from foundry_capacity import (
+    POLL_DELAYS, POLL_TIMEOUT, POST_TIMEOUT, RECONCILIATION_SECONDS, request_timeout,
+)
 
 PHASES = ("assign", "poll_reconcile", "ssh_ready", "vram_probe", "teardown", "usage")
 CATEGORIES = (
     "RemoteDisconnected", "HTTPError", "TimeoutError", "ColabRequestError",
     "ConnectionError", "TooManyAssignmentsError", "CommandError", "UnverifiedState",
 )
-CAPACITY_CODES = (412, 429, 503)
 DIAGNOSTIC = re.compile(
     rf"FOUNDRY_COLAB ({'|'.join(PHASES)}) ({'|'.join(CATEGORIES)}) (none|[1-5][0-9]{{2}})"
 )
 REFUSAL = "FOUNDRY_COLAB_CAPACITY_REFUSED"
 NO_POST = "FOUNDRY_COLAB_NO_POST"
+POST = "FOUNDRY_COLAB_POST"
+NOTEBOOK = "FOUNDRY_COLAB_NOTEBOOK"
+ENDPOINT = "FOUNDRY_COLAB_ENDPOINT"
+ENDPOINT_ID = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.~-]{0,255}")
 
 
 def diagnostic(phase, category, http_status=None):
@@ -69,7 +77,8 @@ class AllocationStopped(Exception):
 
 
 def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
-                deadline=float("inf"), now=time.monotonic, event=lambda *_: None):
+                deadline=float("inf"), now=time.monotonic, event=lambda *_: None,
+                identify=lambda _: None, before_post=lambda: None):
     try:
         request_timeout(deadline, POST_TIMEOUT, now)
         if client.list_assignments():
@@ -80,6 +89,7 @@ def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
         request_timeout(deadline, POST_TIMEOUT, now)
         assignment = client._get_assignment(*args)
         if isinstance(assignment, assignment_type):
+            identify(assignment)
             event("assigned")
             return assignment
         ticket = assignment.token
@@ -94,8 +104,10 @@ def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
         raise AllocationStopped() from None
 
     event("creating")
+    before_post()
     try:
         result = client._post_assignment(args[0], ticket, *args[1:])
+        identify(result)
         event("assigned")
         return result
     except Exception as error:
@@ -108,35 +120,39 @@ def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
         raise AllocationStopped()
 
     event("ambiguous", status)
-    empty = True
+    end = min(deadline, now() + RECONCILIATION_SECONDS)
     for delay in POLL_DELAYS:
-        if now() + delay >= deadline:
-            empty = False
+        if now() + delay >= end:
             break
         sleep(delay)
         try:
-            request_timeout(deadline, POLL_TIMEOUT, now)
+            request_timeout(end, POLL_TIMEOUT, now)
             found = client._get_assignment(*args)
-            if now() >= deadline:
-                raise TimeoutError("capacity window expired")
             if isinstance(found, assignment_type):
+                identify(found)
                 event("reconciled")
                 return found
-            request_timeout(deadline, POLL_TIMEOUT, now)
-            # Account-wide state can disprove emptiness but cannot identify the notebook.
-            empty = not client.list_assignments() and empty and now() < deadline
             event("pending")
         except Exception as error:
-            empty = False
             failure = classify(error, "poll_reconcile")
             emit(failure)
             event("lookup_error", failure["http_status"])
-    if empty and status in CAPACITY_CODES:
-        event("refused", status)
-        mark(REFUSAL)
-    else:
-        event("unconfirmed")
+    event("unconfirmed")
     raise AllocationStopped()
+
+
+def strict_sessions(state):
+    # Upstream sync_sessions suppresses auth SystemExit when the local store is empty.
+    try:
+        return state.store.list(), state.client.list_assignments()
+    except SystemExit:
+        raise RuntimeError("could not authenticate Colab sessions") from None
+
+
+def raw_usage(info):
+    return (f"Current balance: {info.paid_compute_units_balance!r} compute units\n"
+            f"Usage rate: {info.consumption_rate_hourly!r}/hr\n"
+            f"Active assignments: {info.assignments_count}")
 
 
 def main():
@@ -146,11 +162,14 @@ def main():
     from colab_cli import auto_update
     from colab_cli.cli import main as cli
     from colab_cli.client import Assignment, Client
+    from colab_cli.commands import session, usage
+    from colab_cli.common import State, state
 
     auto_update.run_background_check = lambda: None
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     phase = {"new": "assign", "exec": "vram_probe", "ssh": "ssh_ready",
-             "usage": "usage", "stop": "teardown"}.get(command, "poll_reconcile")
+             "usage": "usage", "stop": "teardown", "reconcile": "teardown",
+             "stop-endpoint": "teardown"}.get(command, "poll_reconcile")
     stderr = sys.stderr
     emitted = set()
 
@@ -171,33 +190,62 @@ def main():
         mark(f"FOUNDRY {name} {code} {int(1000 * (time.monotonic() - started))}")
 
     entered = False
+    if command == "sessions":
+        State.sync_sessions = strict_sessions
+    if command == "usage":
+        usage.format_consumption_status = raw_usage
+
+    def identify(assignment):
+        if ENDPOINT_ID.fullmatch(assignment.endpoint):
+            mark(f"{ENDPOINT} {assignment.endpoint}")
+
     if command == "new":
         deadline = float(os.environ.get("FOUNDRY_DEADLINE", "inf"))
+        if not math.isfinite(deadline):
+            deadline = time.monotonic() + 3 * POST_TIMEOUT + RECONCILIATION_SECONDS
 
         def assign(client, notebook_hash, variant=None, accelerator=None, shape=None):
             nonlocal entered
             if entered:
                 raise AllocationStopped()
             entered = True
+            mark(f"{NOTEBOOK} {notebook_hash}")
             return assign_once(client, (notebook_hash, variant, accelerator, shape),
-                               Assignment, emit, mark, deadline=deadline, event=event)
+                               Assignment, emit, mark, deadline=deadline, event=event,
+                               identify=identify, before_post=lambda: mark(POST))
 
         Client.assign = assign
 
     issue_request = Client._issue_request
 
+    def request_expired(*_):
+        raise TimeoutError("Colab request deadline expired")
+
+    if command == "new":
+        signal.signal(signal.SIGALRM, request_expired)
+
     def request(client, endpoint, method="GET", *args, **kwargs):
         try:
-            if command != "new" or method.upper() != "POST":
+            if command != "new":
                 return issue_request(client, endpoint, method, *args, **kwargs)
-            # AuthorizedSession can replay a request on 401. Also block redirects.
-            refresh_attempts = client.session._max_refresh_attempts
-            client.session._max_refresh_attempts = 0
-            kwargs["allow_redirects"] = False
+            # Socket timeouts do not bound a whole request, including credential refresh.
+            left = float(os.environ["FOUNDRY_REQUEST_DEADLINE"]) - time.monotonic()
+            if left <= 0:
+                raise TimeoutError("Colab request deadline expired")
+            signal.setitimer(signal.ITIMER_REAL, left)
             try:
-                return issue_request(client, endpoint, method, *args, **kwargs)
+                if method.upper() != "POST":
+                    return issue_request(client, endpoint, method, *args, **kwargs)
+                # AuthorizedSession can replay a request on 401. Also block redirects.
+                refresh_attempts = client.session._max_refresh_attempts
+                client.session._max_refresh_attempts = 0
+                kwargs["allow_redirects"] = False
+                try:
+                    return issue_request(client, endpoint, method, *args, **kwargs)
+                finally:
+                    client.session._max_refresh_attempts = refresh_attempts
             finally:
-                client.session._max_refresh_attempts = refresh_attempts
+                signal.setitimer(signal.ITIMER_REAL, 0)
         except Exception as error:
             if command != "new":
                 emit(classify(error, phase))
@@ -209,9 +257,29 @@ def main():
     logging.disable(logging.CRITICAL)
     with open(os.devnull, "w") as sink, contextlib.redirect_stderr(sink):
         try:
-            cli()
+            if command == "reconcile":
+                notebook, tier = sys.argv[2:]
+                variant, accelerator, shape = session.resolve_runtime_options(gpu=tier)
+                found = state.client._get_assignment(uuid.UUID(notebook), variant, accelerator, shape)
+                if isinstance(found, Assignment):
+                    identify(found)
+            elif command == "stop-endpoint":
+                endpoint, = sys.argv[2:]
+                if not ENDPOINT_ID.fullmatch(endpoint):
+                    raise ValueError("invalid Colab endpoint")
+                state.client.unassign(endpoint)
+                for name, local in state.store.list().items():
+                    if local.endpoint == endpoint:
+                        state.store.remove(name)
+            else:
+                cli()
         except AllocationStopped:
             return 1
+        except SystemExit as error:
+            # Click exits with 0 on successful commands. Internal commands must return normally.
+            if error.code != 0 or command in ("reconcile", "stop-endpoint"):
+                emit(diagnostic(phase, "CommandError"))
+                return 1
         except Exception as error:
             emit(classify(error, phase))
             return 1

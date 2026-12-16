@@ -21,7 +21,7 @@ import zlib
 import gpu_broker_bounded as broker
 import spend_lock
 import foundry_policy as watch
-from foundry_capacity import POLL_DELAYS
+from foundry_capacity import POLL_DELAYS, RECONCILIATION_SECONDS
 
 ROOT = Path(__file__).resolve().parent
 STORE = Path.home() / ".local/state/summonr-lab/foundry"
@@ -351,7 +351,7 @@ def execute(spec, args, allocator=None):
         policy = watch.decide(report, "admission", "idle", deadline)
         check(policy["decision"] == "ADMIT" and policy["capacity_seconds"] == report["capacity_seconds"]
               and policy["poll_delays"] == list(POLL_DELAYS)
-              and policy["reconciliation_seconds"] == sum(POLL_DELAYS),
+              and policy["reconciliation_seconds"] == RECONCILIATION_SECONDS,
               "Summonr held admission")
         available()
         if isinstance(allocator, broker.ColabAllocator):
@@ -370,8 +370,13 @@ def execute(spec, args, allocator=None):
     finally:
         try:
             if invoked:
-                usage = allocator.usage(45)
-                sessions = allocator.sessions(45)
+                def settlement_left():
+                    left = deadline - time.monotonic()
+                    check(left > 0, "settlement window expired, spend lock retained")
+                    return min(10, left)
+
+                usage = allocator.usage(settlement_left())
+                sessions = allocator.sessions(settlement_left())
                 idle = (not allocator.uncertain and not allocator.endpoints and
                            usage.count == 0 and usage.rate == 0 and not sessions)
                 policy = watch.decide(report, "settlement", "idle" if idle else "uncertain", deadline)

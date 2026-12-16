@@ -22,7 +22,10 @@ import time
 import urllib.parse
 import uuid
 
-from colab_provider import NO_POST, REFUSAL, diagnostic, parse_diagnostics
+from colab_provider import ENDPOINT, ENDPOINT_ID, NO_POST, NOTEBOOK, POST, REFUSAL, diagnostic, parse_diagnostics
+from foundry_capacity import OWNERSHIP_GRACE
+
+COLAB_WRAPPER = str(Path(__file__).with_name("foundry-colab4").resolve())
 
 TIERS = {"a100": 40960, "l4": 23034}  # minimum clear fit is also checked on the VM
 # Local admission limits (CU/hr), rounded up from the measured 11.77 / 4.82.
@@ -76,7 +79,7 @@ class NoCapacity(ProviderError):
     """Allocation explicitly refused before an assignment was created."""
 
 class NoFit(RuntimeError):
-    """Allocated GPU did not fit; confirmed teardown permits trying another tier."""
+    """Allocated GPU did not fit the pinned model."""
 
 
 def positive(value, label):
@@ -167,18 +170,18 @@ class ColabAllocator:
     """Allocate one exact named session, then expose only its private SSH tunnel.
 
     The broker supplies a known name, remaining time, and a pinned launch configuration.
-    Allocators must never substitute a tier or stop sessions other than the supplied name.
+    Teardown targets only the requested session or its verified provider endpoint.
     """
 
     def __init__(self, stop_timeout, *, now=time.monotonic):
-        self.binary = os.environ.get("COLAB_BIN") or str(Path(__file__).with_name("foundry-colab4").resolve())
+        self.binary = os.environ.get("COLAB_BIN") or COLAB_WRAPPER
         self.stop_timeout = stop_timeout
         self.now = now
         self.teardown_reserve = 4 * stop_timeout + 2
         self.endpoints = {}
+        self.notebooks = {}
         self.tunnels = {}
         self.uncertain = set()
-        self.refusals = set()
         self.watch = None
         self.events = []
         self.diagnostics = []
@@ -188,6 +191,30 @@ class ColabAllocator:
                 r"^FOUNDRY (busy|precheck|creating|refused|ambiguous|assigned|pending|lookup_error|"
                 r"reconciled|unconfirmed) (0|[45]\d\d) (\d{1,9})$", stderr, re.M):
             self.events.append(dict(event=name, http=int(status) or None, elapsed_ms=int(ms)))
+
+    @staticmethod
+    def _endpoint(stderr):
+        endpoints = {value for line in stderr.splitlines()
+                     if line.startswith(ENDPOINT + " ")
+                     and ENDPOINT_ID.fullmatch(value := line.removeprefix(ENDPOINT + " "))}
+        return next(iter(endpoints)) if len(endpoints) == 1 else None
+
+    def _ownership(self, session, tier, stderr):
+        if endpoint := self._endpoint(stderr):
+            self.endpoints[session] = endpoint
+        match = re.search(rf"^{NOTEBOOK} ([0-9a-f-]{{36}})$", stderr, re.M)
+        if match:
+            self.notebooks[session] = match[1], tier
+
+    def _allocation_kind(self, stderr):
+        lines = stderr.splitlines()
+        if REFUSAL in lines and any(entry["phase"] == "assign" and entry["http_status"] == 412
+                                    for entry in parse_diagnostics(stderr)):
+            return "capacity_refused"
+        if POST not in lines and not self._endpoint(stderr) and (
+                NO_POST in lines or self.binary == COLAB_WRAPPER):
+            return "allocation_not_submitted"
+        return "allocation_uncertain"
 
     def _run(self, *args, timeout, code=None, phase=None):
         phase = phase or {"new": "assign", "exec": "vram_probe", "usage": "usage",
@@ -199,7 +226,7 @@ class ColabAllocator:
             left = timeout() if callable(timeout) else timeout
             env = {**os.environ, "COLAB_CLI_ASSIGN_RETRIES": "0"}
             if allocating:
-                env["FOUNDRY_DEADLINE"] = str(time.monotonic() + left)
+                env["FOUNDRY_DEADLINE"] = str(time.monotonic() + max(0, left - OWNERSHIP_GRACE))
             with subprocess.Popen(
                 [self.binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True,
@@ -220,19 +247,31 @@ class ColabAllocator:
                     else:
                         stdout, stderr = proc.communicate(code or "", timeout=timeout)
                 except BaseException as exc:
-                    with suppress(ProcessLookupError):
-                        os.killpg(proc.pid, signal.SIGKILL)
-                    _, stderr = proc.communicate()
+                    finished = False
+                    if allocating:
+                        # A match may be getting written to the local store or pipe.
+                        try:
+                            stdout, stderr = proc.communicate(timeout=0.5)
+                            finished = True
+                        except subprocess.TimeoutExpired:
+                            with suppress(ProcessLookupError):
+                                os.killpg(proc.pid, signal.SIGTERM)
+                            with suppress(subprocess.TimeoutExpired):
+                                stdout, stderr = proc.communicate(timeout=0.5)
+                                finished = True
+                    if not finished:
+                        with suppress(ProcessLookupError):
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        stdout, stderr = proc.communicate()
+                    if allocating:
+                        self._ownership(args[2], args[4], stderr)
                     if watched:
                         self._events(stderr)
                         self.events.append(dict(event="interrupted"))
                     if isinstance(exc, (subprocess.TimeoutExpired, LeaseError)):
                         entries = parse_diagnostics(stderr)
                         entries.append(diagnostic(phase, "TimeoutError"))
-                        kind = "provider_error"
-                        if allocating:
-                            kind = ("allocation_not_submitted" if NO_POST in stderr.splitlines()
-                                    else "allocation_uncertain")
+                        kind = self._allocation_kind(stderr) if allocating else "provider_error"
                         raise ProviderError(f"colab {args[0]} timed out or was cancelled",
                                             entries, kind) from exc
                     raise
@@ -260,8 +299,9 @@ class ColabAllocator:
         sampled_at = self.now()
         lines = self._lines(self._run("usage", timeout=timeout, phase=phase), "usage", phase)
         fields = []
-        for pattern in (r"Current balance: (\d+(?:\.\d+)?) compute units",
-                        r"Usage rate: (\d+(?:\.\d+)?)/hr",
+        number = r"(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)"
+        for pattern in (rf"Current balance: {number} compute units",
+                        rf"Usage rate: {number}/hr",
                         r"Active assignments: (\d+)"):
             matches = [match[1] for line in lines if (match := re.fullmatch(pattern, line.strip()))]
             if len(matches) != 1:
@@ -292,7 +332,7 @@ class ColabAllocator:
         timeout = remaining
         if self.watch:
             self.events.clear()
-            capacity_end = self.now() + self.watch["capacity_seconds"]
+            capacity_end = self.now() + self.watch["capacity_seconds"] - self.teardown_reserve
 
             def timeout():
                 left = min(remaining(), capacity_end - self.now())
@@ -304,9 +344,10 @@ class ColabAllocator:
         try:
             result = self._run("new", "-s", session, "--gpu", tier.upper(), timeout=timeout)
         except ProviderError as exc:
-            if exc.kind == "allocation_not_submitted":
+            if exc.kind in ("allocation_not_submitted", "capacity_refused"):
                 self.uncertain.discard(session)
             raise
+        self._ownership(session, tier.upper(), result.stderr)
         provider_entries = parse_diagnostics(result.stderr)
         if self.watch:
             self.diagnostics.extend(row for row in provider_entries if row not in self.diagnostics)
@@ -314,25 +355,26 @@ class ColabAllocator:
             diagnostics = provider_entries or [diagnostic("assign", "CommandError")]
             logging.warning("Colab new failed for %s (exit %s, diagnostics %s)",
                             session, result.returncode, diagnostics)
-            markers = result.stderr.splitlines()
-            if REFUSAL in markers:
-                self.refusals.add(session)
-                raise ProviderError("Colab refused capacity", diagnostics, "capacity_refused")
-            if NO_POST in markers:
+            kind = self._allocation_kind(result.stderr)
+            if kind == "capacity_refused":
                 self.uncertain.discard(session)
-                raise ProviderError("Colab allocation stopped before POST", diagnostics, "allocation_not_submitted")
-            if not self.watch and not provider_entries and any(
-                    line.startswith("[colab] Allocation refused (precondition failed).") for line in markers):
+                raise ProviderError("Colab refused capacity", diagnostics, kind)
+            if kind == "allocation_not_submitted":
                 self.uncertain.discard(session)
-                raise NoCapacity(f"Colab refused {tier} capacity", diagnostics)
+                raise ProviderError("Colab allocation stopped before POST", diagnostics, kind)
             raise ProviderError("Colab allocation outcome is uncertain", diagnostics, "allocation_uncertain")
         if self.watch:
             self.provisioned_at = self.now()
-        rows = self.sessions(remaining)
+        try:
+            rows = self.sessions(remaining)
+        except (RuntimeError, LeaseError) as exc:
+            entries = provider_diagnostics(exc) or [diagnostic("poll_reconcile", "UnverifiedState")]
+            raise ProviderError("could not verify the allocated Colab session", entries,
+                                "allocation_uncertain") from exc
         matches = [(endpoint, actual) for endpoint, (name, actual) in rows.items() if name == session]
-        if len(matches) != 1:
+        if len(matches) != 1 or self.endpoints.get(session, matches[0][0]) != matches[0][0]:
             raise ProviderError("could not identify the allocated Colab session",
-                                [diagnostic("poll_reconcile", "UnverifiedState")])
+                                [diagnostic("poll_reconcile", "UnverifiedState")], "allocation_uncertain")
         endpoint, actual = matches[0]
         self.endpoints[session] = endpoint
         self.uncertain.discard(session)
@@ -389,32 +431,43 @@ class ColabAllocator:
             with suppress(subprocess.TimeoutExpired):
                 process.wait(timeout=1)
             directory.cleanup()
-        if session in self.uncertain:
-            with suppress(RuntimeError):
-                before = self.sessions(self.stop_timeout, phase="teardown")
-                matches = [key for key, (name, _) in before.items() if name == session]
-                if len(matches) == 1:
-                    self.endpoints[session] = matches[0]
-                    self.uncertain.discard(session)
         # The stop exit code is advisory. Both provider views must confirm removal.
         stop_errors = []
-        try:
-            self._lines(self._run("stop", "-s", session, timeout=self.stop_timeout), "stop", "teardown")
-        except ProviderError as exc:
-            stop_errors = exc.diagnostics
+        if session in self.uncertain and session not in self.endpoints:
+            try:
+                if session in self.notebooks:
+                    result = self._run("reconcile", *self.notebooks[session], timeout=self.stop_timeout)
+                    self._lines(result, "reconcile", "teardown")
+                    if endpoint := self._endpoint(result.stderr):
+                        self.endpoints[session] = endpoint
+                else:
+                    before = self.sessions(self.stop_timeout, phase="teardown")
+                    matches = [key for key, (name, _) in before.items() if name == session]
+                    if len(matches) == 1:
+                        self.endpoints[session] = matches[0]
+            except ProviderError as exc:
+                stop_errors.extend(exc.diagnostics)
+
+        endpoint = self.endpoints.get(session)
+        if endpoint:
+            # Custom binaries keep their existing name-based stop interface.
+            target = ("stop-endpoint", endpoint) if self.binary == COLAB_WRAPPER else ("stop", "-s", session)
+            try:
+                self._lines(self._run(*target, timeout=self.stop_timeout), target[0], "teardown")
+            except ProviderError as exc:
+                stop_errors.extend(exc.diagnostics)
         try:
             rows = self.sessions(self.stop_timeout, phase="teardown")
             usage = self.usage(self.stop_timeout, phase="teardown")
         except ProviderError as exc:
             raise ProviderError(str(exc), stop_errors + exc.diagnostics) from exc
-        if session in self.refusals and not rows and usage.count == 0 and usage.rate == 0:
-            self.uncertain.discard(session)
-        if rows or usage.count != 0 or usage.rate != 0 or session in self.uncertain:
+        if rows or usage.count != 0 or usage.rate != 0 or (session in self.uncertain and not endpoint):
             # A timed-out allocation may appear later, even when the first snapshot is empty.
             raise ProviderError(f"cannot confirm teardown of {session} (Active assignments: {usage.count})",
                                 stop_errors + [diagnostic("teardown", "UnverifiedState")])
         self.endpoints.pop(session, None)
-        self.refusals.discard(session)
+        self.notebooks.pop(session, None)
+        self.uncertain.discard(session)
         return usage
 
 
@@ -662,20 +715,6 @@ class BoundedBroker:
                             return self._entry(lease) | {"lease_token": lease.lease_token, "status": "active",
                                                          "owner": self.approval.owner, "loaded_models": [model],
                                                          "guarantees": GUARANTEES}
-                except NoFit:
-                    self.release(lid)
-                    request_left()
-                    continue
-                except NoCapacity:
-                    with self.lock:
-                        if self.lease is lease and not lease.cancelled.is_set():
-                            elapsed, spend = self._usage(lease)
-                            self.spent_seconds += elapsed
-                            self.spent_cu += spend
-                            self.lease = None
-                            lease.gone = True
-                    request_left()
-                    continue
                 except Exception as exc:
                     self.release(lid)
                     if isinstance(exc, ProviderError):
@@ -683,6 +722,8 @@ class BoundedBroker:
                         code = cause.code if isinstance(cause, LeaseError) else 503
                         raise LeaseError(code, str(exc), exc.kind) from exc
                     request_left()
+                    if isinstance(exc, NoFit):
+                        raise LeaseError(503, str(exc), "model_does_not_fit") from exc
                     if isinstance(exc, LeaseError):
                         raise
                     raise LeaseError(503, "Colab allocation or verification failed") from exc
