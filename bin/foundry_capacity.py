@@ -3,7 +3,9 @@
 import os
 
 POST_TIMEOUT = 55
+# Reconciliation sleeps yield to this full lookup window at the deadline.
 POLL_TIMEOUT = 10
+WAKEUP_CUSHION = 2
 RECONCILIATION_SECONDS = 253
 POLL_DELAYS = (3, 10, 15, 30, 45, 60, 80)
 OWNERSHIP_GRACE = 2

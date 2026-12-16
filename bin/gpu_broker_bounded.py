@@ -22,7 +22,10 @@ import time
 import urllib.parse
 import uuid
 
-from colab_provider import ENDPOINT, ENDPOINT_ID, NO_POST, NOTEBOOK, POST, REFUSAL, diagnostic, parse_diagnostics
+from colab_provider import (
+    ENDPOINT, ENDPOINT_ID, FRESH_CONNECTION_ENV, NO_POST, NOTEBOOK, POST, REFUSAL,
+    diagnostic, parse_diagnostics, parse_transport_diagnostics,
+)
 from foundry_capacity import OWNERSHIP_GRACE
 
 COLAB_WRAPPER = str(Path(__file__).with_name("foundry-colab4").resolve())
@@ -173,7 +176,7 @@ class ColabAllocator:
     Teardown targets only the requested session or its verified provider endpoint.
     """
 
-    def __init__(self, stop_timeout, *, now=time.monotonic):
+    def __init__(self, stop_timeout, *, now=time.monotonic, fresh_connection: bool = False):
         self.binary = os.environ.get("COLAB_BIN") or COLAB_WRAPPER
         self.stop_timeout = stop_timeout
         self.now = now
@@ -185,6 +188,8 @@ class ColabAllocator:
         self.watch = None
         self.events = []
         self.diagnostics = []
+        self.transport_diagnostics = []
+        self.fresh_connection = fresh_connection
 
     @property
     def teardown_reserve(self):
@@ -229,8 +234,11 @@ class ColabAllocator:
         try:
             left = timeout() if callable(timeout) else timeout
             env = {**os.environ, "COLAB_CLI_ASSIGN_RETRIES": "0"}
+            env.pop(FRESH_CONNECTION_ENV, None)
             if allocating:
                 env["FOUNDRY_DEADLINE"] = str(time.monotonic() + max(0, left - OWNERSHIP_GRACE))
+                if self.fresh_connection and self.binary == COLAB_WRAPPER:
+                    env[FRESH_CONNECTION_ENV] = "1"
             with subprocess.Popen(
                 [self.binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True,
@@ -269,6 +277,7 @@ class ColabAllocator:
                         stdout, stderr = proc.communicate()
                     if allocating:
                         self._ownership(args[2], args[4], stderr)
+                        self.transport_diagnostics.extend(parse_transport_diagnostics(stderr))
                     if watched:
                         self._events(stderr)
                         self.events.append(dict(event="interrupted"))
@@ -352,6 +361,7 @@ class ColabAllocator:
                 self.uncertain.discard(session)
             raise
         self._ownership(session, tier.upper(), result.stderr)
+        self.transport_diagnostics.extend(parse_transport_diagnostics(result.stderr))
         provider_entries = parse_diagnostics(result.stderr)
         if self.watch:
             self.diagnostics.extend(row for row in provider_entries if row not in self.diagnostics)
