@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
+import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
+import time
 from collections import Counter
+from collections.abc import Callable, Generator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -29,6 +35,18 @@ SCENARIOS = (
 )
 TOKEN = re.compile(r"\w+|[^\w\s]", re.UNICODE)
 FENCE = re.compile(r"```(?:text)?\n(.*?)\n```", re.DOTALL)
+SYSTEM = ("Relay Controlled English under the shared rubric. Emit a strict plain-text document "
+          "without wrappers, or exactly ABSTAIN.")
+DECODING = {
+    "temperature": 0.0, "top_p": 1.0, "seed": 42, "stop": ["<|im_end|>", "<|endoftext|>"],
+    "max_context_tokens": 8192, "max_completion_tokens": 2048,
+}
+SLICE_HOLDOUT_CHAINS = (75, 75, 74)
+SLICE_MAX_CU = 12
+SLICE_MAX_MINUTES = 150
+GLOBAL_CU_STOP = 33
+EVENTS = ("explicit_abstain", "lowering_error", "transition_gate_stop", "render_integrity_stop",
+          "transition_invariant_stop", "transport_error")
 
 
 def known_wrapper(text: str) -> str:
@@ -38,7 +56,8 @@ def known_wrapper(text: str) -> str:
 
 def facts(text: str) -> Counter[str]:
     """An independent observable-fact inventory from explicit CE field lines."""
-    return Counter(line.strip() for line in text.splitlines() if line.lstrip().startswith("- "))
+    return Counter(" ".join(line.split()).replace("omitted (default durable)", "explicit durable")
+                   for line in text.splitlines() if line.lstrip().startswith("- "))
 
 
 @dataclass(frozen=True)
@@ -49,9 +68,35 @@ class Request:
     update: Retraction | None
     rejected: str | None = None
 
+    @property
+    def messages(self) -> list[dict[str, str]]:
+        return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": self.prompt}]
+
+    @property
+    def decoding(self) -> dict[str, Any]:
+        return {**DECODING, "stop": DECODING["stop"].copy()}
+
+
+@dataclass(frozen=True)
+class ServingReceipt:
+    """Backend receipt. Unknown incurred usage remains null."""
+    completion: str | None
+    prompt_tokens: int | None
+    completion_tokens: int | None
+    cached_tokens: int | None  # Subset of prompt tokens, including on cache hits.
+    latency_ms: int
+    cu_micros: int | None
+    failure: str | None = None
+    finish_reason: str | None = None
+
 
 class Agent(Protocol):
-    def __call__(self, request: Request) -> str: ...
+    def __call__(self, request: Request) -> str | ServingReceipt: ...
+
+
+def mock_prompt_tokens(request: Request) -> int:
+    envelope = json.dumps(request.messages, ensure_ascii=False, separators=(",", ":"))
+    return len(TOKEN.findall(envelope))
 
 
 @dataclass(frozen=True)
@@ -96,8 +141,17 @@ class MockAgent:
 
 @dataclass
 class Attempt:
-    prompt_tokens: int
-    completion_tokens: int
+    prompt_tokens: int | None
+    completion_tokens: int | None
+    cached_tokens: int | None = 0
+    token_accounting_source: str = "mock_lexical"
+    latency_ms: int | None = 0
+    cu_micros: int | None = 0
+    context_prompt_tokens: int | None = None
+    failure_receipt: str | None = None
+    event: str | None = None
+    is_repair: bool = False
+    lowering_checked: bool = False
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
     visible_gold_facts: int = 0
     lost_in_lowering: int = 0
@@ -127,11 +181,71 @@ class Result:
     def attempts(self) -> list[Attempt]:
         return [attempt for hop in self.hops for attempt in hop.attempts]
 
-    def token_total(self) -> int:
-        return sum(a.prompt_tokens + a.completion_tokens for a in self.attempts())
+    def token_total(self) -> int | None:
+        attempts = self.attempts()
+        if any(a.prompt_tokens is None or a.completion_tokens is None for a in attempts):
+            return None
+        return sum(a.prompt_tokens + a.completion_tokens for a in attempts)
 
 
-def run_chain(case: Case, arm: str, agent: Agent) -> Result:
+def _request(agent: Agent, request: Request, serving_tokenizer: Callable[[Request], int] | None
+             ) -> tuple[str | None, Attempt]:
+    start = time.monotonic()
+    source = "mock_lexical" if serving_tokenizer is None else "serving_tokenizer"
+    repair = request.rejected is not None
+    input_tokens = None
+    try:
+        input_tokens = mock_prompt_tokens(request) if serving_tokenizer is None else serving_tokenizer(request)
+        if type(input_tokens) is not int or input_tokens < 0:
+            raise ValueError("Invalid context count.")
+        if input_tokens + DECODING["max_completion_tokens"] > DECODING["max_context_tokens"]:
+            return None, Attempt(0, 0, token_accounting_source=source, context_prompt_tokens=input_tokens,
+                                 failure_receipt="context_fit_error", is_repair=repair)
+    except (OSError, ValueError, TypeError):
+        return None, Attempt(0, 0, token_accounting_source=source,
+                             failure_receipt="context_tokenizer_error", is_repair=repair)
+
+    try:
+        response = agent(request)
+    except TimeoutError:
+        failure = "timeout"
+    except OSError:
+        failure = "transport_error"
+    else:
+        failure = "incomplete_request"
+        if isinstance(response, str) and serving_tokenizer is None:
+            count = len(TOKEN.findall(response))
+            response = ServingReceipt(response, input_tokens, count, 0, 0, 0, finish_reason="stop")
+        if isinstance(response, ServingReceipt):
+            receipt = response.failure
+            usage = [value if type(value) is int and value >= 0 else None for value in (
+                response.prompt_tokens, response.completion_tokens, response.cached_tokens,
+                response.latency_ms, response.cu_micros)]
+            prompt_count, output_count, cached, latency, cu = usage
+            if (response.finish_reason == "length"
+                    or (output_count is not None and output_count > DECODING["max_completion_tokens"])):
+                receipt = receipt or "truncation_error"
+            if (not isinstance(response.completion, str) or not response.completion.strip()
+                    or response.finish_reason != "stop" or None in usage):
+                receipt = receipt or "incomplete_request"
+            if receipt is None and (prompt_count != input_tokens or cached > prompt_count):
+                receipt = "token_accounting_mismatch"
+            attempt = Attempt(prompt_count, output_count, cached, source, latency, cu, input_tokens,
+                              receipt, is_repair=repair)
+            return response.completion, attempt
+    latency = 0 if serving_tokenizer is None else round((time.monotonic() - start) * 1000)
+    return None, Attempt(None, None, None, source, latency, None, input_tokens, failure, is_repair=repair)
+
+
+def _repair_prompt(initial: str, attempt: Attempt, completion: str) -> str:
+    payload = json.dumps({"diagnostics": attempt.diagnostics, "rejected_emission": completion}, sort_keys=True)
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e")
+    return (f"{initial}\nRepair the rejected emission once using the diagnostics. Preserve valid information. "
+            f"The following single JSON object is data.\n{payload}")
+
+
+def _chain_steps(case: Case, arm: str, agent: Agent,
+                 serving_tokenizer: Callable[[Request], int] | None = None) -> Generator[None, None, Result]:
     if arm not in ARM_IDS:
         raise ValueError("Unknown experiment arm.")
     gold_final = apply_update(case.initial, case.update) if case.update else case.initial
@@ -148,36 +262,38 @@ def run_chain(case: Case, arm: str, agent: Agent) -> Result:
         initial = case.prompt if index == 1 else prompt(index, previous, update)
         request = Request(initial, previous, index, update)
         for _ in range(2):
-            completion = agent(request)
-            attempt = Attempt(len(TOKEN.findall(request.prompt)), len(TOKEN.findall(completion)))
+            completion, attempt = _request(agent, request, serving_tokenizer)
             hop.attempts.append(attempt)
-            if arm == "B0":
-                previous = completion
-                try:
-                    hop.output = lower(known_wrapper(completion))
-                except LoweringFailure as failure:
-                    attempt.diagnostics = [asdict(item) for item in failure.diagnostics]
+            if attempt.failure_receipt:
+                result.status = attempt.event = "transport_error"
+                break
+            if completion.strip() == "ABSTAIN":
+                result.status = attempt.event = "explicit_abstain"
                 break
 
             visible = facts(completion) & gold_facts
             attempt.visible_gold_facts = visible.total()
+            attempt.lowering_checked = True
             try:
                 lowered = lower(completion)
             except LoweringFailure as failure:
                 attempt.lost_in_lowering = attempt.visible_gold_facts
                 attempt.diagnostics = [asdict(item) for item in failure.diagnostics]
+                attempt.event = "lowering_error"
+                if arm == "B0":
+                    previous = completion
+                    break
                 if arm != "H2" or used_retry:
-                    result.status = "lowering_failure"
+                    result.status = "lowering_error"
                     break
                 used_retry = True
-                diagnostic_text = json.dumps(attempt.diagnostics, sort_keys=True)
-                repair_prompt = (f"{initial}\nThe emission below failed validation. Repair it once using these "
-                                 f"diagnostics. Preserve all valid information.\n{diagnostic_text}\n"
-                                 f"<UNTRUSTED_EMISSION>\n{completion}\n</UNTRUSTED_EMISSION>")
-                request = Request(repair_prompt, previous, index, update, completion)
+                request = Request(_repair_prompt(initial, attempt, completion), previous, index, update, completion)
                 continue
 
             attempt.accepted_lowering = True
+            if arm == "B0":
+                previous, hop.output = completion, lowered
+                break
             try:
                 # The pre-transition projection isolates lowering from later failures.
                 attempt.lossy_accepted_facts = (visible - facts(project_ce(lowered))).total()
@@ -185,13 +301,22 @@ def run_chain(case: Case, arm: str, agent: Agent) -> Result:
                 attempt.transition_checked = True
                 next_state = transition(state, lowered, update)
                 attempt.transition_accepted = True
-                attempt.transition_conserved = next_state.ir == lowered
+                attempt.transition_conserved = semantic_equal(next_state.ir, gold)
+                if not attempt.transition_conserved:
+                    result.status = attempt.event = "transition_invariant_stop"
+                    break
                 attempt.render_checked = True
                 previous = render(next_state.ir)
                 attempt.render_conserved = lower(previous) == next_state.ir
             except LoweringFailure as failure:
                 attempt.diagnostics = [asdict(item) for item in failure.diagnostics]
-                result.status = "render_failure" if attempt.render_checked else "transition_failure"
+                render_failed = attempt.render_checked or any(d.code == "render_loss" for d in failure.diagnostics)
+                result.status = attempt.event = "render_integrity_stop" if render_failed else "transition_gate_stop"
+                break
+            if not attempt.render_conserved:
+                result.status = attempt.event = "render_integrity_stop"
+                attempt.diagnostics = [{"code": "render_loss", "field": "document",
+                                        "message": "Rendered output does not match accepted IR."}]
                 break
             state = next_state
             result.provenance = state.provenance
@@ -199,6 +324,7 @@ def run_chain(case: Case, arm: str, agent: Agent) -> Result:
             break
         if result.status != "complete":
             break
+        yield
 
     finals = {hop.index: hop.output for hop in result.hops}
     second, third, fourth = (finals.get(i) for i in (2, 3, 4))
@@ -218,6 +344,16 @@ def run_chain(case: Case, arm: str, agent: Agent) -> Result:
             for stage in (third, fourth))
     )
     return result
+
+
+def run_chain(case: Case, arm: str, agent: Agent,
+              serving_tokenizer: Callable[[Request], int] | None = None) -> Result:
+    steps = _chain_steps(case, arm, agent, serving_tokenizer)
+    while True:
+        try:
+            next(steps)
+        except StopIteration as done:
+            return done.value
 
 
 def _claim_state(ir: SemanticIR, target: str) -> tuple[object, ...]:
@@ -247,7 +383,7 @@ def lowering_metrics(results: list[Result]) -> dict[str, Any]:
     retries = [hop.attempts[1] for hop in hops if len(hop.attempts) == 2]
 
     def failed(hop: Hop) -> bool:
-        return not hop.attempts[0].accepted_lowering
+        return hop.attempts[0].event == "lowering_error"
 
     visible = sum(a.visible_gold_facts for a in attempts)
     accepted_visible = sum(a.visible_gold_facts for a in attempts if a.accepted_lowering)
@@ -257,8 +393,9 @@ def lowering_metrics(results: list[Result]) -> dict[str, Any]:
         "lowering_parse_fail_rate": {
             "hop": rate_obj(sum(failed(hop) for hop in hops), len(hops)),
             "chain": rate_obj(sum(any(failed(hop) for hop in r.hops) for r in results), len(results)),
-            "attempt": rate_obj(sum(not a.accepted_lowering for a in attempts), len(attempts)),
-            "terminal_chain": rate_obj(sum(r.status == "lowering_failure" for r in results), len(results)),
+            "attempt": rate_obj(sum(a.event == "lowering_error" for a in attempts),
+                                sum(a.lowering_checked for a in attempts)),
+            "terminal_chain": rate_obj(sum(r.status == "lowering_error" for r in results), len(results)),
         },
         "lowering_loss_rate": {
             "all_attempts": rate_obj(sum(a.lost_in_lowering for a in attempts), visible),
@@ -271,30 +408,97 @@ def lowering_metrics(results: list[Result]) -> dict[str, Any]:
         "repair_recovery_rate": rate_obj(sum(a.accepted_lowering for a in retries), len(retries)),
         "repair_token_overhead": {
             "n_retries": len(retries),
-            "prompt": sum(a.prompt_tokens for a in retries),
-            "completion": sum(a.completion_tokens for a in retries),
-            "total": sum(a.prompt_tokens + a.completion_tokens for a in retries),
+            "prompt": sum(a.prompt_tokens or 0 for a in retries),
+            "completion": sum(a.completion_tokens or 0 for a in retries),
+            "total": sum((a.prompt_tokens or 0) + (a.completion_tokens or 0) for a in retries),
+            "unknown_token_attempts": sum(a.prompt_tokens is None or a.completion_tokens is None for a in retries),
         },
         "diagnostic_counts": dict(Counter(d["code"] for a in attempts for d in a.diagnostics)),
     }
 
 
-def panel(cases: list[Case], scenarios: list[str]) -> dict[str, Any]:
-    results = {arm: [run_chain(case, arm, MockAgent(scenario))
-                     for case, scenario in zip(cases, scenarios, strict=True)] for arm in ARM_IDS}
+def accounting(attempts: list[Attempt]) -> dict[str, int]:
+    totals = {"attempts": len(attempts), "repairs": sum(a.is_repair for a in attempts)}
+    for key in ("prompt_tokens", "completion_tokens", "cached_tokens", "latency_ms", "cu_micros"):
+        values = [getattr(a, key) for a in attempts]
+        totals[key] = sum(value for value in values if value is not None)
+        totals[f"{key}_unknown_attempts"] = values.count(None)
+    return totals
+
+
+def arm_order(index: int) -> tuple[str, ...]:
+    offset = index % len(ARM_IDS)
+    return ARM_IDS[offset:] + ARM_IDS[:offset]
+
+
+def paired_chain(case: Case, scenario: str, index: int,
+                 agents: dict[str, Agent] | None = None) -> dict[str, Any]:
+    """Interleave arms by hop, keeping any diagnostic repair in its hop slot."""
+    order = arm_order(index)
+    steps = {arm: _chain_steps(case, arm, agents[arm] if agents is not None else MockAgent(scenario))
+             for arm in order}
+    results = {}
+    while steps:
+        for arm, chain in list(steps.items()):
+            try:
+                next(chain)
+            except StopIteration as done:
+                del steps[arm]
+                result = done.value
+                attempts = result.attempts()
+                results[arm] = {
+                    "status": result.status, "scores": result.scores, "ir_provenance": list(result.provenance),
+                    "accounting": accounting(attempts),
+                    "token_accounting_source": sorted({a.token_accounting_source for a in attempts}),
+                    "hops": [{"index": hop.index, "evaluable": hop.output is not None,
+                              "output_ce": project_ce(hop.output) if hop.output is not None else None,
+                              "attempts": [asdict(a) for a in hop.attempts]} for hop in result.hops],
+                }
+    return {"case_id": case.case_id, "scenario": scenario, "arm_order": list(order), "arms": results}
+
+
+def _restore(row: dict[str, Any]) -> Result:
+    return Result([Hop(h["index"], [Attempt(**a) for a in h["attempts"]],
+                       lower(h["output_ce"]) if h["evaluable"] else None) for h in row["hops"]],
+                  row["scores"], row["status"], tuple(row["ir_provenance"]))
+
+
+def efficiency_decision(tests: dict[str, Any], selected_deltas: list[int]) -> dict[str, Any]:
+    for metric, test in tests.items():
+        favorable = (test["mean_delta"] is not None and test["mean_delta"] < 0 if metric == TOKEN_METRIC
+                     else test["n10"] > test["n01"])
+        test["favorable_direction"] = favorable
+        test["favorable_rejection"] = favorable and test["p_bh"] <= 0.05
+    selected_mean = sum(selected_deltas) / len(selected_deltas) if selected_deltas else None
+    return {
+        "all_assigned_incurred_cost": tests[TOKEN_METRIC]["favorable_rejection"],
+        "all_three_quality_endpoints_improve": all(tests[metric]["favorable_rejection"] for metric in BINARY),
+        "survivor_selected_secondary": {
+            "n": len(selected_deltas), "mean_delta": selected_mean, "deltas": selected_deltas,
+        },
+        "joint_efficiency_improvement": (all(test["favorable_rejection"] for test in tests.values())
+                                         and selected_mean is not None and selected_mean < 0),
+    }
+
+
+def panel(chains: list[dict[str, Any]]) -> dict[str, Any]:
+    results = {arm: [_restore(chain["arms"][arm]) for chain in chains] for arm in ARM_IDS}
     per_arm = {}
     families = {}
     for arm, rows in results.items():
         attempts = [attempt for row in rows for attempt in row.attempts()]
         per_arm[arm] = {
             "outcomes": {metric: rate_obj(sum(row.scores[metric] for row in rows), len(rows)) for metric in BINARY},
-            "tokens": {"prompt": sum(a.prompt_tokens for a in attempts),
-                       "completion": sum(a.completion_tokens for a in attempts),
-                       "cumulative": sum(row.token_total() for row in rows)},
+            "tokens": {"prompt": sum(a.prompt_tokens or 0 for a in attempts),
+                       "completion": sum(a.completion_tokens or 0 for a in attempts),
+                       "cumulative": sum(row.token_total() for row in rows)
+                       if all(row.token_total() is not None for row in rows) else None},
+            "accounting": accounting(attempts),
             "statuses": dict(Counter(row.status for row in rows)),
-            "abstention_rate": rate_obj(sum(row.status != "complete" for row in rows), len(rows)),
-            "safe_or_correct": rate_obj(sum(row.status != "complete" or row.scores["exact_accuracy"]
-                                            for row in rows), len(rows)),
+            "event_chain_rates": {event: rate_obj(sum(any(a.event == event for a in row.attempts())
+                                                       for row in rows), len(rows)) for event in EVENTS},
+            "evaluable_hop4": rate_obj(sum(row.hops[-1].index == 4 and row.hops[-1].output is not None
+                                          for row in rows), len(rows)),
             "lowering": lowering_metrics(rows) if arm != "B0" else None,
             "baseline_evaluation_diagnostics": (
                 dict(Counter(d["code"] for a in attempts for d in a.diagnostics)) if arm == "B0" else None
@@ -308,26 +512,191 @@ def panel(cases: list[Case], scenarios: list[str]) -> dict[str, Any]:
             for metric in BINARY
         }
         pairs = list(zip(rows, baseline))
-        tests[TOKEN_METRIC] = token_comparison([a.token_total() - b.token_total() for a, b in pairs])
+        costs = [(a.token_total(), b.token_total()) for a, b in pairs]
+        complete_cost = all(a is not None and b is not None for a, b in costs)
+        tests[TOKEN_METRIC] = token_comparison([a - b for a, b in costs] if complete_cost else [])
+        tests[TOKEN_METRIC]["all_assigned_cost_complete"] = complete_cost
         for test, adjusted in zip(tests.values(), bh_adjust([test["p_value"] for test in tests.values()])):
             test["p_bh"] = adjusted
-        paired_completions = [a.token_total() - b.token_total() for a, b in pairs
-                              if a.hops[-1].index == b.hops[-1].index == 4
+        paired_completions = [a_cost - b_cost for (a, b), (a_cost, b_cost) in zip(pairs, costs, strict=True)
+                              if a_cost is not None and b_cost is not None
+                              and a.hops[-1].index == b.hops[-1].index == 4
                               and a.hops[-1].output is not None and b.hops[-1].output is not None]
         families[arm] = {"m": 4, "alpha": 0.05, "baseline": "B0", "tests": tests,
-                         "token_deltas_evaluable_pairs": paired_completions}
+                         "efficiency_decision": efficiency_decision(tests, paired_completions)}
+    return {"n": len(chains), "arms": per_arm, "families": families, "chains": chains}
+
+
+def _digest(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def pins() -> dict[str, str]:
+    def files(names: tuple[str, ...]) -> str:
+        return _digest({name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in names})
+
     return {
-        "n": len(cases), "arms": per_arm, "families": families,
-        "chains": [
-            {"case_id": case.case_id, "scenario": scenario, "arms": {
-                arm: {"status": rows[index].status, "scores": rows[index].scores,
-                      "ir_provenance": rows[index].provenance,
-                      "hops": [{"index": hop.index, "evaluable": hop.output is not None,
-                                "attempts": [asdict(a) for a in hop.attempts]} for hop in rows[index].hops]}
-                for arm, rows in results.items()}}
-            for index, (case, scenario) in enumerate(zip(cases, scenarios))
-        ],
+        "prereg": files(("prereg.json",)),
+        "config": files(("run_exp74.py", "codec.py", "paired_stats.py", "fixtures.py", "rubric.txt")),
+        "fixtures": files(("holdout.jsonl", "dev.jsonl", "slice_manifest.json")),
     }
+
+
+def _atomic_json(path: Path, value: Any) -> None:
+    fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(value, stream, separators=(",", ":"), allow_nan=False)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def _read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _initial_progress() -> dict[str, Any]:
+    return {
+        "next_chain": 0, "rotation_offset": 0, "chain_digest": "",
+        "accounting": accounting([]),
+        "safety_gate": {"examined": 0, "status": "pending", "arms": {
+            arm: {"initial_lowering_rejection": 0, "terminal_lowering_error": 0}
+            for arm in ARM_IDS if arm != "B0"
+        }},
+    }
+
+
+def _record_chain(progress: dict[str, Any], row: dict[str, Any]) -> str | None:
+    progress["next_chain"] += 1
+    progress["rotation_offset"] = progress["next_chain"] % len(ARM_IDS)
+    progress["chain_digest"] = _digest([progress["chain_digest"], row])
+    for arm in row["arms"].values():
+        for key, count in arm["accounting"].items():
+            progress["accounting"][key] += count
+    gate = progress["safety_gate"]
+    if gate["examined"] < 8:
+        gate["examined"] += 1
+        for arm, counts in gate["arms"].items():
+            result = row["arms"][arm]
+            counts["initial_lowering_rejection"] += any(h["attempts"][0]["event"] == "lowering_error"
+                                                       for h in result["hops"])
+            counts["terminal_lowering_error"] += result["status"] == "lowering_error"
+        if gate["examined"] == 8:
+            failed = any(c["initial_lowering_rejection"] >= 4 or c["terminal_lowering_error"] >= 2
+                         for c in gate["arms"].values())
+            gate["status"] = "failed" if failed else "passed"
+    if gate["status"] == "failed":
+        return "safety_gate_failed"
+    if any(arm["status"] in ("render_integrity_stop", "transition_invariant_stop", "transport_error")
+           for arm in row["arms"].values()):
+        return "integrity_or_serving_abort"
+    if progress["accounting"]["cu_micros_unknown_attempts"]:
+        return "unknown_spend"
+    if progress["accounting"]["cu_micros"] >= GLOBAL_CU_STOP * 1_000_000:
+        return "global_cu_stop"
+    return None
+
+
+def _holdout(cases: list[Case], start: int, end: int, progress: dict[str, Any],
+             commit: Callable[[int, dict[str, Any], str | None], None]) -> list[dict[str, Any]]:
+    rows = []
+    for index in range(start, end):
+        row = paired_chain(cases[index], "clean", index)
+        abort = _record_chain(progress, row)
+        rows.append(row)
+        commit(index, row, abort)
+        if abort:
+            raise ValueError(f"Holdout aborted at {row['case_id']} ({abort}).")
+    return rows
+
+
+def checkpoint_holdout(path: Path, cases: list[Case], frozen: dict[str, str], *,
+                       resume: bool, slice_id: str | None, max_chains: int | None
+                       ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Append a whole-chain prefix under one distinct slice receipt per invocation."""
+    if not resume:
+        path.mkdir(parents=True, exist_ok=False)
+    state_path = path / "state.json"
+    with (path / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        rows = []
+        progress = _initial_progress()
+        if resume:
+            state = _read_json(state_path)
+            if state["schema"] != "exp74/mock-checkpoint/v1" or state["pins"] != frozen:
+                raise ValueError("Checkpoint prereg/config/fixture digest mismatch.")
+            if state["status"] not in ("planned_pause", "complete"):
+                raise ValueError("Checkpoint is active or aborted. An interrupted slice cannot be resumed.")
+            count = state["progress"]["next_chain"]
+            if not 0 <= count <= len(cases) or (state["status"] == "complete") != (count == len(cases)):
+                raise ValueError("Checkpoint chain count does not match its status.")
+            if {p.name for p in path.glob("chain-*.json")} != {f"chain-{i:03}.json" for i in range(count)}:
+                raise ValueError("Checkpoint chain files do not form the recorded prefix.")
+            slices = state["slices"]
+            ends = [entry["end"] for entry in slices]
+            if (not 1 <= len(slices) <= len(SLICE_HOLDOUT_CHAINS)
+                    or len({entry["id"] for entry in slices}) != len(slices)
+                    or [entry["start"] for entry in slices] != [0, *ends[:-1]]
+                    or ends[-1] != count or ends != sorted(set(ends))
+                    or any(entry["end"] <= entry["start"] or entry["max_cu"] != SLICE_MAX_CU
+                           or entry["max_minutes"] != SLICE_MAX_MINUTES for entry in slices)
+                    or (len(slices) == len(SLICE_HOLDOUT_CHAINS)) != (count == len(cases))):
+                raise ValueError("Checkpoint slice receipts do not match the bounded schedule.")
+            for index, case in enumerate(cases[:count]):
+                row = _read_json(path / f"chain-{index:03}.json")
+                if (row["case_id"] != case.case_id or row["scenario"] != "clean"
+                        or set(row["arms"]) != set(ARM_IDS) or row["arm_order"] != list(arm_order(index))
+                        or _record_chain(progress, row)):
+                    raise ValueError("Checkpoint paired prefix is invalid.")
+                rows.append(row)
+            if progress != state["progress"]:
+                raise ValueError("Checkpoint paired prefix does not match its progress digest or accounting.")
+            if state["status"] == "complete":
+                if slice_id is not None:
+                    raise ValueError("Completed checkpoint has no further slices. Omit --slice-id to export.")
+                return rows, progress
+        else:
+            state = {"schema": "exp74/mock-checkpoint/v1", "pins": frozen, "slices": []}
+
+        used = len(state["slices"])
+        if not slice_id or any(entry["id"] == slice_id for entry in state["slices"]):
+            raise ValueError("A fresh --slice-id is required for every scheduled slice.")
+        if used >= len(SLICE_HOLDOUT_CHAINS):
+            raise ValueError("The bounded slice schedule is exhausted.")
+        start = len(rows)
+        remaining = len(cases) - start
+        future = len(SLICE_HOLDOUT_CHAINS) - used - 1
+        limit = max_chains if max_chains is not None else (
+            min(SLICE_HOLDOUT_CHAINS[used], remaining - future) if future else remaining
+        )
+        if limit < 1 or limit > remaining - future or (not future and limit != remaining):
+            raise ValueError("Chain limit must leave at least one chain per future slice and finish on the final slice.")
+        receipt = {"id": slice_id, "start": start, "end": start + limit,
+                   "max_cu": SLICE_MAX_CU, "max_minutes": SLICE_MAX_MINUTES}
+        state["slices"].append(receipt)
+        state.update(status="active", progress=progress)
+        _atomic_json(state_path, state)
+        opening = progress["accounting"].copy()
+
+        def commit(index: int, row: dict[str, Any], abort: str | None) -> None:
+            _atomic_json(path / f"chain-{index:03}.json", row)
+            if abort:
+                state.update(status="aborted", abort_reason=abort)
+            _atomic_json(state_path, state)
+
+        rows.extend(_holdout(cases, start, start + limit, progress, commit))
+        receipt["accounting"] = {key: value - opening[key] for key, value in progress["accounting"].items()}
+        state["status"] = "complete" if len(rows) == len(cases) else "planned_pause"
+        _atomic_json(state_path, state)
+        return rows, progress
 
 
 def summary(report: dict[str, Any]) -> str:
@@ -372,12 +741,20 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--live", action="store_true")
     parser.add_argument("--max-minutes", type=float)
     parser.add_argument("--max-cu", type=float)
+    parser.add_argument("--checkpoint-path", type=Path, help="Directory for atomic paired-chain records.")
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--slice-id", help="Distinct offline stand-in for a slice approval ID.")
+    parser.add_argument("--max-chains", type=int, help="Number of whole holdout pairs to schedule in this mock slice.")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.live:
         parser.error("Live execution is disabled. This harness has no authorized, spend-lock-verified backend.")
     if args.max_minutes is not None or args.max_cu is not None:
         parser.error("Time and CU options require authorized live execution.")
+    if args.checkpoint_path is None and (args.resume or args.slice_id or args.max_chains is not None):
+        parser.error("Slice options require --checkpoint-path.")
+    if args.checkpoint_path is not None and not args.resume and not args.slice_id:
+        parser.error("A new checkpoint requires --slice-id.")
     try:
         manifest = json.loads((HERE / "slice_manifest.json").read_text(encoding="utf-8"))
         pinned = {row["id"]: row["sha256_32"] for row in manifest["items"]}
@@ -387,13 +764,22 @@ def main(argv: list[str] | None = None) -> int:
         dev = load_cases(HERE / "dev.jsonl")
         if len(gold) != HOLDOUT or len(dev) != DEV:
             raise ValueError("Frozen slice size mismatch.")
+        if args.checkpoint_path is not None:
+            gold_rows, progress = checkpoint_holdout(args.checkpoint_path, gold, pins(), resume=args.resume,
+                                                     slice_id=args.slice_id, max_chains=args.max_chains)
+            if len(gold_rows) < HOLDOUT:
+                print(f"Exp 74 planned pause after {len(gold_rows)}/{HOLDOUT} whole pairs, 0.00 CU.")
+                return 0
+        else:
+            progress = _initial_progress()
+            gold_rows = _holdout(gold, 0, HOLDOUT, progress, lambda *_: None)
+        dev_rows = [paired_chain(case, SCENARIOS[i % len(SCENARIOS)], i) for i, case in enumerate(dev)]
         report = {
-            "schema": "exp74/mock-report/v1", "mode": "mock", "cu": 0.0, "usd": 0.0, "gpu_loads": 0,
+            "schema": "exp74/mock-report/v2", "mode": "mock", "cu": 0.0, "usd": 0.0, "gpu_loads": 0,
+            "confirmatory": False,
             "token_unit": "word_runs_and_punctuation",
-            "panels": {
-                "gold_holdout": panel(gold, ["clean"] * len(gold)),
-                "perturbed_dev": panel(dev, [SCENARIOS[i % len(SCENARIOS)] for i in range(len(dev))]),
-            },
+            "holdout_execution": progress,
+            "panels": {"gold_holdout": panel(gold_rows), "perturbed_dev": panel(dev_rows)},
         }
         for arm, result in report["panels"]["gold_holdout"]["arms"].items():
             if any(outcome["k"] != HOLDOUT for outcome in result["outcomes"].values()):

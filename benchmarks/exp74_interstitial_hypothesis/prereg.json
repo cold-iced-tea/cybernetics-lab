@@ -2,7 +2,7 @@
   "contract": "clean-slice/v1",
   "run_id": "exp74-interstitial-hypothesis",
   "status": "offline-preregistration-only",
-  "hypothesis": "Four-hop Controlled English relays improve with validated Marain Semantic IR between agents if representation conservation exceeds lowering loss.",
+  "hypothesis": "The bundled gated-relay interstitial policy improves four-hop Controlled English conservation, fidelity and incurred token efficiency.",
   "cases": {
     "path": "holdout.jsonl",
     "layout": "wide",
@@ -63,12 +63,14 @@
     "primary": [
       "exact_accuracy"
     ],
-    "secondary": [
-      "retraction_fidelity",
-      "conflict_alternative_support_fidelity",
-      "cumulative_token_cost",
-      "abstention_rate",
-      "safe_or_correct",
+    "descriptive": [
+      "explicit_abstain",
+      "lowering_error",
+      "transition_gate_stop",
+      "render_integrity_stop",
+      "transition_invariant_stop",
+      "transport_error",
+      "evaluable_hop4",
       "lowering_parse_fail_rate",
       "lowering_loss_rate",
       "ir_transition_conservation_rate",
@@ -104,6 +106,318 @@
     "consumed": 0,
     "overlap": 0,
     "verification": "Disjoint synthetic study, graph schema and reserved case/source namespaces; verify only the repository blind ledger and frozen artifact identity."
+  },
+  "power": {
+    "n": 224,
+    "alphas": [
+      0.0125,
+      0.05
+    ],
+    "mde_power": 0.8,
+    "headline": "H1-1",
+    "headline_anchor": {
+      "exp73_stage1_b_successes": 38,
+      "exp73_stage1_n": 48,
+      "target_marginal": 0.8816666666666666
+    },
+    "underpowered_at_rank_1": [
+      "H1-2",
+      "H1-3",
+      "H1-4",
+      "H2-1",
+      "H2-2",
+      "H2-3",
+      "H2-4"
+    ],
+    "conditional_on": "Full 224-pair completion, independent paired chains and the specified alternatives. Dependence across endpoints, early termination and pair selection limit joint claims.",
+    "joint_efficiency_power": "Unavailable without a joint model of paired scores, stops and cost. The smallest unadjusted marginal power bounds the four-test favorable conjunction from above, before applying the survivor guardrail.",
+    "endpoints": {
+      "H1-1": {
+        "method": "exact_mcnemar_favorable_rejection",
+        "discordance": 0.15,
+        "net_gain": 0.09,
+        "pair_gain": 0.12,
+        "pair_loss": 0.03,
+        "power": [
+          0.8316439847633217,
+          0.9346825727653977
+        ],
+        "mde80": [
+          0.08740011155605318,
+          0.07500378191471099
+        ]
+      },
+      "H1-2": {
+        "method": "exact_mcnemar_favorable_rejection",
+        "discordance": 0.05,
+        "net_gain": 0.03,
+        "pair_gain": 0.04,
+        "pair_loss": 0.010000000000000002,
+        "power": [
+          0.21182091647003082,
+          0.41762410011598106
+        ],
+        "mde80": [
+          0.047611078619956976,
+          0.04209387004375459
+        ]
+      },
+      "H1-3": {
+        "method": "exact_mcnemar_favorable_rejection",
+        "discordance": 0.25,
+        "net_gain": 0.09,
+        "pair_gain": 0.16999999999999998,
+        "pair_loss": 0.08,
+        "power": [
+          0.5355254517380221,
+          0.7424578877746599
+        ],
+        "mde80": [
+          0.11331070959568024,
+          0.09597484767436981
+        ]
+      },
+      "H1-4": {
+        "method": "normal_approximation_for_paired_mean",
+        "mean_reduction_in_paired_sd": 0.2,
+        "power": [
+          0.6899188837926746,
+          0.8492827211233429
+        ],
+        "mde80": [
+          0.22311815078186895,
+          0.18718878617909054
+        ]
+      },
+      "H2-1": {
+        "method": "exact_mcnemar_favorable_rejection",
+        "discordance": 0.15,
+        "net_gain": 0.06,
+        "pair_gain": 0.105,
+        "pair_loss": 0.045,
+        "power": [
+          0.3684884177397879,
+          0.5829660726661559
+        ],
+        "mde80": [
+          0.08740011155605318,
+          0.07500378191471099
+        ]
+      },
+      "H2-2": {
+        "method": "exact_mcnemar_favorable_rejection",
+        "discordance": 0.05,
+        "net_gain": 0.03,
+        "pair_gain": 0.04,
+        "pair_loss": 0.010000000000000002,
+        "power": [
+          0.21182091647003082,
+          0.41762410011598106
+        ],
+        "mde80": [
+          0.047611078619956976,
+          0.04209387004375459
+        ]
+      },
+      "H2-3": {
+        "method": "exact_mcnemar_favorable_rejection",
+        "discordance": 0.25,
+        "net_gain": 0.09,
+        "pair_gain": 0.16999999999999998,
+        "pair_loss": 0.08,
+        "power": [
+          0.5355254517380221,
+          0.7424578877746599
+        ],
+        "mde80": [
+          0.11331070959568024,
+          0.09597484767436981
+        ]
+      },
+      "H2-4": {
+        "method": "normal_approximation_for_paired_mean",
+        "mean_reduction_in_paired_sd": 0.2,
+        "power": [
+          0.6899188837926746,
+          0.8492827211233429
+        ],
+        "mde80": [
+          0.22311815078186895,
+          0.18718878617909054
+        ]
+      }
+    }
+  },
+  "execution": {
+    "authorized_current": {
+      "cu": 0,
+      "usd": 0,
+      "colab_vms": 0,
+      "local_gpu_loads": 0
+    },
+    "proposed_stage1": {
+      "status": "owner_approval_required",
+      "model": "qwen2.5-coder:7b",
+      "quantization": "Q4_K_M",
+      "gpu": "l4",
+      "a100_requires_separate_approval": true,
+      "broker_profile": "bounded-v1",
+      "max_minutes": 450,
+      "max_cu": 36,
+      "internal_cu_stop": 33,
+      "expected_cu": 25,
+      "held_for_shutdown_and_reconciliation_cu": 3,
+      "separate_slice_approval_required": true,
+      "admission_ceiling_per_slice": {
+        "cu": 15,
+        "minutes": 180
+      },
+      "slices": [
+        {
+          "ordinal": 1,
+          "target_holdout_chains": 75,
+          "max_cu": 12,
+          "max_minutes": 150
+        },
+        {
+          "ordinal": 2,
+          "target_holdout_chains": 75,
+          "max_cu": 12,
+          "max_minutes": 150
+        },
+        {
+          "ordinal": 3,
+          "target_holdout_chains": 74,
+          "max_cu": 12,
+          "max_minutes": 150
+        }
+      ],
+      "schedule": "Rotate B0/H1/H2 by global holdout chain index and interleave by hop. Perform any H2 repair in its hop slot. Aggregate all slices into one analysis after all 224 paired chains complete.",
+      "boundary": "Plan before scheduling the next pair using CU/time and shutdown headroom. Pause only after a whole pair with reconciled accounting, retaining state and exactly matching digests under a fresh slice approval. Unexpected cap or interruption is a voiding abort.",
+      "serving": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Relay Controlled English under the shared rubric. Emit a strict plain-text document without wrappers, or exactly ABSTAIN."
+          },
+          {
+            "role": "user",
+            "content": "Shared rubric and hop scaffold with arm-specific handoff. Only H2 repairs append structured diagnostics and JSON-encoded rejected emission."
+          }
+        ],
+        "decoding": {
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "seed": 42,
+          "stop": [
+            "<|im_end|>",
+            "<|endoftext|>"
+          ],
+          "max_context_tokens": 8192,
+          "max_completion_tokens": 2048
+        },
+        "context_fit": "Count complete serialized chat template plus generation prefix with the pinned serving tokenizer. Reject before dispatch if prompt plus reserved completion exceeds the context ceiling. Treat length finish as truncation.",
+        "attempt_receipt": [
+          "prompt_tokens",
+          "completion_tokens",
+          "cached_tokens",
+          "token_accounting_source",
+          "latency_ms",
+          "cu_micros",
+          "failure_receipt"
+        ],
+        "accounting": "Cache tokens are a subset of prompt counts. Record timeout, transport, context-fit and incomplete/truncated responses. Keep unknown incurred usage null and stop live execution."
+      }
+    },
+    "optional_stage2": {
+      "status": "paused_pending_separate_preregistration_and_owner_approval",
+      "size": "32B",
+      "cu_cap": 0
+    },
+    "exp73_stage2": "paused"
+  },
+  "stops": {
+    "checkpoint_chains": 8,
+    "catastrophic_lowering": "Stop if at least 4 of 8 chains in either interstitial arm have an initial lowering failure or 2 of 8 have terminal lowering failures.",
+    "immediate_kill": [
+      "Any nonzero consumption or change in cases_blind_20 seal",
+      "scrub_status differs from CLEAN",
+      "Deterministic conservation below 100% on a valid authorized transition or render",
+      "Backend or tokenizer drift, unknown spend, or enforcement/transport error",
+      "Projected or observed spend reaches the internal cutoff, or either broker bound triggers",
+      "Any truncated or missing scheduled model emission beyond registered fail-closed terminations"
+    ],
+    "void": "Unexpected cap, drift, execution interruption, firewall breach or incomplete final pairing voids confirmatory claims. Retain partial attempts and the reason. If accepted evidence materially contradicts a prior headline, append a dated LAB-NOTEBOOK void note linked to the original and corrected result.",
+    "planned_pause": "A whole-pair boundary with reconciled exact accounting and matching digests preserves the single paired analysis on approved resume."
+  },
+  "estimand": {
+    "contrasts": [
+      "H1 vs B0",
+      "H2 vs B0"
+    ],
+    "treatment": "Canonical CE handoff, strict lowering, exact full-state transition gate and early stop, with one bounded diagnostic repair in H2.",
+    "component_isolation": "Estimating the effect of canonical handoff or Marain IR representation alone requires a separately preregistered control design.",
+    "scope": "Conditional on the frozen retraction generator and pinned model. Fixed retraction authority and perpetually live C branch. Zero relay-only holdout chains. Topology strata are exploratory."
+  },
+  "primary_headline": "H1-1",
+  "primary_bh_family": "comparisons",
+  "secondary_h2_family": {
+    "correction": "BH",
+    "alpha": 0.05,
+    "m": 4,
+    "family": [
+      {
+        "id": "H2-1",
+        "contrast": "H2 vs B0",
+        "metric": "exact_accuracy",
+        "endpoint": "Hop 4 canonical semantic conservation",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H2-2",
+        "contrast": "H2 vs B0",
+        "metric": "retraction_fidelity",
+        "endpoint": "Hop 2 target intact; Hop 3 retraction and Hop 4 non-resurrection",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H2-3",
+        "contrast": "H2 vs B0",
+        "metric": "conflict_alternative_support_fidelity",
+        "endpoint": "Hop 3 and Hop 4 exact conflicts and live alternative support",
+        "test": "exact_paired_mcnemar",
+        "confidence_interval": "Wilson 95% per arm",
+        "favorable_direction": "higher"
+      },
+      {
+        "id": "H2-4",
+        "contrast": "H2 vs B0",
+        "metric": "cumulative_token_cost",
+        "endpoint": "Cumulative incurred prompt plus completion tokens over four scheduled hops",
+        "test": "asymptotic_studentized_paired_mean",
+        "confidence_interval": "paired percentile bootstrap 95%",
+        "favorable_direction": "lower",
+        "null": "Mean treatment minus B0 incurred token delta equals zero."
+      }
+    ]
+  },
+  "analysis": {
+    "binary_denominator": 224,
+    "success_requires_favorable_direction": true,
+    "token_primary_population": "all_assigned_incurred_cost",
+    "evaluable_cost_population": "survivor_selected_secondary",
+    "token_bootstrap": {
+      "method": "paired percentile bootstrap",
+      "draws": 4999,
+      "seed": 740026
+    },
+    "token_sensitivity": "Sign-flip p-value under symmetry, diagnostic only.",
+    "efficiency": "All four endpoints must reject after within-family BH in the favorable direction, and the survivor-selected mean paired token delta must also be negative.",
+    "unknown_token_accounting": "Withhold the all-assigned cost test and efficiency claim when any assigned pair lacks complete incurred token accounting."
   },
   "comparisons": {
     "correction": "BH",
@@ -142,109 +456,11 @@
         "contrast": "H1 vs B0",
         "metric": "cumulative_token_cost",
         "endpoint": "Cumulative incurred prompt plus completion tokens over four scheduled hops",
-        "test": "paired_sign_flip",
+        "test": "asymptotic_studentized_paired_mean",
         "confidence_interval": "paired percentile bootstrap 95%",
-        "favorable_direction": "lower"
+        "favorable_direction": "lower",
+        "null": "Mean treatment minus B0 incurred token delta equals zero."
       }
     ]
-  },
-  "secondary_comparisons": {
-    "correction": "BH",
-    "alpha": 0.05,
-    "m": 4,
-    "family": [
-      {
-        "id": "H2-1",
-        "contrast": "H2 vs B0",
-        "metric": "exact_accuracy",
-        "endpoint": "Hop 4 canonical semantic conservation",
-        "test": "exact_paired_mcnemar",
-        "confidence_interval": "Wilson 95% per arm",
-        "favorable_direction": "higher"
-      },
-      {
-        "id": "H2-2",
-        "contrast": "H2 vs B0",
-        "metric": "retraction_fidelity",
-        "endpoint": "Hop 2 target intact; Hop 3 retraction and Hop 4 non-resurrection",
-        "test": "exact_paired_mcnemar",
-        "confidence_interval": "Wilson 95% per arm",
-        "favorable_direction": "higher"
-      },
-      {
-        "id": "H2-3",
-        "contrast": "H2 vs B0",
-        "metric": "conflict_alternative_support_fidelity",
-        "endpoint": "Hop 3 and Hop 4 exact conflicts and live alternative support",
-        "test": "exact_paired_mcnemar",
-        "confidence_interval": "Wilson 95% per arm",
-        "favorable_direction": "higher"
-      },
-      {
-        "id": "H2-4",
-        "contrast": "H2 vs B0",
-        "metric": "cumulative_token_cost",
-        "endpoint": "Cumulative incurred prompt plus completion tokens over four scheduled hops",
-        "test": "paired_sign_flip",
-        "confidence_interval": "paired percentile bootstrap 95%",
-        "favorable_direction": "lower"
-      }
-    ]
-  },
-  "power": {
-    "method": "Exact two-sided McNemar power integrating over binomial discordance counts",
-    "baseline_exp73_stage1_b": 0.7916666666666666,
-    "baseline_successes": 38,
-    "baseline_n": 48,
-    "gain_probability": 0.12,
-    "loss_probability": 0.03,
-    "target_absolute_gain": 0.09,
-    "discordance_probability": 0.15,
-    "alpha_for_power": 0.0125,
-    "minimum_power": 0.8,
-    "power_at_n": 0.8316439849368579,
-    "applies_to": "H1 vs B0 Hop-4 exact accuracy"
-  },
-  "execution": {
-    "authorized_current": {
-      "cu": 0,
-      "usd": 0,
-      "colab_vms": 0,
-      "local_gpu_loads": 0
-    },
-    "proposed_stage1": {
-      "status": "owner_approval_required",
-      "model": "qwen2.5-coder:7b",
-      "quantization": "Q4_K_M",
-      "gpu": "l4",
-      "a100_requires_separate_approval": true,
-      "broker_profile": "bounded-v1",
-      "max_minutes": 450,
-      "max_cu": 36,
-      "internal_cu_stop": 33,
-      "temperature": 0,
-      "expected_cu": 25,
-      "max_completion_tokens": 2048,
-      "context_tokens": 8192
-    },
-    "optional_stage2": {
-      "status": "paused_pending_separate_preregistration_and_owner_approval",
-      "size": "32B",
-      "cu_cap": 0
-    },
-    "exp73_stage2": "paused"
-  },
-  "stops": {
-    "checkpoint_chains": 8,
-    "catastrophic_lowering": "Stop if at least 4 of 8 chains in either interstitial arm have an initial lowering failure or 2 of 8 have terminal lowering failures.",
-    "immediate_kill": [
-      "Any nonzero consumption or change in cases_blind_20 seal",
-      "scrub_status differs from CLEAN",
-      "Deterministic conservation below 100% on a valid authorized transition or render",
-      "Backend or tokenizer drift, unknown spend, or enforcement/transport error",
-      "Projected or observed spend reaches the internal cutoff, or either broker bound triggers",
-      "Any truncated or missing scheduled model emission beyond registered fail-closed terminations"
-    ],
-    "void": "Do not make confirmatory claims after a stop, firewall breach, drift, mismatched slice, budget violation, or incomplete pairing. If accepted evidence materially contradicts a prior headline, append a dated LAB-NOTEBOOK void note linked to the original and corrected result."
   }
 }
