@@ -37,7 +37,7 @@ class WatchTests(unittest.TestCase):
             self.assertEqual(response["reconciliation_seconds"], provider.RECONCILIATION_SECONDS)
 
     def simulate(self, code, success=None, end=600, precheck=False, poll_duration=0, *,
-                 post_duration=0, oversleep=0, disconnect=False):
+                 post_duration=0, oversleep=lambda _: 0, disconnect=False):
         self.enterContext(patch.dict(os.environ))
         clock = [0]
         calls, lookups, events, markers = [], [], [], []
@@ -81,7 +81,7 @@ class WatchTests(unittest.TestCase):
                         else SimpleNamespace(token="ticket"))
 
         def advance(delay):
-            clock[0] += delay + oversleep
+            clock[0] += delay + oversleep(delay)
 
         def emit(entry):
             self.assertNotIn("private", str(entry))
@@ -99,7 +99,8 @@ class WatchTests(unittest.TestCase):
 
     def test_exact_assignment_returned_at_reconciliation_cutoff(self):
         calls, lookups, events, markers = self.simulate(
-            503, success=253, poll_duration=lambda started: 10 if started == 243 else 0)
+            503, success=253, poll_duration=lambda started: 10 if started == 243 else 0,
+            oversleep=lambda delay: 2 if delay == 78 else 0)
         self.assertEqual(calls, [55])
         self.assertEqual(lookups, [(0, 55), (3, 10), (13, 10), (28, 10), (58, 10),
                                    (103, 10), (163, 10), (243, 10)])
@@ -110,7 +111,7 @@ class WatchTests(unittest.TestCase):
     def test_capacity_deadline(self):
         calls, lookups, events, markers = self.simulate(503, end=15)
         self.assertEqual(calls, [15])
-        self.assertEqual(lookups, [(0, 15), (3, 10), (5, 10)])
+        self.assertEqual(lookups, [(0, 15), (3, 10)])
         self.assertEqual(events[-1], ("unconfirmed", None))
         self.assertFalse(markers)
 
@@ -118,40 +119,65 @@ class WatchTests(unittest.TestCase):
         calls, lookups, events, markers = self.simulate(503, poll_duration=10)
         self.assertEqual(calls, [55])
         self.assertEqual(lookups, [(0, 55), (3, 10), (23, 10), (48, 10), (88, 10),
-                                   (143, 10), (213, 10), (243, 10)])
+                                   (143, 10), (213, 10), (241, 10)])
         self.assertEqual(events[-1], ("unconfirmed", None))
         self.assertFalse(markers)
 
-    def test_item_627_final_lookup_has_ten_seconds(self):
-        durations = iter((2.227, 1.605, .665, 1.665, .818, 1.692, 4))
+    def item_627_replay(self, oversleep, *, success=None, final_duration=4):
+        durations = iter((2.227, 1.605, .665, 1.665, .818, 1.692, final_duration))
+        sleeps = []
+
+        def wakeup_delay(delay):
+            sleeps.append(delay)
+            return oversleep if delay > 60 else 0
+
         calls, lookups, events, _ = self.simulate(
-            None, success=254.450, post_duration=7.450, disconnect=True,
-            poll_duration=lambda _: next(durations),
+            None, success=success, post_duration=7.450, disconnect=True,
+            oversleep=wakeup_delay, poll_duration=lambda _: next(durations),
         )
         self.assertEqual(calls, [55])
-        self.assertEqual(len(lookups), 8)
-        for (started, budget), expected in zip(lookups[1:],
-                (10.450, 22.677, 39.282, 69.947, 116.612, 177.430, 250.450)):
+        self.assertEqual(sleeps[:-1], [3, 10, 15, 30, 45, 60])
+        self.assertAlmostEqual(sleeps[-1], 69.328)
+        self.assertGreaterEqual(len(lookups), 7)
+        for (started, budget), expected in zip(lookups[1:7],
+                (10.450, 22.677, 39.282, 69.947, 116.612, 177.430)):
             self.assertAlmostEqual(started, expected)
             self.assertAlmostEqual(budget, 10)
-        self.assertAlmostEqual(lookups[-1][0] - (lookups[-2][0] + 1.692), 71.328)
+        return lookups[7:], events
+
+    def test_item_627_ideal_wake_preserves_ten_second_lookup(self):
+        [(started, budget)], events = self.item_627_replay(0, success=252.450)
+        self.assertAlmostEqual(started, 248.450)
+        self.assertAlmostEqual(260.450 - started, 12)
+        self.assertAlmostEqual(budget, 10)
+        self.assertLessEqual(started + budget, 260.450)
         self.assertEqual(events[-1], ("reconciled", None))
+
+    def test_item_627_modest_oversleep_preserves_ten_second_lookup(self):
+        [(started, budget)], events = self.item_627_replay(2, success=254.450)
+        self.assertAlmostEqual(started, 250.450)
+        self.assertAlmostEqual(budget, 10)
+        self.assertAlmostEqual(started + budget, 260.450)
+        self.assertEqual(events[-1], ("reconciled", None))
+
+    def test_item_627_excessive_oversleep_caps_final_lookup_at_cutoff(self):
+        [(started, budget)], events = self.item_627_replay(4, final_duration=9)
+        self.assertAlmostEqual(started, 252.450)
+        self.assertAlmostEqual(budget, 8)
+        self.assertAlmostEqual(started + budget, 260.450)
+        self.assertEqual(events[-2:], [("lookup_error", None), ("unconfirmed", None)])
+
+    def test_item_627_exhausted_deadline_skips_final_lookup(self):
+        lookups, events = self.item_627_replay(13)
+        self.assertEqual(lookups, [])
+        self.assertNotIn(("lookup_error", None), events)
+        self.assertEqual(events[-2:], [("pending", None), ("unconfirmed", None)])
 
     def test_no_lookup_when_post_leaves_no_full_window(self):
         calls, lookups, events, _ = self.simulate(None, end=15, post_duration=5)
         self.assertEqual(calls, [15])
         self.assertEqual(lookups, [(0, 15)])
         self.assertEqual(events[-1], ("unconfirmed", None))
-
-    def test_oversleep_shortens_or_exhausts_final_lookup(self):
-        for oversleep, polls in ((2, [(0, 12), (4, 8)]), (10, [(0, 12)])):
-            with self.subTest(oversleep=oversleep):
-                calls, lookups, events, _ = self.simulate(None, end=12, oversleep=oversleep)
-                self.assertEqual(calls, [12])
-                self.assertEqual(lookups, polls)
-                self.assertEqual(events[-2:], [
-                    ("pending" if oversleep == 2 else "lookup_error", None), ("unconfirmed", None),
-                ])
 
     def test_refusal(self):
         calls, lookups, events, markers = self.simulate(412)

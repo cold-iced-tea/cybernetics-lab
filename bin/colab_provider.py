@@ -13,7 +13,8 @@ import time
 import uuid
 
 from foundry_capacity import (
-    POLL_DELAYS, POLL_TIMEOUT, POST_TIMEOUT, RECONCILIATION_SECONDS, request_timeout,
+    POLL_DELAYS, POLL_TIMEOUT, POST_TIMEOUT, RECONCILIATION_SECONDS, WAKEUP_CUSHION,
+    request_timeout,
 )
 
 PHASES = ("assign", "poll_reconcile", "ssh_ready", "vram_probe", "teardown", "usage")
@@ -138,12 +139,21 @@ def assign_once(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
     event("ambiguous", status)
     end = min(deadline, now() + RECONCILIATION_SECONDS)
     for delay in POLL_DELAYS:
-        until_latest_start = end - POLL_TIMEOUT - now()
+        until_latest_start = end - POLL_TIMEOUT - WAKEUP_CUSHION - now()
         if until_latest_start <= 0:
             break
         sleep(min(delay, until_latest_start))
+        remaining = end - now()
+        if remaining <= 0:
+            break
+        # The cushion protects a full lookup. After a longer oversleep, use
+        # any remaining time for the read-only lookup under the same cutoff.
         try:
             request_timeout(end, POLL_TIMEOUT, now)
+        except TimeoutError:
+            # The cutoff can pass between the wake check and timeout setup.
+            break
+        try:
             found = client._get_assignment(*args)
             if isinstance(found, assignment_type):
                 identify(found)
