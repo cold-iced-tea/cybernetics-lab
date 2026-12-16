@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "context_size": 8192,
+  "n_predict": 1536,
+  "worst_prompt_tokens": 3942,
+  "worst_output_tokens": 588,
+  "min_headroom_ratio": 2.61,
+  "per_arm": {
+    "A_ordinary_prose": {
+      "n_calls": 192,
+      "prompt_tokens_mean": 3077.7,
+      "prompt_tokens_max": 3321,
+      "output_tokens_mean": 304.9,
+      "output_tokens_max": 375,
+      "headroom_ratio": 4.1
+    },
+    "B_controlled_english": {
+      "n_calls": 192,
+      "prompt_tokens_mean": 2861.6,
+      "prompt_tokens_max": 3091,
+      "output_tokens_mean": 285.6,
+      "output_tokens_max": 345,
+      "headroom_ratio": 4.45
+    },
+    "C_generic_json": {
+      "n_calls": 192,
+      "prompt_tokens_mean": 3621.9,
+      "prompt_tokens_max": 3942,
+      "output_tokens_mean": 485.0,
+      "output_tokens_max": 588,
+      "headroom_ratio": 2.61
+    },
+    "D_marain_ir_json": {
+      "n_calls": 192,
+      "prompt_tokens_mean": 3403.6,
+      "prompt_tokens_max": 3703,
+      "output_tokens_mean": 481.9,
+      "output_tokens_max": 588,
+      "headroom_ratio": 2.61
+    },
+    "E_marain_lexical": {
+      "n_calls": 192,
+      "prompt_tokens_mean": 2237.8,
+      "prompt_tokens_max": 2396,
+      "output_tokens_mean": 155.7,
+      "output_tokens_max": 202,
+      "headroom_ratio": 7.6
+    },
+    "F_marain_a6": {
+      "n_calls": 192,
+      "prompt_tokens_mean": 2219.4,
+      "prompt_tokens_max": 2376,
+      "output_tokens_mean": 155.3,
+      "output_tokens_max": 202,
+      "headroom_ratio": 7.6
+    }
+  }
+}

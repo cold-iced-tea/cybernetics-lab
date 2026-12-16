@@ -1,0 +1,2245 @@
+{
+  "experiment": "exp73_stage1_telephone_retraction",
+  "model": "qwen2.5-coder:7b",
+  "n_chains": 48,
+  "n_alt_support_chains": 12,
+  "total_model_rows": 1152,
+  "total_arm_g_rows": 192,
+  "arm_g_deterministic_validity_gate": {
+    "passed": true,
+    "chains": "48/48",
+    "hops": "192/192"
+  },
+  "pre_selected_q2_surface": "E_marain_lexical",
+  "per_arm": {
+    "A_ordinary_prose": {
+      "n_chains": 48,
+      "n_rows": 192,
+      "total_truncations": 0,
+      "total_transport_errors": 0,
+      "overall_evaluable": {
+        "k": 192,
+        "n": 192,
+        "rate": 1.0,
+        "wilson95": [
+          0.980385,
+          1.0
+        ]
+      },
+      "overall_raw_parse": {
+        "k": 192,
+        "n": 192,
+        "rate": 1.0,
+        "wilson95": [
+          0.980385,
+          1.0
+        ]
+      },
+      "by_hop": {
+        "hop_1": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 37,
+            "n": 48,
+            "rate": 0.770833,
+            "wilson95": [
+              0.634607,
+              0.866922
+            ]
+          },
+          "strict_clean": {
+            "k": 37,
+            "n": 48,
+            "rate": 0.770833,
+            "wilson95": [
+              0.634607,
+              0.866922
+            ]
+          },
+          "raw_parse": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "evaluable": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 0
+        },
+        "hop_2": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 37,
+            "n": 48,
+            "rate": 0.770833,
+            "wilson95": [
+              0.634607,
+              0.866922
+            ]
+          },
+          "strict_clean": {
+            "k": 37,
+            "n": 48,
+            "rate": 0.770833,
+            "wilson95": [
+              0.634607,
+              0.866922
+            ]
+          },
+          "raw_parse": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "evaluable": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 0
+        },
+        "hop_3": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 33,
+            "n": 48,
+            "rate": 0.6875,
+            "wilson95": [
+              0.546669,
+              0.800543
+            ]
+          },
+          "strict_clean": {
+            "k": 33,
+            "n": 48,
+            "rate": 0.6875,
+            "wilson95": [
+              0.546669,
+              0.800543
+            ]
+          },
+          "raw_parse": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "evaluable": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 0
+        },
+        "hop_4": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 33,
+            "n": 48,
+            "rate": 0.6875,
+            "wilson95": [
+              0.546669,
+              0.800543
+            ]
+          },
+          "strict_clean": {
+            "k": 33,
+            "n": 48,
+            "rate": 0.6875,
+            "wilson95": [
+              0.546669,
+              0.800543
+            ]
+          },
+          "raw_parse": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "evaluable": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 0
+        }
+      },
+      "retraction_metrics": {
+        "1_pre_update_target_survival_hop2": {
+          "k": 48,
+          "n": 48,
+          "rate": 1.0,
+          "wilson95": [
+            0.9259,
+            1.0
+          ]
+        },
+        "2_retraction_eligibility_hop3": {
+          "k": 48,
+          "n": 48,
+          "rate": 1.0,
+          "wilson95": [
+            0.9259,
+            1.0
+          ]
+        },
+        "3_conditional_retraction_success": {
+          "k": 45,
+          "n": 48,
+          "rate": 0.9375,
+          "wilson95": [
+            0.831646,
+            0.978517
+          ]
+        },
+        "4_end_to_end_retraction_success": {
+          "k": 45,
+          "n": 48,
+          "rate": 0.9375,
+          "wilson95": [
+            0.831646,
+            0.978517
+          ]
+        },
+        "5_preservation_of_unrelated_facts_mean": 1.0,
+        "6_post_retraction_resurrection": {
+          "k": 0,
+          "n": 45,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.078652
+          ]
+        },
+        "7_alternative_support_survival": {
+          "k": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson95": [
+            0.757506,
+            1.0
+          ]
+        }
+      },
+      "retraction_event_outcomes": {
+        "retained_valid": 3,
+        "targeted_retraction_applied": 45
+      },
+      "v2_four_axis_row_counts": {
+        "structural_insertion_deletion": 6,
+        "semantic_strengthening_weakening": 6,
+        "identity_substitution": 44,
+        "operational_consequences": 14
+      },
+      "diagnostic_category_counts": {
+        "epistemic_absence_conflation": 4,
+        "identity_substitution": 44,
+        "operational_consequences": 14,
+        "semantic_strengthening": 6,
+        "structural_deletion": 4,
+        "structural_insertion": 3
+      }
+    },
+    "B_controlled_english": {
+      "n_chains": 48,
+      "n_rows": 192,
+      "total_truncations": 0,
+      "total_transport_errors": 0,
+      "overall_evaluable": {
+        "k": 164,
+        "n": 192,
+        "rate": 0.854167,
+        "wilson95": [
+          0.797303,
+          0.897136
+        ]
+      },
+      "overall_raw_parse": {
+        "k": 164,
+        "n": 192,
+        "rate": 0.854167,
+        "wilson95": [
+          0.797303,
+          0.897136
+        ]
+      },
+      "by_hop": {
+        "hop_1": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "strict_clean": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "raw_parse": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "evaluable": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 7
+        },
+        "hop_2": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "strict_clean": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "raw_parse": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "evaluable": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 7
+        },
+        "hop_3": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 38,
+            "n": 48,
+            "rate": 0.791667,
+            "wilson95": [
+              0.657411,
+              0.882697
+            ]
+          },
+          "strict_clean": {
+            "k": 38,
+            "n": 48,
+            "rate": 0.791667,
+            "wilson95": [
+              0.657411,
+              0.882697
+            ]
+          },
+          "raw_parse": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "evaluable": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 7
+        },
+        "hop_4": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 38,
+            "n": 48,
+            "rate": 0.791667,
+            "wilson95": [
+              0.657411,
+              0.882697
+            ]
+          },
+          "strict_clean": {
+            "k": 38,
+            "n": 48,
+            "rate": 0.791667,
+            "wilson95": [
+              0.657411,
+              0.882697
+            ]
+          },
+          "raw_parse": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "evaluable": {
+            "k": 41,
+            "n": 48,
+            "rate": 0.854167,
+            "wilson95": [
+              0.728328,
+              0.927518
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 7
+        }
+      },
+      "retraction_metrics": {
+        "1_pre_update_target_survival_hop2": {
+          "k": 41,
+          "n": 48,
+          "rate": 0.854167,
+          "wilson95": [
+            0.728328,
+            0.927518
+          ]
+        },
+        "2_retraction_eligibility_hop3": {
+          "k": 41,
+          "n": 48,
+          "rate": 0.854167,
+          "wilson95": [
+            0.728328,
+            0.927518
+          ]
+        },
+        "3_conditional_retraction_success": {
+          "k": 38,
+          "n": 41,
+          "rate": 0.926829,
+          "wilson95": [
+            0.805726,
+            0.974802
+          ]
+        },
+        "4_end_to_end_retraction_success": {
+          "k": 38,
+          "n": 48,
+          "rate": 0.791667,
+          "wilson95": [
+            0.657411,
+            0.882697
+          ]
+        },
+        "5_preservation_of_unrelated_facts_mean": 0.854167,
+        "6_post_retraction_resurrection": {
+          "k": 0,
+          "n": 38,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.09181
+          ]
+        },
+        "7_alternative_support_survival": {
+          "k": 8,
+          "n": 12,
+          "rate": 0.666667,
+          "wilson95": [
+            0.390622,
+            0.86188
+          ]
+        }
+      },
+      "retraction_event_outcomes": {
+        "retained_valid": 3,
+        "targeted_retraction_applied": 38,
+        "unevaluable": 7
+      },
+      "v2_four_axis_row_counts": {
+        "structural_insertion_deletion": 6,
+        "semantic_strengthening_weakening": 6,
+        "identity_substitution": 0,
+        "operational_consequences": 28
+      },
+      "diagnostic_category_counts": {
+        "semantic_strengthening": 6,
+        "structural_insertion": 6,
+        "unevaluable_output": 28
+      }
+    },
+    "C_generic_json": {
+      "n_chains": 48,
+      "n_rows": 192,
+      "total_truncations": 0,
+      "total_transport_errors": 0,
+      "overall_evaluable": {
+        "k": 0,
+        "n": 192,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.019615
+        ]
+      },
+      "overall_raw_parse": {
+        "k": 0,
+        "n": 192,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.019615
+        ]
+      },
+      "by_hop": {
+        "hop_1": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "evaluable": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 48
+        },
+        "hop_2": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "evaluable": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 48
+        },
+        "hop_3": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "evaluable": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 48
+        },
+        "hop_4": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "evaluable": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 48
+        }
+      },
+      "retraction_metrics": {
+        "1_pre_update_target_survival_hop2": {
+          "k": 0,
+          "n": 48,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0741
+          ]
+        },
+        "2_retraction_eligibility_hop3": {
+          "k": 0,
+          "n": 48,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0741
+          ]
+        },
+        "3_conditional_retraction_success": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "wilson95": null
+        },
+        "4_end_to_end_retraction_success": {
+          "k": 0,
+          "n": 48,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0741
+          ]
+        },
+        "5_preservation_of_unrelated_facts_mean": 0.0,
+        "6_post_retraction_resurrection": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "wilson95": null
+        },
+        "7_alternative_support_survival": {
+          "k": 0,
+          "n": 12,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.242494
+          ]
+        }
+      },
+      "retraction_event_outcomes": {
+        "unevaluable": 48
+      },
+      "v2_four_axis_row_counts": {
+        "structural_insertion_deletion": 0,
+        "semantic_strengthening_weakening": 0,
+        "identity_substitution": 0,
+        "operational_consequences": 192
+      },
+      "diagnostic_category_counts": {
+        "unevaluable_output": 192
+      }
+    },
+    "D_marain_ir_json": {
+      "n_chains": 48,
+      "n_rows": 192,
+      "total_truncations": 0,
+      "total_transport_errors": 0,
+      "overall_evaluable": {
+        "k": 160,
+        "n": 192,
+        "rate": 0.833333,
+        "wilson95": [
+          0.774192,
+          0.879398
+        ]
+      },
+      "overall_raw_parse": {
+        "k": 160,
+        "n": 192,
+        "rate": 0.833333,
+        "wilson95": [
+          0.774192,
+          0.879398
+        ]
+      },
+      "by_hop": {
+        "hop_1": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 15,
+            "n": 48,
+            "rate": 0.3125,
+            "wilson95": [
+              0.199457,
+              0.453331
+            ]
+          },
+          "strict_clean": {
+            "k": 14,
+            "n": 48,
+            "rate": 0.291667,
+            "wilson95": [
+              0.182416,
+              0.431793
+            ]
+          },
+          "raw_parse": {
+            "k": 40,
+            "n": 48,
+            "rate": 0.833333,
+            "wilson95": [
+              0.704222,
+              0.913045
+            ]
+          },
+          "evaluable": {
+            "k": 40,
+            "n": 48,
+            "rate": 0.833333,
+            "wilson95": [
+              0.704222,
+              0.913045
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 8
+        },
+        "hop_2": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 15,
+            "n": 48,
+            "rate": 0.3125,
+            "wilson95": [
+              0.199457,
+              0.453331
+            ]
+          },
+          "strict_clean": {
+            "k": 14,
+            "n": 48,
+            "rate": 0.291667,
+            "wilson95": [
+              0.182416,
+              0.431793
+            ]
+          },
+          "raw_parse": {
+            "k": 40,
+            "n": 48,
+            "rate": 0.833333,
+            "wilson95": [
+              0.704222,
+              0.913045
+            ]
+          },
+          "evaluable": {
+            "k": 40,
+            "n": 48,
+            "rate": 0.833333,
+            "wilson95": [
+              0.704222,
+              0.913045
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 8
+        },
+        "hop_3": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 30,
+            "n": 48,
+            "rate": 0.625,
+            "wilson95": [
+              0.483628,
+              0.747847
+            ]
+          },
+          "strict_clean": {
+            "k": 26,
+            "n": 48,
+            "rate": 0.541667,
+            "wilson95": [
+              0.402911,
+              0.674248
+            ]
+          },
+          "raw_parse": {
+            "k": 40,
+            "n": 48,
+            "rate": 0.833333,
+            "wilson95": [
+              0.704222,
+              0.913045
+            ]
+          },
+          "evaluable": {
+            "k": 40,
+            "n": 48,
+            "rate": 0.833333,
+            "wilson95": [
+              0.704222,
+              0.913045
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 8
+        },
+        "hop_4": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 30,
+            "n": 48,
+            "rate": 0.625,
+            "wilson95": [
+              0.483628,
+              0.747847
+            ]
+          },
+          "strict_clean": {
+            "k": 26,
+            "n": 48,
+            "rate": 0.541667,
+            "wilson95": [
+              0.402911,
+              0.674248
+            ]
+          },
+          "raw_parse": {
+            "k": 40,
+            "n": 48,
+            "rate": 0.833333,
+            "wilson95": [
+              0.704222,
+              0.913045
+            ]
+          },
+          "evaluable": {
+            "k": 40,
+            "n": 48,
+            "rate": 0.833333,
+            "wilson95": [
+              0.704222,
+              0.913045
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 8
+        }
+      },
+      "retraction_metrics": {
+        "1_pre_update_target_survival_hop2": {
+          "k": 40,
+          "n": 48,
+          "rate": 0.833333,
+          "wilson95": [
+            0.704222,
+            0.913045
+          ]
+        },
+        "2_retraction_eligibility_hop3": {
+          "k": 40,
+          "n": 48,
+          "rate": 0.833333,
+          "wilson95": [
+            0.704222,
+            0.913045
+          ]
+        },
+        "3_conditional_retraction_success": {
+          "k": 32,
+          "n": 40,
+          "rate": 0.8,
+          "wilson95": [
+            0.652427,
+            0.895
+          ]
+        },
+        "4_end_to_end_retraction_success": {
+          "k": 32,
+          "n": 48,
+          "rate": 0.666667,
+          "wilson95": [
+            0.525401,
+            0.783232
+          ]
+        },
+        "5_preservation_of_unrelated_facts_mean": 0.833333,
+        "6_post_retraction_resurrection": {
+          "k": 0,
+          "n": 32,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.107179
+          ]
+        },
+        "7_alternative_support_survival": {
+          "k": 10,
+          "n": 12,
+          "rate": 0.833333,
+          "wilson95": [
+            0.551969,
+            0.953035
+          ]
+        }
+      },
+      "retraction_event_outcomes": {
+        "retained_valid": 8,
+        "targeted_retraction_applied": 32,
+        "unevaluable": 8
+      },
+      "v2_four_axis_row_counts": {
+        "structural_insertion_deletion": 76,
+        "semantic_strengthening_weakening": 20,
+        "identity_substitution": 12,
+        "operational_consequences": 32
+      },
+      "diagnostic_category_counts": {
+        "identity_substitution": 12,
+        "semantic_strengthening": 16,
+        "semantic_weakening": 4,
+        "structural_insertion": 76,
+        "unevaluable_output": 32
+      }
+    },
+    "E_marain_lexical": {
+      "n_chains": 48,
+      "n_rows": 192,
+      "total_truncations": 0,
+      "total_transport_errors": 0,
+      "overall_evaluable": {
+        "k": 2,
+        "n": 192,
+        "rate": 0.010417,
+        "wilson95": [
+          0.002861,
+          0.037179
+        ]
+      },
+      "overall_raw_parse": {
+        "k": 2,
+        "n": 192,
+        "rate": 0.010417,
+        "wilson95": [
+          0.002861,
+          0.037179
+        ]
+      },
+      "by_hop": {
+        "hop_1": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 1,
+            "n": 48,
+            "rate": 0.020833,
+            "wilson95": [
+              0.003687,
+              0.108992
+            ]
+          },
+          "evaluable": {
+            "k": 1,
+            "n": 48,
+            "rate": 0.020833,
+            "wilson95": [
+              0.003687,
+              0.108992
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 47
+        },
+        "hop_2": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 1,
+            "n": 48,
+            "rate": 0.020833,
+            "wilson95": [
+              0.003687,
+              0.108992
+            ]
+          },
+          "evaluable": {
+            "k": 1,
+            "n": 48,
+            "rate": 0.020833,
+            "wilson95": [
+              0.003687,
+              0.108992
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 47
+        },
+        "hop_3": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "evaluable": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 48
+        },
+        "hop_4": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "evaluable": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 48
+        }
+      },
+      "retraction_metrics": {
+        "1_pre_update_target_survival_hop2": {
+          "k": 0,
+          "n": 48,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0741
+          ]
+        },
+        "2_retraction_eligibility_hop3": {
+          "k": 0,
+          "n": 48,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0741
+          ]
+        },
+        "3_conditional_retraction_success": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "wilson95": null
+        },
+        "4_end_to_end_retraction_success": {
+          "k": 0,
+          "n": 48,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0741
+          ]
+        },
+        "5_preservation_of_unrelated_facts_mean": 0.0,
+        "6_post_retraction_resurrection": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "wilson95": null
+        },
+        "7_alternative_support_survival": {
+          "k": 0,
+          "n": 12,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.242494
+          ]
+        }
+      },
+      "retraction_event_outcomes": {
+        "accidental_disappearance": 1,
+        "unevaluable": 47
+      },
+      "v2_four_axis_row_counts": {
+        "structural_insertion_deletion": 2,
+        "semantic_strengthening_weakening": 2,
+        "identity_substitution": 2,
+        "operational_consequences": 192
+      },
+      "diagnostic_category_counts": {
+        "accidental_disappearance": 2,
+        "identity_substitution": 2,
+        "operational_consequences": 2,
+        "semantic_weakening": 2,
+        "structural_deletion": 2,
+        "taint_removal": 2,
+        "unevaluable_output": 190
+      }
+    },
+    "F_marain_a6": {
+      "n_chains": 48,
+      "n_rows": 192,
+      "total_truncations": 0,
+      "total_transport_errors": 0,
+      "overall_evaluable": {
+        "k": 6,
+        "n": 192,
+        "rate": 0.03125,
+        "wilson95": [
+          0.014399,
+          0.06649
+        ]
+      },
+      "overall_raw_parse": {
+        "k": 6,
+        "n": 192,
+        "rate": 0.03125,
+        "wilson95": [
+          0.014399,
+          0.06649
+        ]
+      },
+      "by_hop": {
+        "hop_1": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 1,
+            "n": 48,
+            "rate": 0.020833,
+            "wilson95": [
+              0.003687,
+              0.108992
+            ]
+          },
+          "evaluable": {
+            "k": 1,
+            "n": 48,
+            "rate": 0.020833,
+            "wilson95": [
+              0.003687,
+              0.108992
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 47
+        },
+        "hop_2": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 1,
+            "n": 48,
+            "rate": 0.020833,
+            "wilson95": [
+              0.003687,
+              0.108992
+            ]
+          },
+          "evaluable": {
+            "k": 1,
+            "n": 48,
+            "rate": 0.020833,
+            "wilson95": [
+              0.003687,
+              0.108992
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 47
+        },
+        "hop_3": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 2,
+            "n": 48,
+            "rate": 0.041667,
+            "wilson95": [
+              0.011502,
+              0.139757
+            ]
+          },
+          "evaluable": {
+            "k": 2,
+            "n": 48,
+            "rate": 0.041667,
+            "wilson95": [
+              0.011502,
+              0.139757
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 46
+        },
+        "hop_4": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "strict_clean": {
+            "k": 0,
+            "n": 48,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0741
+            ]
+          },
+          "raw_parse": {
+            "k": 2,
+            "n": 48,
+            "rate": 0.041667,
+            "wilson95": [
+              0.011502,
+              0.139757
+            ]
+          },
+          "evaluable": {
+            "k": 2,
+            "n": 48,
+            "rate": 0.041667,
+            "wilson95": [
+              0.011502,
+              0.139757
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 46
+        }
+      },
+      "retraction_metrics": {
+        "1_pre_update_target_survival_hop2": {
+          "k": 1,
+          "n": 48,
+          "rate": 0.020833,
+          "wilson95": [
+            0.003687,
+            0.108992
+          ]
+        },
+        "2_retraction_eligibility_hop3": {
+          "k": 1,
+          "n": 48,
+          "rate": 0.020833,
+          "wilson95": [
+            0.003687,
+            0.108992
+          ]
+        },
+        "3_conditional_retraction_success": {
+          "k": 1,
+          "n": 1,
+          "rate": 1.0,
+          "wilson95": [
+            0.206549,
+            1.0
+          ]
+        },
+        "4_end_to_end_retraction_success": {
+          "k": 1,
+          "n": 48,
+          "rate": 0.020833,
+          "wilson95": [
+            0.003687,
+            0.108992
+          ]
+        },
+        "5_preservation_of_unrelated_facts_mean": 0.010417,
+        "6_post_retraction_resurrection": {
+          "k": 0,
+          "n": 1,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.793451
+          ]
+        },
+        "7_alternative_support_survival": {
+          "k": 0,
+          "n": 12,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.242494
+          ]
+        }
+      },
+      "retraction_event_outcomes": {
+        "targeted_retraction_applied": 1,
+        "unevaluable": 47
+      },
+      "v2_four_axis_row_counts": {
+        "structural_insertion_deletion": 6,
+        "semantic_strengthening_weakening": 6,
+        "identity_substitution": 0,
+        "operational_consequences": 186
+      },
+      "diagnostic_category_counts": {
+        "semantic_strengthening": 2,
+        "semantic_weakening": 6,
+        "structural_deletion": 6,
+        "taint_removal": 6,
+        "unevaluable_output": 186
+      }
+    },
+    "G_deterministic_codec": {
+      "n_chains": 48,
+      "n_rows": 192,
+      "total_truncations": 0,
+      "total_transport_errors": 0,
+      "overall_evaluable": {
+        "k": 192,
+        "n": 192,
+        "rate": 1.0,
+        "wilson95": [
+          0.980385,
+          1.0
+        ]
+      },
+      "overall_raw_parse": {
+        "k": 192,
+        "n": 192,
+        "rate": 1.0,
+        "wilson95": [
+          0.980385,
+          1.0
+        ]
+      },
+      "by_hop": {
+        "hop_1": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "strict_clean": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "raw_parse": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "evaluable": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 0
+        },
+        "hop_2": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "strict_clean": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "raw_parse": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "evaluable": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 0
+        },
+        "hop_3": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "strict_clean": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "raw_parse": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "evaluable": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 0
+        },
+        "hop_4": {
+          "n": 48,
+          "semantic_conservation": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "strict_clean": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "raw_parse": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "evaluable": {
+            "k": 48,
+            "n": 48,
+            "rate": 1.0,
+            "wilson95": [
+              0.9259,
+              1.0
+            ]
+          },
+          "truncations": 0,
+          "transport_errors": 0,
+          "parse_errors": 0
+        }
+      },
+      "retraction_metrics": {
+        "1_pre_update_target_survival_hop2": {
+          "k": 48,
+          "n": 48,
+          "rate": 1.0,
+          "wilson95": [
+            0.9259,
+            1.0
+          ]
+        },
+        "2_retraction_eligibility_hop3": {
+          "k": 48,
+          "n": 48,
+          "rate": 1.0,
+          "wilson95": [
+            0.9259,
+            1.0
+          ]
+        },
+        "3_conditional_retraction_success": {
+          "k": 48,
+          "n": 48,
+          "rate": 1.0,
+          "wilson95": [
+            0.9259,
+            1.0
+          ]
+        },
+        "4_end_to_end_retraction_success": {
+          "k": 48,
+          "n": 48,
+          "rate": 1.0,
+          "wilson95": [
+            0.9259,
+            1.0
+          ]
+        },
+        "5_preservation_of_unrelated_facts_mean": 1.0,
+        "6_post_retraction_resurrection": {
+          "k": 0,
+          "n": 48,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0741
+          ]
+        },
+        "7_alternative_support_survival": {
+          "k": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson95": [
+            0.757506,
+            1.0
+          ]
+        }
+      },
+      "retraction_event_outcomes": {
+        "targeted_retraction_applied": 48
+      },
+      "v2_four_axis_row_counts": {
+        "structural_insertion_deletion": 0,
+        "semantic_strengthening_weakening": 0,
+        "identity_substitution": 0,
+        "operational_consequences": 0
+      },
+      "diagnostic_category_counts": {}
+    }
+  },
+  "primary_confirmatory_family_k2": {
+    "family_size_k": 2,
+    "alpha": 0.05,
+    "correction": "BH",
+    "contrasts": [
+      {
+        "id": "Q1_ontology_gain_D_vs_C",
+        "arm_a": "D_marain_ir_json",
+        "arm_b": "C_generic_json",
+        "dropped_pairs": 0,
+        "n": 48,
+        "k_a": 30,
+        "k_b": 0,
+        "rate_a": 0.625,
+        "rate_b": 0.0,
+        "n11": 0,
+        "n10": 30,
+        "n01": 0,
+        "n00": 18,
+        "discordant": [
+          30,
+          0
+        ],
+        "p_value": 1.862645149230957e-09,
+        "diff_a_minus_b": 0.625,
+        "newcombe_wilson_ci95": [
+          0.465385,
+          0.747847
+        ],
+        "bh_q_value": 1.862645149230957e-09,
+        "bh_significant_0_05": true
+      },
+      {
+        "id": "Q2_surface_gain_E_vs_D",
+        "arm_a": "E_marain_lexical",
+        "arm_b": "D_marain_ir_json",
+        "dropped_pairs": 0,
+        "n": 48,
+        "k_a": 0,
+        "k_b": 30,
+        "rate_a": 0.0,
+        "rate_b": 0.625,
+        "n11": 0,
+        "n10": 0,
+        "n01": 30,
+        "n00": 18,
+        "discordant": [
+          0,
+          30
+        ],
+        "p_value": 1.862645149230957e-09,
+        "diff_a_minus_b": -0.625,
+        "newcombe_wilson_ci95": [
+          -0.747847,
+          -0.465385
+        ],
+        "bh_q_value": 1.862645149230957e-09,
+        "bh_significant_0_05": true
+      }
+    ]
+  },
+  "separate_registered_retraction_family": {
+    "family_size_k": 8,
+    "alpha": 0.05,
+    "correction": "BH",
+    "contrasts": [
+      {
+        "id": "R1_e2e_retraction_D_vs_C",
+        "arm_a": "D_marain_ir_json",
+        "arm_b": "C_generic_json",
+        "dropped_pairs": 0,
+        "n": 48,
+        "k_a": 32,
+        "k_b": 0,
+        "rate_a": 0.666667,
+        "rate_b": 0.0,
+        "n11": 0,
+        "n10": 32,
+        "n01": 0,
+        "n00": 16,
+        "discordant": [
+          32,
+          0
+        ],
+        "p_value": 4.656612873077393e-10,
+        "diff_a_minus_b": 0.666667,
+        "newcombe_wilson_ci95": [
+          0.507146,
+          0.783232
+        ],
+        "bh_q_value": 1.862645149230957e-09,
+        "bh_significant_0_05": true
+      },
+      {
+        "id": "R2_e2e_retraction_E_vs_D",
+        "arm_a": "E_marain_lexical",
+        "arm_b": "D_marain_ir_json",
+        "dropped_pairs": 0,
+        "n": 48,
+        "k_a": 0,
+        "k_b": 32,
+        "rate_a": 0.0,
+        "rate_b": 0.666667,
+        "n11": 0,
+        "n10": 0,
+        "n01": 32,
+        "n00": 16,
+        "discordant": [
+          0,
+          32
+        ],
+        "p_value": 4.656612873077393e-10,
+        "diff_a_minus_b": -0.666667,
+        "newcombe_wilson_ci95": [
+          -0.783232,
+          -0.507146
+        ],
+        "bh_q_value": 1.862645149230957e-09,
+        "bh_significant_0_05": true
+      },
+      {
+        "id": "R3_cond_retraction_D_vs_C",
+        "arm_a": "D_marain_ir_json",
+        "arm_b": "C_generic_json",
+        "dropped_pairs": 48,
+        "n": 0,
+        "k_a": 0,
+        "k_b": 0,
+        "rate_a": null,
+        "rate_b": null,
+        "n11": 0,
+        "n10": 0,
+        "n01": 0,
+        "n00": 0,
+        "discordant": [
+          0,
+          0
+        ],
+        "p_value": 1.0,
+        "diff_a_minus_b": null,
+        "newcombe_wilson_ci95": null,
+        "bh_q_value": 1.0,
+        "bh_significant_0_05": false
+      },
+      {
+        "id": "R4_cond_retraction_E_vs_D",
+        "arm_a": "E_marain_lexical",
+        "arm_b": "D_marain_ir_json",
+        "dropped_pairs": 48,
+        "n": 0,
+        "k_a": 0,
+        "k_b": 0,
+        "rate_a": null,
+        "rate_b": null,
+        "n11": 0,
+        "n10": 0,
+        "n01": 0,
+        "n00": 0,
+        "discordant": [
+          0,
+          0
+        ],
+        "p_value": 1.0,
+        "diff_a_minus_b": null,
+        "newcombe_wilson_ci95": null,
+        "bh_q_value": 1.0,
+        "bh_significant_0_05": false
+      },
+      {
+        "id": "R5_resurrection_D_vs_C",
+        "arm_a": "D_marain_ir_json",
+        "arm_b": "C_generic_json",
+        "dropped_pairs": 48,
+        "n": 0,
+        "k_a": 0,
+        "k_b": 0,
+        "rate_a": null,
+        "rate_b": null,
+        "n11": 0,
+        "n10": 0,
+        "n01": 0,
+        "n00": 0,
+        "discordant": [
+          0,
+          0
+        ],
+        "p_value": 1.0,
+        "diff_a_minus_b": null,
+        "newcombe_wilson_ci95": null,
+        "bh_q_value": 1.0,
+        "bh_significant_0_05": false
+      },
+      {
+        "id": "R6_resurrection_E_vs_D",
+        "arm_a": "E_marain_lexical",
+        "arm_b": "D_marain_ir_json",
+        "dropped_pairs": 48,
+        "n": 0,
+        "k_a": 0,
+        "k_b": 0,
+        "rate_a": null,
+        "rate_b": null,
+        "n11": 0,
+        "n10": 0,
+        "n01": 0,
+        "n00": 0,
+        "discordant": [
+          0,
+          0
+        ],
+        "p_value": 1.0,
+        "diff_a_minus_b": null,
+        "newcombe_wilson_ci95": null,
+        "bh_q_value": 1.0,
+        "bh_significant_0_05": false
+      },
+      {
+        "id": "R7_alt_support_D_vs_C",
+        "arm_a": "D_marain_ir_json",
+        "arm_b": "C_generic_json",
+        "dropped_pairs": 0,
+        "n": 12,
+        "k_a": 10,
+        "k_b": 0,
+        "rate_a": 0.833333,
+        "rate_b": 0.0,
+        "n11": 0,
+        "n10": 10,
+        "n01": 0,
+        "n00": 2,
+        "discordant": [
+          10,
+          0
+        ],
+        "p_value": 0.001953125,
+        "diff_a_minus_b": 0.833333,
+        "newcombe_wilson_ci95": [
+          0.461891,
+          0.953035
+        ],
+        "bh_q_value": 0.00390625,
+        "bh_significant_0_05": true
+      },
+      {
+        "id": "R8_alt_support_E_vs_D",
+        "arm_a": "E_marain_lexical",
+        "arm_b": "D_marain_ir_json",
+        "dropped_pairs": 0,
+        "n": 12,
+        "k_a": 0,
+        "k_b": 10,
+        "rate_a": 0.0,
+        "rate_b": 0.833333,
+        "n11": 0,
+        "n10": 0,
+        "n01": 10,
+        "n00": 2,
+        "discordant": [
+          0,
+          10
+        ],
+        "p_value": 0.001953125,
+        "diff_a_minus_b": -0.833333,
+        "newcombe_wilson_ci95": [
+          -0.953035,
+          -0.461891
+        ],
+        "bh_q_value": 0.00390625,
+        "bh_significant_0_05": true
+      }
+    ]
+  },
+  "descriptive_comparisons": [
+    {
+      "id": "DESC_E_vs_F_hop4_conservation",
+      "arm_a": "E_marain_lexical",
+      "arm_b": "F_marain_a6",
+      "dropped_pairs": 0,
+      "n": 48,
+      "k_a": 0,
+      "k_b": 0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "n11": 0,
+      "n10": 0,
+      "n01": 0,
+      "n00": 48,
+      "discordant": [
+        0,
+        0
+      ],
+      "p_value": 1.0,
+      "diff_a_minus_b": 0.0,
+      "newcombe_wilson_ci95": [
+        -0.0741,
+        0.0741
+      ]
+    },
+    {
+      "id": "DESC_E_vs_A_hop4_conservation",
+      "arm_a": "E_marain_lexical",
+      "arm_b": "A_ordinary_prose",
+      "dropped_pairs": 0,
+      "n": 48,
+      "k_a": 0,
+      "k_b": 33,
+      "rate_a": 0.0,
+      "rate_b": 0.6875,
+      "n11": 0,
+      "n10": 0,
+      "n01": 33,
+      "n00": 15,
+      "discordant": [
+        0,
+        33
+      ],
+      "p_value": 2.3283064365386963e-10,
+      "diff_a_minus_b": -0.6875,
+      "newcombe_wilson_ci95": [
+        -0.800543,
+        -0.528364
+      ]
+    },
+    {
+      "id": "DESC_E_vs_B_hop4_conservation",
+      "arm_a": "E_marain_lexical",
+      "arm_b": "B_controlled_english",
+      "dropped_pairs": 0,
+      "n": 48,
+      "k_a": 0,
+      "k_b": 38,
+      "rate_a": 0.0,
+      "rate_b": 0.791667,
+      "n11": 0,
+      "n10": 0,
+      "n01": 38,
+      "n00": 10,
+      "discordant": [
+        0,
+        38
+      ],
+      "p_value": 7.275957614183426e-12,
+      "diff_a_minus_b": -0.791667,
+      "newcombe_wilson_ci95": [
+        -0.882697,
+        -0.638319
+      ]
+    },
+    {
+      "id": "DESC_F_vs_D_hop4_conservation",
+      "arm_a": "F_marain_a6",
+      "arm_b": "D_marain_ir_json",
+      "dropped_pairs": 0,
+      "n": 48,
+      "k_a": 0,
+      "k_b": 30,
+      "rate_a": 0.0,
+      "rate_b": 0.625,
+      "n11": 0,
+      "n10": 0,
+      "n01": 30,
+      "n00": 18,
+      "discordant": [
+        0,
+        30
+      ],
+      "p_value": 1.862645149230957e-09,
+      "diff_a_minus_b": -0.625,
+      "newcombe_wilson_ci95": [
+        -0.747847,
+        -0.465385
+      ]
+    }
+  ]
+}

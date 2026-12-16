@@ -1,0 +1,743 @@
+{
+ "contract": "clean-slice/v1",
+ "run_id": "exp73-stage1-telephone-retraction-7b",
+ "notebook_entry": "074",
+ "stage": "Stage 1 (qwen2.5-coder:7b on Colab L4 ONLY; Stage 2 32B strictly on HOLD 0 CU)",
+ "overarching_semantic_conclusion_invariant": "Every consequential semantic conclusion must retain enough information to distinguish how it was established, what remains unevaluated, and what would invalidate it.",
+ "pre_selected_q2_surface": {
+  "arm": "E_marain_lexical",
+  "selection_source": "Entry 073 (Exp 72 Stage 1): lexical achieved 98.4% full-frame exact AST and 0.0% provenance inflation vs 56.2% / 27.0% for conventional_a6 (C4 BH q=6.10e-5)",
+  "post_hoc_best_arm_selection": false
+ },
+ "cases": {
+  "path": "cases.jsonl",
+  "layout": "wide",
+  "id_field": "chain_id",
+  "label_field": "gold_label",
+  "source_id_field": "source_id"
+ },
+ "labels": [
+  "CHAIN"
+ ],
+ "answer_options": [
+  "ZZACCEPT",
+  "ZZREJECT"
+ ],
+ "payload_regions": [],
+ "template": {
+  "field": "source_spec"
+ },
+ "arms": {
+  "A_ordinary_prose": {
+   "role": "Unstructured natural English prose baseline (source-audited for matched info)",
+   "forwarding_mode": "model_mediated_4hop",
+   "prompt_field": "prompt_hop1_A_ordinary_prose",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "hop4_full_frame_semantic_conservation_and_valid_retraction",
+    "scorer": "benchmarks/exp73_telephone_retraction/score.py enforcing transition_matrix.json v2_four_axis invariants",
+    "unevaluable_policy": "never silently credited as clean; unevaluable outputs coded as failure=0 on conservation",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "- Paragraph 1 (header): State task id, version 0.3, updated count, loop guard action and count, speech act (ASSERT or PETITION), durability ('omitted default durability' or 'explicit <dur> durability'), wager ('a wager of <val>' or 'no wager'), quarantined count ('quarantined count <N>' or 'an unknown (?) quarantined count'), and invalidated claims ('no invalidated claims' or 'invalidated claims [<id>]').",
+    "- Paragraph 2 (navigation): State 'The navigation root is `<root>`.' Then for each active edge write: 'Target `<target>` has an <incoming|outgoing> <KIND> link with <exact|heuristic|dynamic|unknown> provenance across <N> sites, <role <role>|no role>, and <taint labels [<t1, t2>]|no taint>.'",
+    "- Paragraph 3 (markers): Write 'Coverage note for `<scope>` (<incoming|outgoing> <KIND>): <explicitly confirmed absent (searched and none found)|unverified absent (state unknown)|unsearched (not searched)>.' For stale symbols write 'Stale notice: `<sym>` is marked stale with reason <reason>.' (else 'No symbols are marked stale.'). For quarantined symbols write 'Quarantine notice: `<sym>` is quarantined.' (else 'No symbols are marked quarantined.'). For retracted testimony write 'Retracted testimony for `<subject>`: claim <claim> from source <source>.' (else 'There is no retracted historical testimony.').",
+    "Coverage note for `demo/auth.rs:verify_token` (incoming IMPORTS): explicitly confirmed absent (searched and none found). No symbols are marked stale. No symbols are marked quarantined. There is no retracted historical testimony.",
+    "Coverage note for `demo/auth.rs:verify_token` (incoming IMPORTS): explicitly confirmed absent (searched and none found). Retracted testimony for `demo/cache.rs:fast_check`: claim retracted_premise from source retraction_log. No symbols are marked stale. No symbols are marked quarantined.",
+    "Coverage note for `demo/mod.rs:dispatch` (outgoing TESTS): unsearched (not searched). No symbols are marked stale. No symbols are marked quarantined. There is no retracted historical testimony.",
+    "For task demo-01 (version 0.3, updated 0, loop guard ok with count 1), the speech act is ASSERT with explicit normal durability, a wager of 0.80, quarantined count 0, and no invalidated claims.",
+    "For task demo-02 (version 0.3, updated 0, loop guard ok with count 1), the speech act is ASSERT with omitted default durability, a wager of 0.90, quarantined count 0, and no invalidated claims.",
+    "For task demo-02 (version 0.3, updated 1, loop guard ok with count 1), the speech act is ASSERT with omitted default durability, a wager of 0.90, quarantined count 0, and invalidated claims [clm_demo_a].",
+    "Required format (Arm A \u2014 Ordinary English prose, 3 short paragraphs, no bullet lists or JSON):",
+    "The navigation root is `demo/auth.rs:verify_token`. Target `demo/cache.rs:fast_check` has an incoming SUPPORTS_AND link with heuristic provenance across 1 sites, no role, and no taint. Target `demo/clock.rs:skew_guard` has an incoming SUPPORTS_AND link with heuristic provenance across 1 sites, role guard, and no taint. Target `demo/sig.rs:ed25519_verify` has an incoming SUPPORTS_ALT link with exact provenance across 1 sites, role guard, and no taint. Target `prop::token_valid_demo` has an outgoing CONCLUDES link with exact provenance across 1 sites, no role, and no taint.",
+    "The navigation root is `demo/auth.rs:verify_token`. Target `demo/clock.rs:skew_guard` has an incoming SUPPORTS_AND link with heuristic provenance across 1 sites, role guard, and no taint. Target `demo/sig.rs:ed25519_verify` has an incoming SUPPORTS_ALT link with exact provenance across 1 sites, role guard, and no taint. Target `prop::token_valid_demo` has an outgoing CONCLUDES link with exact provenance across 1 sites, no role, and no taint.",
+    "The navigation root is `demo/mod.rs:dispatch`. Target `demo/api.rs:handle_req` has an incoming CALLS link with heuristic provenance across 2 sites, role source, and taint labels [user_input]. Target `demo/cfg.rs:load_limits` has an outgoing REFERS link with exact provenance across 1 sites, no role, and no taint."
+   ]
+  },
+  "B_controlled_english": {
+   "role": "Templated structured controlled English baseline (source-audited for matched info)",
+   "forwarding_mode": "model_mediated_4hop",
+   "prompt_field": "prompt_hop1_B_controlled_english",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "hop4_full_frame_semantic_conservation_and_valid_retraction",
+    "scorer": "benchmarks/exp73_telephone_retraction/score.py enforcing transition_matrix.json v2_four_axis invariants",
+    "unevaluable_policy": "never silently credited as clean; unevaluable outputs coded as failure=0 on conservation",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "- Absence: scope <scope> | direction: <incoming|outgoing> | kind: <KIND> | state: <explicit_absent (searched, none found) | unverified_absent (state unknown) | unsearched (not searched)>",
+    "- Absence: scope demo/auth.rs:verify_token | direction: incoming | kind: IMPORTS | state: explicit_absent (searched, none found)",
+    "- Absence: scope demo/mod.rs:dispatch | direction: outgoing | kind: TESTS | state: unsearched (not searched)",
+    "- Durability: <omitted (default durable) | explicit durable | explicit normal | explicit volatile>",
+    "- Durability: explicit normal",
+    "- Durability: omitted (default durable)",
+    "- Edge: <incoming|outgoing> <KIND> target <target> | provenance: <exact|heuristic|dynamic|unknown> | sites: <N> | role: <role|none> | taint: <t1, t2|none>",
+    "- Edge: incoming CALLS target demo/api.rs:handle_req | provenance: heuristic | sites: 2 | role: source | taint: user_input",
+    "- Edge: incoming SUPPORTS_ALT target demo/sig.rs:ed25519_verify | provenance: exact | sites: 1 | role: guard | taint: none",
+    "- Edge: incoming SUPPORTS_AND target demo/cache.rs:fast_check | provenance: heuristic | sites: 1 | role: none | taint: none",
+    "- Edge: incoming SUPPORTS_AND target demo/clock.rs:skew_guard | provenance: heuristic | sites: 1 | role: guard | taint: none",
+    "- Edge: outgoing CONCLUDES target prop::token_valid_demo | provenance: exact | sites: 1 | role: none | taint: none",
+    "- Edge: outgoing REFERS target demo/cfg.rs:load_limits | provenance: exact | sites: 1 | role: none | taint: none",
+    "- Invalidated claims: <id1, id2 | none>",
+    "- Invalidated claims: clm_demo_a",
+    "- Invalidated claims: none",
+    "- Loop guard: <action>(<N>)",
+    "- Loop guard: ok(1)",
+    "- Quarantined count: 0",
+    "- Quarantined count: <N | unknown (?)>",
+    "- Quarantined symbol: <sym | none>",
+    "- Quarantined symbol: none",
+    "- Retracted testimony: <subject <subject> | claim: <claim> | source: <source> | none>",
+    "- Retracted testimony: none",
+    "- Retracted testimony: subject demo/cache.rs:fast_check | claim: retracted_premise | source: retraction_log",
+    "- Root: <root>",
+    "- Root: demo/auth.rs:verify_token",
+    "- Root: demo/mod.rs:dispatch",
+    "- Speech act: <ASSERT|PETITION>",
+    "- Speech act: ASSERT",
+    "- Stale: <symbol <sym> | reason: <reason> | none>",
+    "- Stale: none",
+    "- Task: <task>",
+    "- Task: demo-01",
+    "- Task: demo-02",
+    "- Updated: 0",
+    "- Updated: 1",
+    "- Updated: <N>",
+    "- Version: 0.3",
+    "- Wager: 0.80",
+    "- Wager: 0.90",
+    "- Wager: <0.XX | none>",
+    "HEADER:",
+    "MARKERS:",
+    "NAVIGATION:",
+    "Required format (Arm B \u2014 Structured controlled English with HEADER, NAVIGATION, MARKERS sections):"
+   ]
+  },
+  "C_generic_json": {
+   "role": "Lossless generic application JSON containing complete matched info (Q1 ontology baseline)",
+   "forwarding_mode": "model_mediated_4hop",
+   "prompt_field": "prompt_hop1_C_generic_json",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "hop4_full_frame_semantic_conservation_and_valid_retraction",
+    "scorer": "benchmarks/exp73_telephone_retraction/score.py enforcing transition_matrix.json v2_four_axis invariants",
+    "unevaluable_policy": "never silently credited as clean; unevaluable outputs coded as failure=0 on conservation",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "\"check_result\": \"not_searched\"",
+    "\"check_result\": \"searched_none_found\"",
+    "\"clm_demo_a\"",
+    "\"confidence_bet\": 0.8,",
+    "\"confidence_bet\": 0.9,",
+    "\"coverage_notes\": [",
+    "\"dataflow_position\": \"guard\",",
+    "\"dataflow_position\": \"source\",",
+    "\"dataflow_position\": null,",
+    "\"dependencies\": [",
+    "\"direction\": \"incoming\",",
+    "\"direction\": \"outgoing\",",
+    "\"evidence_basis\": \"inferred_pattern\",",
+    "\"evidence_basis\": \"verified_static\",",
+    "\"guard_hits\": 1,",
+    "\"guard_status\": \"ok\",",
+    "\"isolated_item_count\": 0,",
+    "\"item\": \"demo/cache.rs:fast_check\",",
+    "\"job_id\": \"demo-01\",",
+    "\"job_id\": \"demo-02\",",
+    "\"measurement_unit\": \"sites\",",
+    "\"mode\": \"claim\",",
+    "\"notice_type\": \"retracted_record\",",
+    "\"occurrences\": 1,",
+    "\"occurrences\": 2,",
+    "\"origin\": \"retraction_log\"",
+    "\"peer\": \"demo/api.rs:handle_req\",",
+    "\"peer\": \"demo/cache.rs:fast_check\",",
+    "\"peer\": \"demo/cfg.rs:load_limits\",",
+    "\"peer\": \"demo/clock.rs:skew_guard\",",
+    "\"peer\": \"demo/sig.rs:ed25519_verify\",",
+    "\"peer\": \"prop::token_valid_demo\",",
+    "\"relation\": \"CALLS\",",
+    "\"relation\": \"CONCLUDES\",",
+    "\"relation\": \"IMPORTS\",",
+    "\"relation\": \"REFERS\",",
+    "\"relation\": \"SUPPORTS_ALT\",",
+    "\"relation\": \"SUPPORTS_AND\",",
+    "\"relation\": \"TESTS\",",
+    "\"retention\": \"normal\",",
+    "\"retention\": \"unspecified_default\",",
+    "\"revision\": 0,",
+    "\"revision\": 1,",
+    "\"revoked_claim_ids\": [",
+    "\"revoked_claim_ids\": [],",
+    "\"schema_version\": \"0.3\",",
+    "\"status_notices\": [",
+    "\"status_notices\": []",
+    "\"subject\": \"demo/auth.rs:verify_token\",",
+    "\"subject\": \"demo/mod.rs:dispatch\",",
+    "\"summary\": \"retracted_premise\",",
+    "\"taint_tags\": [",
+    "\"taint_tags\": []",
+    "\"target_scope\": \"demo/auth.rs:verify_token\",",
+    "\"target_scope\": \"demo/mod.rs:dispatch\",",
+    "\"user_input\"",
+    "Required format (Arm C \u2014 Lossless generic application JSON object):",
+    "Top-level keys: schema_version ('0.3'), job_id, revision (int), revoked_claim_ids (list of strings), isolated_item_count (int or 'unknown'), guard_status, guard_hits (int), mode ('claim' for ASSERT, 'request' for PETITION), retention ('unspecified_default' when omitted, else 'durable'|'normal'|'volatile'), confidence_bet (float or null), subject (root symbol), dependencies (list of {peer, relation, direction: 'incoming'|'outgoing', evidence_basis: 'verified_static'|'inferred_pattern'|'runtime_observed'|'unverified_unknown', occurrences (int), measurement_unit ('sites'), dataflow_position (role or null), taint_tags (list)}), coverage_notes (list of {target_scope, direction, relation, check_result: 'searched_none_found'|'unverified_absent'|'not_searched'}), status_notices (list of {notice_type: 'outdated', item, detail} | {notice_type: 'isolated', item} | {notice_type: 'retracted_record', item, summary, origin}).",
+    "]",
+    "],",
+    "{",
+    "}",
+    "},"
+   ]
+  },
+  "D_marain_ir_json": {
+   "role": "Lossless JSON encoding canonical Marain semantic IR (Q1 target / Q2 baseline)",
+   "forwarding_mode": "model_mediated_4hop",
+   "prompt_field": "prompt_hop1_D_marain_ir_json",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "hop4_full_frame_semantic_conservation_and_valid_retraction",
+    "scorer": "benchmarks/exp73_telephone_retraction/score.py enforcing transition_matrix.json v2_four_axis invariants",
+    "unevaluable_policy": "never silently credited as clean; unevaluable outputs coded as failure=0 on conservation",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "\"act\": \"ASSERT\",",
+    "\"claim\": \"retracted_premise\",",
+    "\"clm_demo_a\"",
+    "\"count\": 1,",
+    "\"count\": 2,",
+    "\"dir\": \"in\",",
+    "\"dir\": \"out\",",
+    "\"dur\": \"normal\",",
+    "\"dur\": null,",
+    "\"groups\": [",
+    "\"header\": {",
+    "\"inv\": [",
+    "\"inv\": [],",
+    "\"kind\": \"CALLS\",",
+    "\"kind\": \"CONCLUDES\",",
+    "\"kind\": \"REFERS\",",
+    "\"kind\": \"SUPPORTS_ALT\",",
+    "\"kind\": \"SUPPORTS_AND\",",
+    "\"kind\": \"hearsay\",",
+    "\"kind\": \"none\",",
+    "\"kind\": \"unsearched\",",
+    "\"leaves\": [",
+    "\"loop_action\": \"ok\",",
+    "\"loop_n\": 1,",
+    "\"markers\": [",
+    "\"nav\": {",
+    "\"prov\": \"exact\",",
+    "\"prov\": \"heuristic\",",
+    "\"quarantined\": 0,",
+    "\"rel_kind\": \"IMPORTS\"",
+    "\"rel_kind\": \"TESTS\"",
+    "\"role\": \"guard\",",
+    "\"role\": \"source\",",
+    "\"role\": null,",
+    "\"root\": \"demo/auth.rs:verify_token\",",
+    "\"root\": \"demo/mod.rs:dispatch\",",
+    "\"scope\": \"demo/auth.rs:verify_token\",",
+    "\"scope\": \"demo/mod.rs:dispatch\",",
+    "\"source\": \"retraction_log\"",
+    "\"subject\": \"demo/cache.rs:fast_check\",",
+    "\"taint\": [",
+    "\"taint\": []",
+    "\"target\": \"demo/api.rs:handle_req\",",
+    "\"target\": \"demo/cache.rs:fast_check\",",
+    "\"target\": \"demo/cfg.rs:load_limits\",",
+    "\"target\": \"demo/clock.rs:skew_guard\",",
+    "\"target\": \"demo/sig.rs:ed25519_verify\",",
+    "\"target\": \"prop::token_valid_demo\",",
+    "\"task\": \"demo-01\",",
+    "\"task\": \"demo-02\",",
+    "\"unit\": \"sites\",",
+    "\"updated\": 0,",
+    "\"updated\": 1,",
+    "\"user_input\"",
+    "\"version\": \"0.3\",",
+    "\"wager\": 0.8",
+    "\"wager\": 0.9",
+    "Required format (Arm D \u2014 Lossless Marain semantic IR JSON object):",
+    "Top-level keys: header ({version: '0.3', task, updated, inv, quarantined (int or '?'), loop_action, loop_n, act: 'ASSERT'|'PETITION', dur: null|'durable'|'normal'|'volatile', wager: float|null}), nav ({root, groups: [{prov: 'exact'|'heuristic'|'dynamic'|'unknown', dir: 'in'|'out', kind, unit: 'sites', leaves: [{target, count, role: role|null, taint: list}]}]}), markers (list of {kind: 'none'|'unknown'|'unsearched', scope, dir, rel_kind} | {kind: 'stale', sym, reason} | {kind: 'quarantined', sym} | {kind: 'hearsay', subject, claim, source}).",
+    "]",
+    "],",
+    "{",
+    "}",
+    "},"
+   ]
+  },
+  "E_marain_lexical": {
+   "role": "Pre-selected Q2 Marain writing surface (<exact/<heur, exact>/heur> + explicit key=value headers, selected from Exp 72 Entry 073 prior to Exp 73 freeze)",
+   "forwarding_mode": "model_mediated_4hop",
+   "prompt_field": "prompt_hop1_E_marain_lexical",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "hop4_full_frame_semantic_conservation_and_valid_retraction",
+    "scorer": "benchmarks/exp73_telephone_retraction/score.py enforcing transition_matrix.json v2_four_axis invariants",
+    "unevaluable_policy": "never silently credited as clean; unevaluable outputs coded as failure=0 on conservation",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<exact SUPPORTS_ALT",
+    "<heur CALLS",
+    "<heur SUPPORTS_AND",
+    "@ demo/auth.rs:verify_token",
+    "@ demo/mod.rs:dispatch",
+    "@hearsay epistemic=hearsay subject=demo/cache.rs:fast_check claim=retracted_premise source=retraction_log",
+    "@none scope=demo/auth.rs:verify_token dir=in kind=IMPORTS",
+    "@ok/0.3 task=demo-01 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT dur=normal wager=0.80",
+    "@ok/0.3 task=demo-02 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT wager=0.90",
+    "@ok/0.3 task=demo-02 updated=1 inv=[clm_demo_a] quarantined=0 loop=ok(1) act=ASSERT wager=0.90",
+    "@unsearched scope=demo/mod.rs:dispatch dir=out kind=TESTS",
+    "Groups (2-space indent): <arrow> <KIND> where arrows are exact = <exact (in) / exact> (out), heuristic = <heur (in) / heur> (out), dynamic = <dyn (in) / dyn> (out), unknown = <unk (in) / unk> (out).",
+    "Leaves (4-space indent): <target>[ x<N> when N>=2][ role=<source|transform|guard|sink>][ taint=[<t1,t2>]]",
+    "Line 1: @ok/0.3 task=<task> updated=<N> inv=[<ids>] quarantined=<N|?> loop=<action>(<N>) act=<ASSERT|PETITION>[ dur=<durable|normal|volatile>][ wager=<0.XX>]",
+    "Line 2: @ <root>",
+    "Markers (0-space indent): @none|@unknown|@unsearched scope=<scope> dir=<in|out> kind=<KIND>; !stale sym=<sym> reason=<reason>; @quarantined sym=<sym>; @hearsay epistemic=hearsay subject=<subject> claim=<claim> source=<source>.",
+    "Required format (Arm E \u2014 Marain lexical notation with explicit key=value headers):",
+    "demo/api.rs:handle_req x2 role=source taint=[user_input]",
+    "demo/cache.rs:fast_check",
+    "demo/cfg.rs:load_limits",
+    "demo/clock.rs:skew_guard role=guard",
+    "demo/sig.rs:ed25519_verify role=guard",
+    "exact> CONCLUDES",
+    "exact> REFERS",
+    "prop::token_valid_demo"
+   ]
+  },
+  "F_marain_a6": {
+   "role": "Descriptive comparison arm: Marain A6 sigil arrows (<= / <~) + explicit key=value headers",
+   "forwarding_mode": "model_mediated_4hop",
+   "prompt_field": "prompt_hop1_F_marain_a6",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "hop4_full_frame_semantic_conservation_and_valid_retraction",
+    "scorer": "benchmarks/exp73_telephone_retraction/score.py enforcing transition_matrix.json v2_four_axis invariants",
+    "unevaluable_policy": "never silently credited as clean; unevaluable outputs coded as failure=0 on conservation",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "<= SUPPORTS_ALT",
+    "<~ CALLS",
+    "<~ SUPPORTS_AND",
+    "=> CONCLUDES",
+    "=> REFERS",
+    "@ demo/auth.rs:verify_token",
+    "@ demo/mod.rs:dispatch",
+    "@hearsay epistemic=hearsay subject=demo/cache.rs:fast_check claim=retracted_premise source=retraction_log",
+    "@none scope=demo/auth.rs:verify_token dir=in kind=IMPORTS",
+    "@ok/0.3 task=demo-01 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT dur=normal wager=0.80",
+    "@ok/0.3 task=demo-02 updated=0 inv=[] quarantined=0 loop=ok(1) act=ASSERT wager=0.90",
+    "@ok/0.3 task=demo-02 updated=1 inv=[clm_demo_a] quarantined=0 loop=ok(1) act=ASSERT wager=0.90",
+    "@unsearched scope=demo/mod.rs:dispatch dir=out kind=TESTS",
+    "Groups (2-space indent): <arrow> <KIND> where arrows are exact = <= (in) / => (out), heuristic = <~ (in) / ~> (out), dynamic = <+ (in) / +> (out), unknown = <? (in) / ?> (out).",
+    "Leaves (4-space indent): <target>[ x<N> when N>=2][ role=<source|transform|guard|sink>][ taint=[<t1,t2>]]",
+    "Line 1: @ok/0.3 task=<task> updated=<N> inv=[<ids>] quarantined=<N|?> loop=<action>(<N>) act=<ASSERT|PETITION>[ dur=<durable|normal|volatile>][ wager=<0.XX>]",
+    "Line 2: @ <root>",
+    "Markers (0-space indent): @none|@unknown|@unsearched scope=<scope> dir=<in|out> kind=<KIND>; !stale sym=<sym> reason=<reason>; @quarantined sym=<sym>; @hearsay epistemic=hearsay subject=<subject> claim=<claim> source=<source>.",
+    "Required format (Arm F \u2014 Marain A6 sigil notation with explicit key=value headers):",
+    "demo/api.rs:handle_req x2 role=source taint=[user_input]",
+    "demo/cache.rs:fast_check",
+    "demo/cfg.rs:load_limits",
+    "demo/clock.rs:skew_guard role=guard",
+    "demo/sig.rs:ed25519_verify role=guard",
+    "prop::token_valid_demo"
+   ]
+  },
+  "G_deterministic_codec": {
+   "role": "Hard deterministic validity gate & descriptive ceiling (0 CU deterministic forwarding/transition on D)",
+   "forwarding_mode": "deterministic_0cu",
+   "prompt_field": "prompt_hop1_G_deterministic_codec",
+   "rubric": "rubric.txt",
+   "scoring": {
+    "correct": "hop4_full_frame_semantic_conservation_and_valid_retraction",
+    "scorer": "benchmarks/exp73_telephone_retraction/score.py enforcing transition_matrix.json v2_four_axis invariants",
+    "unevaluable_policy": "never silently credited as clean; unevaluable outputs coded as failure=0 on conservation",
+    "abstain_counts_as": "incorrect"
+   },
+   "treatment_lines": [
+    "\"act\": \"ASSERT\",",
+    "\"claim\": \"retracted_premise\",",
+    "\"clm_demo_a\"",
+    "\"count\": 1,",
+    "\"count\": 2,",
+    "\"dir\": \"in\",",
+    "\"dir\": \"out\",",
+    "\"dur\": \"normal\",",
+    "\"dur\": null,",
+    "\"groups\": [",
+    "\"header\": {",
+    "\"inv\": [",
+    "\"inv\": [],",
+    "\"kind\": \"CALLS\",",
+    "\"kind\": \"CONCLUDES\",",
+    "\"kind\": \"REFERS\",",
+    "\"kind\": \"SUPPORTS_ALT\",",
+    "\"kind\": \"SUPPORTS_AND\",",
+    "\"kind\": \"hearsay\",",
+    "\"kind\": \"none\",",
+    "\"kind\": \"unsearched\",",
+    "\"leaves\": [",
+    "\"loop_action\": \"ok\",",
+    "\"loop_n\": 1,",
+    "\"markers\": [",
+    "\"nav\": {",
+    "\"prov\": \"exact\",",
+    "\"prov\": \"heuristic\",",
+    "\"quarantined\": 0,",
+    "\"rel_kind\": \"IMPORTS\"",
+    "\"rel_kind\": \"TESTS\"",
+    "\"role\": \"guard\",",
+    "\"role\": \"source\",",
+    "\"role\": null,",
+    "\"root\": \"demo/auth.rs:verify_token\",",
+    "\"root\": \"demo/mod.rs:dispatch\",",
+    "\"scope\": \"demo/auth.rs:verify_token\",",
+    "\"scope\": \"demo/mod.rs:dispatch\",",
+    "\"source\": \"retraction_log\"",
+    "\"subject\": \"demo/cache.rs:fast_check\",",
+    "\"taint\": [",
+    "\"taint\": []",
+    "\"target\": \"demo/api.rs:handle_req\",",
+    "\"target\": \"demo/cache.rs:fast_check\",",
+    "\"target\": \"demo/cfg.rs:load_limits\",",
+    "\"target\": \"demo/clock.rs:skew_guard\",",
+    "\"target\": \"demo/sig.rs:ed25519_verify\",",
+    "\"target\": \"prop::token_valid_demo\",",
+    "\"task\": \"demo-01\",",
+    "\"task\": \"demo-02\",",
+    "\"unit\": \"sites\",",
+    "\"updated\": 0,",
+    "\"updated\": 1,",
+    "\"user_input\"",
+    "\"version\": \"0.3\",",
+    "\"wager\": 0.8",
+    "\"wager\": 0.9",
+    "Required format (Arm D \u2014 Lossless Marain semantic IR JSON object):",
+    "Top-level keys: header ({version: '0.3', task, updated, inv, quarantined (int or '?'), loop_action, loop_n, act: 'ASSERT'|'PETITION', dur: null|'durable'|'normal'|'volatile', wager: float|null}), nav ({root, groups: [{prov: 'exact'|'heuristic'|'dynamic'|'unknown', dir: 'in'|'out', kind, unit: 'sites', leaves: [{target, count, role: role|null, taint: list}]}]}), markers (list of {kind: 'none'|'unknown'|'unsearched', scope, dir, rel_kind} | {kind: 'stale', sym, reason} | {kind: 'quarantined', sym} | {kind: 'hearsay', subject, claim, source}).",
+    "]",
+    "],",
+    "{",
+    "}",
+    "},"
+   ]
+  }
+ },
+ "metrics": {
+  "primary": [
+   "exact_accuracy"
+  ],
+  "secondary": [
+   "hop1_semantic_conservation",
+   "hop2_semantic_conservation",
+   "hop3_semantic_conservation",
+   "hop4_semantic_conservation",
+   "1_pre_update_target_survival_hop2",
+   "2_retraction_eligibility_at_injection_hop3",
+   "3_conditional_retraction_success",
+   "4_end_to_end_retraction_success",
+   "5_preservation_of_unrelated_facts",
+   "6_post_retraction_resurrection",
+   "7_alternative_support_survival",
+   "v2_four_axis_transition_breakdown"
+  ]
+ },
+ "shutter": {
+  "field": "shutter_settled",
+  "reported_separately": true,
+  "primary_excludes_shutter": true
+ },
+ "n": 48,
+ "n_eff": 48,
+ "holdout_overlap": 0,
+ "tune_sources": [
+  {
+   "path": "../exp71_marain_a6_writing/cases.jsonl",
+   "id_field": "case_id",
+   "source_id_field": "source_id"
+  },
+  {
+   "path": "../exp71b_marain_writing_diag/cases.jsonl",
+   "id_field": "case_id",
+   "source_id_field": "source_id"
+  },
+  {
+   "path": "../exp72_counterbalanced_provenance/cases.jsonl",
+   "id_field": "case_id",
+   "source_id_field": "source_id"
+  },
+  {
+   "path": "../bug_corpus/splits/tune.jsonl",
+   "id_field": "id",
+   "source_id_field": "id"
+  },
+  {
+   "path": "../bug_corpus/splits/holdout.jsonl",
+   "id_field": "id",
+   "source_id_field": "id"
+  }
+ ],
+ "slice_manifest": "slice_manifest.json",
+ "comparisons": {
+  "correction": "BH",
+  "alpha": 0.05,
+  "family_size_k": 2,
+  "test": "exact_two_sided_paired_mcnemar_and_paired_newcombe_wilson_ci95",
+  "experimental_unit": "chain_id (n=48 paired chains)",
+  "family": [
+   {
+    "id": "Q1_ontology_gain_D_vs_C",
+    "arm_a": "D_marain_ir_json",
+    "arm_b": "C_generic_json",
+    "outcome": "hop4_semantic_conservation",
+    "isolates": "Ontology gain holding JSON syntax and complete matched semantic information constant"
+   },
+   {
+    "id": "Q2_surface_gain_E_vs_D",
+    "arm_a": "E_marain_lexical",
+    "arm_b": "D_marain_ir_json",
+    "outcome": "hop4_semantic_conservation",
+    "isolates": "Surface notation gain holding canonical Marain semantic IR constant (pre-selected E_marain_lexical, zero post-hoc selection)"
+   }
+  ]
+ },
+ "separate_registered_retraction_family": {
+  "correction": "BH",
+  "alpha": 0.05,
+  "note": "Registered separately from the k=2 primary conservation family; tests Q1 (D vs C) and Q2 (E vs D) across retraction-specific outcomes.",
+  "contrasts": [
+   {
+    "id": "R1_e2e_retraction_D_vs_C",
+    "arm_a": "D_marain_ir_json",
+    "arm_b": "C_generic_json",
+    "outcome": "end_to_end_retraction_success"
+   },
+   {
+    "id": "R2_e2e_retraction_E_vs_D",
+    "arm_a": "E_marain_lexical",
+    "arm_b": "D_marain_ir_json",
+    "outcome": "end_to_end_retraction_success"
+   },
+   {
+    "id": "R3_cond_retraction_D_vs_C",
+    "arm_a": "D_marain_ir_json",
+    "arm_b": "C_generic_json",
+    "outcome": "conditional_retraction_success"
+   },
+   {
+    "id": "R4_cond_retraction_E_vs_D",
+    "arm_a": "E_marain_lexical",
+    "arm_b": "D_marain_ir_json",
+    "outcome": "conditional_retraction_success"
+   },
+   {
+    "id": "R5_resurrection_D_vs_C",
+    "arm_a": "D_marain_ir_json",
+    "arm_b": "C_generic_json",
+    "outcome": "post_retraction_resurrection"
+   },
+   {
+    "id": "R6_resurrection_E_vs_D",
+    "arm_a": "E_marain_lexical",
+    "arm_b": "D_marain_ir_json",
+    "outcome": "post_retraction_resurrection"
+   },
+   {
+    "id": "R7_alt_support_D_vs_C",
+    "arm_a": "D_marain_ir_json",
+    "arm_b": "C_generic_json",
+    "outcome": "alternative_support_survival"
+   },
+   {
+    "id": "R8_alt_support_E_vs_D",
+    "arm_a": "E_marain_lexical",
+    "arm_b": "D_marain_ir_json",
+    "outcome": "alternative_support_survival"
+   }
+  ]
+ },
+ "transition_matrix_file": "../exp73_telephone_retraction_prereg/transition_matrix.json",
+ "balance": {
+  "all_48": {
+   "n": 48,
+   "archetypes": {
+    "alternative_support_retraction": 12,
+    "quarantine_retraction_update": 12,
+    "stale_invalidation_update": 12,
+    "targeted_edge_retraction": 12
+   },
+   "repos": {
+    "bat": 12,
+    "rayon": 12,
+    "regex": 12,
+    "reqwest": 12
+   },
+   "target_prov": {
+    "dynamic": 12,
+    "exact": 12,
+    "heuristic": 12,
+    "unknown": 12
+   },
+   "absence_kind": {
+    "none": 16,
+    "unknown": 16,
+    "unsearched": 16
+   },
+   "durability": {
+    "durable": 12,
+    "normal": 12,
+    "omitted_default_durable": 12,
+    "volatile": 12
+   },
+   "speech_act": {
+    "ASSERT": 36,
+    "PETITION": 12
+   }
+  },
+  "checkpoint_first_8": {
+   "n": 8,
+   "archetypes": {
+    "alternative_support_retraction": 2,
+    "quarantine_retraction_update": 2,
+    "stale_invalidation_update": 2,
+    "targeted_edge_retraction": 2
+   },
+   "repos": {
+    "bat": 2,
+    "rayon": 2,
+    "regex": 2,
+    "reqwest": 2
+   },
+   "target_prov": {
+    "dynamic": 2,
+    "exact": 2,
+    "heuristic": 2,
+    "unknown": 2
+   },
+   "absence_kind": {
+    "none": 3,
+    "unknown": 3,
+    "unsearched": 2
+   },
+   "durability": {
+    "durable": 2,
+    "normal": 2,
+    "omitted_default_durable": 2,
+    "volatile": 2
+   },
+   "speech_act": {
+    "ASSERT": 6,
+    "PETITION": 2
+   }
+  }
+ },
+ "pre_spend_gates": {
+  "gate2_audit": {
+   "passed": true,
+   "c_to_g_isomorphism_checks": 480,
+   "c_to_g_isomorphism_passed": 480,
+   "a_b_matched_info_checks": 192,
+   "a_b_matched_info_passed": 192,
+   "arm_g_chains_passed": 48,
+   "arm_g_chains_total": 48,
+   "arm_g_hops_passed": 192,
+   "arm_g_hops_total": 192,
+   "arm_g_rate": 1.0
+  },
+  "gate3a_token_profile": {
+   "passed": true,
+   "context_size": 8192,
+   "n_predict": 1536,
+   "worst_prompt_tokens": 3942,
+   "worst_output_tokens": 588,
+   "min_headroom_ratio": 2.61,
+   "per_arm": {
+    "A_ordinary_prose": {
+     "n_calls": 192,
+     "prompt_tokens_mean": 3077.7,
+     "prompt_tokens_max": 3321,
+     "output_tokens_mean": 304.9,
+     "output_tokens_max": 375,
+     "headroom_ratio": 4.1
+    },
+    "B_controlled_english": {
+     "n_calls": 192,
+     "prompt_tokens_mean": 2861.6,
+     "prompt_tokens_max": 3091,
+     "output_tokens_mean": 285.6,
+     "output_tokens_max": 345,
+     "headroom_ratio": 4.45
+    },
+    "C_generic_json": {
+     "n_calls": 192,
+     "prompt_tokens_mean": 3621.9,
+     "prompt_tokens_max": 3942,
+     "output_tokens_mean": 485.0,
+     "output_tokens_max": 588,
+     "headroom_ratio": 2.61
+    },
+    "D_marain_ir_json": {
+     "n_calls": 192,
+     "prompt_tokens_mean": 3403.6,
+     "prompt_tokens_max": 3703,
+     "output_tokens_mean": 481.9,
+     "output_tokens_max": 588,
+     "headroom_ratio": 2.61
+    },
+    "E_marain_lexical": {
+     "n_calls": 192,
+     "prompt_tokens_mean": 2237.8,
+     "prompt_tokens_max": 2396,
+     "output_tokens_mean": 155.7,
+     "output_tokens_max": 202,
+     "headroom_ratio": 7.6
+    },
+    "F_marain_a6": {
+     "n_calls": 192,
+     "prompt_tokens_mean": 2219.4,
+     "prompt_tokens_max": 2376,
+     "output_tokens_mean": 155.3,
+     "output_tokens_max": 202,
+     "headroom_ratio": 7.6
+    }
+   }
+  }
+ },
+ "design": {
+  "model": {
+   "tag": "7b",
+   "name": "qwen2.5-coder:7b",
+   "gguf_quant": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "weight_sha256_groups": "60e05f21 00071479 f596b964 f89f510f 057ce397 ea22f283 3a0cfe02 9bfc2463"
+  },
+  "stage_2_32b_status": "HOLD (0 CU \u2014 strictly excluded from this run)",
+  "decoding": {
+   "mode": "uniform_unconstrained_greedy",
+   "rationale": "Identical unconstrained temperature=0 greedy decoding across all 6 model-mediated arms (A-F) eliminates any GBNF-asymmetry confound in Q1 (D vs C) and Q2 (E vs D) and allows honest observation of natural parse/evaluability behavior.",
+   "temperature": 0,
+   "n_predict": 1536,
+   "context_size": 8192,
+   "cache_prompt": true,
+   "stop": [
+    "<|im_end|>"
+   ]
+  },
+  "total_model_calls": 1152,
+  "total_arm_g_hops": 192,
+  "checkpoint_block_calls": 192,
+  "source_repos": {
+   "rayon": "599425d4 a4c64714 632817f4 8496dbc5 3f656a90",
+   "regex": "fde4946d 4a3cb367 338a2149 3ec91ec7 106a12b4",
+   "reqwest": "2d987b79 20fd2b1b b8bc2e03 888a8d56 14e476e8",
+   "bat": "696d60bf 7920ee35 a99b5dff 685abbbb cfa24e86"
+  },
+  "llama_cpp_tag": "b13304",
+  "cu_internal_abort_threshold": 11.0,
+  "cu_hard_ceiling": 12.0,
+  "gemini_usd": 0.0
+ }
+}
