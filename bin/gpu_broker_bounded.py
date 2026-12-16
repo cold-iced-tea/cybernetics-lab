@@ -150,15 +150,27 @@ class ColabAllocator:
         self.endpoints = {}
         self.tunnels = {}
         self.uncertain = set()
+        self.watch = None
+        self.events = []
+
+    def _events(self, stderr):
+        for name, status, ms in re.findall(
+                r"^FOUNDRY (busy|precheck|creating|refused|ambiguous|assigned|pending|lookup_error|"
+                r"reconciled|unconfirmed) (0|[45]\d\d) (\d{1,9})$", stderr, re.M):
+            self.events.append(dict(event=name, http=int(status) or None, elapsed_ms=int(ms)))
 
     def _run(self, *args, timeout, code=None):
         try:
             if callable(timeout):
                 timeout()  # check the allocation deadline before starting the command
+            env = {**os.environ, "COLAB_CLI_ASSIGN_RETRIES": "0"}
+            watched = args[0] == "new" and self.watch
+            if watched:
+                env.update(FOUNDRY_DEADLINE=str(self.capacity_end), FOUNDRY_POLICY=json.dumps(self.watch))
             with subprocess.Popen(
                 [self.binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, text=True, start_new_session=True,
-                env={**os.environ, "COLAB_CLI_ASSIGN_RETRIES": "0"},
+                env=env,
             ) as proc:
                 try:
                     if callable(timeout):
@@ -176,8 +188,13 @@ class ColabAllocator:
                 except BaseException:
                     with suppress(ProcessLookupError):
                         os.killpg(proc.pid, signal.SIGKILL)
-                    proc.communicate()
+                    _, stderr = proc.communicate()
+                    if watched:
+                        self._events(stderr)
+                        self.events.append(dict(event="interrupted"))
                     raise
+                if watched:
+                    self._events(stderr)
                 return subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise RuntimeError(f"colab {args[0]} failed or timed out") from exc
@@ -221,15 +238,33 @@ class ColabAllocator:
     def allocate(self, session, tier, model, remaining):
         # Reconcile ambiguous creation failures during teardown, even before new returns.
         self.uncertain.add(session)
-        result = self._run("new", "-s", session, "--gpu", tier.upper(), timeout=remaining)
+        timeout = remaining
+        if self.watch:
+            self.events.clear()
+            self.capacity_end = self.now() + min(remaining(), self.watch["capacity_seconds"])
+
+            def timeout():
+                left = min(remaining(), self.capacity_end - self.now())
+                if left <= 0:
+                    raise RuntimeError("capacity window expired")
+                return left
+
+        result = self._run("new", "-s", session, "--gpu", tier.upper(), timeout=timeout)
         if result.returncode:
             diagnostics = re.findall(r"^(?:Colab create failed: )?([A-Za-z]*Error)", result.stderr, re.M)
             logging.warning("Colab new failed for %s (exit %s, diagnostics %s)",
                             session, result.returncode, diagnostics[-4:])
-            if "[colab] Allocation refused (precondition failed)." in result.stderr:
+            if self.watch:
+                if (result.returncode == 76 and self.events and
+                        self.events[-1]["event"] in ("busy", "precheck", "refused")):
+                    self.uncertain.discard(session)
+                    raise NoCapacity("Colab declined allocation")
+            elif "[colab] Allocation refused (precondition failed)." in result.stderr:
                 self.uncertain.discard(session)
                 raise NoCapacity(f"Colab refused {tier} capacity")
             raise RuntimeError("Colab allocation outcome is uncertain")
+        if self.watch:
+            self.provisioned_at = self.now()
         rows = self.sessions(remaining)
         matches = [(endpoint, actual) for endpoint, (name, actual) in rows.items() if name == session]
         if len(matches) != 1:
@@ -273,6 +308,8 @@ class ColabAllocator:
         except OSError:
             directory.cleanup()
             raise
+        if self.watch:
+            self.bootstrap_at = self.now()
         self.tunnels[session] = process, directory
         return Assignment(actual, address)
 
@@ -456,10 +493,12 @@ class BoundedBroker:
             raise LeaseError(400, "gpu must list distinct a100/l4 tiers in preference order")
         return model, tiers, cu, minutes
 
-    def acquire(self, payload):
+    def acquire(self, payload, *, deadline=None):
         request_start = self.now()
         model, tiers, cu, minutes = self._request(payload)
         request_deadline = request_start + minutes * 60
+        if deadline is not None:
+            request_deadline = min(request_deadline, deadline)
         pin = self.approval.models[model]
         if not self.admission.acquire(blocking=False):
             raise LeaseError(409, "Colab allocation or shutdown in progress")

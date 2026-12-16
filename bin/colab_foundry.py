@@ -20,6 +20,7 @@ import zlib
 
 import gpu_broker_bounded as broker
 import spend_lock
+import foundry_policy as watch
 
 ROOT = Path(__file__).resolve().parent
 STORE = Path.home() / ".local/state/summonr-lab/foundry"
@@ -60,7 +61,10 @@ def examples():
 
 
 def prepare(spec):
-    check(set(spec) == {"objective", "profile", "window", "slots", "max_cu",
+    spec = {"queue_seconds": 0, "capacity_seconds": 600, **spec}
+    for key, minimum in (("queue_seconds", 0), ("capacity_seconds", 1)):
+        check(type(spec[key]) is int and minimum <= spec[key] <= 1200, "invalid " + key)
+    check(set(spec) == {"queue_seconds", "capacity_seconds"} | {"objective", "profile", "window", "slots", "max_cu",
                         "minutes", "max_tokens", "chains", "benchmark"}, "unexpected manifest fields")
     check(SAFE.fullmatch(spec["objective"]), "invalid objective")
     profile = spec["profile"]
@@ -97,7 +101,9 @@ def prepare(spec):
 
 
 def plan(spec):
-    files = ("foundry_bootstrap.py", "gpu_broker_bounded.py", "colab_foundry.py", "spend_lock.py", "foundry-colab4")
+    spec = prepare(spec)
+    files = ("foundry_capacity.py", "foundry_policy.py", "foundry-watch.yaml",
+             "foundry_bootstrap.py", "gpu_broker_bounded.py", "colab_foundry.py", "spend_lock.py", "foundry-colab4")
     code = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files}
     stages = [n for n in SWEEP if n <= spec["slots"]] if spec["benchmark"] else [spec["slots"]]
     return {k: v for k, v in spec.items() if k != "chains"} | {
@@ -213,7 +219,7 @@ print('FOUNDRY '+json.dumps(rows[-3600:]))"""
             "mean_busy_pct":statistics.mean(r[0] for r in readings)}
 
 
-def campaign(spec, report, folder, allocator, prior):
+def campaign(spec, report, folder, allocator, prior, deadline):
     tier, model, approval = config(spec)
     state = broker.BoundedBroker(approval, allocator, approval.max_cu, approval.max_minutes,
                                  broker.RATE_UPPER_BOUNDS, now=time.monotonic,
@@ -224,9 +230,13 @@ def campaign(spec, report, folder, allocator, prior):
         worker.start()
     try:
         entry = state.acquire(dict(owner=approval.owner, model=model, gpu=tier,
-                                   max_cu=approval.max_cu, max_minutes=approval.max_minutes))
+                                   max_cu=approval.max_cu, max_minutes=approval.max_minutes), deadline=deadline)
         lease = state.validate(entry["lease_id"], entry["lease_token"], model, None)
         report.update(session=lease.session, setup_seconds=time.monotonic()-started)
+        if hasattr(allocator, "bootstrap_at"):
+            report.update(provisioning_seconds=allocator.provisioned_at-started,
+                          verification_seconds=allocator.bootstrap_at-allocator.provisioned_at,
+                          model_startup_seconds=time.monotonic()-allocator.bootstrap_at)
         rate = allocator.usage(5)
         state._check_usage(rate)
         check(rate.count == 1 and 0 < rate.rate <= lease.rate, "unverified tier rate")
@@ -267,11 +277,13 @@ def campaign(spec, report, folder, allocator, prior):
         stop = time.monotonic()
         if state.lease:
             report["session"] = state.lease.session
-        state.shutdown()
-        for worker in workers:
-            worker.join(timeout=6)
-        report.update(seconds=time.monotonic()-started, teardown_seconds=time.monotonic()-stop,
-                      broker_cu=state.spent_cu, overshoots=state.overshoot_events)
+        try:
+            state.shutdown()
+        finally:
+            for worker in workers:
+                worker.join(timeout=6)
+            report.update(seconds=time.monotonic()-started, teardown_seconds=time.monotonic()-stop,
+                          broker_cu=state.spent_cu, overshoots=state.overshoot_events)
 
 
 def execute(spec, args, allocator=None):
@@ -298,6 +310,10 @@ def execute(spec, args, allocator=None):
         allocator = broker.ColabAllocator(10)
         allocator.binary = str(ROOT / "foundry-colab4")
     lock = spend_lock.SpendLock()
+    start = time.monotonic()
+    deadline = start + spec["minutes"] * 60
+    watch.await_claim(lock, report, deadline)
+    report["queue_elapsed"] = time.monotonic()-start
     code, _ = lock.claim(holder="foundry", kind="worker", run_id=run_id, resource="colab",
                          cu_cap=spec["max_cu"], usd_cap=None,
                          expected_end=spend_lock.now_utc()+timedelta(minutes=spec["minutes"]+5))
@@ -312,22 +328,36 @@ def execute(spec, args, allocator=None):
         created = True
         # Exp 73 allows 45s for inactive account checks. The broker takes
         # its own fresh sample immediately before admission.
-        before = allocator.usage(45)
+        def available():
+            left = deadline-time.monotonic()-47
+            check(left > 0, "campaign window expired")
+            return min(45, left)
+
+        before = allocator.usage(available())
         check(before.count == 0 and before.rate == 0 and before.balance >= spec["max_cu"],
               "Colab busy or insufficient balance")
-        check(not allocator.sessions(45), "unexpected active session")
+        check(not allocator.sessions(available()), "unexpected active session")
+        policy = watch.decide(report, "admission", "idle", deadline)
+        check(policy["decision"] == "ADMIT" and policy["capacity_seconds"] == report["capacity_seconds"],
+              "Summonr held admission")
+        available()
+        if isinstance(allocator, broker.ColabAllocator):
+            allocator.watch = policy
+            report["allocation_events"] = allocator.events
         report["before_cu"] = before.balance
         save(folder/"report.json", report)
         print("Starting", run_id, report["profile"], flush=True)
         invoked = True
-        campaign(spec, report, folder, allocator, prior)
+        campaign(spec, report, folder, allocator, prior, deadline)
         report["status"] = "completed"
     finally:
         try:
             if invoked:
                 usage = allocator.usage(45)
-                cleared = (not allocator.uncertain and not allocator.endpoints and
+                idle = (not allocator.uncertain and not allocator.endpoints and
                            usage.count == 0 and usage.rate == 0 and not allocator.sessions(45))
+                policy = watch.decide(report, "settlement", "idle" if idle else "uncertain", deadline)
+                cleared = idle and policy["decision"] == "RELEASE"
                 report.update(clear=cleared, balance_delta_cu=round(report["before_cu"]-usage.balance, 4))
                 check(cleared, "teardown unconfirmed, spend lock retained")
         finally:
@@ -337,6 +367,7 @@ def execute(spec, args, allocator=None):
             else:
                 print("HELD: verify Colab assignments and spend lock", file=sys.stderr)
             if created:
+                report["wall_seconds"] = time.monotonic()-start
                 report["ended"] = spend_lock.iso(spend_lock.now_utc())
                 if invoked and not cleared:
                     report["status"] = "teardown_unconfirmed"
@@ -361,6 +392,7 @@ def main():
             cli.add_argument("--digest", required=True)
             cli.add_argument("--resume", help="previous decision ID, requires a new approval")
             cli.add_argument("--live", required=True, action="store_true")
+    modes.add_parser("rehearse", help="exercise the local Summonr watch offline")
     modes.add_parser("status")
     modes.add_parser("doctor", help="read provider usage and session count, without allocation")
     args = parser.parse_args()
@@ -371,6 +403,14 @@ def main():
                     slots=PROFILES[tier][0], max_cu=cu, minutes=minutes,
                     max_tokens=64, chains=list(examples()), benchmark=True)
         print(json.dumps(prepare(spec), indent=2))
+    elif args.action == "rehearse":
+        report = dict(capacity_seconds=600)
+        for phase, obs, expected in (("queue","busy","WAIT"), ("queue","idle","CLAIM"),
+                                     ("admission","idle","ADMIT"), ("settlement","uncertain","HOLD"),
+                                     ("settlement","idle","RELEASE")):
+            result = watch.decide(report, phase, obs, time.monotonic()+600, 30)
+            check(result["decision"] == expected, "watch rehearsal failed")
+        print(json.dumps(report))
     elif args.action == "doctor":
         allocator = broker.ColabAllocator(10)
         allocator.binary = str(ROOT / "foundry-colab4")
