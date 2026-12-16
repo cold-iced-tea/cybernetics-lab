@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import colab_foundry as foundry
+from foundry_capacity import MAX_ASSIGN_ATTEMPTS
 
 
 def bundle(args):
@@ -18,6 +19,7 @@ def bundle(args):
                                slots=args.slots, window=args.window, max_tokens=args.max_tokens,
                                queue_seconds=args.queue_seconds, capacity_seconds=args.capacity_seconds,
                                fresh_connection=args.fresh_connection,
+                               max_assign_attempts=args.max_assign_attempts,
                                minutes=args.minutes, max_cu=args.cu, benchmark=False, chains=chains))
     with args.out.open("x") as out:
         json.dump(spec, out, indent=2)
@@ -59,6 +61,8 @@ if __name__ == "__main__":
     create.add_argument("--max-tokens", type=int, default=128)
     create.add_argument("--queue-seconds", type=int, default=0)
     create.add_argument("--capacity-seconds", type=int, default=600)
+    create.add_argument("--max-assign-attempts", type=int, choices=range(1, MAX_ASSIGN_ATTEMPTS + 1),
+                        default=1, help="maximum allocation POSTs after verified reconciliation")
     create.add_argument("--fresh-connection", action="store_true",
                         help="clear the allocation adapter's connection pool before sending")
     create.add_argument("--minutes", type=int, required=True)

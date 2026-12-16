@@ -23,10 +23,11 @@ import urllib.parse
 import uuid
 
 from colab_provider import (
-    ENDPOINT, ENDPOINT_ID, FRESH_CONNECTION_ENV, NO_POST, NOTEBOOK, POST, REFUSAL,
+    ATTEMPTS_ENV, CAPACITY_ENV, ENDPOINT, ENDPOINT_ID, FRESH_CONNECTION_ENV, NO_POST, NOTEBOOK, POST, REFUSAL,
     diagnostic, parse_diagnostics, parse_transport_diagnostics,
 )
 from foundry_capacity import OWNERSHIP_GRACE
+from foundry_policy import ADMISSION_RESERVE_SECONDS
 
 COLAB_WRAPPER = str(Path(__file__).with_name("foundry-colab4").resolve())
 
@@ -189,17 +190,27 @@ class ColabAllocator:
         self.events = []
         self.diagnostics = []
         self.transport_diagnostics = []
+        self.assign_attempts_used = 0
         self.fresh_connection = fresh_connection
 
     @property
     def teardown_reserve(self):
         return 4 * self.stop_timeout + 2 + self.settlement_reserve
 
-    def _events(self, stderr):
-        for name, status, ms in re.findall(
+    def _allocation_telemetry(self, stderr):
+        self.transport_diagnostics.extend(parse_transport_diagnostics(stderr))
+        self.assign_attempts_used = max(
+            (int(attempt) for attempt in re.findall(rf"^{POST} ([1-4])$", stderr, re.M)),
+            default=0,
+        )
+        if not self.watch:
+            return
+        for name, status, ms, attempt in re.findall(
                 r"^FOUNDRY (busy|precheck|creating|refused|ambiguous|assigned|pending|lookup_error|"
-                r"reconciled|unconfirmed) (0|[45]\d\d) (\d{1,9})$", stderr, re.M):
-            self.events.append(dict(event=name, http=int(status) or None, elapsed_ms=int(ms)))
+                r"reconciled|unconfirmed|retry_held|unexpected_assignment) "
+                r"(0|[45][0-9]{2}) ([0-9]{1,9})(?: ([1-4]))?$", stderr, re.M):
+            self.events.append(dict(event=name, http=int(status) or None, elapsed_ms=int(ms),
+                                    attempt=int(attempt or 1)))
 
     @staticmethod
     def _endpoint(stderr):
@@ -220,8 +231,10 @@ class ColabAllocator:
         if REFUSAL in lines and any(entry["phase"] == "assign" and entry["http_status"] == 412
                                     for entry in parse_diagnostics(stderr)):
             return "capacity_refused"
-        if POST not in lines and not self._endpoint(stderr) and (
-                NO_POST in lines or self.binary == COLAB_WRAPPER):
+        if NO_POST in lines and not self._endpoint(stderr):
+            return "allocation_not_submitted"
+        if (POST not in lines and not re.search(rf"^{POST} [1-4]$", stderr, re.M)
+                and not self._endpoint(stderr) and self.binary == COLAB_WRAPPER):
             return "allocation_not_submitted"
         return "allocation_uncertain"
 
@@ -232,13 +245,19 @@ class ColabAllocator:
         watched = allocating and self.watch
         started = False
         try:
+            started_at = time.monotonic()
             left = timeout() if callable(timeout) else timeout
             env = {**os.environ, "COLAB_CLI_ASSIGN_RETRIES": "0"}
-            env.pop(FRESH_CONNECTION_ENV, None)
+            for key in (FRESH_CONNECTION_ENV, ATTEMPTS_ENV, CAPACITY_ENV):
+                env.pop(key, None)
             if allocating:
-                env["FOUNDRY_DEADLINE"] = str(time.monotonic() + max(0, left - OWNERSHIP_GRACE))
-                if self.fresh_connection and self.binary == COLAB_WRAPPER:
-                    env[FRESH_CONNECTION_ENV] = "1"
+                env["FOUNDRY_DEADLINE"] = str(started_at + max(0, left - OWNERSHIP_GRACE))
+                if self.binary == COLAB_WRAPPER:
+                    if self.fresh_connection:
+                        env[FRESH_CONNECTION_ENV] = "1"
+                    if watched:
+                        env[ATTEMPTS_ENV] = str(watched.get("max_assign_attempts", 1))
+                        env[CAPACITY_ENV] = str(watched["capacity_seconds"])
             with subprocess.Popen(
                 [self.binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True,
@@ -277,10 +296,10 @@ class ColabAllocator:
                         stdout, stderr = proc.communicate()
                     if allocating:
                         self._ownership(args[2], args[4], stderr)
-                        self.transport_diagnostics.extend(parse_transport_diagnostics(stderr))
+                        self._allocation_telemetry(stderr)
                     if watched:
-                        self._events(stderr)
-                        self.events.append(dict(event="interrupted"))
+                        self.events.append(dict(event="interrupted",
+                                                attempt=self.events[-1]["attempt"] if self.events else 1))
                     if isinstance(exc, (subprocess.TimeoutExpired, LeaseError)):
                         entries = parse_diagnostics(stderr)
                         entries.append(diagnostic(phase, "TimeoutError"))
@@ -288,8 +307,6 @@ class ColabAllocator:
                         raise ProviderError(f"colab {args[0]} timed out or was cancelled",
                                             entries, kind) from exc
                     raise
-                if watched:
-                    self._events(stderr)
                 return subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
         except (OSError, subprocess.TimeoutExpired, LeaseError) as exc:
             category = "CommandError" if isinstance(exc, OSError) else "TimeoutError"
@@ -343,9 +360,17 @@ class ColabAllocator:
     def allocate(self, session, tier, model, remaining):
         # Reconcile ambiguous creation failures during teardown, even before new returns.
         timeout = remaining
+        self.assign_attempts_used = 0
         if self.watch:
             self.events.clear()
-            capacity_end = self.now() + self.watch["capacity_seconds"] - self.teardown_reserve
+            reserve = self.teardown_reserve
+            if self.watch.get("max_assign_attempts", 1) > 1:
+                if self.binary != COLAB_WRAPPER:
+                    raise ProviderError("bounded retries require the Foundry wrapper",
+                                        [diagnostic("assign", "UnverifiedState")],
+                                        "allocation_not_submitted")
+                reserve = max(reserve, ADMISSION_RESERVE_SECONDS)
+            capacity_end = self.now() + self.watch["capacity_seconds"] - reserve
 
             def timeout():
                 left = min(remaining(), capacity_end - self.now())
@@ -361,7 +386,7 @@ class ColabAllocator:
                 self.uncertain.discard(session)
             raise
         self._ownership(session, tier.upper(), result.stderr)
-        self.transport_diagnostics.extend(parse_transport_diagnostics(result.stderr))
+        self._allocation_telemetry(result.stderr)
         provider_entries = parse_diagnostics(result.stderr)
         if self.watch:
             self.diagnostics.extend(row for row in provider_entries if row not in self.diagnostics)

@@ -2,11 +2,13 @@ ritual: foundry-watch
 language_version: 1
 description: Decide one Foundry transition from local facts. No provider calls or grants.
 inputs:
-  phase: {type: string, enum: [queue, admission, settlement]}
+  phase: {type: string, enum: [queue, admission, retry, settlement]}
   observation: {type: string, enum: [idle, busy, stale, uncertain]}
   remaining: {type: integer}
   queue_left: {type: integer}
   capacity: {type: integer}
+  max_assign_attempts: {type: integer}
+  assign_attempts_used: {type: integer}
 mana: {requests: 0, tokens: 0, tool_calls: 0, time: 5s}
 steps:
   - id: cap
@@ -21,6 +23,18 @@ steps:
   - id: bounded
     operation: data.assert
     arguments: {condition: "${steps.valid.output}", message: "capacity outside bounds"}
+  - id: attempts_min
+    operation: data.compare
+    arguments: {left: "${inputs.max_assign_attempts}", operator: ge, right: 1}
+  - id: attempts_max
+    operation: data.compare
+    arguments: {left: "${inputs.max_assign_attempts}", operator: le, right: 4}
+  - id: attempts_valid
+    operation: data.logic
+    arguments: {operator: and, left: "${steps.attempts_min.output}", right: "${steps.attempts_max.output}"}
+  - id: attempts_bounded
+    operation: data.assert
+    arguments: {condition: "${steps.attempts_valid.output}", message: "max_assign_attempts outside bounds"}
   - id: idle
     operation: data.compare
     arguments: {left: "${inputs.observation}", operator: eq, right: idle}
@@ -54,6 +68,40 @@ steps:
   - id: dispatch
     operation: data.select
     arguments: {condition: "${steps.in_time.output}", then: "${steps.ready.output}", else: HOLD}
+  - id: retry
+    operation: data.compare
+    arguments: {left: "${inputs.phase}", operator: eq, right: retry}
+  - id: has_posted
+    operation: data.compare
+    arguments: {left: "${inputs.assign_attempts_used}", operator: ge, right: 1}
+  - id: attempts_left
+    operation: data.compare
+    arguments: {left: "${inputs.assign_attempts_used}", operator: lt, right: "${inputs.max_assign_attempts}"}
+  - id: count_allows_retry
+    operation: data.logic
+    arguments: {operator: and, left: "${steps.has_posted.output}", right: "${steps.attempts_left.output}"}
+  # One 55s POST, 253s reconciliation, and 82s for teardown and settlement.
+  - id: retry_in_time
+    operation: data.compare
+    arguments: {left: "${inputs.remaining}", operator: gt, right: 390}
+  - id: retry_capacity
+    operation: data.compare
+    arguments: {left: "${inputs.capacity}", operator: gt, right: 390}
+  - id: retry_time
+    operation: data.logic
+    arguments: {operator: and, left: "${steps.retry_in_time.output}", right: "${steps.retry_capacity.output}"}
+  - id: retry_budget
+    operation: data.logic
+    arguments: {operator: and, left: "${steps.count_allows_retry.output}", right: "${steps.retry_time.output}"}
+  - id: retry_idle
+    operation: data.logic
+    arguments: {operator: and, left: "${steps.retry_budget.output}", right: "${steps.idle.output}"}
+  - id: retry_decision
+    operation: data.select
+    arguments: {condition: "${steps.retry_idle.output}", then: RETRY, else: HOLD}
+  - id: next_transition
+    operation: data.select
+    arguments: {condition: "${steps.retry.output}", then: "${steps.retry_decision.output}", else: "${steps.dispatch.output}"}
   - id: final
     operation: data.compare
     arguments: {left: "${inputs.phase}", operator: eq, right: settlement}
@@ -62,9 +110,11 @@ steps:
     arguments: {condition: "${steps.idle.output}", then: RELEASE, else: HOLD}
   - id: verdict
     operation: data.select
-    arguments: {condition: "${steps.final.output}", then: "${steps.cleanup.output}", else: "${steps.dispatch.output}"}
+    arguments: {condition: "${steps.final.output}", then: "${steps.cleanup.output}", else: "${steps.next_transition.output}"}
 return:
   decision: "${steps.verdict.output}"
   capacity_seconds: "${inputs.capacity}"
+  max_assign_attempts: "${inputs.max_assign_attempts}"
+  retry_required_seconds: 390
   reconciliation_seconds: 253
   poll_delays: [3, 10, 15, 30, 45, 60, 80]
