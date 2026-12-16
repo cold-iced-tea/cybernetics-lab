@@ -432,10 +432,12 @@ def arm_order(index: int) -> tuple[str, ...]:
 
 
 def paired_chain(case: Case, scenario: str, index: int,
-                 agents: dict[str, Agent] | None = None) -> dict[str, Any]:
+                 agents: dict[str, Agent] | None = None, *,
+                 serving_tokenizer: dict[str, Callable[[Request], int]] | None = None) -> dict[str, Any]:
     """Interleave arms by hop, keeping any diagnostic repair in its hop slot."""
     order = arm_order(index)
-    steps = {arm: _chain_steps(case, arm, agents[arm] if agents is not None else MockAgent(scenario))
+    steps = {arm: _chain_steps(case, arm, agents[arm] if agents is not None else MockAgent(scenario),
+                               serving_tokenizer[arm] if serving_tokenizer is not None else None)
              for arm in order}
     results = {}
     while steps:
@@ -446,6 +448,9 @@ def paired_chain(case: Case, scenario: str, index: int,
                 del steps[arm]
                 result = done.value
                 attempts = result.attempts()
+                if serving_tokenizer is not None and result.status in (
+                        "transport_error", "render_integrity_stop", "transition_invariant_stop"):
+                    raise ValueError(attempts[-1].failure_receipt or result.status)
                 results[arm] = {
                     "status": result.status, "scores": result.scores, "ir_provenance": list(result.provenance),
                     "accounting": accounting(attempts),
@@ -657,6 +662,14 @@ def checkpoint_holdout(path: Path, cases: list[Case], frozen: dict[str, str], *,
                         or _record_chain(progress, row)):
                     raise ValueError("Checkpoint paired prefix is invalid.")
                 rows.append(row)
+            for entry in slices:
+                subtotal = accounting([])
+                for row in rows[entry["start"]:entry["end"]]:
+                    for arm in row["arms"].values():
+                        for key, count in arm["accounting"].items():
+                            subtotal[key] += count
+                if entry.get("accounting") != subtotal:
+                    raise ValueError("Checkpoint slice accounting mismatch.")
             if progress != state["progress"]:
                 raise ValueError("Checkpoint paired prefix does not match its progress digest or accounting.")
             if state["status"] == "complete":
