@@ -295,7 +295,7 @@ class RetryTests(unittest.TestCase):
     def ticket(self, notebook):
         self.assertIs(notebook, self.notebook)
         self.lookups.append((self.now, float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"])))
-        return self.Ticket(token=f"synthetic-ticket-{len(self.lookups)}")
+        return self.Ticket(nbh="encoded", token=f"synthetic-ticket-{len(self.lookups)}")
 
     def sleep(self, delay):
         self.now += delay
@@ -304,8 +304,39 @@ class RetryTests(unittest.TestCase):
         return provider.assign_bounded(
             self.client, (self.notebook,), self.Assignment, self.emit, self.marks.append, self.sleep,
             deadline=deadline, now=lambda: self.now, event=lambda *args: self.events.append(args),
-            max_assign_attempts=attempts, ticket_type=self.Ticket, admit_retry=self.admit,
+            max_assign_attempts=attempts, ticket_type=self.Ticket, admit_retry=self.admit, expected_nbh="encoded",
         )
+
+    def test_explicit_list_required(self):
+        for field in ("runtimes", "assignments"):
+            for reply in (None, SimpleNamespace(), SimpleNamespace(**{field: None})):
+                with self.assertRaises(ValueError):
+                    provider.verified_list(reply, field)
+            reply = SimpleNamespace(**{field: []})
+            self.assertIs(provider.verified_list(reply, field), reply)
+
+    def test_wrong_ticket_never_admitted(self):
+        for first in (True, False):
+            self.client.reset_mock()
+            wrong = self.Ticket(nbh="other", token="next")
+            self.client._get_assignment.side_effect = ([wrong] if first else
+                [self.Ticket(nbh="encoded", token="start"), wrong] + [wrong]*7)
+            with self.assertRaises(provider.AllocationStopped):
+                self.allocate()
+            self.assertEqual(self.client._post_assignment.call_count, 0 if first else 1)
+            self.admit.assert_not_called()
+
+    def test_timeout_still_checks_second_view(self):
+        def timeout(_):
+            self.now += float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"])
+            raise TimeoutError()
+        self.client._get_assignment.side_effect = timeout
+        candidate = provider.retry_poll(self.client, (self.notebook,), self.Assignment, self.Ticket,
+                                        9, lambda: self.now, self.emit, lambda *_: None, "encoded")
+        self.assertIsNone(candidate)
+        self.client.list_assignments.assert_called_once()
+        self.assertEqual(self.now, 3)
+        self.assertEqual(float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"]), 3)
 
     def test_503_then_success_on_same_uuid_with_last_fresh_ticket(self):
         self.client._post_assignment.side_effect = [self.error(503), self.assigned]
@@ -326,14 +357,14 @@ class RetryTests(unittest.TestCase):
             with self.subTest(view=view):
                 self.client.reset_mock()
                 self.client._get_assignment.side_effect = [
-                    self.Ticket(token="first"), self.Ticket(token="next"),
-                    self.assigned if view == "notebook" else self.Ticket(token="last"),
+                    self.Ticket(nbh="encoded", token="first"), self.Ticket(nbh="encoded", token="next"),
+                    self.assigned if view == "notebook" else self.Ticket(nbh="encoded", token="last"), self.assigned,
                 ]
-                self.client.list_assignments.side_effect = [[], [], [self.assigned] if view == "list" else []]
+                self.client.list_assignments.side_effect = [[], [], [SimpleNamespace(endpoint="owned-endpoint")] if view == "list" else []]
                 self.assertIs(self.allocate(), self.assigned)
                 self.client._post_assignment.assert_called_once()
                 self.assertEqual(self.client.list_assignments.call_count, 3)
-                self.assertEqual(self.client._get_assignment.call_count, 3)
+                self.assertEqual(self.client._get_assignment.call_count, 4 if view == "list" else 3)
                 self.assertEqual(self.events[-1], ("reconciled", None, 1))
                 self.admit.assert_not_called()
 
@@ -382,16 +413,16 @@ class RetryTests(unittest.TestCase):
 
     def test_lookup_error_or_unexpected_assignment_halts_retries_and_reconciles(self):
         cases = [(TimeoutError("synthetic secret"), [], "lookup_error"),
-                 (self.Ticket(token="next"), ConnectionError("synthetic secret"), "lookup_error"),
-                 (self.Ticket(token="next"), [self.Assignment(endpoint="unknown")], "unexpected_assignment")]
+                 (self.Ticket(nbh="encoded", token="next"), ConnectionError("synthetic secret"), "lookup_error"),
+                 (self.Ticket(nbh="encoded", token="next"), [self.Assignment(endpoint="unknown")], "unexpected_assignment")]
         for found, listed, event in cases:
             with self.subTest(event=event, listed=type(listed).__name__):
                 self.client.reset_mock()
                 self.now = 0
                 self.events.clear()
                 self.client._get_assignment.side_effect = [
-                    self.Ticket(token="first"), found,
-                    *[self.Ticket(token="last")] * len(provider.POLL_DELAYS),
+                    self.Ticket(nbh="encoded", token="first"), found,
+                    *[self.Ticket(nbh="encoded", token="last")] * len(provider.POLL_DELAYS),
                 ]
                 self.client.list_assignments.side_effect = [[], listed]
                 with self.assertRaises(provider.AllocationStopped):

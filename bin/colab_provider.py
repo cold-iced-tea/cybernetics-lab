@@ -100,48 +100,67 @@ class AllocationStopped(Exception):
     """The wrapper already emitted its sanitized failure."""
 
 
-def retry_poll(client, args, assignment_type, ticket_type, cutoff, now, emit, event):
-    """Read both provider views within one poll, even if the first read fails."""
-    snapshots = []
-    end = min(cutoff, now() + POLL_TIMEOUT)
-    for lookup in (lambda: client._get_assignment(*args), client.list_assignments):
+def verified_list(reply, field):
+    # Check before upstream normalizes 204, missing and null to [].
+    if not isinstance(getattr(reply, field, None), list):
+        raise ValueError("missing explicit assignment list")
+    return reply
+
+
+def ticket_ok(ticket, ticket_type, nbh):
+    return (isinstance(ticket, ticket_type) and getattr(ticket, "nbh", None) == nbh
+            and isinstance(ticket.token, str) and bool(ticket.token.strip()))
+
+
+def retry_poll(client, args, assignment_type, ticket_type, cutoff, now, emit, event, nbh):
+    """Reserve independent views and a final exact lookup inside one poll."""
+    start = now()
+    end = min(cutoff, start + POLL_TIMEOUT)
+    share = (end - start) / 3
+
+    def read(lookup, limit):
         try:
-            request_timeout(end, POLL_TIMEOUT, now)
-            snapshots.append(lookup())
+            request_timeout(limit, POLL_TIMEOUT, now)
+            result = lookup()
+            if now() < limit:
+                return result
+            raise TimeoutError()
         except Exception as error:
             failure = classify(error, "poll_reconcile")
             emit(failure)
             event("lookup_error", failure["http_status"])
-    if len(snapshots) != 2 or now() >= cutoff:
-        return None
+            return None
 
-    found, listed = snapshots
-    # Colab's list currently has endpoints but no notebook identity. An
-    # endpoint alone cannot establish ownership of an ambiguous allocation.
-    known_endpoint = getattr(found, "endpoint", None) if isinstance(found, assignment_type) else None
-    if not isinstance(listed, list):
+    def exact():
+        return client._get_assignment(*args)
+
+    found = read(exact, start + share)
+    listed = read(client.list_assignments, start + 2 * share)
+    if not isinstance(listed, list) or found is None or now() >= end:
         return None
-    if any(not ((known_endpoint and getattr(row, "endpoint", None) == known_endpoint)
-                or (ENDPOINT_ID.fullmatch(getattr(row, "endpoint", "") or "")
-                    and getattr(row, "notebook_hash", None) in (args[0], str(args[0]))))
-           for row in listed):
-        event("unexpected_assignment")
+    if not isinstance(found, assignment_type) and not ticket_ok(found, ticket_type, nbh):
+        event("lookup_error")
         return None
+    if listed:
+        if len(listed) == 1 and isinstance(found, ticket_type):
+            # ListedAssignment carries an endpoint but no notebook identity.
+            found = read(exact, end)
+        if (len(listed) != 1 or not isinstance(found, assignment_type)
+                or not ENDPOINT_ID.fullmatch(getattr(found, "endpoint", "") or "")
+                or getattr(listed[0], "endpoint", None) != found.endpoint):
+            event("unexpected_assignment")
+            return None
     if isinstance(found, assignment_type):
         return found
-    if len(listed) == 1:
-        return listed[0]
-    if not listed and isinstance(found, ticket_type) and found.token:
-        event("pending")
-        return found
-    return None
+    event("pending")
+    return found
 
 
 def assign_bounded(client, args, assignment_type, emit, mark, sleep=time.sleep, *,
                    deadline=float("inf"), now=time.monotonic, event=lambda *_: None,
                    identify=lambda _: None, before_post=lambda _: None,
                    post_sent=lambda: True, max_assign_attempts=1, ticket_type=None,
-                   admit_retry=lambda _: False):
+                   admit_retry=lambda _: False, expected_nbh=None):
     validate_max_assign_attempts(max_assign_attempts)
     attempt = 1
 
@@ -150,7 +169,10 @@ def assign_bounded(client, args, assignment_type, emit, mark, sleep=time.sleep, 
 
     try:
         request_timeout(deadline, POST_TIMEOUT, now)
-        if client.list_assignments():
+        listed = client.list_assignments()
+        if not isinstance(listed, list):
+            raise ValueError("unverified assignment list")
+        if listed:
             emit(diagnostic("assign", "TooManyAssignmentsError"))
             record("busy")
             mark(NO_POST)
@@ -161,6 +183,8 @@ def assign_bounded(client, args, assignment_type, emit, mark, sleep=time.sleep, 
             identify(assignment)
             record("assigned")
             return assignment
+        if ticket_type is not None and (not expected_nbh or not ticket_ok(assignment, ticket_type, expected_nbh)):
+            raise ValueError("unverified notebook ticket")
         ticket = assignment.token
         request_timeout(deadline, POST_TIMEOUT, now)
     except AllocationStopped:
@@ -211,7 +235,7 @@ def assign_bounded(client, args, assignment_type, emit, mark, sleep=time.sleep, 
             if now() + POLL_TIMEOUT >= cutoff:
                 candidate = None
                 break
-            candidate = retry_poll(client, args, assignment_type, ticket_type, cutoff, now, emit, record)
+            candidate = retry_poll(client, args, assignment_type, ticket_type, cutoff, now, emit, record, expected_nbh)
             if candidate is None:
                 break
             if not isinstance(candidate, ticket_type):
@@ -333,7 +357,8 @@ def main():
     urllib3.util.connection.allowed_gai_family = lambda: socket.AF_INET
     from colab_cli import auto_update
     from colab_cli.cli import main as cli
-    from colab_cli.client import Assignment, Client, GetAssignmentResponse
+    from colab_cli.client import (Assignment, Client, GetAssignmentResponse, ListedAssignments,
+                                  ListRuntimesResponse, uuid_to_web_safe_base64)
     from colab_cli.commands import session, usage
     from colab_cli.common import State, state
 
@@ -398,12 +423,22 @@ def main():
                 client, (notebook_hash, variant, accelerator, shape), Assignment, emit, mark,
                 deadline=deadline, event=event, identify=identify, before_post=before_post,
                 post_sent=lambda: sent, max_assign_attempts=max_attempts, ticket_type=GetAssignmentResponse,
+                expected_nbh=uuid_to_web_safe_base64(notebook_hash),
                 admit_retry=lambda attempt: foundry_policy.admit_retry(capacity, max_attempts, attempt, deadline),
             )
 
         Client.assign = assign
 
-    issue_request = Client._issue_request
+    original_issue = Client._issue_request
+
+    def issue_request(client, endpoint, method, *args, **kwargs):
+        reply = original_issue(client, endpoint, method, *args, **kwargs)
+        schema = kwargs.get("schema")
+        if schema is ListedAssignments:
+            return verified_list(reply, "assignments")
+        if schema is ListRuntimesResponse:
+            return verified_list(reply, "runtimes")
+        return reply
 
     def request_expired(*_):
         raise TimeoutError("Colab request deadline expired")
