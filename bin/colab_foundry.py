@@ -21,6 +21,7 @@ import zlib
 import gpu_broker_bounded as broker
 import spend_lock
 import foundry_policy as watch
+from foundry_capacity import POLL_DELAYS
 
 ROOT = Path(__file__).resolve().parent
 STORE = Path.home() / ".local/state/summonr-lab/foundry"
@@ -102,7 +103,7 @@ def prepare(spec):
 
 def plan(spec):
     spec = prepare(spec)
-    files = ("foundry_capacity.py", "foundry_policy.py", "foundry-watch.yaml",
+    files = ("foundry_capacity.py", "colab_provider.py", "foundry_policy.py", "foundry-watch.yaml",
              "foundry_bootstrap.py", "gpu_broker_bounded.py", "colab_foundry.py", "spend_lock.py", "foundry-colab4")
     code = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files}
     stages = [n for n in SWEEP if n <= spec["slots"]] if spec["benchmark"] else [spec["slots"]]
@@ -269,10 +270,6 @@ def campaign(spec, report, folder, allocator, prior, deadline):
             report["gpu"] = gpu_sample(allocator, lease)
         except Exception as exc:
             report["gpu_unavailable"] = type(exc).__name__
-    except Exception as exc:
-        report["failure"] = type(exc).__name__
-        print("Campaign stopped:", type(exc).__name__, str(exc)[:220], file=sys.stderr)
-        raise
     finally:
         stop = time.monotonic()
         if state.lease:
@@ -284,6 +281,20 @@ def campaign(spec, report, folder, allocator, prior, deadline):
                 worker.join(timeout=6)
             report.update(seconds=time.monotonic()-started, teardown_seconds=time.monotonic()-stop,
                           broker_cu=state.spent_cu, overshoots=state.overshoot_events)
+
+
+def record_failure(report, exc):
+    report.setdefault("failure", type(exc).__name__)
+    if isinstance(exc, (broker.LeaseError, broker.ProviderError)):
+        report.setdefault("failure_kind", exc.kind)
+    for error in broker.provider_errors(exc):
+        if error.kind in ("capacity_refused", "allocation_not_submitted", "allocation_uncertain"):
+            report.setdefault("allocation_outcome", error.kind)
+    diagnostics = broker.provider_diagnostics(exc)
+    if diagnostics:
+        entries = report.setdefault("provider_diagnostics", [])
+        entries.extend(row for row in diagnostics if row not in entries)
+        print(json.dumps({"provider_diagnostics": diagnostics}), file=sys.stderr)
 
 
 def execute(spec, args, allocator=None):
@@ -338,28 +349,38 @@ def execute(spec, args, allocator=None):
               "Colab busy or insufficient balance")
         check(not allocator.sessions(available()), "unexpected active session")
         policy = watch.decide(report, "admission", "idle", deadline)
-        check(policy["decision"] == "ADMIT" and policy["capacity_seconds"] == report["capacity_seconds"],
+        check(policy["decision"] == "ADMIT" and policy["capacity_seconds"] == report["capacity_seconds"]
+              and policy["poll_delays"] == list(POLL_DELAYS)
+              and policy["reconciliation_seconds"] == sum(POLL_DELAYS),
               "Summonr held admission")
         available()
         if isinstance(allocator, broker.ColabAllocator):
             allocator.watch = policy
             report["allocation_events"] = allocator.events
+            report["provider_diagnostics"] = allocator.diagnostics
         report["before_cu"] = before.balance
         save(folder/"report.json", report)
         print("Starting", run_id, report["profile"], flush=True)
         invoked = True
         campaign(spec, report, folder, allocator, prior, deadline)
         report["status"] = "completed"
+    except Exception as exc:
+        record_failure(report, exc)
+        raise
     finally:
         try:
             if invoked:
                 usage = allocator.usage(45)
+                sessions = allocator.sessions(45)
                 idle = (not allocator.uncertain and not allocator.endpoints and
-                           usage.count == 0 and usage.rate == 0 and not allocator.sessions(45))
+                           usage.count == 0 and usage.rate == 0 and not sessions)
                 policy = watch.decide(report, "settlement", "idle" if idle else "uncertain", deadline)
                 cleared = idle and policy["decision"] == "RELEASE"
                 report.update(clear=cleared, balance_delta_cu=round(report["before_cu"]-usage.balance, 4))
                 check(cleared, "teardown unconfirmed, spend lock retained")
+        except Exception as exc:
+            record_failure(report, exc)
+            raise
         finally:
             if not invoked or cleared:
                 code, _ = lock.release(run_id=run_id, holder="foundry")

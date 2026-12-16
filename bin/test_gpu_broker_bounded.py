@@ -12,11 +12,13 @@ import subprocess
 import sys
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import colab_provider as provider
 from test_gpu_broker import BIN_PATH, FakeClock, _http_json, gpu_broker
 
 bounded = gpu_broker.load_bounded_module()
@@ -583,6 +585,67 @@ class BoundedHTTPTest(unittest.TestCase):
         self.assertIsNone(self.request("GET", "/status")[1]["teardown_pending"])
 
 
+class ColabReconciliationTest(unittest.TestCase):
+    class Assignment:
+        pass
+
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ))
+        self.client = Mock()
+        self.client.list_assignments.return_value = []
+        self.ticket = SimpleNamespace(token="ticket")
+        self.client._get_assignment.return_value = self.ticket
+        self.emit = Mock()
+        self.mark = Mock()
+        self.sleep = Mock()
+        self.args = ("notebook", "gpu", "l4", "standard")
+
+    def assign_once(self):
+        return provider.assign_once(self.client, self.args, self.Assignment, self.emit,
+                                    self.mark, self.sleep)
+
+    def test_nested_disconnect_recovers_late_assignment_without_resubmitting(self):
+        assignment = self.Assignment()
+        self.client._get_assignment.side_effect = [self.ticket] * 6 + [assignment]
+        self.client._post_assignment.side_effect = ConnectionError(
+            "sensitive message", http.client.RemoteDisconnected("sensitive message"))
+        self.assertIs(self.assign_once(), assignment)
+        self.client._post_assignment.assert_called_once_with("notebook", "ticket", "gpu", "l4", "standard")
+        self.emit.assert_called_once_with(provider.diagnostic("assign", "RemoteDisconnected"))
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [3, 10, 15, 30, 45, 60])
+        self.mark.assert_not_called()
+
+    def test_http_capacity_refusal_requires_complete_empty_reconciliation(self):
+        class ColabRequestError(Exception):
+            pass
+
+        for status in (429, 503):
+            with self.subTest(status=status):
+                error = ColabRequestError("sensitive message")
+                error.response = SimpleNamespace(status_code=status)
+                self.client._post_assignment.side_effect = error
+                with self.assertRaises(provider.AllocationStopped):
+                    self.assign_once()
+                self.client._post_assignment.assert_called_once()
+                self.emit.assert_called_once_with(provider.diagnostic("assign", "ColabRequestError", status))
+                self.mark.assert_called_once_with(provider.REFUSAL)
+                self.assertEqual([c.args[0] for c in self.sleep.call_args_list], list(provider.POLL_DELAYS))
+                for mock in (self.client._post_assignment, self.emit, self.mark, self.sleep):
+                    mock.reset_mock()
+
+    def test_http_503_with_unread_poll_remains_ambiguous(self):
+        error = RuntimeError("sensitive message")
+        error.response = SimpleNamespace(status_code=503)
+        self.client._post_assignment.side_effect = error
+        self.client._get_assignment.side_effect = [self.ticket, TimeoutError("sensitive message"),
+                                                   *([self.ticket] * (len(provider.POLL_DELAYS) - 1))]
+        with self.assertRaises(provider.AllocationStopped):
+            self.assign_once()
+        self.client._post_assignment.assert_called_once()
+        self.emit.assert_any_call(provider.diagnostic("poll_reconcile", "TimeoutError"))
+        self.mark.assert_not_called()
+
+
 class ColabAllocatorTest(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory(dir=Path.home() / ".cache")
@@ -667,8 +730,11 @@ with socketserver.UnixStreamServer(address, Models) as server:
         with self.assertRaisesRegex(RuntimeError, "Active assignments: 2"):
             self.allocator.stop("dedicated")
         (self.root / "linger").unlink()
-        self.assertEqual(self.allocator.stop("dedicated").count, 1)
+        with self.assertRaisesRegex(RuntimeError, "Active assignments: 1"):
+            self.allocator.stop("dedicated")
         self.assertEqual(json.loads(self.sessions.read_text()), {"unrelated": "L4"})
+        self.sessions.write_text("{}")
+        self.assertEqual(self.allocator.stop("dedicated").count, 0)
         self.assertTrue(all(cmd == ["stop", "-s", "dedicated"] for cmd in
                             map(json.loads, (self.root / "commands").read_text().splitlines()) if cmd[0] == "stop"))
 

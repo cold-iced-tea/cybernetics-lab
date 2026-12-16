@@ -1,13 +1,12 @@
 """No provider calls. Exercise one simulated assignment with a virtual clock."""
-import contextlib
-import io
 import os
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import colab_foundry as foundry
-import foundry_capacity as capacity
+import colab_provider as provider
 from test_colab_foundry import spec
 
 
@@ -33,12 +32,14 @@ class WatchTests(unittest.TestCase):
         for obs, remaining in (("stale", 180), ("idle", 47), ("busy", 300)):
             response = foundry.watch.decide(foundry.plan(spec()), "queue", obs, time.monotonic()+remaining)
             self.assertEqual(response["decision"], "HOLD")
+            self.assertEqual(response["poll_delays"], list(provider.POLL_DELAYS))
+            self.assertEqual(response["reconciliation_seconds"], sum(provider.POLL_DELAYS))
 
-    def simulate(self, code, success=None, end=600, precheck=False):
+    def simulate(self, code, success=None, end=600, precheck=False, other_notebook=False):
         self.enterContext(patch.dict(os.environ))
         clock = [0]
-        self.calls = []
-        self.lookups = []
+        calls, lookups, events, markers = [], [], [], []
+        args = ("original", "gpu", "L4", None)
 
         class Assigned:
             pass
@@ -49,85 +50,97 @@ class WatchTests(unittest.TestCase):
             raise exc
 
         class Client:
-            def list_assignments(client):
-                return []
+            snapshots = 0
 
-            def assign(client, *args):
+            def list_assignments(client):
+                client.snapshots += 1
                 if precheck:
                     fail()
-                return client._post_assignment(*args)
+                if other_notebook and client.snapshots > 1:
+                    return [SimpleNamespace(accelerator="L4", endpoint="other",
+                                            runtime_proxy_info=SimpleNamespace(url="other"))]
+                return []
 
-            def _post_assignment(client, *args):
-                self.calls.append(float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"]))
+            def _post_assignment(client, notebook, ticket, *options):
+                self.assertEqual((notebook, *options), args)
+                calls.append(float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"]))
                 fail()
 
-            def _get_assignment(client, *args):
-                self.assertEqual(args, ("original", "gpu", "L4", None))
-                self.lookups.append(clock[0])
-                return Assigned() if clock[0] == success else None
+            def _get_assignment(client, *actual):
+                self.assertEqual(actual, args)
+                lookups.append((clock[0], float(os.environ["COLAB_CLI_REQUEST_TIMEOUT"])))
+                return Assigned() if clock[0] == success else SimpleNamespace(token="ticket")
 
         def advance(delay):
             clock[0] += delay
 
-        policy = dict(reconciliation_seconds=300, poll_delays=[15,30,45,60,90,50])
-        capacity.install(Client, Assigned, lambda e: e.status_code, end, policy,
-                         lambda: clock[0], advance)
-        output = io.StringIO()
-        with contextlib.redirect_stderr(output):
-            try:
-                self.assertIsInstance(Client().assign("original", "gpu", "L4"), Assigned)
-                self.exit = 0
-            except SystemExit as exc:
-                self.exit = exc.code
-            with self.assertRaisesRegex(RuntimeError, "duplicate"):
-                Client().assign("original")
-        self.assertNotIn("private", output.getvalue())
-        allocator = foundry.broker.ColabAllocator(10)
-        allocator._events(output.getvalue() + "FOUNDRY private 403 100\n")
-        self.events = allocator.events
-        self.assertNotIn("private", str(self.events))
+        def emit(entry):
+            self.assertNotIn("private", str(entry))
+
+        def event(name, http_status=None):
+            events.append((name, http_status))
+
+        try:
+            result = provider.assign_once(Client(), args, Assigned, emit, markers.append, advance,
+                                          deadline=end, now=lambda: clock[0], event=event)
+            self.assertIsInstance(result, Assigned)
+        except provider.AllocationStopped:
+            pass
+        return calls, lookups, events, markers
 
     def test_late_assignment(self):
-        self.simulate(503, success=240)
-        self.assertEqual(self.calls, [300])
-        self.assertEqual(self.exit, 0)
-        self.assertEqual(self.events[1]["http"], 503)
-        self.assertEqual(self.events[-1]["event"], "reconciled")
+        calls, lookups, events, markers = self.simulate(503, success=253)
+        self.assertEqual(calls, [55])
+        self.assertEqual(lookups, [(0, 55), (3, 10), (13, 10), (28, 10), (58, 10),
+                                   (103, 10), (163, 10), (253, 10)])
+        self.assertIn(("ambiguous", 503), events)
+        self.assertEqual(events[-1], ("reconciled", None))
+        self.assertFalse(markers)
 
     def test_capacity_deadline(self):
-        self.simulate(None, end=40)
-        self.assertEqual(self.exit, 77)
-        self.assertEqual(self.calls, [40])
-        self.assertEqual(self.lookups, [15])
-        self.assertEqual(self.events[-1]["event"], "unconfirmed")
+        calls, lookups, events, markers = self.simulate(503, end=15)
+        self.assertEqual(calls, [15])
+        self.assertEqual(lookups, [(0, 15), (3, 10), (13, 2)])
+        self.assertEqual(events[-1], ("unconfirmed", None))
+        self.assertFalse(markers)
+
+    def test_other_notebook_is_never_adopted(self):
+        calls, lookups, events, markers = self.simulate(503, other_notebook=True)
+        self.assertEqual(calls, [55])
+        self.assertEqual(lookups[-1][0], 253)
+        self.assertEqual(events[-1], ("unconfirmed", None))
+        self.assertFalse(markers)
 
     def test_refusal(self):
-        for status in (412, 429, 403):
-            self.simulate(status)
-            self.assertEqual(self.exit, 76)
-            self.assertEqual(len(self.calls), 1)
-            self.assertFalse(self.lookups)
-            self.assertEqual(self.events[-1]["http"], status)
+        calls, lookups, events, markers = self.simulate(412)
+        self.assertEqual(calls, [55])
+        self.assertEqual(lookups, [(0, 55)])
+        self.assertEqual(events[-1], ("refused", 412))
+        self.assertEqual(markers, [provider.REFUSAL])
 
     def test_precheck(self):
-        self.simulate(503, precheck=True)
-        self.assertEqual(self.exit, 76)
-        self.assertEqual(self.calls, [])
-        self.assertFalse(self.lookups)
-        self.assertEqual(self.events[-1]["event"], "precheck")
+        calls, lookups, events, markers = self.simulate(503, precheck=True)
+        self.assertFalse(calls)
+        self.assertFalse(lookups)
+        self.assertEqual(events[-1], ("precheck", 503))
+        self.assertEqual(markers, [provider.NO_POST])
 
-    def test_broker_only_clears_confirmed_refusal(self):
-        for rc, marker, held in ((76, "refused", False), (77, "unconfirmed", True),
-                                 (1, "refused", True), (76, "ambiguous", True)):
-            broker = foundry.broker
-            allocator = broker.ColabAllocator(10)
-            allocator.watch = {"capacity_seconds": 20}
-            proc = Mock(returncode=rc)
-            proc.communicate.return_value = ("", f"FOUNDRY {marker} 412 8\n")
-            with patch.object(broker.subprocess, "Popen") as spawn:
-                spawn.return_value.__enter__.return_value = proc
-                with self.assertRaises(RuntimeError if held else broker.NoCapacity):
-                    allocator.allocate("original", "l4", None, lambda: 60)
-                spawn.assert_called_once()
-            self.assertEqual("original" in allocator.uncertain, held)
-            self.assertEqual(allocator.events[-1]["http"], 412)
+    def test_capacity_window_caps_broker_and_keeps_uncertain_on_interruption(self):
+        broker = foundry.broker
+        allocator = broker.ColabAllocator(10, now=lambda: 0)
+        allocator.watch = {"capacity_seconds": 20}
+        remaining = Mock(side_effect=[45, broker.LeaseError(410, "expired")])
+        proc = Mock(pid=1)
+        proc.communicate.return_value = ("", "FOUNDRY creating 0 8\n")
+        with patch.object(broker.subprocess, "Popen") as spawn, \
+                patch.object(broker.os, "killpg") as kill, \
+                patch.object(broker.time, "monotonic", return_value=100):
+            spawn.return_value.__enter__.return_value = proc
+            with self.assertRaises(broker.ProviderError) as raised:
+                allocator.allocate("original", "l4", None, remaining)
+            spawn.assert_called_once()
+            kill.assert_called_once()
+        self.assertEqual(spawn.call_args.kwargs["env"]["FOUNDRY_DEADLINE"], "120")
+        self.assertEqual(raised.exception.kind, "allocation_uncertain")
+        self.assertIn("original", allocator.uncertain)
+        self.assertEqual(allocator.events[-1], dict(event="interrupted"))

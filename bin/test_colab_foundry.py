@@ -1,12 +1,18 @@
+from contextlib import redirect_stderr
+import io
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import threading
 import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import colab_foundry as f
 from test_gpu_broker_bounded import FakeAllocator, serve, close
 import http.server
@@ -106,6 +112,56 @@ class Tests(unittest.TestCase):
             f.execute(spec(), self.args, fake)
         self.assertTrue(f.spend_lock.SpendLock().status()["active"])
 
+    def check_provider_failure(self, category, status, terminal, outcome):
+        allocator = f.broker.ColabAllocator(1)
+        sensitive = "synthetic-sensitive-value"
+        raw = f"Authorization: Bearer {sensitive}\nCookie: {sensitive}\nX-Colab-XSRF-Token: {sensitive}"
+        expected = dict(phase="assign", category=category, http_status=status)
+        marker = f"FOUNDRY_COLAB assign {category} {status or 'none'}"
+        stderr = io.StringIO()
+
+        def run(command, *args, **kwargs):
+            if command == "usage":
+                out = "Current balance: 200.00 compute units\nUsage rate: 0.00/hr\nActive assignments: 0"
+            elif command == "sessions":
+                out = "[colab] No active sessions found on server."
+            elif command == "new":
+                return subprocess.CompletedProcess([], 1, "", f"{marker}\n{terminal}\n{raw}")
+            elif command == "stop":
+                return subprocess.CompletedProcess([], 1, "", raw)
+            else:
+                self.fail("unexpected provider command")
+            return subprocess.CompletedProcess([], 0, out, "")
+
+        with patch.object(allocator, "_run", side_effect=run), redirect_stderr(stderr):
+            with self.assertLogs(level="WARNING") as log:
+                if terminal:
+                    with self.assertRaises(f.broker.LeaseError) as raised:
+                        f.execute(spec(), self.args, allocator)
+                    self.assertEqual(raised.exception.kind, outcome)
+                else:
+                    with self.assertRaisesRegex(ValueError, "teardown unconfirmed"):
+                        f.execute(spec(), self.args, allocator)
+        raw_report = (self.home / "foundry-test" / "report.json").read_text()
+        report = json.loads(raw_report)
+        self.assertIn(expected, report["provider_diagnostics"])
+        self.assertEqual(report["balance_delta_cu"], 0)
+        self.assertEqual(report["clear"], bool(terminal))
+        self.assertEqual(report["allocation_outcome"], outcome)
+        self.assertEqual(bool(f.spend_lock.SpendLock().status()["active"]), not terminal)
+        rendered = raw_report + stderr.getvalue() + "\n".join(log.output)
+        for value in (sensitive, "Authorization:", "Cookie:", "X-Colab-XSRF-Token:"):
+            self.assertFalse(value in rendered, "sensitive diagnostic emitted")
+
+    def test_capacity_refusal_clears_when_both_provider_views_are_empty(self):
+        self.check_provider_failure("ColabRequestError", 503, f.broker.REFUSAL, "capacity_refused")
+
+    def test_precheck_failure_reports_no_submission(self):
+        self.check_provider_failure("TimeoutError", None, f.broker.NO_POST, "allocation_not_submitted")
+
+    def test_transport_disconnect_retains_lock_even_when_both_views_are_empty(self):
+        self.check_provider_failure("RemoteDisconnected", None, "", "allocation_uncertain")
+
     def test_example_sweep_complete_and_comparable(self):
         workload = spec() | dict(slots=16, benchmark=True, chains=list(f.examples()))
         workload = f.prepare(workload)
@@ -130,3 +186,7 @@ class Tests(unittest.TestCase):
             self.assertEqual(command[-2],str(slots))
         for sha in [*guest.ARCHIVES.values(), *(d[1] for d in guest.WEIGHTS.values())]:
             self.assertRegex(sha, r"^[0-9a-f]{64}$")
+
+
+if __name__ == "__main__":
+    unittest.main()

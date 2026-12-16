@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-# This desktop's Colab control plane intermittently hangs on IPv6 (see Exp 73).
+# Use the same Colab CLI environment as the Exp 73 IPv4 wrapper.
 set -eu
-exec "$HOME/.local/share/uv/tools/google-colab-cli/bin/python" "$(dirname "$0")/foundry_capacity.py" "$@"
+exec "$HOME/.local/share/uv/tools/google-colab-cli/bin/python" -B "$(dirname -- "$0")/colab_provider.py" "$@"
