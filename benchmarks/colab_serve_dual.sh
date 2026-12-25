@@ -4,9 +4,10 @@ GPU_INFO=$(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader)
 echo "[colab] GPU: $GPU_INFO"
 VRAM_MB=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1 | tr -d ' ')
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if ! command -v vllm >/dev/null 2>&1; then
-  echo "[colab] Installing vllm..."
-  pip install -q vllm
+  echo "[colab] Installing pinned vllm..."
+  bash "$SCRIPT_DIR/colab_install_vllm.sh"
 fi
 
 if [ "$VRAM_MB" -ge 38000 ]; then

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 if ! command -v vllm >/dev/null 2>&1; then
-  echo "[colab] Installing vllm..."
-  pip install -q vllm
+  echo "[colab] Installing pinned vllm..."
+  bash "$SCRIPT_DIR/colab_install_vllm.sh"
 fi
 echo "[colab] Launching vllm serve Qwen/Qwen2.5-14B-Instruct on 127.0.0.1:8000..."
 nohup vllm serve Qwen/Qwen2.5-14B-Instruct \

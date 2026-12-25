@@ -56,10 +56,6 @@ def sha256_file(path):
 
 def build_llama_cpp():
     llama_dir = WORK / "llama.cpp"
-    if llama_dir.exists():
-        shutil.rmtree(llama_dir)
-    built_ref = LLAMA_TAG
-    run(["git", "clone", "--depth", "1", "--branch", LLAMA_TAG, "https://github.com/ggml-org/llama.cpp.git", str(llama_dir)])
     build_dir = llama_dir / "build"
     cfg = [
         "cmake", "-B", str(build_dir), "-S", str(llama_dir),
@@ -68,21 +64,78 @@ def build_llama_cpp():
         "-DCMAKE_BUILD_TYPE=Release",
     ]
     nproc = str(os.cpu_count() or 8)
-    p = run(cfg, check=False)
-    if p.returncode == 0:
-        p = run(["cmake", "--build", str(build_dir), "--target", "llama-server", "-j", nproc], check=False)
-    if p.returncode != 0:
-        log(f"llama.cpp {LLAMA_TAG} failed on CUDA 13; falling back to latest master")
-        shutil.rmtree(llama_dir)
-        run(["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp.git", str(llama_dir)])
-        rev = subprocess.check_output(["git", "-C", str(llama_dir), "rev-parse", "--short", "HEAD"], text=True).strip()
-        built_ref = f"master@{rev}"
-        run(cfg)
-        run(["cmake", "--build", str(build_dir), "--target", "llama-server", "-j", nproc])
+    built_ref = None
+    for tag, expected_commit in (
+        (LLAMA_TAG, LLAMA_COMMIT),
+        (LLAMA_FALLBACK_TAG, LLAMA_FALLBACK_COMMIT),
+    ):
+        rev = _clone_pinned_llama(llama_dir, tag, expected_commit)
+        p = run(cfg, check=False)
+        if p.returncode == 0:
+            p = run(["cmake", "--build", str(build_dir), "--target", "llama-server", "-j", nproc], check=False)
+        if p.returncode == 0:
+            built_ref = f"{tag}@{rev[:12]}"
+            break
+        log(f"llama.cpp {tag} ({rev[:12]}) build failed; trying next pinned commit if available")
+    if built_ref is None:
+        raise RuntimeError("all pinned llama.cpp builds failed")
     server = build_dir / "bin" / "llama-server"
     if not server.exists():
         raise RuntimeError(f"llama-server not found at {server}")
     return server, built_ref
+
+
+LLAMA_REPO_URL = "https://github.com/ggml-org/llama.cpp.git"
+LLAMA_COMMIT = "cfb9d4b754616ca47d165fa1ff8a7a80c30847e3"
+LLAMA_FALLBACK_TAG = "b13304"
+LLAMA_FALLBACK_COMMIT = "2dbf557c41a1969a54e1118c9db61c1617ad84b1"
+
+RUSTUP_VERSION = "1.29.4"
+RUSTUP_TARGET = "x86_64-unknown-linux-gnu"
+RUSTUP_INIT_URL = (
+    f"https://static.rust-lang.org/rustup/archive/{RUSTUP_VERSION}/{RUSTUP_TARGET}/rustup-init"
+)
+RUSTUP_INIT_SHA256 = "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13"
+RUST_TOOLCHAIN = "1.101.0"
+
+
+def download_verified_file(url, dest, expected_sha256):
+    """Download ``url`` to ``dest`` and verify its SHA-256 before moving into place."""
+    dest_path = Path(dest)
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = dest_path.with_name(dest_path.name + ".partial")
+    try:
+        with urllib.request.urlopen(url, timeout=120) as resp, open(tmp_path, "wb") as out:
+            while True:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                out.write(chunk)
+        actual = sha256_file(tmp_path).lower()
+        if actual != expected_sha256.lower():
+            raise RuntimeError(
+                f"SHA-256 mismatch for {dest_path.name}: got {actual}, expected {expected_sha256}"
+            )
+        tmp_path.replace(dest_path)
+        return actual
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+
+
+def _clone_pinned_llama(llama_dir, tag, expected_commit):
+    if llama_dir.exists():
+        shutil.rmtree(llama_dir)
+    run(["git", "clone", "--depth", "1", "--branch", tag, LLAMA_REPO_URL, str(llama_dir)])
+    rev = subprocess.check_output(
+        ["git", "-C", str(llama_dir), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if rev.lower() != expected_commit.lower():
+        shutil.rmtree(llama_dir, ignore_errors=True)
+        raise RuntimeError(
+            f"llama.cpp tag {tag} resolved to {rev}, expected pinned commit {expected_commit}"
+        )
+    return rev
 
 
 def build_summonr():
@@ -90,8 +143,22 @@ def build_summonr():
     env = os.environ.copy()
     env["PATH"] = f"{cargo_bin}:{env.get('PATH', '')}"
     if not shutil.which("cargo", path=env["PATH"]):
-        log("Installing minimal Rust toolchain via rustup...")
-        run(["bash", "-c", "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"], env=env)
+        log(f"Installing pinned Rust toolchain {RUST_TOOLCHAIN} via verified rustup-init {RUSTUP_VERSION}...")
+        rustup_init = WORK / "rustup-init"
+        download_verified_file(RUSTUP_INIT_URL, rustup_init, RUSTUP_INIT_SHA256)
+        os.chmod(rustup_init, 0o700)
+        run(
+            [
+                str(rustup_init),
+                "-y",
+                "--no-modify-path",
+                "--profile",
+                "minimal",
+                "--default-toolchain",
+                RUST_TOOLCHAIN,
+            ],
+            env=env,
+        )
     summonr_dir = WORK / "summonr"
     run(["cargo", "build", "--release", "--locked"], cwd=summonr_dir, env=env)
     bin_path = summonr_dir / "target" / "release" / "summonr"
