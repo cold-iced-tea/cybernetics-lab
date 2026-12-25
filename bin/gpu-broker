@@ -34,6 +34,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import hmac
+import ipaddress
 
 
 def _load_homeostat_module():
@@ -228,6 +230,12 @@ def classify_upstream_error(
             True,
             "Upstream closed connection unexpectedly; Colab tunnel may have dropped.",
         )
+    if isinstance(exc, _BlockedRedirectError):
+        return (
+            "upstream_redirect_blocked",
+            False,
+            "Upstream returned a cross-origin or disallowed redirect, which the broker refused.",
+        )
     if isinstance(exc, urllib.error.URLError):
         reason = getattr(exc, "reason", None)
         if reason is not None and reason is not exc:
@@ -240,6 +248,219 @@ def classify_upstream_error(
     return ("upstream_error", True, f"Upstream error: {exc}")
 
 
+DEFAULT_AUTH_TOKEN_ENV = "GPU_BROKER_AUTH_TOKEN"
+
+ALLOWED_PROXY_ROUTES: dict[str, frozenset[str]] = {
+    "GET": frozenset({"/v1/models"}),
+    "POST": frozenset({
+        "/v1/chat/completions",
+        "/v1/completions",
+        "/v1/embeddings",
+        "/v1/responses",
+    }),
+}
+
+_PROBE_ALLOWED_ROUTES: dict[str, frozenset[str]] = {
+    "GET": frozenset({"/v1/models", "/api/tags"}),
+}
+
+
+class _BlockedRedirectError(ValueError):
+    """Raised when an upstream redirect crosses origins or targets a disallowed path."""
+
+
+class _InvalidTargetError(ValueError):
+    """Raised when an incoming HTTP request target is not normalized origin-form."""
+
+
+def _origin_key(url: str) -> tuple[str, str, int]:
+    parsed = urllib.parse.urlsplit(url)
+    scheme = parsed.scheme.lower()
+    if scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("URL must use http:// or https:// with a valid host")
+    default_port = 443 if scheme == "https" else 80
+    port = parsed.port if parsed.port is not None else default_port
+    return scheme, parsed.hostname.lower(), port
+
+
+def validate_backend_url(url: str, label: str = "backend URL") -> str:
+    """Validate an http(s) backend URL and refuse embedded credentials."""
+    raw = str(url).strip()
+    if not raw or any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in raw):
+        raise ValueError(f"{label} must be a valid http:// or https:// URL")
+    parsed = urllib.parse.urlsplit(raw)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"{label} must start with http:// or https://")
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        raise ValueError(
+            f"{label} must not contain embedded credentials; pass credentials via headers or environment instead"
+        )
+    try:
+        hostname = parsed.hostname
+        _ = parsed.port
+    except ValueError as exc:
+        raise ValueError(f"{label} has an invalid host or port") from exc
+    if not hostname:
+        raise ValueError(f"{label} must include a hostname")
+    if parsed.query or parsed.fragment:
+        raise ValueError(f"{label} must not include a query string or fragment")
+    return raw.rstrip("/")
+
+
+def is_loopback_host(host: str) -> bool:
+    """Return True only when ``host`` unambiguously refers to a loopback interface."""
+    cleaned = str(host or "").strip()
+    if not cleaned:
+        return False
+    if cleaned.startswith("[") and cleaned.endswith("]"):
+        cleaned = cleaned[1:-1]
+    if cleaned.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(cleaned).is_loopback
+    except ValueError:
+        return False
+
+
+def validate_auth_token(token: str) -> str:
+    """Validate a broker auth token (non-empty printable ASCII without whitespace)."""
+    if not isinstance(token, str) or not token or any(not ("!" <= ch <= "~") for ch in token):
+        raise ValueError("broker auth token must be non-empty printable ASCII without whitespace")
+    return token
+
+
+def load_serve_auth_token(args, parser: argparse.ArgumentParser) -> str | None:
+    """Resolve optional broker auth token from --auth-token-file, --auth-token-env, or GPU_BROKER_AUTH_TOKEN."""
+    token_file = getattr(args, "auth_token_file", None)
+    token_env = getattr(args, "auth_token_env", None)
+    if token_file and token_env:
+        parser.error("cannot combine --auth-token-env and --auth-token-file")
+    raw_token: str | None = None
+    if token_file:
+        try:
+            raw_token = open(token_file, "r", encoding="utf-8").read().strip()
+        except (OSError, UnicodeError):
+            parser.error("could not read --auth-token-file")
+        if not raw_token:
+            parser.error("--auth-token-file is empty")
+    elif token_env:
+        raw_token = os.environ.get(token_env)
+        if not raw_token:
+            parser.error(f"environment variable {token_env!r} is unset or empty")
+    else:
+        env_val = os.environ.get(DEFAULT_AUTH_TOKEN_ENV)
+        if env_val is not None and env_val != "":
+            raw_token = env_val
+    if raw_token is None:
+        return None
+    try:
+        return validate_auth_token(raw_token)
+    except ValueError as exc:
+        parser.error(str(exc))
+    return None
+
+
+def _broker_client_auth_headers() -> dict[str, str]:
+    token = os.environ.get(DEFAULT_AUTH_TOKEN_ENV)
+    if token and all("!" <= ch <= "~" for ch in token):
+        return {"X-Gpu-Broker-Token": token}
+    return {}
+
+
+def normalize_request_target(raw_target: str) -> tuple[str, str]:
+    """Validate and normalize an origin-form HTTP request target into (path, query)."""
+    if not isinstance(raw_target, str) or not raw_target:
+        raise _InvalidTargetError("empty request target")
+    if any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in raw_target):
+        raise _InvalidTargetError("request target contains whitespace or control characters")
+    if not raw_target.startswith("/") or raw_target.startswith("//") or "\\" in raw_target or "#" in raw_target:
+        raise _InvalidTargetError("request target must be normalized origin-form")
+    parts = urllib.parse.urlsplit(raw_target)
+    if parts.scheme or parts.netloc or parts.fragment:
+        raise _InvalidTargetError("request target must be origin-form without scheme, authority, or fragment")
+    raw_path = parts.path
+    if not raw_path.startswith("/") or "//" in raw_path:
+        raise _InvalidTargetError("request path must be normalized without empty segments")
+    for seg in raw_path.split("/")[1:]:
+        if seg in (".", "..") or ";" in seg:
+            raise _InvalidTargetError("request path must not contain dot or parameter segments")
+        decoded = urllib.parse.unquote(seg)
+        if (
+            decoded in (".", "..")
+            or "/" in decoded
+            or "\\" in decoded
+            or ";" in decoded
+            or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in decoded)
+        ):
+            raise _InvalidTargetError("request path contains disallowed encoded characters or traversal")
+    return raw_path, parts.query
+
+
+def validate_proxy_target(
+    method: str,
+    raw_target: str,
+    *,
+    allowed_routes: dict[str, frozenset[str]] = ALLOWED_PROXY_ROUTES,
+) -> str | None:
+    """Return normalized origin-form target if allowed for ``method``, else None.
+
+    Raises ``_InvalidTargetError`` when ``raw_target`` is malformed or non-origin-form.
+    """
+    path, query = normalize_request_target(raw_target)
+    if path not in allowed_routes.get(method.upper(), frozenset()):
+        return None
+    return f"{path}?{query}" if query else path
+
+
+class _SameOriginRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Restrict HTTP redirects to the configured backend origin and allowed routes."""
+
+    def __init__(
+        self,
+        expected_origin: tuple[str, str, int],
+        allowed_routes: dict[str, frozenset[str]] | None = None,
+    ):
+        self._expected_origin = expected_origin
+        self._allowed_routes = allowed_routes
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        resolved = urllib.parse.urljoin(req.full_url, newurl)
+        dest = urllib.parse.urlsplit(resolved)
+        if dest.username is not None or dest.password is not None or "@" in dest.netloc:
+            raise _BlockedRedirectError(f"refused redirect with embedded credentials (HTTP {code})")
+        try:
+            dest_origin = _origin_key(resolved)
+        except ValueError as exc:
+            raise _BlockedRedirectError(f"refused redirect to invalid URL (HTTP {code})") from exc
+        if dest_origin != self._expected_origin:
+            raise _BlockedRedirectError(f"refused cross-origin redirect (HTTP {code})")
+        origin_target = (dest.path or "/") + (f"?{dest.query}" if dest.query else "")
+        next_method = req.get_method().upper()
+        if code in (301, 302, 303) and next_method not in ("GET", "HEAD"):
+            next_method = "GET"
+        try:
+            if self._allowed_routes is not None:
+                normalized = validate_proxy_target(
+                    next_method, origin_target, allowed_routes=self._allowed_routes
+                )
+                if normalized is None:
+                    raise _BlockedRedirectError(f"refused redirect to disallowed path (HTTP {code})")
+            else:
+                normalize_request_target(origin_target)
+        except _InvalidTargetError as exc:
+            raise _BlockedRedirectError(f"refused redirect to non-normalized path (HTTP {code})") from exc
+        return super().redirect_request(req, fp, code, msg, headers, resolved)
+
+
+def _build_upstream_opener(
+    backend_url: str,
+    *,
+    allowed_routes: dict[str, frozenset[str]] | None = None,
+) -> urllib.request.OpenerDirector:
+    origin = _origin_key(backend_url)
+    return urllib.request.build_opener(_SameOriginRedirectHandler(origin, allowed_routes=allowed_routes))
+
+
 def parse_backend_spec(spec: str) -> dict:
     """Parse --backend 'name=http://host:port[,kind=ollama|colab|openai][,priority=5][,max_concurrent=4]'."""
     parts = [p.strip() for p in spec.split(",") if p.strip()]
@@ -247,12 +468,10 @@ def parse_backend_spec(spec: str) -> dict:
         raise ValueError(f"invalid backend spec {spec!r}: expected 'name=http://host:port[,key=val...]'")
     name, url = parts[0].split("=", 1)
     name = name.strip()
-    url = url.strip().rstrip("/")
     if not name:
         raise ValueError(f"invalid backend spec {spec!r}: empty backend name")
+    url = validate_backend_url(url, f"backend {name!r} URL")
     parsed = urllib.parse.urlparse(url)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        raise ValueError(f"invalid backend spec {spec!r}: URL must start with http:// or https://")
     cfg: dict = {
         "name": name,
         "url": url,
@@ -324,7 +543,7 @@ class BackendState:
     sem: threading.Semaphore = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self.url = self.url.rstrip("/")
+        self.url = validate_backend_url(self.url, f"backend {self.name!r} URL")
         self.max_concurrent = max(1, int(self.max_concurrent))
         self.priority = int(self.priority)
         self.sem = threading.Semaphore(self.max_concurrent)
@@ -383,7 +602,7 @@ class BrokerState:
         max_recent_errors: int = 20,
     ):
         self.session = session
-        self.upstream = upstream.rstrip("/")
+        self.upstream = validate_backend_url(upstream, "upstream URL")
         self.max_minutes = _validate_positive_finite("max_minutes", max_minutes)
         self.max_cu = _validate_positive_finite("max_cu", max_cu)
         self.block_seconds = max(1, int(block_seconds))
@@ -709,9 +928,10 @@ class BrokerState:
 
     def _probe_backend_models(self, backend: BackendState) -> list[str]:
         """Probe /v1/models (and /api/tags fallback for Ollama) on a single backend."""
+        opener = _build_upstream_opener(backend.url, allowed_routes=_PROBE_ALLOWED_ROUTES)
         url = f"{backend.url}/v1/models"
         try:
-            with urllib.request.urlopen(url, timeout=self.health_timeout) as r:
+            with opener.open(url, timeout=self.health_timeout) as r:
                 data = json.loads(r.read().decode("utf-8"))
             return [str(m["id"]) for m in data.get("data", []) if isinstance(m, dict) and "id" in m]
         except Exception as primary_exc:
@@ -720,7 +940,7 @@ class BrokerState:
             # Fallback for Ollama instances serving /api/tags
             tags_url = f"{backend.url}/api/tags"
             try:
-                with urllib.request.urlopen(tags_url, timeout=self.health_timeout) as r:
+                with opener.open(tags_url, timeout=self.health_timeout) as r:
                     data = json.loads(r.read().decode("utf-8"))
                 if isinstance(primary_exc, urllib.error.HTTPError):
                     primary_exc.close()
@@ -1459,7 +1679,8 @@ def _read_bounded(stream, max_bytes: int) -> tuple[bytes, bool]:
     return chunk, False
 
 
-def make_handler(state: BrokerState, homeostat=None):
+def make_handler(state: BrokerState, homeostat=None, *, auth_token: str | None = None):
+    validated_token = validate_auth_token(auth_token) if auth_token is not None else None
     hs_lock = threading.Lock()
     hs_box = {"obj": homeostat}
 
@@ -1475,16 +1696,50 @@ def make_handler(state: BrokerState, homeostat=None):
         def log_message(self, fmt, *args):
             return
 
-        def _route_path(self) -> str:
-            return urllib.parse.urlsplit(self.path).path
+        def _raw_target(self) -> str:
+            raw_line = getattr(self, "raw_requestline", b"")
+            if isinstance(raw_line, bytes) and raw_line:
+                parts = raw_line.decode("iso-8859-1").rstrip("\r\n").split(" ")
+                if len(parts) >= 2:
+                    return parts[1]
+            return self.path
 
-        def _send_json(self, code: int, obj: dict):
+        def _route_path(self) -> str:
+            path, _ = normalize_request_target(self._raw_target())
+            return path
+
+        def _send_json(self, code: int, obj: dict, extra_headers: dict[str, str] | None = None):
             raw = json.dumps(obj).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
+            if extra_headers:
+                for hk, hv in extra_headers.items():
+                    self.send_header(hk, hv)
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
+
+        def _check_auth(self) -> tuple[bool, bool]:
+            """Verify broker auth token when configured.
+
+            Returns ``(authorized, used_authorization_header)``.
+            """
+            if validated_token is None:
+                return True, False
+            tok_hdr = self.headers.get("X-Gpu-Broker-Token")
+            if tok_hdr is not None and hmac.compare_digest(tok_hdr.strip(), validated_token):
+                return True, False
+            auth_hdr = self.headers.get("Authorization")
+            if auth_hdr is not None:
+                scheme, sep, creds = auth_hdr.strip().partition(" ")
+                if sep and scheme.lower() == "bearer" and hmac.compare_digest(creds.strip(), validated_token):
+                    return True, True
+            self._send_json(
+                401,
+                {"error": "authentication required", "error_kind": "unauthorized"},
+                extra_headers={"WWW-Authenticate": "Bearer"},
+            )
+            return False, False
 
         def _read_body(self, max_bytes: int) -> bytes:
             if self.headers.get("Transfer-Encoding"):
@@ -1533,7 +1788,14 @@ def make_handler(state: BrokerState, homeostat=None):
                 self._send_json(500, {"error": f"{type(exc).__name__}: {exc}", "error_kind": "homeostat_error"})
 
         def do_GET(self):
-            route = self._route_path()
+            authorized, used_auth_hdr = self._check_auth()
+            if not authorized:
+                return
+            try:
+                route = self._route_path()
+            except _InvalidTargetError as exc:
+                self._send_json(400, {"error": str(exc), "error_kind": "invalid_target"})
+                return
             if route == "/v1/homeostat/status":
                 self._homeostat_dispatch(route, b"")
                 return
@@ -1547,14 +1809,38 @@ def make_handler(state: BrokerState, homeostat=None):
                 self._send_json(code, payload)
                 return
             if route.startswith("/v1/"):
+                normalized_target = validate_proxy_target("GET", self._raw_target())
+                if normalized_target is None:
+                    self._send_json(404, {"error": "unsupported proxy path", "error_kind": "unsupported_route"})
+                    return
                 preferred_backend = (self.headers.get("X-Gpu-Backend") or "").strip()
-                self._proxy("GET", b"", model="", preferred_backend=preferred_backend)
+                self._proxy(
+                    "GET",
+                    b"",
+                    model="",
+                    preferred_backend=preferred_backend,
+                    target=normalized_target,
+                    strip_auth_header=used_auth_hdr,
+                )
                 return
             self._send_json(404, {"error": "not found"})
 
         def do_POST(self):
-            route = self._route_path()
+            authorized, used_auth_hdr = self._check_auth()
+            if not authorized:
+                return
+            try:
+                route = self._route_path()
+            except _InvalidTargetError as exc:
+                self._send_json(400, {"error": str(exc), "error_kind": "invalid_target"})
+                return
             is_proxy_route = route.startswith("/v1/") and route not in HOMEOSTAT_ROUTES
+            normalized_proxy_target: str | None = None
+            if is_proxy_route:
+                normalized_proxy_target = validate_proxy_target("POST", self._raw_target())
+                if normalized_proxy_target is None:
+                    self._send_json(404, {"error": "unsupported proxy path", "error_kind": "unsupported_route"})
+                    return
             max_bytes = MAX_PROXY_BODY_BYTES if is_proxy_route else MAX_CONTROL_BODY_BYTES
             try:
                 body = self._read_body(max_bytes)
@@ -1669,13 +1955,27 @@ def make_handler(state: BrokerState, homeostat=None):
                         },
                     )
                     return
-                self._proxy("POST", body, model=model, preferred_backend=lease.backend or preferred_backend)
+                self._proxy(
+                    "POST",
+                    body,
+                    model=model,
+                    preferred_backend=lease.backend or preferred_backend,
+                    target=normalized_proxy_target,
+                    strip_auth_header=used_auth_hdr,
+                )
                 return
 
             self._send_json(404, {"error": "not found"})
 
         def do_DELETE(self):
-            route = self._route_path()
+            authorized, _ = self._check_auth()
+            if not authorized:
+                return
+            try:
+                route = self._route_path()
+            except _InvalidTargetError as exc:
+                self._send_json(400, {"error": str(exc), "error_kind": "invalid_target"})
+                return
             if route.startswith("/lease/"):
                 parts = route.split("/")
                 if len(parts) != 3 or not parts[2]:
@@ -1687,7 +1987,16 @@ def make_handler(state: BrokerState, homeostat=None):
                 return
             self._send_json(404, {"error": "not found"})
 
-        def _proxy(self, method: str, body: bytes, *, model: str = "", preferred_backend: str = ""):
+        def _proxy(
+            self,
+            method: str,
+            body: bytes,
+            *,
+            model: str = "",
+            preferred_backend: str = "",
+            target: str | None = None,
+            strip_auth_header: bool = False,
+        ):
             rejected = state.reject_if_stopped_or_limited()
             if rejected is not None:
                 reason, message = rejected
@@ -1751,11 +2060,18 @@ def make_handler(state: BrokerState, homeostat=None):
                 backend.in_flight += 1
                 backend.total_requests += 1
             try:
-                url = backend.url + self.path
+                normalized_target = target if target is not None else validate_proxy_target(method, self._raw_target())
+                if normalized_target is None:
+                    self._send_json(404, {"error": "unsupported proxy path", "error_kind": "unsupported_route"})
+                    return
+                url = backend.url + normalized_target
+                opener = _build_upstream_opener(backend.url, allowed_routes=ALLOWED_PROXY_ROUTES)
                 headers = {}
-                for k in ("Content-Type", "Authorization", "Accept"):
+                for k in ("Content-Type", "Accept"):
                     if k in self.headers:
                         headers[k] = self.headers[k]
+                if not strip_auth_header and "Authorization" in self.headers:
+                    headers["Authorization"] = self.headers["Authorization"]
 
                 attempts = 0
                 last_code = 502
@@ -1786,7 +2102,7 @@ def make_handler(state: BrokerState, homeostat=None):
                         method=method,
                     )
                     try:
-                        with urllib.request.urlopen(req, timeout=state.upstream_timeout) as resp:
+                        with opener.open(req, timeout=state.upstream_timeout) as resp:
                             data, truncated = _read_bounded(resp, MAX_PROXY_BODY_BYTES)
                             if truncated:
                                 self._send_json(
@@ -1970,14 +2286,15 @@ def homeostat_cli(args) -> int:
 
     if args.broker:
         base = args.broker.rstrip("/")
+        auth_headers = _broker_client_auth_headers()
         if args.hcmd == "status":
-            req = urllib.request.Request(f"{base}/v1/homeostat/status", method="GET")
+            req = urllib.request.Request(f"{base}/v1/homeostat/status", headers=auth_headers, method="GET")
         else:
             path = "/v1/route" if args.hcmd == "route" else "/v1/homeostat/outcome"
             req = urllib.request.Request(
                 f"{base}{path}",
                 data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": "application/json", **auth_headers},
                 method="POST",
             )
         timeout = 120 if payload.get("execute") else 15
@@ -2058,6 +2375,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Additional non-Colab backend spec: name=http://host:port[,kind=ollama|openai][,priority=5][,max_concurrent=4]",
     )
     s.add_argument("--host", default="127.0.0.1")
+    s.add_argument(
+        "--auth-token-env",
+        default=None,
+        help="Env var containing broker auth token (required for non-loopback --host unless --auth-token-file or GPU_BROKER_AUTH_TOKEN is set).",
+    )
+    s.add_argument(
+        "--auth-token-file",
+        default=None,
+        help="File containing broker auth token (required for non-loopback --host unless env token is set).",
+    )
     s.add_argument("--port", type=int, default=18500)
     s.add_argument("--block-seconds", type=int, default=600)
     s.add_argument(
@@ -2165,8 +2492,18 @@ def validate_serve_args(args, parser: argparse.ArgumentParser) -> float:
         _validate_positive_finite("--max-minutes", args.max_minutes)
         _validate_positive_finite("--max-cu", args.max_cu)
         _validate_positive_finite("--stop-timeout", args.stop_timeout)
+        validate_backend_url(args.upstream, "--upstream")
+        if getattr(args, "ollama_url", None):
+            validate_backend_url(args.ollama_url, "--ollama-url")
     except ValueError as exc:
         parser.error(str(exc))
+
+    auth_token = load_serve_auth_token(args, parser)
+    if not is_loopback_host(args.host) and auth_token is None:
+        parser.error(
+            f"non-loopback --host {args.host!r} requires a broker auth token via "
+            f"{DEFAULT_AUTH_TOKEN_ENV}, --auth-token-env, or --auth-token-file"
+        )
 
     if args.idle_minutes is not None and args.idle_stop_secs is not None:
         parser.error("cannot combine --idle-minutes and --idle-stop-secs; use --idle-minutes")
@@ -2274,7 +2611,18 @@ def main():
             except Exception as exc:  # never block the broker itself on homeostat config
                 _safe_stderr(f"[gpu-broker] homeostat disabled: {exc}")
         state.homeostat = homeostat
-        server = http.server.ThreadingHTTPServer((args.host, args.port), make_handler(state, homeostat))
+        auth_token = load_serve_auth_token(args, p)
+        bind_host = args.host
+        server_cls = http.server.ThreadingHTTPServer
+        try:
+            if isinstance(ipaddress.ip_address(bind_host.strip("[]")), ipaddress.IPv6Address):
+                class _IPv6ThreadingHTTPServer(http.server.ThreadingHTTPServer):
+                    address_family = socket.AF_INET6
+                server_cls = _IPv6ThreadingHTTPServer
+                bind_host = bind_host.strip("[]")
+        except ValueError:
+            pass
+        server = server_cls((bind_host, args.port), make_handler(state, homeostat, auth_token=auth_token))
         server_box["srv"] = server
 
         time_cap_secs = args.max_minutes * 60.0
@@ -2350,11 +2698,21 @@ def main():
             )
             sys.exit(1)
     elif args.cmd == "status":
-        with urllib.request.urlopen(f"{args.broker.rstrip('/')}/status", timeout=5) as r:
+        req = urllib.request.Request(
+            f"{args.broker.rstrip('/')}/status",
+            headers=_broker_client_auth_headers(),
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=5) as r:
             print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
     elif args.cmd == "health":
         try:
-            with urllib.request.urlopen(f"{args.broker.rstrip('/')}/health", timeout=5) as r:
+            req = urllib.request.Request(
+                f"{args.broker.rstrip('/')}/health",
+                headers=_broker_client_auth_headers(),
+                method="GET",
+            )
+            with urllib.request.urlopen(req, timeout=5) as r:
                 print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
         except urllib.error.HTTPError as exc:
             try:
@@ -2379,7 +2737,7 @@ def main():
         req = urllib.request.Request(
             f"{args.broker.rstrip('/')}/lease",
             data=body,
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", **_broker_client_auth_headers()},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=5) as r:
@@ -2388,14 +2746,16 @@ def main():
         req = urllib.request.Request(
             f"{args.broker.rstrip('/')}/lease/{args.lease_id}/heartbeat",
             data=b"{}",
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", **_broker_client_auth_headers()},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=5) as r:
             print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
     elif args.cmd == "release":
         req = urllib.request.Request(
-            f"{args.broker.rstrip('/')}/lease/{args.lease_id}", method="DELETE"
+            f"{args.broker.rstrip('/')}/lease/{args.lease_id}",
+            headers=_broker_client_auth_headers(),
+            method="DELETE",
         )
         with urllib.request.urlopen(req, timeout=5) as r:
             print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
