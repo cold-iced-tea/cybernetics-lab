@@ -7,10 +7,11 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin"
 LAB="$HOME/Work/summonr-lab-data"
 SRC="$HOME/Work/summonr"
 BUNDLE="$(mktemp /tmp/tatqa-v3-bundle-XXXXXX.tar.gz)"
+BUNDLE_SHA="${BUNDLE}.sha256"
 SESSION="tatqa-v3"
 
 cleanup() {
-  rm -f "$BUNDLE"
+  rm -f "$BUNDLE" "$BUNDLE_SHA"
   echo "[runner] Stopping Colab session '$SESSION'..."
   colab stop -s "$SESSION" || true
   echo "[runner] Balance after:"
@@ -23,10 +24,10 @@ trap cleanup EXIT
 echo "[runner] Balance before:"
 colab usage
 echo "[runner] Building clean bundle (no secrets, no .git, no target)..."
-python3 - "$SRC" "$LAB" "$BUNDLE" <<'PY'
+python3 - "$SRC" "$LAB" "$BUNDLE" "$BUNDLE_SHA" <<'PY'
 import hashlib, sys, tarfile
 from pathlib import Path
-src, lab, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+src, lab, out, out_sha = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
 with tarfile.open(out, "w:gz") as tf:
     for p in [src / "Cargo.toml", src / "Cargo.lock", src / "src"]:
         tf.add(p, arcname="summonr/" + p.name)
@@ -43,14 +44,16 @@ with tarfile.open(out, "w:gz") as tf:
     ]:
         tf.add(lab / rel, arcname="lab/" + rel)
 h = hashlib.sha256(out.read_bytes()).hexdigest()
+out_sha.write_text(f"{h}  tatqa-v3-bundle.tar.gz\n", encoding="utf-8")
 print(f"[runner] Bundle: {out} ({out.stat().st_size / 1024:.1f} KiB, sha256={h[:16]})")
 PY
 
 echo "[runner] Allocating Colab L4 session '$SESSION'..."
 colab new -s "$SESSION" --gpu L4
 
-echo "[runner] Uploading bundle..."
+echo "[runner] Uploading bundle and SHA-256 digest..."
 colab upload -s "$SESSION" "$BUNDLE" content/tatqa-v3-bundle.tar.gz
+colab upload -s "$SESSION" "$BUNDLE_SHA" content/tatqa-v3-bundle.tar.gz.sha256
 
 echo "[runner] Executing tatqa-v3-job.py (no idle timeout)..."
 colab exec -s "$SESSION" --timeout 0 -f "$LAB/colab/tatqa-v3-job.py"

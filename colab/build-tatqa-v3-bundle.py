@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, sys, tarfile
+import hashlib, json, sys, tarfile
 from pathlib import Path
 
 job = sys.argv[1]
@@ -28,11 +28,18 @@ with tarfile.open(out_bundle, "w:gz") as tf:
     ]:
         tf.add(lab / rel, arcname="lab/" + rel)
 
+bundle_sha256 = hashlib.sha256(out_bundle.read_bytes()).hexdigest()
+out_bundle_sha = bundle_dir / "tatqa-v3-bundle.tar.gz.sha256"
+out_bundle_sha.write_text(f"{bundle_sha256}  tatqa-v3-bundle.tar.gz\n", encoding="utf-8")
+
 job_code = (lab / "colab/tatqa-v3-job.py").read_text(encoding="utf-8")
 runs_dir = lab / "runs/tatqa"
 print(json.dumps({
     "bundle_path": str(out_bundle),
+    "bundle_sha256": bundle_sha256,
+    "bundle_sha256_path": str(out_bundle_sha),
     "remote_bundle_path": "content/tatqa-v3-bundle.tar.gz",
+    "remote_bundle_sha256_path": "content/tatqa-v3-bundle.tar.gz.sha256",
     "job_code": job_code,
     "outputs": [
         {
