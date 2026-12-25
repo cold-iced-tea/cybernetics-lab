@@ -29,6 +29,7 @@ OUT = Path("/content/out")
 BUNDLE = Path("/content/tatqa-v3-bundle.tar.gz")
 BUNDLE_SHA256_FILE = Path("/content/tatqa-v3-bundle.tar.gz.sha256")
 BUNDLE_SHA256_ENV = "TATQA_BUNDLE_SHA256"
+BUNDLE_SHA256_EMBEDDED = None
 _SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 V2_DEV_EM = 81.3
 LLAMA_TAG = "b12336"
@@ -67,11 +68,14 @@ def _parse_sha256_hex(raw_value, source):
     return token.lower()
 
 
-def load_expected_bundle_sha256(sha_file=BUNDLE_SHA256_FILE, env=None):
+def load_expected_bundle_sha256(sha_file=BUNDLE_SHA256_FILE, env=None, embedded_sha256=None):
     env_map = os.environ if env is None else env
     env_val = env_map.get(BUNDLE_SHA256_ENV)
     if env_val is not None and env_val.strip():
         return _parse_sha256_hex(env_val, BUNDLE_SHA256_ENV)
+    embedded = BUNDLE_SHA256_EMBEDDED if embedded_sha256 is None else embedded_sha256
+    if embedded is not None and str(embedded).strip():
+        return _parse_sha256_hex(str(embedded), "embedded_bundle_sha256")
     sha_path = Path(sha_file)
     if not sha_path.is_file():
         raise RuntimeError(

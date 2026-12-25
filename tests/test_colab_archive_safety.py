@@ -155,6 +155,74 @@ class TestColabArchiveSafety(unittest.TestCase):
         self.assertIn("bundle_sha256", builder_text)
         self.assertIn("content/tatqa-v3-bundle.tar.gz.sha256", builder_text)
 
+    def test_summonr_colab_job_flow_without_sidecar_upload_verifies_and_extracts(self):
+        """Reproduces Summonr colab-job.yaml: uploads only bundle_path, executes returned job_code."""
+        spec = importlib.util.spec_from_file_location("build_tatqa_v3_bundle_test", str(BUILDER_PATH))
+        assert spec and spec.loader
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+
+        # Build a synthetic lab + summonr tree inside scratch
+        fake_src = self.scratch / "summonr"
+        (fake_src / "src").mkdir(parents=True)
+        (fake_src / "Cargo.toml").write_text("[package]\nname = 'stub'\n", encoding="utf-8")
+        (fake_src / "Cargo.lock").write_text("# lock\n", encoding="utf-8")
+        (fake_src / "src" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+
+        fake_lab = self.scratch / "lab"
+        for rel in (
+            "cases/tatqa-dev.jsonl",
+            "cases/tatqa-test.jsonl",
+            "rituals/tatqa/summonr-v3.yaml",
+            "external/tatqa-calc-v3.py",
+            "external/tatqa/tatqa_dataset_dev.json",
+            "external/tatqa/tatqa_dataset_test_gold.json",
+            "external/tatqa/tatqa_metric.py",
+            "external/tatqa/tatqa_utils.py",
+            "generators/tatqa_score.py",
+        ):
+            p = fake_lab / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("stub\n", encoding="utf-8")
+        (fake_lab / "colab").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(JOB_PATH, fake_lab / "colab" / "tatqa-v3-job.py")
+
+        manifest = builder.build_tatqa_v3_manifest(lab=fake_lab, src=fake_src)
+        self.assertEqual(
+            manifest["bundle_sha256"],
+            hashlib.sha256(Path(manifest["bundle_path"]).read_bytes()).hexdigest(),
+        )
+
+        # Copy ONLY the archive (no .sha256 sidecar), matching Summonr colab-job.yaml:133-148
+        remote_dir = self.scratch / "remote_vm"
+        remote_dir.mkdir()
+        uploaded_archive = remote_dir / "tatqa-v3-bundle.tar.gz"
+        shutil.copy2(manifest["bundle_path"], uploaded_archive)
+
+        # Execute the returned job_code as a module namespace (without running main())
+        ns: dict = {"__name__": "summonr_generated_job"}
+        exec(compile(manifest["job_code"], "tatqa-v3-job.py", "exec"), ns)
+
+        missing_sidecar = str(uploaded_archive) + ".sha256"
+        expected = ns["load_expected_bundle_sha256"](sha_file=missing_sidecar, env={})
+        self.assertEqual(expected, manifest["bundle_sha256"])
+
+        extract_dir = remote_dir / "work"
+        extract_dir.mkdir()
+        verified = ns["safe_extract_tar"](uploaded_archive, extract_dir, expected_sha256=expected)
+        self.assertEqual(verified, manifest["bundle_sha256"])
+        self.assertTrue((extract_dir / "summonr" / "Cargo.toml").is_file())
+        self.assertTrue((extract_dir / "lab" / "rituals" / "tatqa" / "summonr-v3.yaml").is_file())
+
+        # Tampering with the uploaded archive must still fail closed before extraction
+        tampered = remote_dir / "tampered.tar.gz"
+        tampered.write_bytes(uploaded_archive.read_bytes() + b"x")
+        bad_dest = remote_dir / "bad_work"
+        bad_dest.mkdir()
+        with self.assertRaises(RuntimeError):
+            ns["safe_extract_tar"](tampered, bad_dest, expected_sha256=expected)
+        self.assertEqual(list(bad_dest.iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()
