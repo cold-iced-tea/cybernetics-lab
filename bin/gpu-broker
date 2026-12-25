@@ -2737,7 +2737,7 @@ def main():
         req = urllib.request.Request(
             f"{args.broker.rstrip('/')}/lease",
             data=body,
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", **_broker_client_auth_headers()},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=5) as r:
@@ -2746,14 +2746,16 @@ def main():
         req = urllib.request.Request(
             f"{args.broker.rstrip('/')}/lease/{args.lease_id}/heartbeat",
             data=b"{}",
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", **_broker_client_auth_headers()},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=5) as r:
             print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))
     elif args.cmd == "release":
         req = urllib.request.Request(
-            f"{args.broker.rstrip('/')}/lease/{args.lease_id}", method="DELETE"
+            f"{args.broker.rstrip('/')}/lease/{args.lease_id}",
+            headers=_broker_client_auth_headers(),
+            method="DELETE",
         )
         with urllib.request.urlopen(req, timeout=5) as r:
             print(json.dumps(json.loads(r.read().decode("utf-8")), indent=2))

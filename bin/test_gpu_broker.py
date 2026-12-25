@@ -2170,6 +2170,88 @@ class GpuBrokerSecurityHardeningTest(unittest.TestCase):
             redirect_srv.server_close()
             other_origin.close()
 
+    def test_cli_client_commands_authenticate_with_broker_token(self):
+        import contextlib
+        import io
+        from unittest import mock
+
+        def upstream_fn(method, path, body, headers):
+            if path == "/v1/models":
+                return 200, {"data": [{"id": "qwen2.5-14b"}]}
+            return 404, {"error": "not found"}
+
+        upstream = MockUpstreamServer(upstream_fn)
+        st = gpu_broker.BrokerState(
+            session="cli-auth-l4",
+            upstream=upstream.url,
+            max_minutes=30.0,
+            max_cu=5.0,
+            stop_fn=lambda _s: None,
+            retry_attempts=1,
+        )
+        st.refresh_loaded_models()
+        token = "cli-roundtrip-token-456"
+        broker = http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            gpu_broker.make_handler(st, auth_token=token),
+        )
+        t = threading.Thread(target=broker.serve_forever, daemon=True)
+        t.start()
+        base = f"http://127.0.0.1:{broker.server_address[1]}"
+
+        def run_cli(argv: list[str], env_token: str | None) -> dict:
+            buf = io.StringIO()
+            old = os.environ.get("GPU_BROKER_AUTH_TOKEN")
+            try:
+                if env_token is None:
+                    os.environ.pop("GPU_BROKER_AUTH_TOKEN", None)
+                else:
+                    os.environ["GPU_BROKER_AUTH_TOKEN"] = env_token
+                with mock.patch.object(sys, "argv", ["gpu-broker", *argv]), contextlib.redirect_stdout(buf):
+                    gpu_broker.main()
+            finally:
+                if old is None:
+                    os.environ.pop("GPU_BROKER_AUTH_TOKEN", None)
+                else:
+                    os.environ["GPU_BROKER_AUTH_TOKEN"] = old
+            return json.loads(buf.getvalue())
+
+        try:
+            # Without GPU_BROKER_AUTH_TOKEN, lease/heartbeat/release are rejected with 401
+            for argv in (
+                ["status", "--broker", base],
+                ["lease", "--broker", base, "--owner", "fixture"],
+                ["heartbeat", "--broker", base, "nonexistent"],
+                ["release", "--broker", base, "nonexistent"],
+            ):
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    run_cli(argv, env_token=None)
+                self.assertEqual(ctx.exception.code, 401, f"{argv[0]} should fail with 401 without token")
+                ctx.exception.close()
+
+            # With GPU_BROKER_AUTH_TOKEN set, all five client commands succeed end-to-end
+            status_doc = run_cli(["status", "--broker", base], env_token=token)
+            self.assertEqual(status_doc["session"], "cli-auth-l4")
+
+            health_doc = run_cli(["health", "--broker", base], env_token=token)
+            self.assertTrue(health_doc["ok"])
+
+            lease_doc = run_cli(["lease", "--broker", base, "--owner", "fixture"], env_token=token)
+            lease_id = lease_doc["lease_id"]
+            self.assertEqual(lease_doc["owner"], "fixture")
+            self.assertEqual(lease_doc["status"], "active")
+
+            hb_doc = run_cli(["heartbeat", "--broker", base, lease_id], env_token=token)
+            self.assertEqual(hb_doc["lease_id"], lease_id)
+
+            rel_doc = run_cli(["release", "--broker", base, lease_id], env_token=token)
+            self.assertTrue(rel_doc["released"])
+            self.assertEqual(rel_doc["lease_id"], lease_id)
+        finally:
+            broker.shutdown()
+            broker.server_close()
+            upstream.close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -34,7 +34,7 @@ bin/gpu-broker serve \
 
 ## Network & Proxy Hardening
 
-- **Loopback by default:** `gpu-broker serve` binds to `127.0.0.1` by default and refuses any non-loopback `--host` unless a broker auth token is configured via `GPU_BROKER_AUTH_TOKEN`, `--auth-token-env`, or `--auth-token-file`. When a token is configured, every endpoint requires `X-Gpu-Broker-Token: <token>` or `Authorization: Bearer <token>` (the broker token is stripped before forwarding to upstream).
+- **Loopback by default:** `gpu-broker serve` binds to `127.0.0.1` by default and refuses any non-loopback `--host` unless a broker auth token is configured via `GPU_BROKER_AUTH_TOKEN`, `--auth-token-env`, or `--auth-token-file`. When a token is configured, every endpoint requires `X-Gpu-Broker-Token: <token>` or `Authorization: Bearer <token>` (the broker token is stripped before forwarding to upstream), and the CLI client subcommands (`status`, `health`, `lease`, `heartbeat`, `release`, and `homeostat --broker`) send `X-Gpu-Broker-Token` automatically when `GPU_BROKER_AUTH_TOKEN` is set.
 - **No embedded credentials in backend URLs:** `--upstream`, `--backend`, and `--ollama-url` reject URLs containing embedded userinfo (`user:pass@...`), preventing credentials from entering status payloads, state snapshots, or logs.
 - **Normalized allowlisted proxy routes:** Proxy requests require normalized origin-form targets and are restricted to `GET /v1/models` and `POST /v1/{chat/completions,completions,embeddings,responses}`.
 - **Same-origin redirects only:** Upstream redirects in proxy and health-probe calls are restricted to the configured backend origin and allowed paths; cross-origin or credential-bearing redirects are refused with HTTP `502` (`upstream_redirect_blocked`).
