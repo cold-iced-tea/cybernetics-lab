@@ -1816,5 +1816,442 @@ class GpuBrokerLimitsAndGuardsTest(unittest.TestCase):
             shutil.rmtree(scratch_dir, ignore_errors=True)
 
 
+def _raw_http_request(port: int, request_bytes: bytes) -> tuple[int, dict[str, str], bytes]:
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+        sock.sendall(request_bytes)
+        sock.shutdown(socket.SHUT_WR)
+        chunks: list[bytes] = []
+        while True:
+            buf = sock.recv(65536)
+            if not buf:
+                break
+            chunks.append(buf)
+    raw = b"".join(chunks)
+    head, _, body = raw.partition(b"\r\n\r\n")
+    lines = head.decode("iso-8859-1").split("\r\n")
+    status_code = int(lines[0].split(" ", 2)[1])
+    headers: dict[str, str] = {}
+    for line in lines[1:]:
+        if ":" in line:
+            k, v = line.split(":", 1)
+            headers[k.strip().lower()] = v.strip()
+    return status_code, headers, body
+
+
+class GpuBrokerSecurityHardeningTest(unittest.TestCase):
+    def test_rejects_backend_urls_with_embedded_credentials(self):
+        secret = "sup3rS3cretTok"
+        cred_url = f"http://svc:{secret}@127.0.0.1:18510"
+        user_only_url = f"http://{secret}@127.0.0.1:18510"
+
+        for bad_spec in (f"alt={cred_url}", f"alt={user_only_url}"):
+            with self.assertRaises(ValueError) as ctx:
+                gpu_broker.parse_backend_spec(bad_spec)
+            self.assertNotIn(secret, str(ctx.exception))
+
+        with self.assertRaises(ValueError) as ctx:
+            gpu_broker.BackendState(name="alt", url=cred_url)
+        self.assertNotIn(secret, str(ctx.exception))
+
+        with self.assertRaises(ValueError) as ctx:
+            gpu_broker.BrokerState(
+                session="cred-l4",
+                upstream=cred_url,
+                max_minutes=10.0,
+                max_cu=1.0,
+                stop_fn=lambda _s: None,
+            )
+        self.assertNotIn(secret, str(ctx.exception))
+
+        res = subprocess.run(
+            [
+                sys.executable, "-I", "-B", str(BIN_PATH), "serve",
+                "--session", "cred-l4",
+                "--max-minutes", "10",
+                "--max-cu", "1",
+                "--upstream", cred_url,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertNotEqual(res.returncode, 0)
+        self.assertNotIn(secret, res.stdout)
+        self.assertNotIn(secret, res.stderr)
+
+    def test_non_loopback_bind_requires_token_and_enforces_auth(self):
+        parser = gpu_broker.build_parser()
+        env_clean = {k: v for k, v in os.environ.items() if k != "GPU_BROKER_AUTH_TOKEN"}
+
+        # Loopback hosts succeed without a token
+        for host in ("127.0.0.1", "::1", "localhost"):
+            args = parser.parse_args([
+                "serve", "--session", "loop-l4", "--max-minutes", "10", "--max-cu", "1", "--host", host,
+            ])
+            old = os.environ.pop("GPU_BROKER_AUTH_TOKEN", None)
+            try:
+                idle = gpu_broker.validate_serve_args(args, parser)
+                self.assertGreater(idle, 0)
+            finally:
+                if old is not None:
+                    os.environ["GPU_BROKER_AUTH_TOKEN"] = old
+
+        # Non-loopback hosts are refused via CLI without a token
+        for host in ("0.0.0.0", "::", "198.51.100.10"):
+            res = subprocess.run(
+                [
+                    sys.executable, "-I", "-B", str(BIN_PATH), "serve",
+                    "--session", "bind-l4", "--max-minutes", "10", "--max-cu", "1", "--host", host,
+                ],
+                capture_output=True,
+                text=True,
+                env=env_clean,
+                timeout=10,
+            )
+            self.assertNotEqual(res.returncode, 0, f"expected non-loopback host {host} to be refused")
+
+        # Non-loopback host is accepted by validate_serve_args when token env is set
+        args = parser.parse_args([
+            "serve", "--session", "bind-l4", "--max-minutes", "10", "--max-cu", "1",
+            "--host", "0.0.0.0", "--auth-token-env", "TEST_BROKER_TOKEN_VAR",
+        ])
+        os.environ["TEST_BROKER_TOKEN_VAR"] = "broker-secret-token-value"
+        try:
+            idle = gpu_broker.validate_serve_args(args, parser)
+            self.assertGreater(idle, 0)
+        finally:
+            os.environ.pop("TEST_BROKER_TOKEN_VAR", None)
+
+        # HTTP auth enforcement when auth_token is configured
+        seen_upstream_headers: list[dict[str, str]] = []
+
+        def upstream_fn(method, path, body, headers):
+            if path == "/v1/models":
+                return 200, {"data": [{"id": "qwen2.5-14b"}]}
+            if path == "/v1/chat/completions":
+                seen_upstream_headers.append({k.lower(): v for k, v in headers.items()})
+                return 200, {"choices": [{"message": {"content": "ok"}}]}
+            return 404, {"error": "not found"}
+
+        upstream = MockUpstreamServer(upstream_fn)
+        st = gpu_broker.BrokerState(
+            session="auth-l4",
+            upstream=upstream.url,
+            max_minutes=30.0,
+            max_cu=5.0,
+            stop_fn=lambda _s: None,
+            retry_attempts=1,
+        )
+        st.refresh_loaded_models()
+        token = "broker-secret-token-123"
+        broker = http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            gpu_broker.make_handler(st, auth_token=token),
+        )
+        t = threading.Thread(target=broker.serve_forever, daemon=True)
+        t.start()
+        base = f"http://127.0.0.1:{broker.server_address[1]}"
+        try:
+            # Unauthenticated calls fail closed with 401
+            for method, path, payload in (
+                ("GET", "/status", None),
+                ("GET", "/health", None),
+                ("GET", "/v1/models", None),
+                ("POST", "/lease", {"owner": "a"}),
+                ("POST", "/v1/chat/completions", {"model": "qwen2.5-14b", "messages": []}),
+            ):
+                code, obj, hdrs = _http_json(method, base + path, payload=payload)
+                self.assertEqual(code, 401, f"{method} {path} should require auth")
+                self.assertEqual(obj.get("error_kind"), "unauthorized")
+                self.assertIn("Bearer", hdrs.get("WWW-Authenticate", ""))
+
+            # Wrong token fails with 401
+            code, _, _ = _http_json("GET", base + "/status", headers={"X-Gpu-Broker-Token": "wrong"})
+            self.assertEqual(code, 401)
+
+            # Valid X-Gpu-Broker-Token succeeds and is stripped before upstream; upstream Authorization passes through
+            code, _, _ = _http_json(
+                "POST",
+                base + "/v1/chat/completions",
+                payload={"model": "qwen2.5-14b", "messages": []},
+                headers={"X-Gpu-Broker-Token": token, "Authorization": "Bearer upstream-key"},
+            )
+            self.assertEqual(code, 200)
+            self.assertEqual(len(seen_upstream_headers), 1)
+            self.assertNotIn("x-gpu-broker-token", seen_upstream_headers[0])
+            self.assertEqual(seen_upstream_headers[0].get("authorization"), "Bearer upstream-key")
+
+            # Valid Authorization: Bearer <broker_token> succeeds and is NOT leaked to upstream
+            code, _, _ = _http_json(
+                "POST",
+                base + "/v1/chat/completions",
+                payload={"model": "qwen2.5-14b", "messages": []},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            self.assertEqual(code, 200)
+            self.assertEqual(len(seen_upstream_headers), 2)
+            self.assertNotIn("authorization", seen_upstream_headers[1])
+        finally:
+            broker.shutdown()
+            broker.server_close()
+            upstream.close()
+
+    def test_proxy_path_normalization_and_allowlist(self):
+        upstream_paths: list[tuple[str, str]] = []
+
+        def upstream_fn(method, path, body, headers):
+            upstream_paths.append((method, path))
+            if path.startswith("/v1/models"):
+                return 200, {"data": [{"id": "qwen2.5-14b"}]}
+            if path.startswith("/v1/chat/completions"):
+                return 200, {"ok": True}
+            return 200, {"unexpected": path}
+
+        upstream = MockUpstreamServer(upstream_fn)
+        st = gpu_broker.BrokerState(
+            session="path-l4",
+            upstream=upstream.url,
+            max_minutes=30.0,
+            max_cu=5.0,
+            stop_fn=lambda _s: None,
+            retry_attempts=1,
+        )
+        st.refresh_loaded_models()
+        upstream_paths.clear()
+
+        broker = http.server.ThreadingHTTPServer(("127.0.0.1", 0), gpu_broker.make_handler(st))
+        port = broker.server_address[1]
+        t = threading.Thread(target=broker.serve_forever, daemon=True)
+        t.start()
+        try:
+            # Disallowed /v1/ path and wrong method must be rejected without touching upstream
+            for req in (
+                b"GET /v1/admin HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+                b"POST /v1/models HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}",
+            ):
+                code, _, _ = _raw_http_request(port, req)
+                self.assertEqual(code, 404, f"expected 404 for {req!r}, got {code}")
+
+            # Non-origin-form and traversal targets must be rejected with 400 without touching upstream
+            for bad_target in (
+                "/v1/../admin",
+                "/v1/%2e%2e/admin",
+                "/v1/models/../../admin",
+                "/v1/..;/admin",
+                "//v1/models",
+                "/v1//models",
+                "//127.0.0.1:9999/v1/models",
+                "http://127.0.0.1:9999/v1/models",
+                "/v1/models%2f..%2fadmin",
+            ):
+                req = f"GET {bad_target} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n".encode("ascii")
+                code, _, _ = _raw_http_request(port, req)
+                self.assertEqual(code, 400, f"expected 400 for {bad_target!r}, got {code}")
+
+            self.assertEqual(upstream_paths, [], f"upstream should not be contacted: {upstream_paths}")
+
+            # Allowlisted origin-form targets succeed
+            code, _, _ = _raw_http_request(
+                port,
+                b"GET /v1/models HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+            )
+            self.assertEqual(code, 200)
+            body = b'{"model":"qwen2.5-14b","messages":[]}'
+            code, _, _ = _raw_http_request(
+                port,
+                (
+                    f"POST /v1/chat/completions?trace=1 HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                    f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n"
+                ).encode("ascii") + body,
+            )
+            self.assertEqual(code, 200)
+            self.assertEqual(
+                upstream_paths,
+                [("GET", "/v1/models"), ("POST", "/v1/chat/completions?trace=1")],
+            )
+        finally:
+            broker.shutdown()
+            broker.server_close()
+            upstream.close()
+
+    def test_blocks_cross_origin_and_disallowed_redirects(self):
+        other_hits: list[str] = []
+
+        def other_fn(method, path, body, headers):
+            other_hits.append(f"{method} {path}")
+            return 200, {"leaked": True}
+
+        other_origin = MockUpstreamServer(other_fn)
+        redirect_mode = {"location": f"{other_origin.url}/v1/models"}
+        admin_hits: list[str] = []
+
+        class _RedirectHandler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, fmt, *args):
+                return
+
+            def do_GET(self):
+                if self.path == "/admin":
+                    admin_hits.append(self.path)
+                    raw = b'{"admin":true}'
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.end_headers()
+                    self.wfile.write(raw)
+                    return
+                if self.path == "/v1/models?canonical=1":
+                    raw = json.dumps({"data": [{"id": "qwen2.5-14b"}]}).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.end_headers()
+                    self.wfile.write(raw)
+                    return
+                self.send_response(302)
+                self.send_header("Location", redirect_mode["location"])
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+        redirect_srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _RedirectHandler)
+        redirect_url = f"http://127.0.0.1:{redirect_srv.server_address[1]}"
+        rt = threading.Thread(target=redirect_srv.serve_forever, daemon=True)
+        rt.start()
+
+        st = gpu_broker.BrokerState(
+            session="redir-l4",
+            upstream=redirect_url,
+            max_minutes=30.0,
+            max_cu=5.0,
+            stop_fn=lambda _s: None,
+            retry_attempts=2,
+            retry_backoff_secs=0.0,
+        )
+        broker = http.server.ThreadingHTTPServer(("127.0.0.1", 0), gpu_broker.make_handler(st))
+        bt = threading.Thread(target=broker.serve_forever, daemon=True)
+        bt.start()
+        base = f"http://127.0.0.1:{broker.server_address[1]}"
+        try:
+            # 1. Cross-origin redirect during health probe is blocked
+            st.refresh_loaded_models()
+            self.assertEqual(other_hits, [])
+            self.assertEqual(st.backends[0].last_error_kind, "upstream_redirect_blocked")
+
+            # Mark healthy so proxy attempts to forward
+            st.loaded_models = ["qwen2.5-14b"]
+
+            # 2. Cross-origin redirect during proxy is blocked (non-retryable -> 1 attempt)
+            code, obj, _ = _http_json("GET", base + "/v1/models")
+            self.assertEqual(code, 502)
+            self.assertEqual(obj.get("error_kind"), "upstream_redirect_blocked")
+            self.assertFalse(obj.get("retryable"))
+            self.assertEqual(obj.get("attempts"), 1)
+            self.assertEqual(other_hits, [])
+
+            # 3. Same-origin redirect to a disallowed path (/admin) is also blocked
+            st.loaded_models = ["qwen2.5-14b"]
+            redirect_mode["location"] = "/admin"
+            code, obj, _ = _http_json("GET", base + "/v1/models")
+            self.assertEqual(code, 502)
+            self.assertEqual(obj.get("error_kind"), "upstream_redirect_blocked")
+            self.assertEqual(admin_hits, [])
+
+            # 4. Same-origin redirect to an allowlisted path succeeds
+            st.loaded_models = ["qwen2.5-14b"]
+            redirect_mode["location"] = "/v1/models?canonical=1"
+            code, obj, _ = _http_json("GET", base + "/v1/models")
+            self.assertEqual(code, 200)
+            self.assertEqual(obj["data"][0]["id"], "qwen2.5-14b")
+        finally:
+            broker.shutdown()
+            broker.server_close()
+            redirect_srv.shutdown()
+            redirect_srv.server_close()
+            other_origin.close()
+
+    def test_cli_client_commands_authenticate_with_broker_token(self):
+        import contextlib
+        import io
+        from unittest import mock
+
+        def upstream_fn(method, path, body, headers):
+            if path == "/v1/models":
+                return 200, {"data": [{"id": "qwen2.5-14b"}]}
+            return 404, {"error": "not found"}
+
+        upstream = MockUpstreamServer(upstream_fn)
+        st = gpu_broker.BrokerState(
+            session="cli-auth-l4",
+            upstream=upstream.url,
+            max_minutes=30.0,
+            max_cu=5.0,
+            stop_fn=lambda _s: None,
+            retry_attempts=1,
+        )
+        st.refresh_loaded_models()
+        token = "cli-roundtrip-token-456"
+        broker = http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            gpu_broker.make_handler(st, auth_token=token),
+        )
+        t = threading.Thread(target=broker.serve_forever, daemon=True)
+        t.start()
+        base = f"http://127.0.0.1:{broker.server_address[1]}"
+
+        def run_cli(argv: list[str], env_token: str | None) -> dict:
+            buf = io.StringIO()
+            old = os.environ.get("GPU_BROKER_AUTH_TOKEN")
+            try:
+                if env_token is None:
+                    os.environ.pop("GPU_BROKER_AUTH_TOKEN", None)
+                else:
+                    os.environ["GPU_BROKER_AUTH_TOKEN"] = env_token
+                with mock.patch.object(sys, "argv", ["gpu-broker", *argv]), contextlib.redirect_stdout(buf):
+                    gpu_broker.main()
+            finally:
+                if old is None:
+                    os.environ.pop("GPU_BROKER_AUTH_TOKEN", None)
+                else:
+                    os.environ["GPU_BROKER_AUTH_TOKEN"] = old
+            return json.loads(buf.getvalue())
+
+        try:
+            # Without GPU_BROKER_AUTH_TOKEN, lease/heartbeat/release are rejected with 401
+            for argv in (
+                ["status", "--broker", base],
+                ["lease", "--broker", base, "--owner", "fixture"],
+                ["heartbeat", "--broker", base, "nonexistent"],
+                ["release", "--broker", base, "nonexistent"],
+            ):
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    run_cli(argv, env_token=None)
+                self.assertEqual(ctx.exception.code, 401, f"{argv[0]} should fail with 401 without token")
+                ctx.exception.close()
+
+            # With GPU_BROKER_AUTH_TOKEN set, all five client commands succeed end-to-end
+            status_doc = run_cli(["status", "--broker", base], env_token=token)
+            self.assertEqual(status_doc["session"], "cli-auth-l4")
+
+            health_doc = run_cli(["health", "--broker", base], env_token=token)
+            self.assertTrue(health_doc["ok"])
+
+            lease_doc = run_cli(["lease", "--broker", base, "--owner", "fixture"], env_token=token)
+            lease_id = lease_doc["lease_id"]
+            self.assertEqual(lease_doc["owner"], "fixture")
+            self.assertEqual(lease_doc["status"], "active")
+
+            hb_doc = run_cli(["heartbeat", "--broker", base, lease_id], env_token=token)
+            self.assertEqual(hb_doc["lease_id"], lease_id)
+
+            rel_doc = run_cli(["release", "--broker", base, lease_id], env_token=token)
+            self.assertTrue(rel_doc["released"])
+            self.assertEqual(rel_doc["lease_id"], lease_id)
+        finally:
+            broker.shutdown()
+            broker.server_close()
+            upstream.close()
+
+
 if __name__ == "__main__":
     unittest.main()
