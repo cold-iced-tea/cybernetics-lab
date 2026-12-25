@@ -24,29 +24,12 @@ trap cleanup EXIT
 echo "[runner] Balance before:"
 colab usage
 echo "[runner] Building clean bundle (no secrets, no .git, no target)..."
-python3 - "$SRC" "$LAB" "$BUNDLE" "$BUNDLE_SHA" <<'PY'
-import hashlib, sys, tarfile
-from pathlib import Path
-src, lab, out, out_sha = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
-with tarfile.open(out, "w:gz") as tf:
-    for p in [src / "Cargo.toml", src / "Cargo.lock", src / "src"]:
-        tf.add(p, arcname="summonr/" + p.name)
-    for rel in [
-        "cases/tatqa-dev.jsonl",
-        "cases/tatqa-test.jsonl",
-        "rituals/tatqa/summonr-v3.yaml",
-        "external/tatqa-calc-v3.py",
-        "external/tatqa/tatqa_dataset_dev.json",
-        "external/tatqa/tatqa_dataset_test_gold.json",
-        "external/tatqa/tatqa_metric.py",
-        "external/tatqa/tatqa_utils.py",
-        "generators/tatqa_score.py",
-    ]:
-        tf.add(lab / rel, arcname="lab/" + rel)
-h = hashlib.sha256(out.read_bytes()).hexdigest()
-out_sha.write_text(f"{h}  tatqa-v3-bundle.tar.gz\n", encoding="utf-8")
-print(f"[runner] Bundle: {out} ({out.stat().st_size / 1024:.1f} KiB, sha256={h[:16]})")
-PY
+python3 "$LAB/colab/build-tatqa-v3-bundle.py" \
+  --bundle-only \
+  --src "$SRC" \
+  --lab "$LAB" \
+  --out "$BUNDLE" \
+  --out-sha "$BUNDLE_SHA"
 
 echo "[runner] Allocating Colab L4 session '$SESSION'..."
 colab new -s "$SESSION" --gpu L4

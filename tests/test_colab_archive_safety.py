@@ -163,29 +163,8 @@ class TestColabArchiveSafety(unittest.TestCase):
         spec.loader.exec_module(builder)
 
         # Build a synthetic lab + summonr tree inside scratch
-        fake_src = self.scratch / "summonr"
-        (fake_src / "src").mkdir(parents=True)
-        (fake_src / "Cargo.toml").write_text("[package]\nname = 'stub'\n", encoding="utf-8")
-        (fake_src / "Cargo.lock").write_text("# lock\n", encoding="utf-8")
-        (fake_src / "src" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
-
-        fake_lab = self.scratch / "lab"
-        for rel in (
-            "cases/tatqa-dev.jsonl",
-            "cases/tatqa-test.jsonl",
-            "rituals/tatqa/summonr-v3.yaml",
-            "external/tatqa-calc-v3.py",
-            "external/tatqa/tatqa_dataset_dev.json",
-            "external/tatqa/tatqa_dataset_test_gold.json",
-            "external/tatqa/tatqa_metric.py",
-            "external/tatqa/tatqa_utils.py",
-            "generators/tatqa_score.py",
-        ):
-            p = fake_lab / rel
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text("stub\n", encoding="utf-8")
-        (fake_lab / "colab").mkdir(parents=True, exist_ok=True)
-        shutil.copy2(JOB_PATH, fake_lab / "colab" / "tatqa-v3-job.py")
+        fake_src = self._make_fake_summonr_workspace(self.scratch / "summonr")
+        fake_lab = self._make_fake_lab_tree(self.scratch / "lab")
 
         manifest = builder.build_tatqa_v3_manifest(lab=fake_lab, src=fake_src)
         self.assertEqual(
@@ -222,6 +201,145 @@ class TestColabArchiveSafety(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             ns["safe_extract_tar"](tampered, bad_dest, expected_sha256=expected)
         self.assertEqual(list(bad_dest.iterdir()), [])
+
+    def _make_fake_summonr_workspace(self, fake_src: Path) -> Path:
+        (fake_src / "src").mkdir(parents=True, exist_ok=True)
+        (fake_src / "Cargo.toml").write_text(
+            '[workspace]\nresolver = "2"\nmembers = [".", "crates/*"]\n\n'
+            '[package]\nname = "summonr"\nversion = "0.5.0"\nedition = "2021"\n\n'
+            '[dependencies]\nsummonr-authority = { path = "crates/summonr-authority" }\n',
+            encoding="utf-8",
+        )
+        (fake_src / "Cargo.lock").write_text(
+            'version = 4\n\n'
+            '[[package]]\nname = "summonr"\nversion = "0.5.0"\n'
+            'dependencies = [\n "summonr-authority",\n]\n\n'
+            '[[package]]\nname = "summonr-authority"\nversion = "0.5.0"\n',
+            encoding="utf-8",
+        )
+        (fake_src / "src" / "main.rs").write_text(
+            'const _A: &str = include_str!("../examples/tatqa/tatqa-demo.yaml");\n'
+            'const _B: &str = include_str!("../examples/tatqa/sample-5.json");\n'
+            'const _C: &str = include_str!("../examples/tatqa/tatqa-calc.py");\n'
+            'const _D: &str = include_str!("../examples/tatqa/gemma-4-26b-sample.cassette.json");\n'
+            'fn main() { let _ = (summonr_authority::OK, _A, _B, _C, _D); }\n',
+            encoding="utf-8",
+        )
+        auth_src = fake_src / "crates" / "summonr-authority" / "src"
+        auth_src.mkdir(parents=True, exist_ok=True)
+        (fake_src / "crates" / "summonr-authority" / "Cargo.toml").write_text(
+            '[package]\nname = "summonr-authority"\nversion = "0.5.0"\nedition = "2021"\n',
+            encoding="utf-8",
+        )
+        (auth_src / "lib.rs").write_text("pub const OK: bool = true;\n", encoding="utf-8")
+
+        examples_dir = fake_src / "examples" / "tatqa"
+        examples_dir.mkdir(parents=True, exist_ok=True)
+        for fname in (
+            "tatqa-demo.yaml",
+            "sample-5.json",
+            "tatqa-calc.py",
+            "gemma-4-26b-sample.cassette.json",
+        ):
+            (examples_dir / fname).write_text(f"# {fname}\n", encoding="utf-8")
+        return fake_src
+
+    def _make_fake_lab_tree(self, fake_lab: Path) -> Path:
+        for rel in (
+            "cases/tatqa-dev.jsonl",
+            "cases/tatqa-test.jsonl",
+            "rituals/tatqa/summonr-v3.yaml",
+            "external/tatqa-calc-v3.py",
+            "external/tatqa/tatqa_dataset_dev.json",
+            "external/tatqa/tatqa_dataset_test_gold.json",
+            "external/tatqa/tatqa_metric.py",
+            "external/tatqa/tatqa_utils.py",
+            "generators/tatqa_score.py",
+        ):
+            p = fake_lab / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("stub\n", encoding="utf-8")
+        (fake_lab / "colab").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(JOB_PATH, fake_lab / "colab" / "tatqa-v3-job.py")
+        return fake_lab
+
+    def test_unpacked_bundle_passes_cargo_metadata_and_runner_uses_single_packager(self):
+        """Unpack a built bundle with data filter and verify cargo metadata + embedded tatqa files."""
+        import json as _json
+
+        runner_text = RUNNER_PATH.read_text(encoding="utf-8")
+        self.assertIn("build-tatqa-v3-bundle.py", runner_text)
+        self.assertNotIn("tarfile.open", runner_text, "run-tatqa-v3.sh must delegate packaging to build-tatqa-v3-bundle.py")
+
+        fake_src = self._make_fake_summonr_workspace(self.scratch / "summonr_meta")
+        fake_lab = self._make_fake_lab_tree(self.scratch / "lab_meta")
+        out_bundle = self.scratch / "cli_bundle.tar.gz"
+        out_sha = self.scratch / "cli_bundle.tar.gz.sha256"
+
+        # Exercise the --bundle-only CLI used by colab/run-tatqa-v3.sh
+        res = subprocess.run(
+            [
+                "python3",
+                str(BUILDER_PATH),
+                "--bundle-only",
+                "--src",
+                str(fake_src),
+                "--lab",
+                str(fake_lab),
+                "--out",
+                str(out_bundle),
+                "--out-sha",
+                str(out_sha),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, f"bundle-only CLI failed: {res.stderr}")
+        self.assertTrue(out_bundle.is_file())
+        self.assertTrue(out_sha.is_file())
+
+        job = _load_job_module()
+        expected = job.load_expected_bundle_sha256(sha_file=out_sha, env={})
+        unpack_dir = self.scratch / "unpacked_meta"
+        unpack_dir.mkdir()
+        job.safe_extract_tar(out_bundle, unpack_dir, expected_sha256=expected)
+
+        # Verify all four embedded examples/tatqa files are unpacked
+        for fname in (
+            "tatqa-demo.yaml",
+            "sample-5.json",
+            "tatqa-calc.py",
+            "gemma-4-26b-sample.cassette.json",
+        ):
+            self.assertTrue(
+                (unpack_dir / "summonr" / "examples" / "tatqa" / fname).is_file(),
+                f"missing unpacked examples/tatqa/{fname}",
+            )
+
+        # Run offline cargo metadata on the unpacked workspace
+        cargo = shutil.which("cargo")
+        self.assertIsNotNone(cargo, "cargo must be available to verify unpacked workspace metadata")
+        meta = subprocess.run(
+            [
+                cargo,
+                "metadata",
+                "--manifest-path",
+                str(unpack_dir / "summonr" / "Cargo.toml"),
+                "--offline",
+                "--no-deps",
+                "--format-version",
+                "1",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(meta.returncode, 0, f"cargo metadata failed: {meta.stderr}")
+        doc = _json.loads(meta.stdout)
+        pkg_names = {pkg["name"] for pkg in doc.get("packages", [])}
+        self.assertIn("summonr", pkg_names)
+        self.assertIn("summonr-authority", pkg_names)
 
 
 if __name__ == "__main__":
