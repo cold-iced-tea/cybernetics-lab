@@ -9,8 +9,11 @@ Writes results to /content/out/:
   - tatqa-v3-colab-summary.json
 """
 import hashlib
+import hmac
+import inspect
 import json
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -24,6 +27,10 @@ from pathlib import Path
 WORK = Path("/content/work")
 OUT = Path("/content/out")
 BUNDLE = Path("/content/tatqa-v3-bundle.tar.gz")
+BUNDLE_SHA256_FILE = Path("/content/tatqa-v3-bundle.tar.gz.sha256")
+BUNDLE_SHA256_ENV = "TATQA_BUNDLE_SHA256"
+BUNDLE_SHA256_EMBEDDED = None
+_SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 V2_DEV_EM = 81.3
 LLAMA_TAG = "b12336"
 MODEL_FILENAME = "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf"
@@ -52,6 +59,51 @@ def sha256_file(path):
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _parse_sha256_hex(raw_value, source):
+    token = (raw_value or "").strip().split()[0] if (raw_value or "").strip() else ""
+    if not _SHA256_HEX_RE.fullmatch(token):
+        raise RuntimeError(f"invalid SHA-256 digest from {source}")
+    return token.lower()
+
+
+def load_expected_bundle_sha256(sha_file=BUNDLE_SHA256_FILE, env=None, embedded_sha256=None):
+    env_map = os.environ if env is None else env
+    env_val = env_map.get(BUNDLE_SHA256_ENV)
+    if env_val is not None and env_val.strip():
+        return _parse_sha256_hex(env_val, BUNDLE_SHA256_ENV)
+    embedded = BUNDLE_SHA256_EMBEDDED if embedded_sha256 is None else embedded_sha256
+    if embedded is not None and str(embedded).strip():
+        return _parse_sha256_hex(str(embedded), "embedded_bundle_sha256")
+    sha_path = Path(sha_file)
+    if not sha_path.is_file():
+        raise RuntimeError(
+            f"missing bundle digest file {sha_path} (and {BUNDLE_SHA256_ENV} is not set)"
+        )
+    return _parse_sha256_hex(sha_path.read_text(encoding="utf-8"), str(sha_path))
+
+
+def verify_bundle_digest(archive_path, expected_sha256):
+    expected = _parse_sha256_hex(expected_sha256, "expected_sha256")
+    actual = sha256_file(archive_path).lower()
+    if not hmac.compare_digest(actual, expected):
+        raise RuntimeError(
+            f"bundle SHA-256 mismatch for {archive_path}: got {actual}, expected {expected}"
+        )
+    return actual
+
+
+def safe_extract_tar(archive_path, dest_dir, *, expected_sha256):
+    """Verify SHA-256 digest and unpack a tar archive using Python's data filter (fail-closed)."""
+    verified = verify_bundle_digest(archive_path, expected_sha256)
+    if getattr(tarfile, "data_filter", None) is None:
+        raise RuntimeError("Python tarfile.data_filter is unavailable; refusing unfiltered extraction")
+    if "filter" not in inspect.signature(tarfile.TarFile.extractall).parameters:
+        raise RuntimeError("tarfile.TarFile.extractall lacks 'filter' support; refusing unfiltered extraction")
+    with tarfile.open(archive_path, "r:gz") as tf:
+        tf.extractall(dest_dir, filter="data")
+    return verified
 
 
 def build_llama_cpp():
@@ -276,9 +328,10 @@ def main():
     if not BUNDLE.exists():
         raise RuntimeError(f"missing bundle at {BUNDLE}")
 
-    log(f"Unpacking {BUNDLE}...")
-    with tarfile.open(BUNDLE, "r:gz") as tf:
-        tf.extractall(WORK)
+    expected_sha = load_expected_bundle_sha256()
+    log(f"Verifying and unpacking {BUNDLE}...")
+    verified_sha = safe_extract_tar(BUNDLE, WORK, expected_sha256=expected_sha)
+    log(f"Verified bundle sha256={verified_sha[:16]}...")
     lab_dir = WORK / "lab"
 
     gpu_info = subprocess.check_output(
