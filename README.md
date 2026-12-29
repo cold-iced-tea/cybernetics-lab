@@ -17,7 +17,7 @@ On 300 real financial questions (mostly tables, plus 4 text-only), asking an AI 
 - **A custom message format did not beat plain English:** after an audit removed answer clues from an earlier test, the compact format scored slightly below ordinary English on 240 code reviews (with many near-duplicate items) and no clear gap appeared.
 - **Automated code checkers did not beat everyday basics:** across 400 real commits from 48 open-source projects, none of the ten registered checkers met the bar to beat standard lint and test checks — though one checker was missing and several others, plus most test suites, could not run there.
 - **Clear words beat shorthand symbols in labeling:** in a 64-case formatting test run twice in different orders, an AI made far fewer mistakes with full words for exact versus approximate matches than with shorthand symbols — not a bug-finding test.
-- **Shorthand and generic formats broke down in a relay game:** across 48 four-step chains, the AI lost everything with generic structured data and both shorthand formats (0 of 48), while plain English and a custom structured form held up better and ordinary software code kept all 48.
+- **Shorthand and generic formats broke down in a relay game:** across 48 four-step chains, no chain kept its whole meaning to the last step with generic structured data or either shorthand format (0 of 48), while plain English and a custom structured form held up better and ordinary software code kept all 48.
 
 Exact counts, missing runs, and statistical caveats live in [`docs/study-limits.md`](docs/study-limits.md).
 

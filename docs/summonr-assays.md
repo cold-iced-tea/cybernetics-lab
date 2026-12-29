@@ -6,7 +6,7 @@ These labeled cases, assays, and TAT-QA runs are kept here so collection never t
 Rule: a label comes from code (a generator or touchstone), a hidden key written by someone other than the model under test, or a reviewed real run. A model's answer is never its own label.
 
 - `generators/` — deterministic case generators (grammar and help-example generators pin source file SHA-256 digests; `receipts.py`, `tickets.py`, and `reviews.py` do not)
-- `cases/` — labeled cases, JSONL (`grammar-facts`, `help-examples`, `tickets`, `reviews` use `{id, family, question, answer, source, source_sha256}`-style fields; `receipts.jsonl` uses `{id, family, text, line_items_cents, printed_subtotal_cents, items_sum_cents, expect_refusal, generator, seed}`)
+- `cases/` — labeled cases, JSONL (`grammar-facts` and `help-examples` use `{id, family, question, answer, source, source_sha256}`-style fields; `tickets.jsonl` uses `{id, kind, team, text, labeler, generator}`; `reviews.jsonl` uses `{id, kind, sentiment, text, labeler, generator}`; `receipts.jsonl` uses `{id, family, text, line_items_cents, printed_subtotal_cents, items_sum_cents, expect_refusal, generator, seed}`)
 - `batches/` — herd answer tasks built from cases (prompt text + hidden key)
 - `runs/` — results: who answered what, verdict, per-case correctness
 

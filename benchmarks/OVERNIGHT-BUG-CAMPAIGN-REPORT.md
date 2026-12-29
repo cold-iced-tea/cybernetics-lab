@@ -4,7 +4,7 @@
 > - The 2026-12-14 [Corrections index](LAB-NOTEBOOK.md#corrections-index-2026-12-14) withdrew the accuracy/SoC claims from **Exp 45–54** (because of prompt answer-key leaks and unequal rubrics). Wire byte savings and `O(1)` scaling in Exp 54 stand.
 > - The current on-disk `benchmarks/bug_corpus/corpus.jsonl` still has `2,794` rows, now broken down as `2,174` `fixed_reverified`, `502` `catalogued`, `48` `open`, and `70` `wontfix_documented` across `86` shards (newer than the v38 table below).
 
-**Campaign Item:** Overnight Full-Throttle Campaign (internal item 71, no public GitHub link)  
+**Campaign Item:** Overnight Full-Throttle Campaign  
 **Status:** FINAL Pre-13:00 Morning Handoff Complete (12:59 MST); corpus and live-shard counts refreshed to on-disk v38 after the post-v37 deterministic merge  
 **Scrub Status:** `merge_corpus.py` `scrub_status=CLEAN`; this report passes hardened `ops/datasets/scrub.py` with exit `0`. The full committed tree has local home prefixes replaced with `<HOME>` / `Path.home()` and a residual hardened-scrub set limited to SHA-256/commit digests, the public GitHub org name, and synthetic test fixtures (see PR description)
 

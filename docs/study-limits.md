@@ -2,10 +2,10 @@
 
 Compact reference for the scope, sample sizes, missing runs, and warnings behind the summary in [`README.md`](../README.md). Every figure comes directly from the linked file in this repository.
 
-## TAT-QA arithmetic (`runs/tatqa/compare-test.json`)
+## TAT-QA arithmetic (`runs/tatqa/compare-test.json`, `runs/tatqa/tatqa-*-test.jsonl`)
 
 - **Question mix (`n=300`):** `199` table, `97` table-text, and `4` text-only (not all 300 are tables).
-- **Results (Gemma 26B):** direct `53.0%` (`159/300`, `657.2` mean tokens, `0.49 s`), CoT `57.3%` (`172/300`, `2911.9` mean tokens, `16.34 s`), split `summonr` v2 `78.0%` (`234/300`, `873.8` mean tokens, `0.66 s`).
+- **Results (Gemma 26B; accuracy from `compare-test.json`, mean tokens and seconds from `tatqa-*-test.jsonl`):** direct `53.0%` (`159/300`, `657.2` mean tokens, `0.49 s`), CoT `57.3%` (`172/300`, `2911.9` mean tokens, `16.34 s`), split `summonr` v2 `78.0%` (`234/300`, `873.8` mean tokens, `0.66 s`).
 - **Weak spot:** gold scale `none` (`44` items) scored `36.4%` for `summonr` v2 vs `63.6%` for CoT.
 - **Re-running:** `generators/tatqa_score.py` and `generators/tatqa_compare.py` require upstream `tatqa_metric.py`, `tatqa_dataset_dev.json`, and `tatqa_dataset_test_gold.json` in `external/tatqa/` (excluded by `.gitignore`).
 
@@ -47,5 +47,5 @@ Compact reference for the scope, sample sizes, missing runs, and warnings behind
 ## Exp 73 — Seven-arm telephone & retraction (`benchmarks/results/exp73_stage1_telephone_retraction.json`)
 
 - **Metric:** Hop-4 semantic **conservation** across `48` chains (`qwen2.5-coder:7b`).
-- **Model arms:** `B` controlled English `38/48`, `A` ordinary prose `33/48`, `D` Marain IR JSON `30/48`; `C` generic application JSON `0/48`, `E` Marain lexical `0/48`, `F` Marain A6 `0/48` (all three `0/48` arms failed parsing).
+- **Model arms:** `B` controlled English `38/48`, `A` ordinary prose `33/48`, `D` Marain IR JSON `30/48`; `C` generic application JSON `0/48` (`48/48` parse errors), `E` Marain lexical `0/48` (`48/48` parse errors), `F` Marain A6 `0/48` (`46/48` parse errors; `2/48` parsed and still failed conservation).
 - **Deterministic baseline:** `G` deterministic codec `48/48` is software code, not an AI model.
