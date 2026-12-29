@@ -43,7 +43,7 @@ Every line in `shards/*.jsonl` and merged `corpus.jsonl` MUST be one valid singl
 - **`kind`:** `live_bug` | `test_gap_lapse` | `historical_commit_bug` | `verified_foil_case`
 - **`severity`:** `P0` | `P1` | `P2` | `P3`
 - **`category`:** `panic` | `logic` | `security` | `ifc_leak` | `parser` | `sqlite_wal` | `concurrency` | `cli_contract` | `perf` | `mutation_lapse` | `wire_drift` | `compiler` | `ritual_gate`
-- **`status`:** `catalogued` | `regression_test_added` | `fixed_reverified` | `wontfix_documented`
+- **`status`:** `catalogued` | `open` | `regression_test_added` | `fixed_reverified` | `wontfix_documented`
 - **`scrub_status`:** `"CLEAN"`
 
 ## Assigned Shard Files (`shards/`)

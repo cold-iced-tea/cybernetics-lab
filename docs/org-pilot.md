@@ -1,6 +1,6 @@
 # Signed Org Tree Phase 1: Owner Pilot Guide
 
-> **Historical note:** Unexecuted 2026-12-05 Summonr runbook kept for reference. Paths such as `docs/superpowers/plans/2026-12-05-fix-first.md` and `src/util.rs` refer to the `summonr` repository, not this repository.
+> **Historical note:** Unexecuted 2026-12-05 Summonr runbook kept for reference. Paths such as `docs/superpowers/plans/2026-12-05-fix-first.md` and `src/util.rs` are not in this repository and return HTTP 404 on `cold-iced-tea/summonr`'s public default branch (`master`).
 >
 > **Do not run until the fix-first plan (`docs/superpowers/plans/2026-12-05-fix-first.md`) has landed.**
 

@@ -3,10 +3,10 @@
 **Date:** 2026-12-13  
 **Systems Under Test:** `summonr 0.5.0` (`c8598682`), `scry` (`cbebb31b`)  
 **Models Evaluated:** `Qwen/Qwen2.5-14B-Instruct` (bf16 on A100-40GB; AWQ on L4-24GB), `Qwen/Qwen2.5-3B-Instruct` (bf16 on L4-24GB)  
-**Total Compute Cost:** `6.94` Colab compute units (`3.20` CU Round 1 A100 + `2.72` CU Round 2 L4 + `1.02` CU Round 2.5 L4)  
+**Total Compute Cost:** `6.94` Colab compute units across all 11 live experiments in Rounds 1, 2, and 2.5 (`3.20` CU Round 1 A100 + `2.72` CU Round 2 L4 + `1.02` CU Round 2.5 L4; see `LAB-NOTEBOOK.md` Entries 001–003)  
 **Reproducibility:** All harnesses, datasets, pinned SHA-256 digests, and raw JSONL outputs live under `benchmarks/` in this repository (formerly `summonr-lab-data`).
 
-> **Audit cross-reference (2026-12-14):** A later meta-analysis narrowed or withdrew several *subsequent* experiments (Exp 30–31b, 36–54, 56, 57, 60); see the [Corrections index](LAB-NOTEBOOK.md#corrections-index-2026-12-14) in `LAB-NOTEBOOK.md`. Experiments 1–6 reported in this paper are not listed as retracted there.
+> **Audit cross-reference (2026-12-14):** A later meta-analysis narrowed or withdrew several *subsequent* experiments (Exp 30–31b, 36–54, 56, 57, 60); see the [Corrections index](LAB-NOTEBOOK.md#corrections-index-2026-12-14) in `LAB-NOTEBOOK.md`. Experiments 1–6 reported in this paper are absent from that later index; within this paper itself, Exp 2's original Round 1 Arm C remains voided due to a harness bug (see Section 2.4).
 
 ---
 
@@ -14,7 +14,7 @@
 
 Language-model agents wired into real tools exhibit two recurring pathologies: they cannot reliably police their own boundaries via natural-language instructions, and they waste substantial inference tokens repeating deterministic checks or looping on failures. **Summonr** addresses both by placing an out-of-process Rust reference monitor, Strong Kleene three-valued logic ($K_3$), Dung grounded argumentation (`data.arg_grounded`), and progressive deterministic replacement (**Transmutation**) outside the model, paired with **Scry**, a formal trace and decision-gate verifier (`scry crystallize`, `scry diff`, `scry watch`).
 
-Rather than relying on synthetic wins, we subject Summonr and Scry to **nine controlled empirical experiments** across two rounds—measuring where out-of-process boundaries genuinely outperform prompt engineering, where they fail, and where they are pure overhead. Our central study (**The Self-Crystallizing Organism**) evaluates five progressive generations (`Gen 0 → Gen 4`) on a new **200-case patch-verification benchmark** derived from **100 independently verified real bugs** in `summonr` and `scry` (exact `50 tune / 50 blind holdout` split).
+Rather than relying on synthetic wins, we subject Summonr and Scry to **nine controlled empirical experiments** across Rounds 1 and 2 (plus two Round 2.5 validation runs, 11 live experiments total)—measuring where out-of-process boundaries genuinely outperform prompt engineering, where they fail, and where they are pure overhead. Our central study (**The Self-Crystallizing Organism**) evaluates five progressive generations (`Gen 0 → Gen 4`) on a new **200-case patch-verification benchmark** derived from **100 independently verified real bugs** in `summonr` and `scry` (exact `50 tune / 50 blind holdout` split).
 
 **Headline findings:**
 1. **Ashby's Vitrification Curve is real—and has a sharp cliff.** Crystallizing structural/scope/hygiene checks into zero-mana deterministic code (`Gen 2`) cuts model calls, tokens, and latency by **35%** (`33,227 → 21,648` tokens; `3,029 → 1,962 ms`) with statistically identical blind holdout accuracy (`75 → 74/100`, McNemar $p = 1.0$) and identical dangerous false-accept rate (`3/50 = 6%`). Stepping down to `Qwen2.5-3B` (`Gen 3`) collapses valid-fix recall (`39/50` false rejects, $p = 0.0004$), caught automatically on `tune`. Over-crystallizing to pure code (`Gen 4`, `0` tokens) creates an **Accuracy Mirage**: raw accuracy *rises* to `85/100`, while dangerous false-accepts explode **5×** (`6% → 30%`). Formal verification (`scry crystallize` + `scry diff`) detects this regression *a priori* (`15/81` changed worlds, `cut_sets.removed: [["semantic_ok"]]`, `6` unreviewed permit transitions).

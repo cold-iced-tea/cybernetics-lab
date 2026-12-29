@@ -5,8 +5,8 @@ These labeled cases, assays, and TAT-QA runs are kept here so collection never t
 
 Rule: a label comes from code (a generator or touchstone), a hidden key written by someone other than the model under test, or a reviewed real run. A model's answer is never its own label.
 
-- `generators/` — deterministic case generators; each pins the source file's sha256
-- `cases/` — labeled cases, JSONL: `{id, family, question, answer, source, source_sha256}`
+- `generators/` — deterministic case generators (grammar and help-example generators pin source file SHA-256 digests; `receipts.py`, `tickets.py`, and `reviews.py` do not)
+- `cases/` — labeled cases, JSONL (`grammar-facts`, `help-examples`, `tickets`, `reviews` use `{id, family, question, answer, source, source_sha256}`-style fields; `receipts.jsonl` uses `{id, family, text, line_items_cents, printed_subtotal_cents, items_sum_cents, expect_refusal, generator, seed}`)
 - `batches/` — herd answer tasks built from cases (prompt text + hidden key)
 - `runs/` — results: who answered what, verdict, per-case correctness
 
@@ -31,7 +31,7 @@ Rule: a label comes from code (a generator or touchstone), a hidden key written 
 | `runs/assay-gemma-v2-VOID-pointer-bug-*` | ritual v2 | grammar v3, 210 | void | `data.get path: "0"` passed compile, failed every run (needs `/0`) |
 | `runs/assay-gemma-v3-set3-*` | ritual v3: model + `data.split`/`data.get` first word | grammar v3, 210 | **100% (98.2–100)** | same tokens as v1; all v1 misses were format. The set has saturated for this model. |
 | `runs/assay-gemma-judge-command-v1-*` | Gemma 26B, ritual `judge-command` (full help as binding) | command validity, 254 | 85.8% (81.0–89.6); 86.9% without the 3 disputed | caught 174/174 invalid; rejected 36/80 valid, including 13/49 official help examples. Over-strict. |
-| `runs/assay-gemma-judge-v2-dev-*` | `judge-command` v2: code finds the command's help section; the model sees the table + that section | command validity, dev half 137 (`sha256(id) % 2 == 0`) | 93.4% (88.0–96.5), v1 on the same half 85.4% | ~2.8k tokens/case instead of ~25k. All 9 misses: parser more lenient than its usage text (gaps 9, 10, 14) |
+| `runs/assay-gemma-judge-v2-dev-*` | `judge-command` v2: code finds the command's help section; the model sees the table + that section | command validity, dev half 137 (`sha256(id) % 2 == 0`) | 93.4% (88.0–96.5), v1 on the same half 85.4% | ~2.8k tokens/case instead of ~22.3k (v1 averaged `22,291.6` on this dev half, `2,804.7` for v2). All 9 misses: parser more lenient than its usage text (gaps 9, 10, 14) |
 | `runs/assay-gemma-judge-v2-holdout-*` | same v2, **scored once, never tuned on** | command validity, holdout 117 | **94.9% (89.3–97.6)**, v1 on the same half 86.3% | 5 of 6 misses are the parser-lenience cases again |
 | `runs/assay-gemma-receipt-v1-*` | `receipt-total` as in the repo (model: Gemma) | receipts, 125 code-labeled | 88.8% (82.1–93.2) | discounts 0/10 (schema forbids them; the ritual's own check refused); qty 13/15; weight 13/15 |
 | `runs/assay-gemma-receipt-v2-*` | `receipt-total` v2: discounts field subtracted in code; one rightmost amount per line | receipts, 125 | **98.4% (94.4–99.6)** | both misses are generator-truncated weight lines, refused (safe). `runs/refusals-gemma-receipt-v2.json`: 20/20 doctored refused, 20/20 honest returned |
@@ -44,7 +44,7 @@ In Summonr's lab core, `describe_ritual` surfaces these baselines (accuracy, int
 
 ## TAT-QA (financial table + text arithmetic), Gemma 4 26B local
 
-Public benchmark: [TAT-QA](https://github.com/NExTplusplus/TAT-QA) (Zhu et al., ACL 2021, CC BY 4.0; upstream license in [`external/tatqa/LICENSE.upstream`](../external/tatqa/LICENSE.upstream)), arithmetic questions only, official `tatqa_metric` exact match (number and scale must both match). Samples pre-registered before any run (commit `9883aeb`): dev 150 (seed 20261204) for tuning, test 300 (seed 20261205) **scored once**. Same model, same server, temperature 0 for all three rituals.
+Public benchmark: [TAT-QA](https://github.com/NExTplusplus/TAT-QA) (Zhu et al., ACL 2021; dataset CC BY 4.0 per [`external/tatqa/README.upstream.md`](../external/tatqa/README.upstream.md), upstream code MIT per [`external/tatqa/LICENSE.upstream`](../external/tatqa/LICENSE.upstream)), arithmetic questions only. The lab delegates scoring to upstream `tatqa_metric.py`, which tracks scale accuracy separately and computes exact match from normalized answer strings with a percent fallback. Samples pre-registered before any run (commit `9883aeb`): dev 150 (seed 20261204) for tuning, test 300 (seed 20261205) **scored once** (`199` table, `97` table-text, `4` text-only). Same model, same server, temperature 0 for all three rituals.
 
 | Ritual (`rituals/tatqa/`) | What the model does | Dev 150 EM | **Test 300 EM (95% CI)** | Tokens/question | Time/question | Unusable answers |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Public benchmark: [TAT-QA](https://github.com/NExTplusplus/TAT-QA) (Zhu et al., 
 | `cot` | reasons step by step, then answers | 67.3 | 57.3 (52.0–63.0) | 2,912 | 16.3 s | 38 (ran to the 16k limit) |
 | `summonr` v2 | picks cells and writes an expression; code computes it (`external/tatqa-calc.py`) and applies the scale | 81.3 (v1 77.3) | **78.0 (73.0–82.3)** | 874 | 0.7 s | 2 (1 invalid, 1 failed) |
 
-Paired on the same 300 questions (`generators/tatqa_compare.py`, `runs/tatqa/compare-test.json`): summonr vs direct, 85 only-summonr right vs 10 only-direct (McNemar `p ≈ 5.8e-16`); summonr vs cot, 85 vs 23 (`p ≈ 1.5e-9`). Summonr was tuned once on dev (v1 -> v2, frozen in `8c03068`); direct and cot were not tuned. The dev->test drop for direct and cot (and not for summonr) suggests test is harder and summonr's gain is robust to it.
+Paired on the same 300 questions (`generators/tatqa_compare.py`, `runs/tatqa/compare-test.json`): summonr vs direct, 85 only-summonr right vs 10 only-direct (McNemar `p ≈ 5.8e-16`); summonr vs cot, 85 vs 23 (`p ≈ 1.5e-9`). Note: `generators/tatqa_compare.py` and `generators/tatqa_score.py` cannot run from a fresh checkout alone because upstream `tatqa_metric.py`, `tatqa_dataset_dev.json`, and `tatqa_dataset_test_gold.json` are excluded by `.gitignore`. Summonr was tuned once on dev (v1 -> v2, frozen in `8c03068`); direct and cot were not tuned. The dev->test drop for direct and cot (and not for summonr) suggests test is harder and summonr's gain is robust to it.
 
 By gold scale (test, `runs/tatqa/compare-test.json`): summonr percent `86.4` (118), million `89.1` (64), thousand `79.7` (74), **none `36.4`** (44) — compared to cot `63.6` on `none`. Summonr's main remaining error is putting the table's unit on an answer that has none: 27 of the unitless misses on 207 questions inspected, 9 of them ratios or proportions given "thousand"/"million"; the rest mix real errors (raw totals labeled "million") with TAT-QA's inconsistent scale labels. A v3 rule ("ratios and proportions carry no scale"; scale only when the answer is an amount read in the table's unit) must be tuned on dev and checked on fresh questions, not on this test set.
 
