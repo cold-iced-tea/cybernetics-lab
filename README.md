@@ -82,4 +82,6 @@ Ran 153 tests in ... OK
 - [`docs/summonr-assays.md`](docs/summonr-assays.md) — original Summonr data cards, early assays, and TAT-QA notes
 - [`benchmarks/bug_corpus/README.md`](benchmarks/bug_corpus/README.md) — schema for `corpus.jsonl` (`2,794` rows, `86` shards)
 
-No top-level `LICENSE` file exists yet. For TAT-QA, upstream code carries the MIT license ([`external/tatqa/LICENSE.upstream`](external/tatqa/LICENSE.upstream)) and the dataset is CC BY 4.0 ([`external/tatqa/README.upstream.md`](external/tatqa/README.upstream.md)).
+## License
+
+Copyright 2026 Kash ([@cold-iced-tea](https://github.com/cold-iced-tea)). The lab's own work is under the [Apache License 2.0](LICENSE). Material from other people keeps its own licence, including excerpts of open-source projects in the test cases and bug records. For TAT-QA, upstream code carries the MIT license ([`external/tatqa/LICENSE.upstream`](external/tatqa/LICENSE.upstream)) and the dataset is CC BY 4.0 ([`external/tatqa/README.upstream.md`](external/tatqa/README.upstream.md)).
