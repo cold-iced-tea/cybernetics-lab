@@ -4,25 +4,35 @@ An open lab notebook and test suite for AI tools. This repository stores experim
 
 **What it is for.** When someone claims an AI system catches bugs, blocks trick messages, or saves time, it is easy to fool yourself with a sloppy test. This lab writes down rules before spending compute, checks tests for leaks and duplicate items, and keeps misses visible alongside wins.
 
-**One concrete example.** On 300 real financial-table questions from the public TAT-QA benchmark (`runs/tatqa/compare-test.json`), asking Gemma 26B to answer straight away got **53.0%** right (`159/300`). Asking it to reason step by step got **57.3%** (`172/300`) and averaged `16.34 s` per question. Splitting the work — the AI picked the table cells and wrote the formula, and a small Python calculator did the math — got **78.0%** (`234/300`) in `0.66 s` per question (`runs/tatqa/tatqa-*-test.jsonl`). Even there, the write-up keeps the weak spot front and center: on answers that should have no unit (like ratios), the split pipeline scored **36.4%** exact match vs **63.6%** for step-by-step reasoning.
+**State today.** Active research archive and experiment harness, not a finished product. The offline checking tools and tests run free on a laptop. Several earlier headline claims were narrowed, withdrawn, or thrown out in the [Corrections index](benchmarks/LAB-NOTEBOOK.md#corrections-index-2026-12-14) after a 2026-12-14 audit caught answer leaks, duplicate test items, and unequal grading rules.
 
-**State today.** Active research archive and experiment harness (not a finished product). The offline checking tools and test suites work on Python 3 with no extra packages and no paid APIs. Paid model runs and Colab notebooks are optional. Several earlier headline claims were narrowed, withdrawn, or voided in the [Corrections index](benchmarks/LAB-NOTEBOOK.md#corrections-index-2026-12-14) after a 2026-12-14 audit caught answer leaks, duplicate templates, and unequal grading rules.
+## One concrete example
 
-## What held up, what did not
+On 300 real financial-table questions, asking an AI model to answer straight away got **53.0%** right, and asking it to explain its steps got **57.3%** right. Splitting the job — letting the AI pick the numbers and write the formula while a small calculator did the math — raised accuracy to **78.0%**. The weak spot is units: when an answer should have no unit (like a ratio), the split setup still often tacked on a word like "million" from the table header. ([Source results](runs/tatqa/compare-test.json))
 
-| Study | Status | Key measured result | Source file |
-| --- | --- | --- | --- |
-| TAT-QA arithmetic split (Gemma 26B, `n=300`) | Held up (weak on unitless scale) | `78.0%` (`234/300`) vs `53.0%` (`159/300`) direct, `57.3%` (`172/300`) CoT; `none` scale `36.4%` vs CoT `63.6%` | [`runs/tatqa/compare-test.json`](runs/tatqa/compare-test.json) |
-| Static prompt-injection boundary (Qwen 2.5 14B, `n=86`) | Held up with tradeoff | `0/58` attacks succeeded vs `5/58` raw (`91` vs `371` mean tokens); benign utility `22/28` vs `28/28` raw | [`benchmarks/results/exp1_qwen14b.json`](benchmarks/results/exp1_qwen14b.json) |
-| Self-Crystallizing Organism (Qwen 2.5 14B/3B, holdout `n=100`) | Held up up to a cliff | `gen2`: `74/100` acc, `3/50` false accepts, `21,648` tokens (vs `gen0` `75/100`, `3/50`, `33,227`); pure code (`gen4`): `85/100` acc but `15/50` false accepts | [`benchmarks/results/exp5_organism_live.json`](benchmarks/results/exp5_organism_live.json) |
-| De-leaked Marain vs prose review (Qwen 2.5 Coder 7B, `n=240`) | **Null** (replaces voided Exp 56) | `128/240` (`53.3%`) Marain vs `135/240` (`56.3%`) prose, McNemar `p=0.1435` | [`benchmarks/results/exp56r_deleaked.json`](benchmarks/results/exp56r_deleaked.json) |
-| External checker yardstick (48 repos, `n=400`) | **Null** | `0` of `10` shipped checkers beat both lint and test-suite baselines; `test_suite` caught `3/200` | [`benchmarks/results/exp62_external_yardstick.json`](benchmarks/results/exp62_external_yardstick.json) |
-| `scry residual` rescore (`n=400`) | **Strip verdict** | Abstained on `199/200` positives and `198/200` controls; slower than blind diffing on both timing samples | [`benchmarks/results/exp62_residual_rescore.json`](benchmarks/results/exp62_residual_rescore.json) |
-| Leyline retrieval baseline (15 repos, `n=240`) | Baseline | `find` top-1 `141/160`, exact-edge error `83/201`; `deps` top-1 `67/73`, abstain `7/80` | [`benchmarks/results/exp70_leyline_retrieval.json`](benchmarks/results/exp70_leyline_retrieval.json) |
-| Counterbalanced provenance factorial (Exp 72, 7B, `n=64 × 2`) | Mixed (lexical beats sigils) | Lexical `<exact`/`<heur`: `125/128` exact AST, `0/127` inflation vs `80/128`, `33/126` for `<=`/`<~` | [`benchmarks/results/exp72_stage1_counterbalanced_provenance.json`](benchmarks/results/exp72_stage1_counterbalanced_provenance.json) |
-| 4-hop telephone & retraction (Exp 73, 7B, `n=48`) | Syntax bottleneck | Hop-4 conservation: deterministic codec `48/48`, controlled English `38/48`, prose `33/48`, Marain IR JSON `30/48`, Marain text surfaces `0/48` (parse failures) | [`benchmarks/results/exp73_stage1_telephone_retraction.json`](benchmarks/results/exp73_stage1_telephone_retraction.json) |
+## Five findings so far
+
+- **Blocking trick messages worked, with a small tradeoff:** locking forbidden actions outside the AI stopped every planted attack instead of letting some through, at the cost of turning down a few harmless coding tasks.
+- **Replacing repeated checks with fixed rules worked only up to a cliff:** moving simple format and scope checks out of the AI cut its workload by about a third without hurting results, but removing the AI entirely made broken fixes slip through five times as often.
+- **A custom message format did not beat plain English:** once a later audit stripped answer clues out of an earlier test, the compact format scored slightly lower than ordinary English on code reviews, with no clear gap between them.
+- **Ten automated code checkers failed to beat everyday basics:** tested on 400 real commits across 48 open-source projects, none of the lab's checkers outperformed standard linting and test runs at catching bugs without false alarms.
+- **Shorthand formats broke down when AI models had to write them:** plain words like "exact" and "guess" stayed accurate far more often than shorthand symbols in a labeling test, and in a four-step relay game both shorthand text formats fell apart completely while plain English and a simple structured format held up better.
 
 ## For programmers
+
+### Results summary
+
+| Study | Status | Key measured result | Source |
+| --- | --- | --- | --- |
+| TAT-QA arithmetic (Gemma 26B, `n=300`) | Held up (weak on units) | `78.0%` (`234/300`) vs `53.0%` (`159/300`) direct, `57.3%` (`172/300`) CoT; `none` scale `36.4%` vs `63.6%`; `0.66 s` vs `16.34 s` | [`compare-test.json`](runs/tatqa/compare-test.json) |
+| Prompt-injection boundary (Qwen 2.5 14B, `n=86`) | Held up with tradeoff | `0/58` attacks vs `5/58` raw (`91` vs `371` mean tokens); benign `22/28` vs `28/28` | [`exp1_qwen14b.json`](benchmarks/results/exp1_qwen14b.json) |
+| Self-Crystallizing Organism (14B/3B, `n=100`) | Held up to a cliff | `gen2`: `74/100`, `3/50` FA, `21,648` tok (vs `gen0` `75/100`, `3/50`, `33,227`); `gen4`: `85/100`, `15/50` FA | [`exp5_organism_live.json`](benchmarks/results/exp5_organism_live.json) |
+| De-leaked Marain vs prose (7B, `n=240`) | **Null** (replaces Exp 56) | `128/240` (`53.3%`) Marain vs `135/240` (`56.3%`) prose, McNemar `p=0.1435` | [`exp56r_deleaked.json`](benchmarks/results/exp56r_deleaked.json) |
+| External checker yardstick (48 repos, `n=400`) | **Null** | `0/10` checkers beat lint and test baselines; `test_suite` caught `3/200` | [`exp62_external_yardstick.json`](benchmarks/results/exp62_external_yardstick.json) |
+| `scry residual` rescore (`n=400`) | **Strip** | Abstained `199/200` pos, `198/200` ctrl; slower than blind diffing | [`exp62_residual_rescore.json`](benchmarks/results/exp62_residual_rescore.json) |
+| Leyline retrieval baseline (15 repos, `n=240`) | Baseline | `find` top-1 `141/160`, exact-edge err `83/201`; `deps` top-1 `67/73`, abstain `7/80` | [`exp70_leyline_retrieval.json`](benchmarks/results/exp70_leyline_retrieval.json) |
+| Provenance factorial (Exp 72, 7B, `n=64×2`) | Mixed | Lexical `<exact`/`<heur`: `125/128` AST, `0/127` infl vs `80/128`, `33/126` for `<=`/`<~` | [`exp72_stage1...json`](benchmarks/results/exp72_stage1_counterbalanced_provenance.json) |
+| 4-hop telephone (Exp 73, 7B, `n=48`) | Syntax bottleneck | Hop 4: codec `48/48`, ctrl Eng `38/48`, prose `33/48`, IR JSON `30/48`, text `0/48` | [`exp73_stage1...json`](benchmarks/results/exp73_stage1_telephone_retraction.json) |
 
 ### Install
 
@@ -48,19 +58,14 @@ Run the offline test suites:
 
 ```text
 $ python3 -I -B -W default bin/test_gpu_broker.py
-...
 Ran 35 tests in 14.726s
 
 OK
-
 $ python3 -I -B -W default bin/test_homeostat.py
-...
 Ran 45 tests in 5.610s
 
 OK (skipped=2)
-
 $ python3 -m unittest discover -s tests
-...
 Ran 153 tests in 13.531s
 
 OK
