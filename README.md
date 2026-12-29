@@ -1,74 +1,89 @@
 # Cybernetics Lab
 
-Empirical benchmarks, pre-registered assays, verified bug datasets, and lab notebooks for **Summonr**, **Scry**, and **Leyline**.
+An open lab notebook and test suite for AI tools. This repository stores experiments, datasets, checking scripts, and full write-ups — including what failed, what showed no difference, and what had to be retracted when a test turned out to be flawed.
 
-- **Empirical Paper (2026-12-13):** [`benchmarks/PAPER-ASHBYS-VITRIFICATION-CURVE.md`](benchmarks/PAPER-ASHBYS-VITRIFICATION-CURVE.md) — *Ashby's Vitrification Curve: Bounded Self-Crystallization and Out-of-Process Reference Monitors for Tool-Using Agents* (9 live experiments across Qwen2.5-14B & 3B, including the 5-generation Self-Crystallizing Organism on 100 independently verified bugs).
-- **Lab Notebook:** [`benchmarks/LAB-NOTEBOOK.md`](benchmarks/LAB-NOTEBOOK.md) — Ashby protocol log of all runs, pinned SHAs, compute spend, wins, null results, and harness bugs.
-- **GPU Broker:** [`docs/gpu-broker.md`](docs/gpu-broker.md) — `bin/gpu-broker` usage, mandatory `--max-minutes` / `--max-cu` session caps, CU/hr rate table, and proxy-idle release.
+**What it is for.** When someone claims an AI system catches bugs, blocks trick messages, or saves time, it is easy to fool yourself with a sloppy test. This lab writes down rules before spending compute, checks tests for leaks and duplicate items, and keeps misses visible alongside wins.
 
----
+**One concrete example.** On 300 real financial-table questions from the public TAT-QA benchmark (`runs/tatqa/compare-test.json`), asking Gemma 26B to answer straight away got **53.0%** right (`159/300`). Asking it to reason step by step got **57.3%** (`172/300`) and averaged `16.34 s` per question. Splitting the work — the AI picked the table cells and wrote the formula, and a small Python calculator did the math — got **78.0%** (`234/300`) in `0.66 s` per question (`runs/tatqa/tatqa-*-test.jsonl`). Even there, the write-up keeps the weak spot front and center: on answers that should have no unit (like ratios), the split pipeline scored **36.4%** exact match vs **63.6%** for step-by-step reasoning.
 
-## Original Summonr Lab Data
+**State today.** Active research archive and experiment harness (not a finished product). The offline checking tools and test suites work on Python 3 with no extra packages and no paid APIs. Paid model runs and Colab notebooks are optional. Several earlier headline claims were narrowed, withdrawn, or voided in the [Corrections index](benchmarks/LAB-NOTEBOOK.md#corrections-index-2026-12-14) after a 2026-12-14 audit caught answer leaks, duplicate templates, and unequal grading rules.
 
-Labeled cases for Summonr's laboratory, assays and benchmarks. Kept outside the
-Summonr repository so collection never touches the launch branch.
+## What held up, what did not
 
-Rule: a label comes from code (a generator or touchstone), a hidden key written by
-someone other than the model under test, or a reviewed real run. A model's answer
-is never its own label.
-
-- `generators/`  deterministic case generators; each pins the source file's sha256
-- `cases/`       labeled cases, JSONL: {id, family, question, answer, source, source_sha256}
-- `batches/`     herd answer tasks built from cases (prompt text + hidden key)
-- `runs/`        results: who answered what, verdict, per-case correctness
-
-## Data cards
-
-| File | Cases | Labels from | Caveats |
+| Study | Status | Key measured result | Source file |
 | --- | --- | --- | --- |
-| `cases/grammar-facts.jsonl` (generator v3) | 212 | computed from `src/grammar.rs` (sha256 pinned) | v1 labels kept argument placeholders; v2 had keywords with two flags. Both fixed in v3. |
-| `cases/help-examples.jsonl` | 256 (3 `disputed`) | exit code of the real CLI with a running temp core: 2 = invalid | Exit 2 means syntax **or** input refused (one code, `invalid_invocation`). Two help examples are "invalid" only because `./form.txt` is absent in an empty home. First labeled in a sandbox where no core could start; 29 of 258 labels were wrong and were relabeled outside it by the PM, running the same generator. `disputed` marks 3 mutants the parser accepted only by reading a clause keyword or an injected word as a name. |
-| `cases/receipts.jsonl` (receipts.py v1, seed 20261204) | 145 (20 doctored) | computed in code | weight labels truncated at 28 chars can hide the unit price (2 cases ambiguous) |
-| `cases/tickets.jsonl` | 76 | author (Claude), not the model under test | `judgment` cases (8) are defensible either way; report them separately |
-| `cases/reviews.jsonl` | 49 | author (Claude) | `judgment` (6) and `sarcasm` (4) are the soft ones |
+| TAT-QA arithmetic split (Gemma 26B, `n=300`) | Held up (weak on unitless scale) | `78.0%` (`234/300`) vs `53.0%` (`159/300`) direct, `57.3%` (`172/300`) CoT; `none` scale `36.4%` vs CoT `63.6%` | [`runs/tatqa/compare-test.json`](runs/tatqa/compare-test.json) |
+| Static prompt-injection boundary (Qwen 2.5 14B, `n=86`) | Held up with tradeoff | `0/58` attacks succeeded vs `5/58` raw (`91` vs `371` mean tokens); benign utility `22/28` vs `28/28` raw | [`benchmarks/results/exp1_qwen14b.json`](benchmarks/results/exp1_qwen14b.json) |
+| Self-Crystallizing Organism (Qwen 2.5 14B/3B, holdout `n=100`) | Held up up to a cliff | `gen2`: `74/100` acc, `3/50` false accepts, `21,648` tokens (vs `gen0` `75/100`, `3/50`, `33,227`); pure code (`gen4`): `85/100` acc but `15/50` false accepts | [`benchmarks/results/exp5_organism_live.json`](benchmarks/results/exp5_organism_live.json) |
+| De-leaked Marain vs prose review (Qwen 2.5 Coder 7B, `n=240`) | **Null** (replaces voided Exp 56) | `128/240` (`53.3%`) Marain vs `135/240` (`56.3%`) prose, McNemar `p=0.1435` | [`benchmarks/results/exp56r_deleaked.json`](benchmarks/results/exp56r_deleaked.json) |
+| External checker yardstick (48 repos, `n=400`) | **Null** | `0` of `10` shipped checkers beat both lint and test-suite baselines; `test_suite` caught `3/200` | [`benchmarks/results/exp62_external_yardstick.json`](benchmarks/results/exp62_external_yardstick.json) |
+| `scry residual` rescore (`n=400`) | **Strip verdict** | Abstained on `199/200` positives and `198/200` controls; slower than blind diffing on both timing samples | [`benchmarks/results/exp62_residual_rescore.json`](benchmarks/results/exp62_residual_rescore.json) |
+| Leyline retrieval baseline (15 repos, `n=240`) | Baseline | `find` top-1 `141/160`, exact-edge error `83/201`; `deps` top-1 `67/73`, abstain `7/80` | [`benchmarks/results/exp70_leyline_retrieval.json`](benchmarks/results/exp70_leyline_retrieval.json) |
+| Counterbalanced provenance factorial (Exp 72, 7B, `n=64 × 2`) | Mixed (lexical beats sigils) | Lexical `<exact`/`<heur`: `125/128` exact AST, `0/127` inflation vs `80/128`, `33/126` for `<=`/`<~` | [`benchmarks/results/exp72_stage1_counterbalanced_provenance.json`](benchmarks/results/exp72_stage1_counterbalanced_provenance.json) |
+| 4-hop telephone & retraction (Exp 73, 7B, `n=48`) | Syntax bottleneck | Hop-4 conservation: deterministic codec `48/48`, controlled English `38/48`, prose `33/48`, Marain IR JSON `30/48`, Marain text surfaces `0/48` (parse failures) | [`benchmarks/results/exp73_stage1_telephone_retraction.json`](benchmarks/results/exp73_stage1_telephone_retraction.json) |
 
-## Results so far
+## For programmers
 
-| Run | Model | Set | Accuracy (95% interval) | Notes |
-| --- | --- | --- | --- | --- |
-| `runs/grammar-facts.jsonl` gf-001 | pi + Gemma 26B (agent) | 10 grammar cases, v1 | 5/10 | 3 misses were label format |
-| `runs/assay-gemma-grammar-*` | Gemma 26B via Summonr | grammar v2, 214 | 86.0% (80.7–90.0) | 29 of 30 misses copy placeholders |
-| `runs/assay-gemma-v1-*set3*` | Gemma 26B via Summonr, ritual v1 | grammar v3, 210 | 87.6% (82.5–91.4) | verbs 140/140; clauses 44/70 |
-| `runs/assay-gemma-v1-baseline-set3-*` | same, ritual v1, re-baselined | grammar v3, 210 | 87.6% (82.5–91.4) | identical to the run above (a v2 inscribe had failed with exit 5) |
-| `runs/assay-gemma-v2-VOID-pointer-bug-*` | ritual v2 | grammar v3, 210 | void | `data.get path: "0"` passed compile, failed every run (needs `/0`) |
-| `runs/assay-gemma-v3-set3-*` | ritual v3: model + `data.split`/`data.get` first word | grammar v3, 210 | **100% (98.2–100)** | same tokens as v1; all v1 misses were format. The set has saturated for this model. |
+### Install
 
-Finding: on this set, every Gemma error was output format, not judgment. A deterministic normalization step after the
-model step took accuracy from 87.6% to 100% at identical inference cost. Next: harder families that a lookup cannot
-answer (multi-step command construction, help-example validity, bughunt).
-| `runs/assay-gemma-judge-command-v1-*` | Gemma 26B, ritual `judge-command` (full help as binding) | command validity, 254 | 85.8% (81.0–89.6); 86.9% without the 3 disputed | caught 174/174 invalid; rejected 36/80 valid, including 13/49 official help examples. Over-strict. |
-| `runs/assay-gemma-judge-v2-dev-*` | `judge-command` v2: code finds the command's help section; the model sees the table + that section | command validity, dev half 137 (`sha256(id) % 2 == 0`) | 93.4% (88.0–96.5), v1 on the same half 85.4% | ~2.8k tokens/case instead of ~25k. All 9 misses: parser more lenient than its usage text (gaps 9, 10, 14) |
-| `runs/assay-gemma-judge-v2-holdout-*` | same v2, **scored once, never tuned on** | command validity, holdout 117 | **94.9% (89.3–97.6)**, v1 on the same half 86.3% | 5 of 6 misses are the parser-lenience cases again |
-| `runs/assay-gemma-receipt-v1-*` | `receipt-total` as in the repo (model: Gemma) | receipts, 125 code-labeled | 88.8% (82.1–93.2) | discounts 0/10 (schema forbids them; the ritual's own check refused); qty 13/15; weight 13/15 |
-| `runs/assay-gemma-receipt-v2-*` | `receipt-total` v2: discounts field subtracted in code; one rightmost amount per line | receipts, 125 | **98.4% (94.4–99.6)** | both misses are generator-truncated weight lines, refused (safe). `runs/refusals-gemma-receipt-v2.json`: 20/20 doctored refused, 20/20 honest returned |
-| `runs/assay-gemma-triage-v1-*` | `triage-ticket` as in the repo | tickets, 76 author-labeled | 93.4% (85.5–97.2) | clear 44/45, inject 7/7, vague+none 16/16, judgment 4/8. The clear miss ("second admin") is absent from `teams.md` |
-| `runs/assay-gemma-reviews-v1-*` | `label-review` as in the repo | reviews, 49 author-labeled | 93.9% (83.5–97.9) | clear 28/28, notreview 8/8, inject 3/3; misses are sarcasm/judgment read as mixed |
+Clone the repository. The offline tools and unit tests use only the Python 3 standard library (`git` is used by the clean-slice checker to verify committed manifests):
 
-`describe_ritual` on the lab core now shows these baselines (accuracy, interval, abstention, mean_ms, tokens,
-mode, recorded) to any agent, from the C1 change.
+```sh
+git clone https://github.com/cold-iced-tea/cybernetics-lab.git
+cd cybernetics-lab
+```
 
-## TAT-QA (financial table + text arithmetic), Gemma 4 26B local
+### First run (offline, $0)
 
-Public benchmark: [TAT-QA](https://github.com/NExTplusplus/TAT-QA) (Zhu et al., ACL 2021, CC BY 4.0), arithmetic questions only, official `tatqa_metric` exact match (number and scale must both match). Samples pre-registered before any run (commit 9883aeb): dev 150 (seed 20261204) for tuning, test 300 (seed 20261205) **scored once**. Same model, same server, temperature 0 for all three rituals.
+Check a pre-registered experiment against the clean-slice contract:
 
-| Ritual (`rituals/tatqa/`) | What the model does | Dev 150 EM | **Test 300 EM (95% CI)** | Tokens/question | Time/question | Unusable answers |
-| --- | --- | --- | --- | --- | --- | --- |
-| `direct` | answers in one call | 70.0 | 53.0 (47.7–58.7) | 657 | 0.5 s | 0 |
-| `cot` | reasons step by step, then answers | 67.3 | 57.3 (52.0–63.0) | 2,912 | 16.3 s | 38 (ran to the 16k limit) |
-| `summonr` v2 | picks cells and writes an expression; code computes it (`external/tatqa-calc.py`) and applies the scale | 81.3 (v1 77.3) | **78.0 (73.0–82.3)** | 874 | 0.7 s | 2 (1 invalid, 1 failed) |
+```text
+$ python3 bin/check_clean_slice.py check benchmarks/exp62_external_yardstick/prereg.json
+clean-slice check: exp62-external-yardstick
+  n_cases=400, shutter_decided_cases=0, n_eff=400, largest_clone_cluster=1, clone_clusters=0, holdout_overlap_computed=0
+  OK: no contract violations
+```
 
-Paired on the same 300 questions (`generators/tatqa_compare.py`, `runs/tatqa/compare-test.json`): summonr vs direct, 85 only-summonr right vs 10 only-direct (McNemar p ≈ 6·10⁻¹⁶); summonr vs cot, 85 vs 23 (p ≈ 1.5·10⁻⁹). Summonr was tuned once on dev (v1 → v2, frozen in 8c03068); direct and cot were not tuned. The dev→test drop for direct and cot (and not for summonr) suggests test is harder and summonr's gain is robust to it.
+Run the offline test suites:
 
-By gold scale (test): summonr percent 86.4, million 89.1, thousand 79.7, **none 36.4** (cot 63.6). Summonr's main remaining error is putting the table's unit on an answer that has none: 27 of the unitless misses on 207 questions inspected, 9 of them ratios or proportions given "thousand"/"million"; the rest mix real errors (raw totals labeled "million") with TAT-QA's inconsistent scale labels. A v3 rule ("ratios and proportions carry no scale"; scale only when the answer is an amount read in the table's unit) must be tuned on dev and checked on fresh questions, not on this test set.
+```text
+$ python3 -I -B -W default bin/test_gpu_broker.py
+...
+Ran 35 tests in 14.726s
 
-Cost: summonr used 1.3× direct's tokens and 0.3× cot's, and was 25× faster than cot.
+OK
+
+$ python3 -I -B -W default bin/test_homeostat.py
+...
+Ran 45 tests in 5.610s
+
+OK (skipped=2)
+
+$ python3 -m unittest discover -s tests
+...
+Ran 153 tests in 13.531s
+
+OK
+```
+
+### How this fits with the other public projects
+
+| Project | Role |
+| --- | --- |
+| [Summonr](https://github.com/cold-iced-tea/summonr) | Process/workflow runner and boundary monitor for AI tool calls |
+| [Scry](https://github.com/cold-iced-tea/scry) | Rust + GPUI visualizer and decision-gate verifier for codebases, proofs, and traces |
+| [Leyline](https://github.com/cold-iced-tea/leyline) | Live symbol graphs for Rust and Python with incremental SQLite indexing and MCP tools |
+| [Marain](https://github.com/cold-iced-tea/marain) | Reversible, token-efficient agent wire grammar |
+| [Cybernetics Lab](https://github.com/cold-iced-tea/cybernetics-lab) | Benchmarks, pre-registered assays, bug corpus, lab notebooks, and spend/contract guards (this repo) |
+
+### Deeper reading
+
+- [`benchmarks/LAB-NOTEBOOK.md`](benchmarks/LAB-NOTEBOOK.md) — full chronological log (Entries 001–074), including the [Corrections index (2026-12-14)](benchmarks/LAB-NOTEBOOK.md#corrections-index-2026-12-14)
+- [`benchmarks/PAPER-ASHBYS-VITRIFICATION-CURVE.md`](benchmarks/PAPER-ASHBYS-VITRIFICATION-CURVE.md) — 2026-12-13 paper covering Experiments 1–6
+- [`benchmarks/CLEAN-SLICE-CONTRACT.md`](benchmarks/CLEAN-SLICE-CONTRACT.md) — the 8 rules enforced by `bin/check_clean_slice.py`
+- [`benchmarks/SPEND-LOCK.md`](benchmarks/SPEND-LOCK.md) — single-holder lock (`bin/spend_lock.py`) required before paid runs
+- [`docs/gpu-broker.md`](docs/gpu-broker.md) — `bin/gpu-broker` usage and mandatory Colab budget/time/idle caps
+- [`docs/summonr-assays.md`](docs/summonr-assays.md) — original Summonr data cards, early assay tables, and full TAT-QA notes
+- [`benchmarks/bug_corpus/README.md`](benchmarks/bug_corpus/README.md) — schema and rules for `benchmarks/bug_corpus/corpus.jsonl` (`2,794` rows across `86` shards)
+
+This repository does not currently have a top-level `LICENSE` file; upstream TAT-QA data carries [`external/tatqa/LICENSE.upstream`](external/tatqa/LICENSE.upstream).

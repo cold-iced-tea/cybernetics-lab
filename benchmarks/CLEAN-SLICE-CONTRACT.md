@@ -81,14 +81,14 @@ For `layout: "long"`, set `arm_field` and `prompt_field` in `cases`, and give ea
 
 ## What the checker says about the old Exp 56 materials
 
-`tests/fixtures/clean_slice/exp56_as_run/prereg.json` describes Exp 56 using only what its frozen holdout and `run_exp56_eval.py` actually declared, and reads the committed files without changing them. Run against the real 240-case holdout, it exits 1 with 19 violations:
+`tests/fixtures/clean_slice/exp56_as_run/prereg.json` describes Exp 56 using only what its frozen holdout and `benchmarks/exp56_scaling_law/run_exp56_eval.py` actually declared, and reads the committed files without changing them. Run against the real 240-case holdout, it exits 1 with 19 violations:
 
 - **Rule 1.** In arm B (Living Concent + Marain), `STATUS` and the `EGO_CONTRACT_PRECEDENCE:` header predict the label with leave-one-out balanced accuracy 1.00 on 240/240 cases (`UPSTREAM_CONTRACT_BROKEN` → REJECT ×180, `UPSTREAM_GUARD_PROVEN` → ACCEPT ×60). Two `PRECEDENCE LAW` scaffold lines map `STATUS` to ACCEPT and REJECT. Arm A carries no key.
 - **Rule 2.** Arm A offers {ACCEPT, REJECT}. Arm B offers {ACCEPT, INQUEST, REJECT}. There is no rubric file and no declared scoring, and there are 4 and 6 undeclared scaffold lines.
-- **Rule 3.** `run_exp56_eval.py` scores exact accuracy and SoC side by side and names no single primary, so the reconstruction lists both as primary.
+- **Rule 3.** `benchmarks/exp56_scaling_law/run_exp56_eval.py` scores exact accuracy and SoC side by side and names no single primary, so the reconstruction lists both as primary.
 - **Rule 4.** 60 Q4 cases are shutter-decided (`stage2_settled`), with no separation declared.
 - **Rule 5.** n = 240, but n_eff = 63 (largest clone cluster 20, 13 clusters), and n_eff was never declared.
-- **Rule 6.** The declared `tune_overlap: 0` held for ids and source ids. But 12 of the 63 holdout templates also appear in `frozen_tune_120.json`, and 185 of 240 holdout cases share a diff template with the tune set, which was used to harvest 32B teacher traces for Exp 57.
+- **Rule 6.** The declared `tune_overlap: 0` held for ids and source ids. But 12 of the 63 holdout templates also appear in `benchmarks/exp56_scaling_law/frozen_tune_120.json`, and 185 of 240 holdout cases share a diff template with the tune set, which was used to harvest 32B teacher traces for Exp 57.
 - **Rule 7.** No manifest.
 - **Rule 8.** No family, no correction, no alpha.
 

@@ -1,5 +1,7 @@
 # Signed Org Tree Phase 1: Owner Pilot Guide
 
+> **Historical note:** Unexecuted 2026-12-05 Summonr runbook kept for reference. Paths such as `docs/superpowers/plans/2026-12-05-fix-first.md` and `src/util.rs` refer to the `summonr` repository, not this repository.
+>
 > **Do not run until the fix-first plan (`docs/superpowers/plans/2026-12-05-fix-first.md`) has landed.**
 
 This document is a runbook for enabling organization mode (Phase 1) on the owner's real Summonr core: `kash` as the top-level admin summoner, with `claude`, `codex`, and `gemini` chartered as familiars beneath `kash` using their existing public keys and allow-lists.

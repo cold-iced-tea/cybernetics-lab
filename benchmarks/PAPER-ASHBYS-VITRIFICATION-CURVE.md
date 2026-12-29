@@ -4,7 +4,9 @@
 **Systems Under Test:** `summonr 0.5.0` (`c8598682`), `scry` (`cbebb31b`)  
 **Models Evaluated:** `Qwen/Qwen2.5-14B-Instruct` (bf16 on A100-40GB; AWQ on L4-24GB), `Qwen/Qwen2.5-3B-Instruct` (bf16 on L4-24GB)  
 **Total Compute Cost:** `6.94` Colab compute units (`3.20` CU Round 1 A100 + `2.72` CU Round 2 L4 + `1.02` CU Round 2.5 L4)  
-**Reproducibility:** All harnesses, datasets, pinned SHA-256 digests, and raw JSONL outputs live under `summonr-lab-data/benchmarks/`.
+**Reproducibility:** All harnesses, datasets, pinned SHA-256 digests, and raw JSONL outputs live under `benchmarks/` in this repository (formerly `summonr-lab-data`).
+
+> **Audit cross-reference (2026-12-14):** A later meta-analysis narrowed or withdrew several *subsequent* experiments (Exp 30–31b, 36–54, 56, 57, 60); see the [Corrections index](LAB-NOTEBOOK.md#corrections-index-2026-12-14) in `LAB-NOTEBOOK.md`. Experiments 1–6 reported in this paper are not listed as retracted there.
 
 ---
 

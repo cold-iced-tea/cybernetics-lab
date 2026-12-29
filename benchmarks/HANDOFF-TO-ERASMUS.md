@@ -1,5 +1,7 @@
 # Handoff Brief for Erasmus, High Practitioner
 
+> **Historical snapshot (superseded):** Written 2026-12-13. The PR statuses below ("Open") are stale, and Exp 14 Stage 2 was subsequently executed (see `benchmarks/LAB-NOTEBOOK.md`, Session 1 Results, and `benchmarks/results/exp14_transformers_stage2_live.json`).
+
 **Date:** 2026-12-13 | **Status:** Ready to stage **Exp 14 Stage 2** (`huggingface/transformers` 30-PR Longitudinal Compression Run)
 
 ---

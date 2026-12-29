@@ -1,5 +1,7 @@
 # A familiar identity for every agent (Task A1: owner action)
 
+> **Historical note:** This is an archived 2026-12-04 Summonr setup checklist kept from before this repository became the Cybernetics Lab. Paths such as `rituals/repo/` refer to the `summonr` repository, not this repository.
+
 Prepared by launch-review (Claude) on 2026-12-04. **Only the owner runs these.** They create keys and change
 what agents may call on your real core.
 
